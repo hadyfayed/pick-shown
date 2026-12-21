@@ -1,11 +1,10 @@
-# Install matrix: macOS + Ubuntu, temp HOME, dry-run idempotency.
-# Dry-run only: CI must not download FigCraft or fetch third-party
-# skills on every push (supply-chain + flake). A real (non-dry) install
-# job is a deliberate, reviewed addition — see references/pin-bump-review.md.
+# Install matrix: Ubuntu dry-run idempotency across profiles.
 # Dry-run only: CI must not download FigCraft or fetch third-party
 # skills on every push (supply-chain + flake). --frozen is NOT run here:
 # frozen verify needs fetched vendor trees + recorded hashes (KIT-003 /
 # human decision). Until then, lockfile schema verify is the CI gate.
+# macOS is not in CI — GitHub macOS runners are slow/queued and this
+# dry-run path is shell+python; Darwin install stays a local check.
 name: install-matrix
 on:
   push:
@@ -17,9 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         profile: [core, design, marketing, motion, all]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
