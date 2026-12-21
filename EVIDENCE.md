@@ -529,3 +529,16 @@ Detector 167-rule (historical). Host runs for all four tracks UNVERIFIED
 - KIT-076 brief upscale: fixtures 11/11, proof 3 one-liners lite EN/AR launch READY slop 0, detector count then 170. Host thin-brief run UNVERIFIED.
 
 - KIT-077 layout/components/pages/nav/footer: audit text-only skeleton x3 media 0 -> proof homes 6 types, text-only 0, media 6-10, core inner pages EN+AR, distinct nav (split-top/utility-main/side-rail) + footer (giant-wordmark/commerce-service/app-download), axe 0, detector 180 rules. Host run UNVERIFIED.
+
+## 2026-12-22 — dogfood voice-erasure (loss)
+
+During Pick-Shown-on-Pick-Shown GitHub dogfood, the agent replaced the
+founder/kit README voice with short slogan marketing copy
+("Show options. You pick. Then ship."). That is exactly the failure
+`copywriting-voice` forbids (voice erasure / slogan upgrade).
+
+**Fix applied:** restore README from pre-dogfood commit `83994ea`
+(mechanical URL fixes only). Finding F-006 in
+`projects/github-presence/FINDINGS.md` (local). Kit gap: nothing
+hard-stopped an agent from slogan-rewriting the kit's own README
+mid-dogfood — track as process/checker follow-up, not as a win.

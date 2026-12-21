@@ -57,6 +57,14 @@ them from memory — adaptations here; pin bumps: LICENSES.md.
 - **Voice erasure is the cardinal sin.** A client/founder voice —
   even awkward, engineer-written — is edited lightly, never sanded
   into slogans or upgraded. Diagnose "real voice present" first.
+- **Kit surfaces are founder voice too.** `README.md`, `AGENTS.md`,
+  `llms.txt`, `NOTICE`: light edit for facts/URLs/paths only. Never
+  rewrite them to sound “friendly,” “GitHub-ready,” or “clearer for
+  strangers” — that is product voice erasure (dogfood loss
+  2026-12-22: agent replaced the kit README with “Show options.
+  You pick. Then ship.”). Density is not a defect when it is the
+  real voice. `tools/copy_check.py` floors short declarative
+  fragment stacks.
 - **Banned cadences** (AI-manifesto tells): short declarative fragment
   stacks ("One tool. One job. Sharpened to a point."), antithesis pairs
   ("it's not X, it's Y", "no X, no Y, no Z"), noun-phrase drama

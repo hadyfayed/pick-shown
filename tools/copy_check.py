@@ -22,9 +22,32 @@ from pathlib import Path
 
 BANNED = [
     (r"\bit'?s not [^,.]{2,40}, it'?s\b", "antithesis cadence (it's not X, it's Y)"),
-    (r"\b(supercharge|unlock|revolutioni[sz]e|game[- ]chang\w*|seamless\w*|delve|elevate|empower|leverage|streamline|harness|cutting-edge|effortless\w*|world-class|enterprise-grade)\b", "hype verb — say what it does (references/ai-slop.md)"),
+    # "harness" excluded: kit term for agent host (false-positive on README)
+    (r"\b(supercharge|unlock|revolutioni[sz]e|game[- ]chang\w*|seamless\w*|delve|elevate|empower|leverage|streamline|cutting-edge|effortless\w*|world-class|enterprise-grade)\b", "hype verb — say what it does (references/ai-slop.md)"),
     (r"\b(all-in-one|everything you need|grow with confidence|for modern teams)\b", "generic category copy — competitor-swap test fails"),
 ]
+
+
+def _fragment_stack(prose):
+    """AI-manifesto short declarative stacks (copywriting-voice ban).
+
+    e.g. \"Show options. You pick. Then ship.\" / \"One tool. One job.\"
+    Three or more consecutive sentences of ≤6 words in one paragraph.
+    Dogfood loss 2026-12-22: agent slogan-rewrote kit README.
+    """
+    for para in re.split(r"\n\s*\n", prose):
+        # strip markdown emphasis / headings markers for word counts
+        clean = re.sub(r"[*_`#>\[\]()]", " ", para)
+        clean = re.sub(r"\s+", " ", clean).strip()
+        if not clean:
+            continue
+        sents = [s.strip() for s in re.split(r"[.!?]+", clean) if s.strip()]
+        if len(sents) < 3:
+            continue
+        short = [s for s in sents if 1 <= len(s.split()) <= 6]
+        if len(short) >= 3 and len(short) >= len(sents) - 0:
+            return True
+    return False
 # Nested markup/brackets must not hide a placeholder:
 # <h1><span>[PLACEHOLDER...] and [PLACEHOLDER: hero [x] headline].
 HEADLINE_PH = re.compile(
@@ -117,6 +140,11 @@ def check_md(path, text):
     for pat, why in BANNED:
         if re.search(pat, prose, re.I):
             out.append(("REFLEX", f"banned cadence: {why}", str(path)))
+    if _fragment_stack(prose):
+        out.append(("FLOOR", "banned cadence: short declarative "
+                    "fragment stack (AI manifesto / slogan upgrade) — "
+                    "preserve real voice; light edit only "
+                    "(copywriting-voice; dogfood 2026-12-22)", str(path)))
     return out
 
 def check(path):
@@ -150,6 +178,11 @@ def check(path):
     for pat, why in BANNED:
         if re.search(pat, plain, re.I):
             out.append(("REFLEX", f"banned cadence: {why}", str(path)))
+    if _fragment_stack(plain):
+        out.append(("FLOOR", "banned cadence: short declarative "
+                    "fragment stack (AI manifesto / slogan upgrade) — "
+                    "preserve real voice; light edit only "
+                    "(copywriting-voice; dogfood 2026-12-22)", str(path)))
     return out
 
 def fixtures():
@@ -183,6 +216,13 @@ def fixtures():
         run("comment.html",
             "<!-- TODO: internal note --><h1>Real headline</h1>",
             False)
+        run("slogan.md",
+            "# Kit\n\n**Show options. You pick. Then ship.**\n\n"
+            "A longer sentence that is real product voice stays.\n", True)
+        run("voice.md",
+            "# Kit\n\n**Vision: aid users from idea to product, "
+            "end-to-end, everything between** — discovery, naming, "
+            "identity, copy EN/AR, design, code.\n", False)
     ok = True
     for name, passed in cases:
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
