@@ -13,8 +13,8 @@
  ],
  "kits": [
   {
-   "evidence": "local tree: 37 skills, detector rules counted by proof_dist, EN/AR, options gates, cost ledger; unpublished, licence undecided",
-   "name": "esegments-design-kit (this kit)",
+   "evidence": "local tree: 37 skills, detector rules counted by proof_dist, EN/AR, options gates, cost ledger; unpublished, MIT human pick 2026-12-21",
+   "name": "pick-shown (this kit)",
    "scores": {
     "cost": 2,
     "design": 2,

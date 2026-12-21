@@ -49,7 +49,7 @@ def post(path, payload, timeout=60):
             "x-api-key": key,
             # Honest user-agent: default Python user-agents are refused
             # by Exa's Cloudflare rules before the API sees the request.
-            "User-Agent": "esegments-design-kit/1.0 (Exa REST helper)",
+            "User-Agent": "pick-shown/1.0 (Exa REST helper)",
         },
     )
     try:

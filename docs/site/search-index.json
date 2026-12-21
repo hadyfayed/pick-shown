@@ -1,12 +1,12 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 229,
+  "count": 236,
   "counts": {
     "skills": 37,
-    "tools": 102,
-    "references": 68,
+    "tools": 105,
+    "references": 70,
     "proof": 13,
-    "gallery": 9
+    "gallery": 11
   },
   "entries": [
     {
@@ -471,6 +471,16 @@
     },
     {
       "kind": "tool",
+      "name": "brief_upscale",
+      "title": "brief_upscale.py",
+      "desc": "Brief upscaling: 1-line brief -> rich, labelled, buildable brief.",
+      "extra": "",
+      "path": "tools/brief_upscale.py",
+      "next": "python3 tools/brief_upscale.py --help",
+      "url": "tools.html#brief_upscale"
+    },
+    {
+      "kind": "tool",
       "name": "browser_check",
       "title": "browser_check.py",
       "desc": "Tiered browser checks: cheapest tier that can answer wins.",
@@ -861,6 +871,16 @@
     },
     {
       "kind": "tool",
+      "name": "layout_plan",
+      "title": "layout_plan.py",
+      "desc": "Layout/component planner + text-everywhere checker.",
+      "extra": "",
+      "path": "tools/layout_plan.py",
+      "next": "python3 tools/layout_plan.py --help",
+      "url": "tools.html#layout_plan"
+    },
+    {
+      "kind": "tool",
       "name": "lightning_css_check",
       "title": "lightning_css_check.py",
       "desc": "Lightning CSS harness validation (frontend-landscape item 8).",
@@ -1058,6 +1078,16 @@
       "path": "tools/provider_check.py",
       "next": "python3 tools/provider_check.py --help",
       "url": "tools.html#provider_check"
+    },
+    {
+      "kind": "tool",
+      "name": "public_identity_check",
+      "title": "public_identity_check.py",
+      "desc": "Fail if public identity files still use the old kit name.\"\"\"",
+      "extra": "",
+      "path": "tools/public_identity_check.py",
+      "next": "python3 tools/public_identity_check.py --help",
+      "url": "tools.html#public_identity_check"
     },
     {
       "kind": "tool",
@@ -1491,6 +1521,16 @@
     },
     {
       "kind": "reference",
+      "name": "brief-upscale",
+      "title": "Brief upscaling — 1 line in, buildable brief out",
+      "desc": "",
+      "extra": "",
+      "path": "references/brief-upscale.md",
+      "next": "read references/brief-upscale.md",
+      "url": "../references/brief-upscale.mdbrief-upscale"
+    },
+    {
+      "kind": "reference",
       "name": "browser-harness",
       "title": "Browser harness: tiered, cheapest tier that can answer wins",
       "desc": "",
@@ -1748,6 +1788,16 @@
       "path": "references/launch-recipes.md",
       "next": "read references/launch-recipes.md",
       "url": "../references/launch-recipes.mdlaunch-recipes"
+    },
+    {
+      "kind": "reference",
+      "name": "layout-components",
+      "title": "Layout + component system — no text everywhere",
+      "desc": "",
+      "extra": "",
+      "path": "references/layout-components.md",
+      "next": "read references/layout-components.md",
+      "url": "../references/layout-components.mdlayout-components"
     },
     {
       "kind": "reference",
@@ -2211,6 +2261,16 @@
     },
     {
       "kind": "gallery",
+      "name": "brief-upscale.png",
+      "title": "brief-upscale.png",
+      "desc": "",
+      "extra": "",
+      "path": "gallery/brief-upscale.png",
+      "next": "open gallery/brief-upscale.png",
+      "url": "../../gallery/brief-upscale.png"
+    },
+    {
+      "kind": "gallery",
       "name": "free-assets.html",
       "title": "free-assets.html",
       "desc": "",
@@ -2248,6 +2308,16 @@
       "path": "gallery/gulf-format.png",
       "next": "open gallery/gulf-format.png",
       "url": "../../gallery/gulf-format.png"
+    },
+    {
+      "kind": "gallery",
+      "name": "layout-components.png",
+      "title": "layout-components.png",
+      "desc": "",
+      "extra": "",
+      "path": "gallery/layout-components.png",
+      "next": "open gallery/layout-components.png",
+      "url": "../../gallery/layout-components.png"
     },
     {
       "kind": "gallery",

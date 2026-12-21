@@ -155,7 +155,7 @@ def upstream_head(entry):
     if m and head:
         url = f"https://api.github.com/repos/{m.group(1)}/{m.group(2)}/commits/{head}"
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
-                                                    "User-Agent": "esegments-design-kit-check"})
+                                                    "User-Agent": "pick-shown-check"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 date = json.load(r)["commit"]["committer"]["date"]

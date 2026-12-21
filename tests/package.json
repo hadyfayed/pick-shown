@@ -1,5 +1,5 @@
 {
-  "name": "esegments-design-kit-tests",
+  "name": "pick-shown-tests",
   "private": true,
   "version": "0.1.0",
   "description": "Playwright visual + axe a11y + EN/AR RTL harness. Exact pins only; see README for lockfile status.",

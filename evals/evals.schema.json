@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "esegments-design-kit/evals.schema.json",
+  "$id": "pick-shown/evals.schema.json",
   "title": "Kit skill evals (Anthropic skill-creator style + trigger queries)",
   "type": "object",
   "required": [

@@ -151,7 +151,7 @@ def render_html(entries):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skill catalog — E-Segments design kit</title>
+<title>Skill catalog — Pick Shown</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:2rem auto;max-width:60rem;padding:0 1rem}}
 .controls{{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}}
