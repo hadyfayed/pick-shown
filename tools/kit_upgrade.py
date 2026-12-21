@@ -677,7 +677,7 @@ def fixtures():
         zpath = td / "new.zip"
         with zipfile.ZipFile(zpath, "w") as z:
             for rel, data in new_files.items():
-                z.writestr(f"esegments-design-kit-0.2.0/{rel}", data)
+                z.writestr(f"pick-shown-0.2.0/{rel}", data)
         sha = sha256_file(zpath)
         ok.append(("check ok", check(root, zpath, sha) == 0))
         ok.append(("check no-sha refused rc1",
@@ -731,14 +731,14 @@ def fixtures():
         cand_files["SHA256SUMS.txt"] = "".join(
             f"{hashlib.sha256(v.encode()).hexdigest()}  {k}\n"
             for k, v in sorted(cand_files.items()))
-        z2 = td2 / "esegments-design-kit.zip"
+        z2 = td2 / "pick-shown.zip"
         with zipfile.ZipFile(z2, "w") as z:
             for rel, data in cand_files.items():
-                z.writestr(f"esegments-design-kit-0.2.0/{rel}", data)
+                z.writestr(f"pick-shown-0.2.0/{rel}", data)
         cand = td2 / "candidate"
         with zipfile.ZipFile(z2) as z:
             z.extractall(cand)
-        cand = cand / "esegments-design-kit-0.2.0"
+        cand = cand / "pick-shown-0.2.0"
         sums_ok = all(
             hashlib.sha256((cand / rel).read_bytes()).hexdigest() == h
             for h, rel in (l.split() for l in

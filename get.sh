@@ -1,5 +1,5 @@
 #!/bin/sh
-# get.sh — one-line front door for the E-Segments design kit.
+# get.sh — one-line front door for the Pick Shown.
 #
 # STATUS: NOT PUBLISHED YET. The default download URL below is a
 # placeholder (<OWNER>/<REPO>) and this script refuses to run against
@@ -17,9 +17,9 @@
 #
 # Local archive (works today, before any publish):
 #
-#   sh get.sh --archive ./esegments-design-kit-0.1.0.zip \
-#             --sha256 <hash from esegments-design-kit-0.1.0-SHA256SUMS.txt> \
-#             --dir ./esegments-design-kit --dry-run
+#   sh get.sh --archive ./pick-shown-0.1.0.zip \
+#             --sha256 <hash from pick-shown-0.1.0-SHA256SUMS.txt> \
+#             --dir ./pick-shown --dry-run
 #
 # Safety design:
 #   - No sudo, nothing system-wide, never deletes or overwrites:
@@ -42,7 +42,7 @@ set -eu
 
 KIT_VERSION="0.1.0"
 # PLACEHOLDERS — filled in at first publish; script fails closed until then.
-DEFAULT_ARCHIVE_URL="https://github.com/<OWNER>/<REPO>/releases/download/v${KIT_VERSION}/esegments-design-kit-${KIT_VERSION}.zip"
+DEFAULT_ARCHIVE_URL="https://github.com/<OWNER>/<REPO>/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
 DEFAULT_ARCHIVE_SHA256=""
 
 DRY_RUN=0
@@ -52,7 +52,7 @@ FROZEN=0
 PROFILE=""
 PROFILE_SET=0
 PATH_PICK=""
-DEST="./esegments-design-kit"
+DEST="./pick-shown"
 ARCHIVE="${KIT_ARCHIVE:-}"
 URL="${KIT_URL:-}"
 SHA256="${KIT_SHA256:-}"
@@ -65,7 +65,7 @@ usage() {
   cat <<'EOF'
 Usage: sh get.sh [options]
   --dry-run                 verify + print plan, write nothing
-  --dir DIR                 install dir (default ./esegments-design-kit;
+  --dir DIR                 install dir (default ./pick-shown;
                             must not exist or be empty; never overwritten)
   --profile NAME            core|design|marketing|marketing-site|motion|launch|all
                             (default core; 'all' explicit opt-in only)
@@ -378,7 +378,7 @@ INSTALL_ARGS="--profile=$PROFILE"
 [ -n "$FRAMEWORKS" ] && INSTALL_ARGS="$INSTALL_ARGS --frameworks=$FRAMEWORKS"
 [ "$FROZEN" -eq 1 ] && INSTALL_ARGS="$INSTALL_ARGS --frozen"
 
-log "E-Segments design kit — get (front door, kit $KIT_VERSION)"
+log "Pick Shown — get (front door, kit $KIT_VERSION)"
 log "Source:   $SOURCE_KIND ${ARCHIVE:-$URL}"
 log "SHA-256:  ${SHA256:-<none — unverified local, explicit opt-in>}"
 log "Dir:      $DEST (must be new/empty; never overwritten)"

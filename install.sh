@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — E-Segments design kit setup (macOS + Linux).
+# install.sh — Pick Shown setup (macOS + Linux).
 #
 # What it does:
 #   1. Checks python3 and git are available.
@@ -174,7 +174,7 @@ check_cmd() {
   fi
 }
 
-log "E-Segments design kit — install (FigCraft ${VERSION})"
+log "Pick Shown — install (FigCraft ${VERSION})"
 [ "$DRY_RUN" -eq 1 ] && log "Dry run: nothing will be downloaded, created, or extracted."
 log "Repo root: $ROOT"
 [ "$DEPS_IMPLIED" -eq 1 ] && log "Profile marketing-site implies --with-deps (proof deps into ./.venv); opt out with --no-deps."

@@ -52,7 +52,7 @@ def commits_txt():
     r = subprocess.run(["git", "-C", str(ROOT), "log", "--oneline"],
                        capture_output=True, text=True)
     head = r.stdout.splitlines()[0] if r.stdout else "unknown (no git)"
-    return ("esegments-design-kit commit list (newest first)\n"
+    return ("pick-shown commit list (newest first)\n"
             "Archive intentionally excludes .git; hashes cited in\n"
             f"EVIDENCE.md/CHANGELOG.md refer to this list. HEAD: {head}\n\n"
             + (r.stdout or "git log unavailable\n"))
@@ -71,12 +71,12 @@ def release_txt(name):
             "archives when available, and compare with `check` output.\n"
             "Upgrade from the zip alone (terminal, never unzip-over-live,\n"
             "never inside a running agent session):\n"
-            "  unzip esegments-design-kit.zip -d /tmp/kit-candidate\n"
+            "  unzip pick-shown.zip -d /tmp/kit-candidate\n"
             f"  cd /tmp/kit-candidate/{name} && shasum -a 256 -c SHA256SUMS.txt\n"
             "  # --sha256 is OUT-OF-BAND only (download page / sidecar\n"
             "  # hash); hashing the zip itself proves nothing.\n"
-            "  python3 kit-upgrade.py check --archive ~/Downloads/esegments-design-kit.zip --sha256 <out-of-band-hash> --target <live-kit-folder>\n"
-            "  python3 kit-upgrade.py apply --archive ~/Downloads/esegments-design-kit.zip --sha256 <out-of-band-hash> --target <live-kit-folder> --dry-run\n"
+            "  python3 kit-upgrade.py check --archive ~/Downloads/pick-shown.zip --sha256 <out-of-band-hash> --target <live-kit-folder>\n"
+            "  python3 kit-upgrade.py apply --archive ~/Downloads/pick-shown.zip --sha256 <out-of-band-hash> --target <live-kit-folder> --dry-run\n"
             "  # repeat apply without --dry-run, then in the live folder:\n"
             "  ./install.sh --profile=<your profile>  # RESTART agent session\n"
             "in the live folder (MCP/skills register at session start;\n"
@@ -124,7 +124,7 @@ def write_tar(tpath, name, ents, mode="w:gz"):
 
 
 def build(version):
-    name = f"esegments-design-kit-{version}"
+    name = f"pick-shown-{version}"
     targets = []
     for lite, suffix in [(False, ""), (True, "-lite")]:
         zpath = OUT / f"{name}{suffix}.zip"
@@ -147,8 +147,8 @@ def build(version):
     # Unversioned convenience copies (full) + front-door script beside
     # the archives so its hash lands in SHA256SUMS (inspect/verify get.sh).
     import shutil
-    shutil.copy(targets[0], OUT / "esegments-design-kit.zip")
-    shutil.copy(tpath, OUT / "esegments-design-kit.tar.gz")
+    shutil.copy(targets[0], OUT / "pick-shown.zip")
+    shutil.copy(tpath, OUT / "pick-shown.tar.gz")
     getsh = OUT / "get.sh"
     shutil.copy(ROOT / "get.sh", getsh)
     targets.append(getsh)
@@ -157,8 +157,8 @@ def build(version):
     upg = OUT / "kit-upgrade.py"
     shutil.copy(ROOT / "tools/kit_upgrade.py", upg)
     targets.append(upg)
-    targets += [OUT / "esegments-design-kit.zip",
-                OUT / "esegments-design-kit.tar.gz"]
+    targets += [OUT / "pick-shown.zip",
+                OUT / "pick-shown.tar.gz"]
     lines = []
     for t in targets:
         h = hashlib.sha256(t.read_bytes()).hexdigest()
