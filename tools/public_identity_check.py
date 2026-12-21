@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail if public identity files still use the old kit name."""
 from pathlib import Path
+import argparse
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +22,9 @@ REQUIRED = {
     "get.sh": "pick-shown",
 }
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.parse_args(argv)
     floors = []
     for rel in FILES:
         text = (ROOT / rel).read_text()

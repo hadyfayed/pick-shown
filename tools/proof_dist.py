@@ -49,7 +49,7 @@ def compare(data=None):
                      "total": sum(k["scores"][d] for d in dims),
                      "max": 2*len(dims), "scores": k["scores"]})
     rows.sort(key=lambda r: -r["total"])
-    ours = next(r for r in rows if r["name"].startswith("esegments"))
+    ours = next(r for r in rows if r["name"].startswith(("pick-shown", "esegments")))
     gaps = [d for d in dims if ours["scores"][d] < 2]
     return {"as_of": data["as_of"], "dimensions": dims, "rows": rows,
             "our_gaps": gaps,
