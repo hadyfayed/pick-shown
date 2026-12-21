@@ -225,24 +225,24 @@ hide_vendor_skills() {
 install_rules() {
   [ "$SKIP" -eq 1 ] && return 0
   local vname="$1" pin="$2" kit="$3" sub="$4"; shift 4
-  local mirror dest skill src gate_paths=()
+  local mirror dest skill src
+  # Dry-run: plan only — vendor trees are not fetched, so find_skill_dir
+  # / skill_budget must not run (CI has no vendor/).
+  if [ "$DRY_RUN" -eq 1 ]; then
+    plan "skill_budget.py --rules-only --gate vendor/$vname (per skill: $*)"
+    plan "install rules-only $* -> .agents|.claude|.grok/skills/$kit/vendor/$sub/"
+    return 0
+  fi
   # Gate each skill about to be copied (rules-only), not the whole
   # upstream vendor tree — sibling CRITICAL docs must not block.
+  local out rc g
   for skill in "$@"; do
     src="$(find_skill_dir "$vname" "$skill")"
-    gate_paths+=("$src")
+    out="$(python3 "$ROOT/tools/skill_budget.py" --rules-only --gate="$src" 2>&1)" && rc=0 || rc=$?
+    log "$out"
+    [ "$rc" -eq 2 ] && die "skill_budget CRITICAL in $src — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
+    [ "$rc" -eq 0 ] || die "skill_budget gate failed rc=$rc for $src"
   done
-  if [ "$DRY_RUN" -eq 1 ]; then
-    plan "skill_budget.py --gate --rules-only ${gate_paths[*]}"
-  else
-    local out rc g
-    for g in "${gate_paths[@]}"; do
-      out="$(python3 "$ROOT/tools/skill_budget.py" --rules-only --gate="$g" 2>&1)" && rc=0 || rc=$?
-      log "$out"
-      [ "$rc" -eq 2 ] && die "skill_budget CRITICAL in $g — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
-      [ "$rc" -eq 0 ] || die "skill_budget gate failed rc=$rc for $g"
-    done
-  fi
   for mirror in .agents .claude .grok; do
     dest="$ROOT/$mirror/skills/$kit/vendor/$sub"
     if [ -f "$dest/.pinned-commit" ] && grep -qx "$pin" "$dest/.pinned-commit"; then
