@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "python3 \"$CURSOR_PROJECT_DIR/tools/session_start.py\" --harness cursor --format cursor --stamp",
+        "timeout": 15
+      }
+    ]
+  }
+}

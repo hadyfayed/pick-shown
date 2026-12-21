@@ -1,0 +1,616 @@
+#!/usr/bin/env python3
+"""Receiving-agent bootstrap self-check (first run, any harness).
+
+Why: Grok host v4 (2026-12-20) — workspace/install/inspect/doctor
+all passed, in-session FigCraft MCP absent. MCP tools register when
+the agent session STARTS; installing inside a live session cannot
+add tools to it. This script tells the receiving agent, in one
+call, what the LIVE session can actually call and what to do next.
+
+HARD GATE (host review 2026-12-21): doctor floors unless ALL of
+(1) session workspace == kit root exactly (--workspace, else
+$KIT_WORKSPACE, else cwd; descendant/sibling/parent all floor),
+(2) in-session FigCraft MCP roots == kit root — the agent calls a
+read-only tool in-session (agent_folders/inspect_ui) and passes
+the returned roots via --session-mcp-roots (or
+$KIT_SESSION_MCP_ROOTS, comma-separated), (3) session fingerprint
+== current kit (--session-fingerprint/$KIT_SESSION_FINGERPRINT or
+matching .kit-session.json stamp). Any fail: ONLY next step is
+restart in the kit root; do not continue intake. A CLI stdio
+handshake proves the binary starts, never that this live session
+loaded FigCraft; CLI fallback is terminal-only, UNVERIFIED.
+Checks: kit root, session workspace, skill mirrors, MCP config
+files per harness
+(Grok .grok/config.toml, Claude/Grok-compat .mcp.json, Cursor
+.cursor/mcp.json, Codex .codex/config.toml, Gemini
+.gemini/settings.json, OpenCode opencode.json), figcraft binary + --version, live MCP
+stdio handshake + tools/list, CLI fallback route.
+Usage: agent_doctor.py [--json] [--root DIR] [--workspace DIR]
+       [--session-mcp-roots DIR[,DIR]] [--session-fingerprint HEX]
+       [--no-handshake]
+       [--harness grok|claude|cursor|codex|gemini|muse|opencode]
+       [--fixtures]  (self-tests: exact fingerprint, missing stamps,
+       pinned binary version)
+--root is the kit folder (default cwd); --workspace is the session
+workspace folder (default $KIT_WORKSPACE, else cwd).
+Exit 0 = live session proven ready, 1 = floor (restart/install;
+no intake). CLI fallback alone never exits 0.
+"""
+import json, os, re, select, subprocess, sys
+from pathlib import Path
+
+CONFIGS = [".grok/config.toml", ".mcp.json", ".cursor/mcp.json",
+           ".codex/config.toml", ".gemini/settings.json",
+           "opencode.json"]
+MIRRORS = [".grok/skills", ".claude/skills", ".agents/skills"]
+# Same kit-walk exclusions as detector.py kit branch: local product
+# trees plus install-owned app/vendor trees that appear after install.
+WALK_EXCLUDE = {"projects", "examples", "figcraft", "vendor",
+                "apps", ".kit-backup"}
+
+
+def handshake(binary, root, timeout=10):
+    """MCP initialize + tools/list over stdio. Returns (ok, detail)."""
+    try:
+        p = subprocess.Popen(
+            [str(binary), "mcp", "--headless",
+             "--automation-read-root", str(root),
+             "--automation-write-root", str(root)],
+            cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, text=True)
+    except OSError as e:
+        return False, f"spawn failed: {e}"
+    msgs = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "agent-doctor", "version": "1"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+    ]
+    try:
+        for m in msgs:
+            p.stdin.write(json.dumps(m) + "\n")
+        p.stdin.flush()
+        tools, buf = None, ""
+        import time
+        deadline = time.time() + timeout
+        while time.time() < deadline and tools is None:
+            r, _, _ = select.select([p.stdout], [], [], 0.5)
+            if not r:
+                if p.poll() is not None:
+                    break
+                continue
+            chunk = os.read(p.stdout.fileno(), 65536).decode("utf-8", "replace")
+            if not chunk:
+                break
+            buf += chunk
+            for line in buf.splitlines():
+                try:
+                    obj = json.loads(line)
+                except ValueError:
+                    continue
+                if obj.get("id") == 2 and "result" in obj:
+                    tools = len(obj["result"].get("tools", []))
+        if tools is not None:
+            return True, f"{tools} tools via stdio handshake"
+        return False, "no tools/list response (server may need restart/trust)"
+    finally:
+        try:
+            p.kill()
+        except OSError:
+            pass
+
+
+def workspace_ok(root, workspace):
+    """Session workspace == kit root exactly. Descendant, sibling
+    and parent folders all floor (hard gate)."""
+    return Path(root).resolve() == Path(workspace).resolve()
+
+
+def parse_roots(value):
+    if not value:
+        return []
+    if isinstance(value, (list, tuple)):
+        items = list(value)
+    else:
+        items = str(value).replace(";", ",").split(",")
+    return [str(Path(x.strip()).resolve()) for x in items if x.strip()]
+
+
+def session_roots_ok(root, roots):
+    roots = parse_roots(roots)
+    return bool(roots) and all(r == str(Path(root).resolve())
+                               for r in roots)
+
+
+PINNED_FIGCRAFT = "0.21.0"
+
+
+def fingerprint_match(current, given):
+    """Exact match only. A prefix (even 1 char) or an over-long
+    value proves nothing about the session that loaded."""
+    return bool(given) and bool(current) and \
+        str(given).strip().lower() == str(current).strip().lower()
+
+
+def binary_version_ok(version_out):
+    """--version must name the pinned FigCraft exactly (0.21.0 as a
+    whole version token; 0.21.0-beta / 10.21.0 / any-version fail)."""
+    return bool(re.search(
+        r"(?<![0-9A-Za-z.])v?" + re.escape(PINNED_FIGCRAFT) +
+        r"(?![0-9A-Za-z.\-])", version_out or ""))
+
+
+def stamp_wrapper_floors(root):
+    """Stamp/wrapper roots must equal the session kit root."""
+    root = Path(root).resolve()
+    out = []
+    for stamp_name in (".kit-session.json", ".kit-mcp.json"):
+        stamp = root / stamp_name
+        if stamp.is_symlink():
+            out.append(f"{stamp_name}: symlinked stamp refused — "
+                       "remove the link, rerun ./install.sh here, "
+                       "then restart the session in this folder")
+            continue
+        if not stamp.is_file():
+            out.append(f"{stamp_name}: missing stamp — kit was "
+                       "never installed/stamped in this folder; "
+                       "run ./install.sh here, then restart the "
+                       "session in this folder. Missing stamp "
+                       "floors, never passes.")
+            continue
+        try:
+            recorded = json.loads(stamp.read_text()).get("root")
+        except (ValueError, AttributeError) as e:
+            out.append(f"{stamp_name}: unreadable stamp ({e})")
+            continue
+        if not recorded:
+            out.append(f"{stamp_name}: stamp records no root — "
+                       "rerun ./install.sh here, then restart")
+        elif Path(str(recorded)).resolve() != root:
+            out.append(f"{stamp_name} records root {recorded}, "
+                       f"session kit root is {root} — kit moved/"
+                       "copied or stale session; rerun ./install.sh "
+                       "here, then restart the session in this folder")
+    wrapper = root / "tools/figcraft-mcp.sh"
+    if wrapper.is_file():
+        try:
+            got = subprocess.run(
+                ["sh", str(wrapper), "--print-root"],
+                capture_output=True, text=True,
+                timeout=10).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired) as e:
+            got = f"<{e}>"
+        if not got or Path(got).resolve() != root:
+            out.append(f"tools/figcraft-mcp.sh resolves root {got!r}, "
+                       f"session kit root is {root}")
+    return out
+
+
+def workspace_walk_check(root):
+    """Kit-as-workspace walk (ICM self-audit): audit the kit root
+    excluding local-only product trees and install-owned app/vendor
+    trees (same set as detector kit walk). Floor findings floor the
+    doctor; reflexes are counted in the detail. The AGENTS.md
+    entry-length reflex is a documented exception (contract+router,
+    161 lines — references/workspace-audit.md), never a floor.
+    Returns (ok, detail)."""
+    root = Path(root)
+    tool = root / "tools/workspace_walk.py"
+    if not tool.is_file():
+        return False, ("tools/workspace_walk.py missing — stale/"
+                       "partial kit copy, re-extract the current "
+                       "archive")
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "kit_workspace_walk", tool)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        findings = mod.audit(root, exclude=set(WALK_EXCLUDE))
+    except Exception as e:  # checker itself broken = floor
+        return False, f"workspace_walk failed: {e}"
+    floors = [f for f in findings if f["severity"] == "FLOOR"]
+    reflexes = [f for f in findings if f["severity"] != "FLOOR"]
+    if floors:
+        shown = "; ".join(f"{f['rule']}: {f['message']}"
+                          for f in floors[:3])
+        more = f" (+{len(floors) - 3} more)" if len(floors) > 3 \
+            else ""
+        return False, (f"FLOOR kit walk excl projects/examples/"
+                       f"install-owned: {len(floors)} floor — "
+                       f"{shown}{more}")
+    entry = sum(1 for f in reflexes
+                if f["rule"] == "workspace.entry")
+    other = sorted({f["rule"] for f in reflexes
+                    if f["rule"] != "workspace.entry"})
+    detail = (f"kit factory walk excl projects/examples/"
+              f"install-owned: 0 floor, "
+              f"{len(reflexes)} reflex")
+    if entry:
+        detail += (" (AGENTS.md entry length = documented "
+                   "exception, references/workspace-audit.md)")
+    if other:
+        detail += f" (other reflex: {', '.join(other)})"
+    return True, detail
+
+
+def gate_rows(root):
+    """Tree-state gate rows [(name, ok, detail)]: options gates
+    under projects/ (sheet/manifest must exist, options SHOWN —
+    Grok v5 presentation failure) + kit workspace walk."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    try:
+        import options_check
+        gate_floors = []
+        proj = Path(root) / "projects"
+        if proj.is_dir():
+            for d in sorted(x for x in proj.iterdir() if x.is_dir()):
+                gate_floors += [f"{d.name}: {f['message']}"
+                                for f in options_check.findings(d)]
+    except Exception as e:
+        gate_floors = [f"options_check failed: {e}"]
+    walk_ok, walk_detail = workspace_walk_check(root)
+    return [("options-gates", not gate_floors,
+             "no unshown options gate under projects/"
+             if not gate_floors else "; ".join(gate_floors)),
+            ("workspace-walk", walk_ok, walk_detail)]
+
+
+def verdict_next(floors, mcp_ok, root):
+    session_floors = [f for f in floors if f in (
+        "session-workspace", "live-session-mcp",
+        "session-freshness", "stamp-wrapper-root")]
+    if floors:
+        verdict = "NOT READY"
+        if ("figcraft-binary" in floors
+                or "figcraft-cli-fallback" in floors) \
+                and not session_floors:
+            nxt = (f"Install in a terminal: cd {root} && "
+                   "./install.sh --profile=core, then RESTART the "
+                   "session in this folder and prove it with "
+                   "--session-mcp-roots/--session-fingerprint. "
+                   "Do not continue intake.")
+        elif session_floors:
+            nxt = ("RESTART ONLY: close this session, open "
+                   f"{root} as the workspace root, restart there, "
+                   "call a read-only FigCraft tool in-session "
+                   "(agent_folders/inspect_ui), rerun doctor with "
+                   "--session-mcp-roots <returned-root> "
+                   "--session-fingerprint <stamp>. Do not "
+                   "continue intake. CLI fallback is UNVERIFIED.")
+        else:
+            nxt = "Fix floors above; do not continue intake."
+    elif mcp_ok:
+        verdict = "READY"
+        nxt = ("Live session proven: workspace, in-session MCP "
+               "roots and fingerprint all match this kit root.")
+    else:
+        verdict = "READY WITH SUBSTITUTIONS"
+        nxt = ("Live session proven; CLI handshake unverified, "
+               "CLI fallback proven. Restart to retry handshake.")
+    return verdict, nxt
+
+
+def check(root, do_handshake=True, workspace=None,
+          session_mcp_roots=None, session_fingerprint=None):
+    root = Path(root).resolve()
+    workspace = Path(workspace).resolve() if workspace else \
+        Path(os.environ.get("KIT_WORKSPACE") or Path.cwd()).resolve()
+    rows, floors = [], []
+
+    def row(name, ok, detail, floor=False):
+        rows.append({"check": name, "ok": bool(ok), "detail": detail})
+        if not ok and floor:
+            floors.append(name)
+
+    row("kit-root", (root / "AGENTS.md").is_file() and (root / "skills").is_dir(),
+        f"{root} (open THIS folder as workspace root)", floor=True)
+    ws_ok = workspace_ok(root, workspace)
+    row("session-workspace", ws_ok,
+        f"session workspace {workspace} == kit root"
+        if ws_ok else
+        f"FLOOR session workspace {workspace} != kit root {root} — "
+        "only next step: close this session, open the kit root as "
+        "workspace, restart there. Do not continue intake.",
+        floor=True)
+    live_roots = parse_roots(
+        session_mcp_roots or
+        os.environ.get("KIT_SESSION_MCP_ROOTS"))
+    roots_ok = session_roots_ok(root, live_roots)
+    row("live-session-mcp", roots_ok,
+        f"in-session FigCraft roots {live_roots} == kit root "
+        "(recorded from agent_folders/inspect_ui)"
+        if roots_ok else
+        "FLOOR live-session MCP roots "
+        f"{live_roots or 'UNPROVEN (none recorded)'} != kit root "
+        f"{root} — CLI handshake cannot prove this session. Only "
+        "next step: restart in the kit root, call a read-only "
+        "FigCraft tool in-session (agent_folders/inspect_ui), "
+        "rerun doctor --session-mcp-roots <returned-root>. Do not "
+        "continue intake. CLI fallback is UNVERIFIED.",
+        floor=True)
+    sw_floors = stamp_wrapper_floors(root)
+    row("stamp-wrapper-root", not sw_floors,
+        f"session/install stamps + MCP wrapper root == {root}"
+        if not sw_floors else "; ".join(sw_floors), floor=True)
+    canonical = len([d for d in (root / "skills").iterdir()
+                     if (d / "SKILL.md").is_file()]) if (root / "skills").is_dir() else 0
+    row("canonical-skills", canonical > 0, f"{canonical} skills in skills/", floor=True)
+    # Kit version + stale-session: a session predating a kit update
+    # lacks new tools/skills and must not report them UNVERIFIED
+    # (Safa Works: options_check.py missing in live session).
+    sys.path.insert(0, str(root / "tools"))
+    try:
+        import session_start
+        s = session_start.state(root)
+        row("kit-version", True,
+            f"{s['version']} fingerprint {s['fingerprint']} "
+            f"({s['skills']} skills, {s['tools']} tools)")
+        given_fp = session_fingerprint or os.environ.get(
+            "KIT_SESSION_FINGERPRINT")
+        # A supplied fingerprint must match EXACTLY — a matching
+        # stamp must not mask a wrong supplied value, and a prefix
+        # never matches. Stamp fallback only when none supplied.
+        fp_ok = fingerprint_match(s["fingerprint"], given_fp) \
+            if given_fp else \
+            (bool(s["stamp"]) and not s["stale"]
+             and not s.get("missing_stamp"))
+        row("session-freshness", fp_ok,
+            f"session fingerprint {given_fp or (s['stamp'] or {}).get('fingerprint')} "
+            f"== current kit {s['fingerprint']}"
+            if fp_ok else
+            "FLOOR session fingerprint "
+            f"{given_fp or (s['stamp'] or {}).get('fingerprint') or 'UNPROVEN'} "
+            f"!= current kit {s['fingerprint']} — only next step: "
+            "restart in the kit root (install first if binaries "
+            "changed), then rerun doctor with "
+            "--session-fingerprint <stamp>. Do not continue intake.",
+            floor=True)
+    except Exception as e:
+        row("kit-version", False, f"session_start failed: {e}", floor=True)
+    expected = ["agent_doctor.py", "session_start.py",
+                "harness_matrix_check.py", "options_check.py",
+                "detector.py", "coverage_check.py",
+                "proof_sheet.py", "brief_reset.py",
+                "workspace_walk.py"]
+    missing = [x for x in expected if not (root / "tools" / x).is_file()]
+    row("expected-tools", not missing,
+        "all present" if not missing else
+        f"missing {missing} — stale/partial kit copy, re-extract "
+        "the current archive", floor=True)
+    for m in MIRRORS:
+        d = root / m
+        n = len([x for x in d.iterdir() if (x / "SKILL.md").is_file()]) if d.is_dir() else 0
+        row(f"mirror {m}", n >= canonical, f"{n} skills (canonical {canonical})")
+    for c in CONFIGS:
+        f = root / c
+        ok, detail = f.is_file(), "present" if f.is_file() else "MISSING"
+        if ok and c.endswith(".json"):
+            try:
+                json.loads(f.read_text())
+            except ValueError as e:
+                ok, detail = False, f"invalid JSON: {e}"
+        if ok and "figcraft" not in f.read_text(errors="ignore"):
+            ok, detail = False, "no figcraft server declared"
+        row(f"mcp-config {c}", ok, detail, floor=True)
+    # Automation roots must be THIS kit folder, never "." (F-005:
+    # v5 session inherited v4 roots; opening the v5 .figcraft was
+    # rejected). Wrapper derives absolute roots from its location;
+    # install stamp records the folder it installed into.
+    sys.path.insert(0, str(root / "tools"))
+    try:
+        import mcp_roots
+        # Doctor/session path: require_stamp defaults True, so an
+        # absent .kit-mcp.json floors here even though coverage/
+        # detector note/skip it pre-install.
+        root_floors = mcp_roots.findings(root)
+    except Exception as e:  # checker itself broken = floor, not silence
+        root_floors = [f"mcp_roots check failed: {e}"]
+    row("mcp-automation-roots", not root_floors,
+        f"absolute roots = {root} via tools/figcraft-mcp.sh"
+        if not root_floors else "; ".join(root_floors),
+        floor=True)
+
+    binary = Path(os.environ.get("FIGCRAFT_CLI", root / "figcraft/bin/figcraft-cli"))
+    if not binary.is_absolute():
+        binary = root / binary
+    exists = binary.is_file() and os.access(binary, os.X_OK)
+    row("figcraft-binary", exists,
+        str(binary) if exists else f"{binary} missing — run ./install.sh --profile=core, then RESTART the agent session (MCP tools register at session start)",
+        floor=True)
+    version = ""
+    if exists:
+        try:
+            version = subprocess.run([str(binary), "--version"], capture_output=True,
+                                     text=True, timeout=15).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            version = ""
+        row("figcraft-cli-fallback", binary_version_ok(version),
+            f"{version} — CLI route always available: figcraft-cli run/info/export, tools/fcbuild.py, tools/fc_patch.py, tools/fc_ops.py"
+            if binary_version_ok(version) else
+            f"FLOOR figcraft-cli --version {version!r} != pinned "
+            f"{PINNED_FIGCRAFT} — wrong/stale binary; rerun "
+            "./install.sh --profile=core here, then restart. "
+            "Any-version output never passes.",
+            floor=True)
+    for name, ok, detail in gate_rows(root):
+        row(name, ok, detail, floor=True)
+    # FigCraft Snapshot (opt-in --extras=snapshot): row only when
+    # installed; absent = opt-in not taken, never a floor. Present
+    # but wrong version/missing browser = broken fetch, floor.
+    snap = root / "apps/figcraft-snapshot"
+    if snap.is_dir():
+        snap_ok, snap_detail = True, []
+        for browser in ("chrome", "firefox"):
+            manifest = snap / browser / "manifest.json"
+            try:
+                ver = json.loads(manifest.read_text()).get("version")
+            except Exception:
+                ver = None
+            snap_detail.append(f"{browser} {ver or 'MISSING'}")
+            if ver != "0.8.1":
+                snap_ok = False
+        row("figcraft-snapshot", snap_ok,
+            "0.8.1 pinned (" + ", ".join(snap_detail) + "); load-unpacked/"
+            "store + MCP agent are host steps, signed-in captures are "
+            "private data — references/figcraft-snapshot-adoption.md"
+            if snap_ok else
+            "installed but broken (" + ", ".join(snap_detail) +
+            ", want 0.8.1 both) — re-run ./install.sh --extras=snapshot",
+            floor=not snap_ok)
+    mcp_ok = False
+    if exists and do_handshake:
+        mcp_ok, detail = handshake(binary, root)
+        row("figcraft-mcp-handshake", mcp_ok, detail)
+    elif exists:
+        row("figcraft-mcp-handshake", False, "skipped (--no-handshake): UNVERIFIED")
+
+    verdict, nxt = verdict_next(floors, mcp_ok, root)
+    return {"root": str(root), "workspace": str(workspace),
+            "live_session": {"workspace": str(workspace),
+                             "mcp_roots": live_roots,
+                             "fingerprint": session_fingerprint or
+                             os.environ.get(
+                                 "KIT_SESSION_FINGERPRINT"),
+                             "proven": bool(ws_ok and roots_ok)},
+            "verdict": verdict, "next": nxt,
+            "floors": floors, "checks": rows}
+
+
+def fixtures():
+    import tempfile
+    cases = [
+        ("exact fingerprint matches",
+         fingerprint_match("abc123", "abc123")),
+        ("prefix fingerprint refused",
+         not fingerprint_match("abc123", "abc")
+         and not fingerprint_match("abc123", "a")),
+        ("over-long fingerprint refused",
+         not fingerprint_match("abc123", "abc1234")),
+        ("empty fingerprint refused",
+         not fingerprint_match("abc123", "")
+         and not fingerprint_match("abc123", None)),
+        ("pinned binary version passes",
+         binary_version_ok("figcraft-cli 0.21.0")
+         and binary_version_ok("0.21.0")
+         and binary_version_ok("figcraft-cli v0.21.0")),
+        ("wrong/prerelease binary version refused",
+         not binary_version_ok("figcraft-cli 0.20.0")
+         and not binary_version_ok("figcraft-cli 0.21.0-beta")
+         and not binary_version_ok("figcraft-cli 10.21.0")
+         and not binary_version_ok("")),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td).resolve()
+        (root / "tools").mkdir()
+        (root / "tools/figcraft-mcp.sh").write_text(
+            '#!/bin/sh\n[ "$1" = "--print-root" ] && '
+            f'echo "{root}"\n')
+        floors = stamp_wrapper_floors(root)
+        cases.append(("missing stamps floor (both)",
+                      sum("missing stamp" in f for f in floors) == 2))
+        # Doctor's mcp_roots call uses the strict default: absent
+        # .kit-mcp.json floors (coverage note/skip must not leak).
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import mcp_roots
+        cases.append(("missing .kit-mcp.json floors (doctor mode)",
+                      any("missing install stamp" in f
+                          for f in mcp_roots.findings(root))))
+        for name in (".kit-session.json", ".kit-mcp.json"):
+            (root / name).write_text(json.dumps({"root": str(root)}))
+        cases.append(("stamps naming this root pass",
+                      stamp_wrapper_floors(root) == []))
+        (root / ".kit-mcp.json").write_text(json.dumps({}))
+        cases.append(("stamp without root floors",
+                      any("records no root" in f
+                          for f in stamp_wrapper_floors(root))))
+        # Workspace walk row: long AGENTS entry reflex is the
+        # documented exception (ok, counted); projects/ product
+        # tree is excluded; a broken factory contract floors.
+        (root / "tools/workspace_walk.py").write_text(
+            (Path(__file__).resolve().parent
+             / "workspace_walk.py").read_text())
+        (root / "AGENTS.md").write_text("# Kit\n" + "route\n" * 70)
+        (root / "projects/p1").mkdir(parents=True)
+        (root / "projects/p1/check.md").write_text("fail: local\n")
+        walk_ok, walk_detail = workspace_walk_check(root)
+        cases.append(("workspace walk: entry reflex exception ok, "
+                      "projects excluded",
+                      walk_ok and "0 floor, 1 reflex" in walk_detail
+                      and "documented exception" in walk_detail))
+        # Post-install: FigCraft's bundled README has relative links
+        # that do not resolve inside the extracted tarball. Those
+        # files are install-owned, not factory contracts.
+        fig_readme = (root / "figcraft"
+                      / "figcraft-cli-0.21.0-macos-universal"
+                      / "README.md")
+        fig_readme.parent.mkdir(parents=True)
+        fig_readme.write_text("[mcp](docs/mcp.md)\n[cli](docs/cli.md)\n")
+        walk_ok, walk_detail = workspace_walk_check(root)
+        cases.append(("workspace walk: install-owned figcraft "
+                      "README excluded",
+                      walk_ok and "0 floor" in walk_detail))
+        (root / "skills").mkdir()
+        (root / "skills/CONTEXT.md").write_text(
+            "# S\n## Inputs\n- `gone.md`\n")
+        walk_ok, walk_detail = workspace_walk_check(root)
+        cases.append(("workspace walk: broken contract floors",
+                      not walk_ok and "FLOOR" in walk_detail))
+    for name, passed in cases:
+        print(f"{'ok  ' if passed else 'FAIL'} {name}")
+    print(f"agent_doctor fixtures: "
+          f"{sum(p for _, p in cases)}/{len(cases)} passed")
+    return 0 if all(p for _, p in cases) else 1
+
+
+def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__)
+        return 0
+    if "--fixtures" in argv:
+        return fixtures()
+    def arg_value(flag):
+        if flag not in argv:
+            return None
+        i = argv.index(flag)
+        return argv[i + 1] if i + 1 < len(argv) else None
+    root = Path(arg_value("--root") or Path.cwd())
+    workspace = arg_value("--workspace") or \
+        os.environ.get("KIT_WORKSPACE") or str(Path.cwd())
+    harness = arg_value("--harness") or ""
+    result = check(root, do_handshake="--no-handshake" not in argv,
+                   workspace=workspace,
+                   session_mcp_roots=arg_value("--session-mcp-roots"),
+                   session_fingerprint=arg_value(
+                       "--session-fingerprint"))
+    if harness:
+        try:
+            matrix = json.loads((root / "harness.json").read_text())
+            row_h = matrix["harnesses"][harness]
+            result["harness"] = {"name": harness, **row_h}
+        except Exception as e:
+            result["harness"] = {"name": harness, "error": str(e)}
+            result["verdict"] = "NOT READY"
+    if "--json" in argv:
+        print(json.dumps(result, indent=2))
+    else:
+        for r in result["checks"]:
+            print(f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']}: {r['detail']}")
+        h = result.get("harness")
+        if h and "error" not in h:
+            print(f"harness {h['name']} ({h['label']}, {h['status']}): "
+                  f"workspace: {h['workspaceRoot']}")
+            print(f"  trust: {h['trust']} restart: {h['restart']}")
+            print(f"  presentation: {h['presentation']}")
+            print(f"  hooks: {'; '.join(h.get('hooks') or ['none shipped'])}")
+            print(f"  verify: {'; '.join(h['verify'])}")
+        elif h:
+            print(f"harness {h['name']}: UNKNOWN — {h['error']}")
+        print(f"verdict: {result['verdict']}")
+        print(f"next: {result['next']}")
+    return 1 if result["verdict"] == "NOT READY" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

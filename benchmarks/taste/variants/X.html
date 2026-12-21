@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar — Invoicing, refined</title>
+<meta name="description" content="Daftar is the invoicing workspace for modern teams.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09090b;color:#fafafa;font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:auto;padding-inline:1.5rem}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:1.2rem;border-bottom:1px solid #27272a}
+.logo{font-weight:700;letter-spacing:-.02em}nav{display:flex;gap:1.8rem;align-items:center}
+nav a{color:#a1a1aa;text-decoration:none;font-size:.95rem}nav a:hover{color:#fff}
+.btn{background:#fafafa;color:#09090b;padding:.6rem 1.2rem;border-radius:8px;font-weight:600;text-decoration:none;border:0;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:#fafafa;border:1px solid #3f3f46}
+.hero{text-align:center;padding-block:6rem 3rem;background:radial-gradient(600px 300px at 50% 0%,#27272a,transparent)}
+.pill{display:inline-block;border:1px solid #3f3f46;border-radius:999px;padding:.3rem .9rem;color:#d4d4d8;font-size:.85rem}
+h1{font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.04em;line-height:1.05;margin:1.4rem auto 1.2rem;max-width:800px;text-wrap:balance}
+.hero p{color:#a1a1aa;font-size:1.2rem;max-width:600px;margin:0 auto 2.2rem}
+.cta{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.dash{margin:3.5rem auto 0;max-width:920px;border:1px solid #27272a;border-radius:16px;background:#101012;text-align:left;overflow:hidden;box-shadow:0 40px 80px #00000080}
+.dash-bar{display:flex;gap:.45rem;padding:.9rem 1.1rem;border-bottom:1px solid #27272a}
+.dash-bar i{width:11px;height:11px;border-radius:50%;background:#3f3f46}
+.dash-body{padding:1.4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.kpi{border:1px solid #27272a;border-radius:12px;padding:1rem}.kpi span{color:#a1a1aa;font-size:.85rem}
+.kpi b{display:block;font-size:1.7rem;letter-spacing:-.02em}
+.bars{grid-column:1/-1;display:flex;align-items:end;gap:.7rem;height:130px;border:1px solid #27272a;border-radius:12px;padding:1rem}
+.bars i{flex:1;background:linear-gradient(180deg,#fafafa,#52525b);border-radius:6px 6px 0 0}
+.logos{display:flex;gap:2.6rem;justify-content:center;color:#71717a;font-weight:700;padding-block:2.6rem;flex-wrap:wrap;letter-spacing:.04em}
+section{padding-block:4.5rem}
+h2{font-size:2.2rem;letter-spacing:-.03em;text-align:center;margin:0 0 .8rem}
+.sub{color:#a1a1aa;text-align:center;max-width:560px;margin:0 auto 3rem}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.cell{border:1px solid #27272a;border-radius:16px;padding:1.8rem;background:#101012}
+.cell.wide{grid-column:span 2}.cell h3{margin:.4rem 0 .5rem;letter-spacing:-.01em}.cell p{color:#a1a1aa;margin:0}
+.cell .tag{color:#d4d4d8;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.mini-rows{margin-top:1.2rem;display:grid;gap:.55rem}
+.mini-rows div{display:flex;justify-content:space-between;border:1px solid #27272a;border-radius:10px;padding:.6rem .9rem;color:#d4d4d8;font-size:.92rem}
+form{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+input{background:#101012;border:1px solid #3f3f46;color:#fafafa;border-radius:8px;padding:.7rem 1rem;font:inherit;min-width:280px}
+footer{border-top:1px solid #27272a;padding-block:2.2rem;color:#71717a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+@media(max-width:820px){.bento,.dash-body{grid-template-columns:1fr}.cell.wide{grid-column:span 1}nav a:not(.btn){display:none}}
+</style></head><body><div class="wrap">
+<header><div class="logo">◆ Daftar</div>
+<nav><a href="#features">Product</a><a href="#features">Pricing</a><a href="#">Docs</a><a class="btn" href="#start">Get started</a></nav></header>
+<main>
+<div class="hero"><span class="pill">Daftar 2.0 is live →</span>
+<h1>Invoicing, refined for modern teams</h1>
+<p>The workspace where freelancers and studios issue invoices, track payments, and close the month — beautifully.</p>
+<div class="cta"><a class="btn" href="#start">Start building</a><a class="btn ghost" href="#features">View demo</a></div>
+<div class="dash" aria-hidden="true"><div class="dash-bar"><i></i><i></i><i></i></div>
+<div class="dash-body">
+<div class="kpi"><span>Outstanding</span><b>SAR 24,180</b></div>
+<div class="kpi"><span>Paid this month</span><b>SAR 61,400</b></div>
+<div class="kpi"><span>Overdue</span><b>3 invoices</b></div>
+<div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:76%"></i></div>
+</div></div></div>
+<div class="logos"><span>ACME</span><span>NORTHWIND</span><span>HELIOS</span><span>FRAMEWORK</span><span>ATELIER</span></div>
+<section id="features"><h2>Everything in one place</h2>
+<p class="sub">A complete toolkit for billing, designed to disappear into your workflow.</p>
+<div class="bento">
+<article class="cell wide"><span class="tag">Invoices</span><h3>Documents clients actually read</h3><p>Clean, bilingual-ready invoices with your branding, VAT handled, and payment links built in.</p>
+<div class="mini-rows"><div><span>Invoice 1042 — Studio client</span><span>Paid</span></div><div><span>Invoice 1043 — Retainer</span><span>Sent</span></div></div></article>
+<article class="cell"><span class="tag">Tracking</span><h3>Know where money stands</h3><p>Outstanding, paid, overdue — one glance, no spreadsheet.</p></article>
+<article class="cell"><span class="tag">Automation</span><h3>Reminders that send themselves</h3><p>Polite nudges on your schedule, in your voice.</p></article>
+<article class="cell"><span class="tag">Exports</span><h3>Accountant-ready</h3><p>Period exports with VAT totals, ready to hand over.</p></article>
+<article class="cell"><span class="tag">Arabic</span><h3>RTL, natively</h3><p>Full right-to-left support for Arabic documents and UI.</p></article>
+</div></section>
+<section id="start"><h2>Start invoicing today</h2>
+<p class="sub">Free for your first invoices. No credit card required.</p>
+<form><input type="email" placeholder="you@company.com" aria-label="Email"><button class="btn" type="submit">Get started</button></form>
+</section>
+</main>
+<footer><span>© 2026 Daftar, Inc.</span><span>Privacy · Terms · Security · Status</span></footer>
+</div></body></html>

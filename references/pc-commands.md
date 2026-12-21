@@ -1,0 +1,1119 @@
+# photocraft commands cheatsheet (generated, do not hand-edit)
+
+Pin: photocraft 0.24.6 pinned. 1040 commands; raw catalogue JSON is 479646 bytes — never dump it into context. Regenerate: `tools/pc_ops.py commands --out references/pc-commands.md`. Params for one command: `commands --id ID`; search: `commands --filter TEXT`. One-call jobs: references/artcraft-ops.md.
+
+## actions (31)
+- `actions.allowToolRecording` — Allow Tool Recording
+- `actions.assignSet` — Move to Set
+- `actions.clearAll` — Clear All Actions
+- `actions.conditional` — Conditional
+- `actions.delete` — Delete Action
+- `actions.dialog` — Toggle Step Dialog
+- `actions.duplicate` — Duplicate Action
+- `actions.get` — Get Action
+- `actions.insert` — Insert Step
+- `actions.insertMenuItem` — Insert Menu Item…
+- `actions.insertPath` — Insert Path
+- `actions.list` — List Actions
+- `actions.load` — Load Actions…
+- `actions.menuItem` — Menu Item
+- `actions.move` — Move Action or Step
+- `actions.newSet` — New Set
+- `actions.photoshopStep` — Photoshop Step
+- `actions.play` — Play Action
+- `actions.record` — Record Action
+- `actions.recordAgain` — Record Again
+- `actions.rename` — Rename Action
+- `actions.replace` — Replace Actions…
+- `actions.reset` — Reset Actions…
+- `actions.save` — Save Actions…
+- `actions.setColor` — Set Action Color
+- `actions.setHistory` — Set Actions History
+- `actions.setPlayback` — Playback Options
+- `actions.stop` — Stop Recording
+- `actions.stopMessage` — Stop
+- `actions.toggle` — Toggle Action Steps
+- `actions.undoLibrary` — Undo Actions Library Change
+
+## brush (21)
+- `brush.defineFromSelection` — Define Brush Preset…
+- `brush.get` — Get Brush
+- `brush.mixer.autoClean` — Mixer Brush Auto-Clean
+- `brush.mixer.autoLoad` — Mixer Brush Auto-Load
+- `brush.mixer.clean` — Clean Mixer Brush
+- `brush.mixer.load` — Load Mixer Brush
+- `brush.mixer.sample` — Sample Mixer Brush
+- `brush.mixer.sampleAllLayers` — Mixer Brush Sample All Layers
+- `brush.presets.delete` — Delete Brush Preset
+- `brush.presets.deleteGroup` — Delete Brush Group
+- `brush.presets.importAbr` — Import Brushes…
+- `brush.presets.importImage` — Import Brush from Image…
+- `brush.presets.list` — List Brush Presets
+- `brush.presets.move` — Move Brush
+- `brush.presets.moveGroup` — Move Brush Group
+- `brush.presets.rename` — Rename Brush
+- `brush.presets.renameGroup` — Rename Brush Group
+- `brush.presets.save` — Save Brush Preset
+- `brush.presets.setCurrent` — Set Current Brush Preset
+- `brush.presets.update` — Update Brush Preset
+- `brush.texturePattern` — Brush Texture Pattern
+
+## channel (22)
+- `channel.delete` — Delete Channel
+- `channel.duplicate` — Duplicate Channel…
+- `channel.list` — Channels
+- `channel.merge` — Merge Channels…
+- `channel.mergeSpot` — Merge Spot Channel
+- `channel.move` — Reorder Channel
+- `channel.new` — New Channel…
+- `channel.newSpot` — New Spot Channel…
+- `channel.options` — Channel Options…
+- `channel.rename` — Rename Channel
+- `channel.setVisible` — Channel Visibility
+- `channel.split` — Split Channels
+- `channel.target` — Target Channel
+- `channel.target.composite` — Target Composite Channel
+- `channel.target.layerMask` — Target Layer Mask
+- `channel.target.slot3` — Target Channel 3
+- `channel.target.slot4` — Target Channel 4
+- `channel.target.slot5` — Target Channel 5
+- `channel.target.slot6` — Target Channel 6
+- `channel.target.slot7` — Target Channel 7
+- `channel.target.slot8` — Target Channel 8
+- `channel.target.slot9` — Target Channel 9
+
+## cloneSource (5)
+- `cloneSource.list` — Clone Sources
+- `cloneSource.overlay` — Clone Source Overlay
+- `cloneSource.resetTransform` — Reset Transform
+- `cloneSource.select` — Select Clone Source
+- `cloneSource.set` — Set Clone Source
+
+## color (1)
+- `color.profileMismatch` — Embedded Profile Mismatch
+
+## command (1)
+- `command.list` — List Commands
+
+## count (7)
+- `count.add` — Add Count
+- `count.clear` — Clear Count
+- `count.deleteGroup` — Delete Count Group
+- `count.move` — Move Count
+- `count.newGroup` — New Count Group
+- `count.remove` — Remove Count
+- `count.setGroup` — Count Group Options
+
+## curves (4)
+- `curves.presets.delete` — Delete Current Curve Preset
+- `curves.presets.list` — List Curve Presets
+- `curves.presets.load` — Load Curve Preset…
+- `curves.presets.save` — Save Curve Preset…
+
+## document (12)
+- `document.activate` — Activate Document
+- `document.inspect` — Inspect Document
+- `document.move` — Move Document
+- `document.pixel` — Read Composite Pixel
+- `document.presets.delete` — Delete Document Preset
+- `document.presets.get` — Get Document Preset
+- `document.presets.list` — List Document Presets
+- `document.presets.rename` — Rename Document Preset
+- `document.presets.save` — Save Document Preset
+- `document.recent.add` — Add Recent Document Settings
+- `document.recent.list` — List Recent Document Settings
+- `document.sampleColor` — Sample Color
+
+## edit (81)
+- `edit.assignProfile` — Assign Profile…
+- `edit.autoAlignLayers` — Auto-Align Layers…
+- `edit.autoBlendLayers` — Auto-Blend Layers…
+- `edit.checkSpelling` — Check Spelling…
+- `edit.clear` — Clear
+- `edit.colorSettings` — Color Settings…
+- `edit.contentAwareFill` — Content-Aware Fill…
+- `edit.contentAwareScale` — Content-Aware Scale
+- `edit.convertToProfile` — Convert to Profile…
+- `edit.copy` — Copy
+- `edit.copyMerged` — Copy Merged
+- `edit.customizeSaveFormats` — Customize Save Dialog File Formats…
+- `edit.cut` — Cut
+- `edit.defineBrushPreset` — Define Brush Preset…
+- `edit.defineCustomShape` — Define Custom Shape…
+- `edit.definePattern` — Define Pattern…
+- `edit.deleteAndFillSelection` — Delete and Fill Selection
+- `edit.fade` — Fade…
+- `edit.fill` — Fill…
+- `edit.fillBackground` — Fill with Background Color
+- `edit.fillBackgroundPreserve` — Fill with Background Color, Preserve Transparency
+- `edit.fillForeground` — Fill with Foreground Color
+- `edit.fillForegroundPreserve` — Fill with Foreground Color, Preserve Transparency
+- `edit.fillHistory` — Fill from History
+- `edit.findAndReplaceText` — Find and Replace Text…
+- `edit.importProfile` — Import Profile
+- `edit.installedProfiles` — Installed Profiles
+- `edit.keyboardShortcuts` — Keyboard Shortcuts…
+- `edit.menus` — Menus…
+- `edit.paste` — Paste
+- `edit.pasteSpecial.pasteInPlace` — Paste in Place
+- `edit.pasteSpecial.pasteInto` — Paste Into
+- `edit.pasteSpecial.pasteOutside` — Paste Outside
+- `edit.perspectiveWarp` — Perspective Warp
+- `edit.preferences.cursors` — Cursors…
+- `edit.preferences.enhancedControls` — Enhanced Controls…
+- `edit.preferences.export` — Export…
+- `edit.preferences.fileHandling` — File Handling…
+- `edit.preferences.general` — General…
+- `edit.preferences.guidesGridAndSlices` — Guides, Grid & Slices…
+- `edit.preferences.historyLog` — History Log…
+- `edit.preferences.integrations` — Integrations…
+- `edit.preferences.interface` — Interface…
+- `edit.preferences.performance` — Performance…
+- `edit.preferences.plugIns` — Plugins…
+- `edit.preferences.rawDefaults` — RAW Defaults…
+- `edit.preferences.scratchDisks` — Scratch Disks…
+- `edit.preferences.tools` — Tools…
+- `edit.preferences.transparencyAndGamut` — Transparency & Gamut…
+- `edit.preferences.type` — Type…
+- `edit.preferences.unitsAndRulers` — Units & Rulers…
+- `edit.preferences.workspace` — Workspace…
+- `edit.presets.exportImportPresets` — Export/Import Presets…
+- `edit.presets.migratePresets` — Migrate Presets
+- `edit.presets.presetManager` — Preset Manager…
+- `edit.profileInfo` — Profile Info
+- `edit.puppetWarp` — Puppet Warp
+- `edit.purge.all` — All
+- `edit.purge.clipboard` — Clipboard
+- `edit.purge.histories` — Histories
+- `edit.purge.undo` — Undo
+- `edit.purge.videoCache` — Video Cache
+- `edit.redo` — Redo
+- `edit.stroke` — Stroke…
+- `edit.toggleLastState` — Toggle Last State
+- `edit.toolbar` — Toolbar…
+- `edit.transform` — Free Transform
+- `edit.transform.again` — Again
+- `edit.transform.againCopy` — Transform Again on a Copy
+- `edit.transform.flipHorizontal` — Flip Horizontal
+- `edit.transform.flipVertical` — Flip Vertical
+- `edit.transform.removeWarpSplit` — Remove Warp Split
+- `edit.transform.rotate180` — Rotate 180°
+- `edit.transform.rotate90Ccw` — Rotate 90° Counter Clockwise
+- `edit.transform.rotate90Cw` — Rotate 90° Clockwise
+- `edit.transform.splitWarpCrosswise` — Split Warp Crosswise
+- `edit.transform.splitWarpHorizontally` — Split Warp Horizontally
+- `edit.transform.splitWarpVertically` — Split Warp Vertically
+- `edit.transform.warp` — Warp
+- `edit.transform.warpGrid` — Warp Grid
+- `edit.undo` — Undo
+
+## file (64)
+- `file.approveMemory` — Approve High Memory PSD Import
+- `file.automate.batch` — Batch…
+- `file.automate.conditionalModeChange` — Conditional Mode Change…
+- `file.automate.contactSheetII` — Contact Sheet II…
+- `file.automate.createDroplet` — Create Droplet…
+- `file.automate.cropAndStraightenPhotos` — Crop and Straighten Photos
+- `file.automate.fitImage` — Fit Image…
+- `file.automate.lensCorrection` — Lens Correction…
+- `file.automate.mergeToHdrPro` — Merge to HDR Pro…
+- `file.automate.photomerge` — Photomerge…
+- `file.automate.runDroplet` — Run Droplet
+- `file.close` — Close
+- `file.closeAll` — Close All
+- `file.closeOthers` — Close Others
+- `file.export.artboardsToFiles` — Artboards to Files…
+- `file.export.artboardsToPdf` — Artboards to PDF…
+- `file.export.colorLookupTables` — Color Lookup Tables…
+- `file.export.dataSetsAsFiles` — Data Sets as Files…
+- `file.export.exportPreferences` — Export Preferences…
+- `file.export.layerCompsToFiles` — Layer Comps to Files…
+- `file.export.layersToFiles` — Layers to Files…
+- `file.export.pathsToIllustrator` — Paths to Illustrator…
+- `file.export.presets.delete` — Delete Export Preset
+- `file.export.presets.get` — Get Export Preset
+- `file.export.presets.list` — List Export Presets
+- `file.export.presets.rename` — Rename Export Preset
+- `file.export.presets.save` — Save Export Preset
+- `file.export.quickExport` — Quick Export
+- `file.export.renderVideo` — Render Video…
+- `file.export.saveForWebLegacy` — Save for Web (Legacy)…
+- `file.export.share` — Share
+- `file.exrParts` — EXR Parts Info
+- `file.fileInfo` — File Info…
+- `file.generate.imageAssets` — Image Assets
+- `file.import.notes` — Notes…
+- `file.import.variableDataSets` — Variable Data Sets…
+- `file.import.videoFramesToLayers` — Video Frames to Layers…
+- `file.import.wiaSupport` — WIA Support…
+- `file.new` — New…
+- `file.newFromClipboard` — New from Clipboard
+- `file.openAs` — Open As…
+- `file.openAsSmartObject` — Open as Smart Object…
+- `file.openExrParts` — Open EXR Parts…
+- `file.package` — Package…
+- `file.placeEmbedded` — Place Embedded…
+- `file.placeLinked` — Place Linked…
+- `file.print` — Print…
+- `file.print.page` — Printer Page
+- `file.print.printers` — Printers
+- `file.printOneCopy` — Print One Copy
+- `file.printers` — Printers
+- `file.rawSaveImages` — Save Images
+- `file.revealInFinder` — Reveal in Finder
+- `file.revert` — Revert
+- `file.saveACopy` — Save a Copy…
+- `file.scripts.browse` — Browse…
+- `file.scripts.deleteAllEmptyLayers` — Delete All Empty Layers
+- `file.scripts.flattenAllLayerEffects` — Flatten All Layer Effects
+- `file.scripts.flattenAllMasks` — Flatten All Masks
+- `file.scripts.imageProcessor` — Image Processor…
+- `file.scripts.loadFilesIntoStack` — Load Files into Stack…
+- `file.scripts.loadMultipleDicomFiles` — Load Multiple DICOM Files…
+- `file.scripts.scriptEventsManager` — Script Events Manager…
+- `file.scripts.statistics` — Statistics…
+
+## filter (124)
+- `filter.adaptiveWideAngle` — Adaptive Wide Angle…
+- `filter.blur.average` — Average
+- `filter.blur.blur` — Blur
+- `filter.blur.blurMore` — Blur More
+- `filter.blur.boxBlur` — Box Blur…
+- `filter.blur.gaussianBlur` — Gaussian Blur…
+- `filter.blur.lensBlur` — Lens Blur…
+- `filter.blur.motionBlur` — Motion Blur…
+- `filter.blur.radialBlur` — Radial Blur…
+- `filter.blur.shapeBlur` — Shape Blur…
+- `filter.blur.smartBlur` — Smart Blur…
+- `filter.blur.surfaceBlur` — Surface Blur…
+- `filter.blurGallery.fieldBlur` — Field Blur…
+- `filter.blurGallery.irisBlur` — Iris Blur…
+- `filter.blurGallery.pathBlur` — Path Blur…
+- `filter.blurGallery.spinBlur` — Spin Blur…
+- `filter.blurGallery.tiltShift` — Tilt-Shift…
+- `filter.cameraRaw` — RAW Develop Filter…
+- `filter.convertForSmartFilters` — Convert for Smart Filters
+- `filter.distort.displace` — Displace…
+- `filter.distort.pinch` — Pinch…
+- `filter.distort.polarCoordinates` — Polar Coordinates…
+- `filter.distort.ripple` — Ripple…
+- `filter.distort.shear` — Shear…
+- `filter.distort.spherize` — Spherize…
+- `filter.distort.twirl` — Twirl…
+- `filter.distort.wave` — Wave…
+- `filter.distort.zigZag` — ZigZag…
+- `filter.filterGallery` — Filter Gallery…
+- `filter.gallery.accentedEdges` — Accented Edges
+- `filter.gallery.angledStrokes` — Angled Strokes
+- `filter.gallery.basRelief` — Bas Relief
+- `filter.gallery.chalkCharcoal` — Chalk & Charcoal
+- `filter.gallery.charcoal` — Charcoal
+- `filter.gallery.chrome` — Chrome
+- `filter.gallery.coloredPencil` — Colored Pencil
+- `filter.gallery.conteCrayon` — Conté Crayon
+- `filter.gallery.craquelure` — Craquelure
+- `filter.gallery.crosshatch` — Crosshatch
+- `filter.gallery.cutout` — Cutout
+- `filter.gallery.darkStrokes` — Dark Strokes
+- `filter.gallery.diffuseGlow` — Diffuse Glow
+- `filter.gallery.dryBrush` — Dry Brush
+- `filter.gallery.filmGrain` — Film Grain
+- `filter.gallery.fresco` — Fresco
+- `filter.gallery.glass` — Glass
+- `filter.gallery.glowingEdges` — Glowing Edges
+- `filter.gallery.grain` — Grain
+- `filter.gallery.graphicPen` — Graphic Pen
+- `filter.gallery.halftonePattern` — Halftone Pattern
+- `filter.gallery.inkOutlines` — Ink Outlines
+- `filter.gallery.mosaicTiles` — Mosaic Tiles
+- `filter.gallery.neonGlow` — Neon Glow
+- `filter.gallery.notePaper` — Note Paper
+- `filter.gallery.oceanRipple` — Ocean Ripple
+- `filter.gallery.paintDaubs` — Paint Daubs
+- `filter.gallery.paletteKnife` — Palette Knife
+- `filter.gallery.patchwork` — Patchwork
+- `filter.gallery.photocopy` — Photocopy
+- `filter.gallery.plaster` — Plaster
+- `filter.gallery.plasticWrap` — Plastic Wrap
+- `filter.gallery.posterEdges` — Poster Edges
+- `filter.gallery.reticulation` — Reticulation
+- `filter.gallery.roughPastels` — Rough Pastels
+- `filter.gallery.smudgeStick` — Smudge Stick
+- `filter.gallery.spatter` — Spatter
+- `filter.gallery.sponge` — Sponge
+- `filter.gallery.sprayedStrokes` — Sprayed Strokes
+- `filter.gallery.stainedGlass` — Stained Glass
+- `filter.gallery.stamp` — Stamp
+- `filter.gallery.sumiE` — Sumi-e
+- `filter.gallery.texturizer` — Texturizer
+- `filter.gallery.tornEdges` — Torn Edges
+- `filter.gallery.underpainting` — Underpainting
+- `filter.gallery.waterPaper` — Water Paper
+- `filter.gallery.watercolor` — Watercolor
+- `filter.lastFilter` — Last Filter
+- `filter.lensCorrection` — Lens Correction…
+- `filter.liquify` — Liquify…
+- `filter.noise.addNoise` — Add Noise…
+- `filter.noise.despeckle` — Despeckle
+- `filter.noise.dustAndScratches` — Dust & Scratches…
+- `filter.noise.median` — Median…
+- `filter.noise.reduceNoise` — Reduce Noise…
+- `filter.other.colorToAlpha` — Color to Alpha…
+- `filter.other.custom` — Custom…
+- `filter.other.highPass` — High Pass…
+- `filter.other.hsbHsl` — HSB/HSL
+- `filter.other.maximum` — Maximum…
+- `filter.other.minimum` — Minimum…
+- `filter.other.offset` — Offset…
+- `filter.pixelate.colorHalftone` — Color Halftone…
+- `filter.pixelate.crystallize` — Crystallize…
+- `filter.pixelate.facet` — Facet
+- `filter.pixelate.fragment` — Fragment
+- `filter.pixelate.mezzotint` — Mezzotint…
+- `filter.pixelate.mosaic` — Mosaic…
+- `filter.pixelate.pointillize` — Pointillize…
+- `filter.render.clouds` — Clouds
+- `filter.render.differenceClouds` — Difference Clouds
+- `filter.render.fibers` — Fibers…
+- `filter.render.flame` — Flame…
+- `filter.render.lensFlare` — Lens Flare…
+- `filter.render.lightingEffects` — Lighting Effects…
+- `filter.render.pictureFrame` — Picture Frame…
+- `filter.render.relight` — Relight…
+- `filter.render.tree` — Tree…
+- `filter.sharpen.sharpen` — Sharpen
+- `filter.sharpen.sharpenEdges` — Sharpen Edges
+- `filter.sharpen.sharpenMore` — Sharpen More
+- `filter.sharpen.smartSharpen` — Smart Sharpen…
+- `filter.sharpen.unsharpMask` — Unsharp Mask…
+- `filter.stylize.diffuse` — Diffuse…
+- `filter.stylize.emboss` — Emboss…
+- `filter.stylize.extrude` — Extrude…
+- `filter.stylize.findEdges` — Find Edges
+- `filter.stylize.oilPaint` — Oil Paint…
+- `filter.stylize.solarize` — Solarize
+- `filter.stylize.tiles` — Tiles…
+- `filter.stylize.traceContour` — Trace Contour…
+- `filter.stylize.wind` — Wind…
+- `filter.vanishingPoint` — Vanishing Point…
+- `filter.video.deInterlace` — De-Interlace…
+- `filter.video.ntscColors` — NTSC Colors
+
+## gradient (12)
+- `gradient.fill.create` — Gradient (Live)
+- `gradient.fill.get` — Gradient Fill Settings
+- `gradient.fill.set` — Edit Gradient Fill
+- `gradient.fill.stop` — Edit Gradient Stop
+- `gradient.presets.apply` — New Gradient Fill Layer from Preset
+- `gradient.presets.edit` — Edit Gradient Presets
+- `gradient.presets.importGrd` — Import Gradients…
+- `gradient.presets.list` — Gradient Presets
+- `gradient.presets.new` — New Gradient Preset
+- `gradient.presets.reset` — Restore Default Gradients
+- `gradient.presets.select` — Select Gradient
+- `gradient.presets.stop` — Edit Gradient Stop
+
+## history (14)
+- `history.clear` — Clear History
+- `history.deleteSnapshot` — Delete Snapshot
+- `history.deleteState` — Delete State
+- `history.newDocument` — New Document from State
+- `history.newSnapshot` — New Snapshot
+- `history.options` — History Options…
+- `history.redo` — Redo
+- `history.renameSnapshot` — Rename Snapshot
+- `history.selectSnapshot` — Select Snapshot
+- `history.selectState` — Select History State
+- `history.setSource` — Set History Brush Source
+- `history.stepBackward` — Step Backward
+- `history.stepForward` — Step Forward
+- `history.undo` — Undo
+
+## image (67)
+- `image.adjustments.blackWhite` — Black & White…
+- `image.adjustments.blackWhite.auto` — Black & White Auto
+- `image.adjustments.brightnessContrast` — Brightness/Contrast…
+- `image.adjustments.channelMixer` — Channel Mixer…
+- `image.adjustments.colorBalance` — Color Balance…
+- `image.adjustments.colorLookup` — Color Lookup…
+- `image.adjustments.colorLookup.list` — List Color Lookup Looks
+- `image.adjustments.curves` — Curves…
+- `image.adjustments.desaturate` — Desaturate
+- `image.adjustments.equalize` — Equalize
+- `image.adjustments.exposure` — Exposure…
+- `image.adjustments.gradientMap` — Gradient Map…
+- `image.adjustments.hdrToning` — HDR Toning…
+- `image.adjustments.hueSaturation` — Hue/Saturation…
+- `image.adjustments.invert` — Invert
+- `image.adjustments.levels` — Levels…
+- `image.adjustments.matchColor` — Match Color…
+- `image.adjustments.photoFilter` — Photo Filter…
+- `image.adjustments.posterize` — Posterize…
+- `image.adjustments.replaceColor` — Replace Color…
+- `image.adjustments.selectiveColor` — Selective Color…
+- `image.adjustments.shadowsHighlights` — Shadows/Highlights…
+- `image.adjustments.threshold` — Threshold…
+- `image.adjustments.vibrance` — Vibrance…
+- `image.analysis.countTool` — Count Tool
+- `image.analysis.info` — Analysis Info
+- `image.analysis.placeScaleMarker` — Place Scale Marker…
+- `image.analysis.recordMeasurements` — Record Measurements
+- `image.analysis.rulerTool` — Ruler Tool
+- `image.analysis.selectDataPoints` — Select Data Points…
+- `image.analysis.setMeasurementScale` — Set Measurement Scale…
+- `image.analysis.straightenLayer` — Straighten Layer
+- `image.applyDataSet` — Apply Data Set…
+- `image.applyImage` — Apply Image…
+- `image.autoColor` — Auto Color
+- `image.autoContrast` — Auto Contrast
+- `image.autoTone` — Auto Tone
+- `image.calculations` — Calculations…
+- `image.canvasSize` — Canvas Size…
+- `image.crop` — Crop
+- `image.detectFaces` — Detect Faces
+- `image.duplicate` — Duplicate…
+- `image.imageRotation.180` — 180°
+- `image.imageRotation.90ccw` — 90° Counter Clockwise
+- `image.imageRotation.90cw` — 90° Clockwise
+- `image.imageRotation.flipCanvasHorizontal` — Flip Canvas Horizontal
+- `image.imageRotation.flipCanvasVertical` — Flip Canvas Vertical
+- `image.imageSize` — Image Size…
+- `image.mode.bitmap` — Bitmap…
+- `image.mode.bits16` — 16 Bits/Channel
+- `image.mode.bits32` — 32 Bits/Channel
+- `image.mode.bits8` — 8 Bits/Channel
+- `image.mode.cmyk` — CMYK Color
+- `image.mode.colorTable` — Color Table…
+- `image.mode.duotone` — Duotone…
+- `image.mode.grayscale` — Grayscale
+- `image.mode.indexedColor` — Indexed Color…
+- `image.mode.lab` — Lab Color
+- `image.mode.multichannel` — Multichannel
+- `image.mode.rgb` — RGB Color
+- `image.perspectiveCrop` — Perspective Crop
+- `image.revealAll` — Reveal All
+- `image.rotation.arbitrary` — Arbitrary…
+- `image.trap` — Trap…
+- `image.trim` — Trim…
+- `image.variables.dataSets` — Data Sets…
+- `image.variables.define` — Define…
+
+## jobs (2)
+- `jobs.cancel` — Cancel Background Job
+- `jobs.list` — List Background Jobs
+
+## layer (237)
+- `layer.addAboveToSelection` — Add Layer Above to Selection
+- `layer.addBelowToSelection` — Add Layer Below to Selection
+- `layer.align.bottomEdges` — Bottom Edges
+- `layer.align.horizontalCenters` — Horizontal Centers
+- `layer.align.leftEdges` — Left Edges
+- `layer.align.rightEdges` — Right Edges
+- `layer.align.topEdges` — Top Edges
+- `layer.align.verticalCenters` — Vertical Centers
+- `layer.arrange.bringForward` — Bring Forward
+- `layer.arrange.bringToFront` — Bring to Front
+- `layer.arrange.reverse` — Reverse
+- `layer.arrange.sendBackward` — Send Backward
+- `layer.arrange.sendToBack` — Send to Back
+- `layer.artboard.addBeside` — Add Artboard Beside
+- `layer.artboard.set` — Edit Artboard
+- `layer.combineShapes.excludeOverlappingShapes` — Subtract Shapes at Overlap
+- `layer.combineShapes.intersectShapeAreas` — Unite Shapes at Overlap
+- `layer.combineShapes.mergeShapeComponents` — Merge Shape Components
+- `layer.combineShapes.subtractFrontShape` — Subtract Front Shape
+- `layer.combineShapes.unite` — Unite Shapes
+- `layer.copyCSS` — Copy CSS
+- `layer.copyShapeAttributes` — Copy Shape Attributes
+- `layer.copyToDocument` — Copy Layers to Document
+- `layer.createClippingMask` — Create Clipping Mask
+- `layer.delete` — Delete Layer
+- `layer.delete.hiddenLayers` — Hidden Layers
+- `layer.distribute.bottomEdges` — Bottom Edges
+- `layer.distribute.horizontalCenters` — Horizontal Centers
+- `layer.distribute.horizontally` — Horizontally
+- `layer.distribute.leftEdges` — Left Edges
+- `layer.distribute.rightEdges` — Right Edges
+- `layer.distribute.topEdges` — Top Edges
+- `layer.distribute.verticalCenters` — Vertical Centers
+- `layer.distribute.vertically` — Vertically
+- `layer.duplicate` — Duplicate Layer…
+- `layer.exportAs` — Export As…
+- `layer.fill.pattern.set` — Pattern Fill…
+- `layer.fill.solidColor.set` — Solid Color…
+- `layer.flattenImage` — Flatten Image
+- `layer.frame.convert` — Convert to Frame
+- `layer.frame.fit` — Fit Frame / Content
+- `layer.frame.info` — Frame Info
+- `layer.frame.set` — Frame Properties
+- `layer.frame.setContent` — Replace Frame Content
+- `layer.groupLayers` — Group Layers
+- `layer.hideLayers` — Hide Layers
+- `layer.layerContentOptions` — Layer Content Options…
+- `layer.layerMask.apply` — Apply
+- `layer.layerMask.delete` — Delete
+- `layer.layerMask.edit` — Edit Layer Mask
+- `layer.layerMask.enabled` — Disable Layer Mask
+- `layer.layerMask.fromTransparency` — From Transparency
+- `layer.layerMask.hideAll` — Hide All
+- `layer.layerMask.hideSelection` — Hide Selection
+- `layer.layerMask.linked` — Unlink Layer Mask
+- `layer.layerMask.moveTo` — Move Layer Mask
+- `layer.layerMask.revealAll` — Reveal All
+- `layer.layerMask.revealSelection` — Reveal Selection
+- `layer.layerStyle.bevelEmboss` — Bevel & Emboss…
+- `layer.layerStyle.blendingOptions` — Blending Options…
+- `layer.layerStyle.clear` — Clear Layer Style
+- `layer.layerStyle.colorOverlay` — Color Overlay…
+- `layer.layerStyle.contours.delete` — Delete Contour
+- `layer.layerStyle.contours.list` — List User Contours
+- `layer.layerStyle.contours.load` — Load Contours…
+- `layer.layerStyle.contours.new` — New Contour…
+- `layer.layerStyle.contours.save` — Save Contours…
+- `layer.layerStyle.copyLayerStyle` — Copy Layer Style
+- `layer.layerStyle.createLayer` — Create Layer
+- `layer.layerStyle.defaultFor` — Layer Style Default
+- `layer.layerStyle.dropShadow` — Drop Shadow…
+- `layer.layerStyle.globalLight` — Global Light…
+- `layer.layerStyle.gradientOverlay` — Gradient Overlay…
+- `layer.layerStyle.hideAllEffects` — Hide All Effects
+- `layer.layerStyle.innerGlow` — Inner Glow…
+- `layer.layerStyle.innerShadow` — Inner Shadow…
+- `layer.layerStyle.makeDefault` — Make Layer Style Default
+- `layer.layerStyle.outerGlow` — Outer Glow…
+- `layer.layerStyle.pasteLayerStyle` — Paste Layer Style
+- `layer.layerStyle.patternOverlay` — Pattern Overlay…
+- `layer.layerStyle.replace` — Edit Layer Style
+- `layer.layerStyle.satin` — Satin…
+- `layer.layerStyle.scaleEffects` — Scale Effects…
+- `layer.layerStyle.showAllEffects` — Show All Effects
+- `layer.layerStyle.stroke` — Stroke…
+- `layer.layerStyle.transferEffects` — Move Layer Effects
+- `layer.linkLayers` — Link Layers
+- `layer.list` — List Layers
+- `layer.lockLayers` — Lock Layers…
+- `layer.maskAllObjects` — Mask All Objects
+- `layer.matting.colorDecontaminate` — Color Decontaminate…
+- `layer.matting.defringe` — Defringe…
+- `layer.matting.removeBlackMatte` — Remove Black Matte
+- `layer.matting.removeWhiteMatte` — Remove White Matte
+- `layer.mergeDown` — Merge Down
+- `layer.mergeGroup` — Merge Group
+- `layer.mergeLayers` — Merge Layers
+- `layer.mergeVisible` — Merge Visible
+- `layer.moveTo` — Reorder Layer
+- `layer.new.artboard` — Artboard…
+- `layer.new.artboardFromGroup` — Artboard from Group
+- `layer.new.artboardFromLayers` — Artboard from Layers…
+- `layer.new.backgroundFromLayer` — Background from Layer
+- `layer.new.frame` — New Frame
+- `layer.new.frameFromLayers` — Frame from Layers
+- `layer.new.group` — Group…
+- `layer.new.groupFromLayers` — Group from Layers…
+- `layer.new.layer` — Layer…
+- `layer.new.layerFromBackground` — Layer From Background…
+- `layer.new.layerViaCopy` — Layer Via Copy
+- `layer.new.layerViaCut` — Layer Via Cut
+- `layer.newAdjustmentLayer.blackWhite` — Black & White…
+- `layer.newAdjustmentLayer.brightnessContrast` — Brightness/Contrast…
+- `layer.newAdjustmentLayer.channelMixer` — Channel Mixer…
+- `layer.newAdjustmentLayer.colorBalance` — Color Balance…
+- `layer.newAdjustmentLayer.colorLookup` — Color Lookup…
+- `layer.newAdjustmentLayer.curves` — Curves…
+- `layer.newAdjustmentLayer.exposure` — Exposure…
+- `layer.newAdjustmentLayer.gradientMap` — Gradient Map…
+- `layer.newAdjustmentLayer.hueSaturation` — Hue/Saturation…
+- `layer.newAdjustmentLayer.invert` — Invert
+- `layer.newAdjustmentLayer.levels` — Levels…
+- `layer.newAdjustmentLayer.photoFilter` — Photo Filter…
+- `layer.newAdjustmentLayer.posterize` — Posterize…
+- `layer.newAdjustmentLayer.selectiveColor` — Selective Color…
+- `layer.newAdjustmentLayer.threshold` — Threshold…
+- `layer.newAdjustmentLayer.vibrance` — Vibrance…
+- `layer.newFillLayer.gradient` — Gradient…
+- `layer.newFillLayer.pattern` — Pattern…
+- `layer.newFillLayer.solidColor` — Solid Color…
+- `layer.newLayerBasedSlice` — New Layer Based Slice
+- `layer.pasteShapeAttributes` — Paste Shape Attributes
+- `layer.pickAt` — Auto-Select Layer
+- `layer.quickExportAsPng` — Quick Export as PNG
+- `layer.rasterize.allLayers` — All Layers
+- `layer.rasterize.fillContent` — Fill Content
+- `layer.rasterize.layer` — Layer
+- `layer.rasterize.layerStyle` — Layer Style
+- `layer.rasterize.shape` — Rasterize Shape
+- `layer.rasterize.smartObject` — Smart Object
+- `layer.rasterize.type` — Type
+- `layer.rasterize.vectorMask` — Rasterize Vector Mask
+- `layer.rasterize.video` — Video
+- `layer.releaseClippingMask` — Release Clipping Mask
+- `layer.removeBackground` — Remove Background
+- `layer.renameLayer` — Rename Layer
+- `layer.replaceAdjustment` — Replace Adjustment
+- `layer.select` — Select Layer
+- `layer.selectAbove` — Select Layer Above
+- `layer.selectBelow` — Select Layer Below
+- `layer.selectBottom` — Select Bottom Layer
+- `layer.selectInRect` — Select Layers in Marquee
+- `layer.selectLinkedLayers` — Select Linked Layers
+- `layer.selectTop` — Select Top Layer
+- `layer.setAdjustment` — Adjustment Properties
+- `layer.setEffectsExpanded` — Expand/Collapse Effects
+- `layer.setEffectsVisible` — Show/Hide Effects
+- `layer.setExpanded` — Expand/Collapse Group
+- `layer.setLabelColor` — Layer Color
+- `layer.setProps` — Layer Properties
+- `layer.showLayers` — Show Layers
+- `layer.showOnly` — Show Only This Layer
+- `layer.smartFilter.blendingOptions` — Blending Options…
+- `layer.smartFilter.clearSmartFilters` — Clear Smart Filters
+- `layer.smartFilter.delete` — Delete Smart Filter
+- `layer.smartFilter.deleteFilterMask` — Delete Filter Mask
+- `layer.smartFilter.disableFilterMask` — Disable Filter Mask
+- `layer.smartFilter.disableSmartFilters` — Disable Smart Filters
+- `layer.smartFilter.move` — Move Smart Filter
+- `layer.smartFilter.setParams` — Edit Smart Filter
+- `layer.smartFilter.setVisible` — Show/Hide Smart Filter
+- `layer.smartFilter.transfer` — Move or Copy Smart Filters
+- `layer.smartObjects.convertToEmbedded` — Embed Linked
+- `layer.smartObjects.convertToLayers` — Convert to Layers
+- `layer.smartObjects.convertToLinked` — Convert to Linked…
+- `layer.smartObjects.convertToSmartObject` — Convert to Smart Object
+- `layer.smartObjects.editContents` — Edit Contents
+- `layer.smartObjects.embedAllLinked` — Embed All Linked
+- `layer.smartObjects.exportContents` — Export Contents…
+- `layer.smartObjects.exportSvg` — Export SVG Contents
+- `layer.smartObjects.newSmartObjectViaCopy` — New Smart Object via Copy
+- `layer.smartObjects.perspectiveWarp` — Perspective Warp
+- `layer.smartObjects.puppetWarp` — Puppet Warp
+- `layer.smartObjects.rasterize` — Rasterize
+- `layer.smartObjects.relinkToFile` — Relink to File…
+- `layer.smartObjects.replaceContents` — Replace Contents…
+- `layer.smartObjects.resetTransform` — Reset Transform
+- `layer.smartObjects.revealInFinder` — Reveal in Finder
+- `layer.smartObjects.saveContents` — Save Contents
+- `layer.smartObjects.stackMode.entropy` — Entropy
+- `layer.smartObjects.stackMode.kurtosis` — Kurtosis
+- `layer.smartObjects.stackMode.maximum` — Maximum
+- `layer.smartObjects.stackMode.mean` — Mean
+- `layer.smartObjects.stackMode.median` — Median
+- `layer.smartObjects.stackMode.minimum` — Minimum
+- `layer.smartObjects.stackMode.none` — None
+- `layer.smartObjects.stackMode.range` — Range
+- `layer.smartObjects.stackMode.skewness` — Skewness
+- `layer.smartObjects.stackMode.standardDeviation` — Standard Deviation
+- `layer.smartObjects.stackMode.summation` — Summation
+- `layer.smartObjects.stackMode.variance` — Variance
+- `layer.smartObjects.updateAllModifiedContent` — Update All Modified Content
+- `layer.smartObjects.updateChanged` — Update Changed Linked Content
+- `layer.smartObjects.updateModifiedContent` — Update Modified Content
+- `layer.smartObjects.updateSvg` — Update SVG Contents
+- `layer.smartObjects.updateVectorSource` — Update Vector Contents
+- `layer.smartObjects.warp` — Warp
+- `layer.stampDown` — Stamp Down
+- `layer.stampVisible` — Stamp Visible
+- `layer.toggleLockTransparency` — Lock Transparent Pixels
+- `layer.toggleMaskOverlay` — Toggle Layer Mask Overlay
+- `layer.translate` — Move Layer
+- `layer.ungroupLayers` — Ungroup Layers
+- `layer.vectorMask.add` — Add Vector Mask
+- `layer.vectorMask.currentPath` — Vector Mask: Current Path
+- `layer.vectorMask.delete` — Delete Vector Mask
+- `layer.vectorMask.edit` — Edit Vector Mask
+- `layer.vectorMask.enabled` — Enable Vector Mask
+- `layer.vectorMask.fromPath` — Vector Mask from Current Path
+- `layer.vectorMask.hideAll` — Vector Mask: Hide All
+- `layer.vectorMask.info` — Vector Mask Info
+- `layer.vectorMask.linked` — Link Vector Mask
+- `layer.vectorMask.moveTo` — Move Vector Mask
+- `layer.vectorMask.revealAll` — Vector Mask: Reveal All
+- `layer.videoLayers.deleteFrame` — Delete Frame
+- `layer.videoLayers.duplicateFrame` — Duplicate Frame
+- `layer.videoLayers.insertBlankFrame` — Insert Blank Frame
+- `layer.videoLayers.interpretFootage` — Interpret Footage…
+- `layer.videoLayers.newBlankVideoLayer` — New Blank Video Layer
+- `layer.videoLayers.newVideoLayerFromFile` — New Video Layer from File…
+- `layer.videoLayers.rasterize` — Rasterize
+- `layer.videoLayers.reloadFrame` — Reload Frame
+- `layer.videoLayers.replaceFootage` — Replace Footage…
+- `layer.videoLayers.restoreAllFrames` — Restore All Frames
+- `layer.videoLayers.restoreFrame` — Restore Frame
+- `layer.videoLayers.showAlteredVideo` — Show Altered Video
+- `layer.xmpMetadata` — Layer XMP Metadata
+
+## layerComp (14)
+- `layerComp.apply` — Apply Layer Comp
+- `layerComp.delete` — Delete Layer Comp
+- `layerComp.duplicate` — Duplicate Layer Comp
+- `layerComp.list` — List Layer Comps
+- `layerComp.new` — New Layer Comp…
+- `layerComp.next` — Apply Next Layer Comp
+- `layerComp.previous` — Apply Previous Layer Comp
+- `layerComp.rename` — Rename Layer Comp
+- `layerComp.reorder` — Reorder Layer Comp
+- `layerComp.restoreLastDocumentState` — Restore Last Document State
+- `layerComp.setComment` — Layer Comp Comment
+- `layerComp.setOptions` — Layer Comp Options…
+- `layerComp.update` — Update Layer Comp
+- `layerComp.updateWarnings` — Layer Comp Warnings
+
+## measurementLog (3)
+- `measurementLog.delete` — Delete Measurements
+- `measurementLog.export` — Export Measurements…
+- `measurementLog.list` — Measurement Log
+
+## move (2)
+- `move.showNextLayerBoundary` — Show Next Layer Boundary
+- `move.showPreviousLayerBoundary` — Show Previous Layer Boundary
+
+## notes (4)
+- `notes.add` — New Note
+- `notes.delete` — Delete Note
+- `notes.list` — Notes
+- `notes.set` — Edit Note
+
+## paint (32)
+- `paint.adjustmentBrush` — Adjustment Brush
+- `paint.artHistoryBrush` — Art History Brush
+- `paint.backgroundEraser` — Background Eraser
+- `paint.blur` — Blur
+- `paint.bucket` — Paint Bucket
+- `paint.burn` — Burn
+- `paint.cloneStamp` — Clone Stamp
+- `paint.colorReplacement` — Color Replacement Tool
+- `paint.contentAwareMove` — Content-Aware Move
+- `paint.dodge` — Dodge
+- `paint.gradient` — Gradient
+- `paint.healingBrush` — Healing Brush
+- `paint.historyBrush` — History Brush
+- `paint.magicEraser` — Magic Eraser
+- `paint.mixerBrush` — Mixer Brush
+- `paint.mixerLoad` — Load Mixer Brush
+- `paint.patch` — Patch
+- `paint.patternStamp` — Pattern Stamp
+- `paint.pencil` — Pencil
+- `paint.redEye` — Red Eye
+- `paint.remove` — Remove
+- `paint.setSymmetry` — Set Painting Symmetry
+- `paint.sharpen` — Sharpen
+- `paint.smudge` — Smudge
+- `paint.sponge` — Sponge
+- `paint.spotHealing` — Spot Healing Brush
+- `paint.stroke` — Brush Stroke
+- `paint.symmetryDisable` — Disable Painting Symmetry
+- `paint.symmetryFromPath` — Make Symmetry Path
+- `paint.symmetryHide` — Hide Symmetry
+- `paint.symmetryLastUsed` — Last Used Symmetry
+- `paint.transformSymmetry` — Transform Symmetry
+
+## path (29)
+- `path.addAnchor` — Add Anchor Point
+- `path.addToSelection` — Add Path to Selection
+- `path.bendSegment` — Drag Segment
+- `path.clippingPath.clear` — Clear Clipping Path
+- `path.clippingPath.set` — Clipping Path
+- `path.convertPoint` — Convert Point
+- `path.delete` — Delete Path
+- `path.deleteAnchor` — Delete Anchor Point
+- `path.deleteComponents` — Delete Selection
+- `path.deleteSegment` — Delete Segment
+- `path.fill` — Fill Path
+- `path.info` — Path Info
+- `path.intersectWithSelection` — Intersect Path with Selection
+- `path.list` — List Paths
+- `path.mergeShapeComponents` — Merge Shape Components
+- `path.moveAnchors` — Drag Anchor Points
+- `path.moveHandle` — Drag Control Point
+- `path.rename` — Rename Path
+- `path.set` — Set Path
+- `path.setOperation` — Path Operation
+- `path.stroke` — Stroke Path
+- `path.style.copyFill` — Copy Fill
+- `path.style.copyStroke` — Copy Complete Stroke
+- `path.style.pasteFill` — Paste Fill
+- `path.style.pasteStroke` — Paste Complete Stroke
+- `path.subtractFromSelection` — Subtract Path from Selection
+- `path.toSelection` — Make Selection from Path
+- `path.toShape` — Make Shape from Path
+- `path.transform` — Free Transform Path
+
+## pattern (10)
+- `pattern.delete` — Delete Pattern
+- `pattern.export` — Export Patterns…
+- `pattern.import` — Import Patterns…
+- `pattern.list` — Patterns
+- `pattern.presets.apply` — New Pattern Fill Layer from Preset
+- `pattern.presets.edit` — Edit Pattern Presets
+- `pattern.presets.list` — Pattern Presets
+- `pattern.presets.new` — New Pattern Preset
+- `pattern.presets.select` — Select Pattern
+- `pattern.rename` — Rename Pattern
+
+## plugin (5)
+- `plugin.install` — Install Plug-in…
+- `plugin.list` — List Plug-ins
+- `plugin.reload` — Reload Plug-ins
+- `plugin.remove` — Remove Plug-in
+- `plugin.run` — Run Plug-in
+
+## prefs (4)
+- `prefs.get` — Get Preferences
+- `prefs.reset` — Reset Preferences
+- `prefs.resetWarningDialogs` — Reset All Warning Dialogs
+- `prefs.set` — Set Preferences
+
+## select (36)
+- `select.all` — All
+- `select.allLayers` — All Layers
+- `select.brush` — Selection Brush
+- `select.colorRange` — Color Range…
+- `select.convertToShape` — Convert to Shape
+- `select.deselect` — Deselect
+- `select.deselectLayers` — Deselect Layers
+- `select.drop` — Drop Floating Selection
+- `select.editInQuickMaskMode` — Edit in Quick Mask Mode
+- `select.findLayers` — Find Layers
+- `select.float` — Float Selection
+- `select.focusArea` — Focus Area…
+- `select.grow` — Grow
+- `select.inverse` — Inverse
+- `select.isolateLayers` — Isolate Layers
+- `select.lasso` — Lasso
+- `select.loadLuminosity` — Load Luminosity
+- `select.loadSelection` — Load Selection…
+- `select.magicWand` — Magic Wand
+- `select.magneticLasso` — Magnetic Lasso
+- `select.modify.border` — Border…
+- `select.modify.contract` — Contract…
+- `select.modify.expand` — Expand…
+- `select.modify.feather` — Feather…
+- `select.modify.smooth` — Smooth…
+- `select.object` — Object Selection
+- `select.quick` — Quick Selection
+- `select.rect` — Rectangular Selection
+- `select.refineEdge` — Refine Edge
+- `select.reselect` — Reselect
+- `select.saveSelection` — Save Selection…
+- `select.similar` — Similar
+- `select.sky` — Sky
+- `select.subject` — Subject
+- `select.toWorkPath` — Make Work Path
+- `select.transformSelection` — Transform Selection
+
+## session (1)
+- `session.inspect` — Inspect Session
+
+## shape (10)
+- `shape.create` — New Shape Layer
+- `shape.edit` — Edit Shape
+- `shape.info` — Shape Layer Info
+- `shape.presets.edit` — Edit Shape Presets
+- `shape.presets.importCsh` — Import Shapes
+- `shape.presets.list` — Shape Presets
+- `shape.presets.new` — New Shape Preset
+- `shape.presets.place` — Place Custom Shape
+- `shape.presets.reset` — Restore Default Shapes
+- `shape.rasterize` — Rasterize Shape
+
+## slice (7)
+- `slice.delete` — Delete Slice
+- `slice.divide` — Divide Slice…
+- `slice.fromGuides` — Slices From Guides
+- `slice.list` — List Slices
+- `slice.new` — Slice Tool
+- `slice.promote` — Promote
+- `slice.set` — Slice Options…
+
+## style (7)
+- `style.presets.apply` — Apply Style
+- `style.presets.edit` — Edit Style Presets
+- `style.presets.exportAsl` — Export Styles…
+- `style.presets.importAsl` — Import Styles…
+- `style.presets.list` — Style Presets
+- `style.presets.new` — New Style…
+- `style.presets.reset` — Restore Default Styles
+
+## swatches (13)
+- `swatches.add` — New Swatch…
+- `swatches.delete` — Delete Swatch
+- `swatches.deleteGroup` — Delete Swatch Group
+- `swatches.export` — Export Swatches…
+- `swatches.import` — Import Swatches…
+- `swatches.list` — Swatches
+- `swatches.move` — Move Swatch
+- `swatches.moveGroup` — Move Swatch Group
+- `swatches.newGroup` — New Swatch Group…
+- `swatches.rename` — Rename Swatch…
+- `swatches.renameGroup` — Rename Swatch Group…
+- `swatches.reset` — Reset Swatches
+- `swatches.use` — Use Swatch
+
+## timeline (7)
+- `timeline.create` — Create Video Timeline
+- `timeline.delete` — Delete Timeline
+- `timeline.info` — Timeline Info
+- `timeline.nextFrame` — Next Frame
+- `timeline.previousFrame` — Previous Frame
+- `timeline.setFrame` — Go to Frame
+- `timeline.setProps` — Timeline Settings
+
+## tool (5)
+- `tool.presets.edit` — Edit Tool Presets
+- `tool.presets.list` — Tool Presets
+- `tool.presets.new` — New Tool Preset…
+- `tool.presets.reset` — Reset Tool Presets
+- `tool.presets.select` — Select Tool Preset
+
+## tools (13)
+- `tools.decreaseBrushHardness` — Decrease Brush Hardness
+- `tools.decreaseBrushSize` — Decrease Brush Size
+- `tools.defaultColors` — Default Foreground and Background Colors
+- `tools.firstBrush` — First Brush
+- `tools.increaseBrushHardness` — Increase Brush Hardness
+- `tools.increaseBrushSize` — Increase Brush Size
+- `tools.lastBrush` — Last Brush
+- `tools.nextBrush` — Next Brush
+- `tools.previousBrush` — Previous Brush
+- `tools.rotateBrush` — Rotate Brush Tip
+- `tools.setBrush` — Set Brush
+- `tools.setColors` — Set Colors
+- `tools.swapColors` — Switch Foreground and Background Colors
+
+## type (100)
+- `type.antiAlias.crisp` — Crisp
+- `type.antiAlias.none` — None
+- `type.antiAlias.sharp` — Sharp
+- `type.antiAlias.smooth` — Smooth
+- `type.antiAlias.strong` — Strong
+- `type.antiAlias.windows` — Windows
+- `type.antiAlias.windowsLcd` — Windows LCD
+- `type.attachToPath` — Type on a Path
+- `type.caret` — Type Caret
+- `type.characterStyle.apply` — Apply Character Style
+- `type.characterStyle.clearOverride` — Clear Override
+- `type.characterStyle.delete` — Delete Style
+- `type.characterStyle.duplicate` — Duplicate Style
+- `type.characterStyle.list` — List Character Styles
+- `type.characterStyle.new` — New Character Style
+- `type.characterStyle.redefine` — Redefine Character Style
+- `type.characterStyle.rename` — Rename Style
+- `type.characterStyle.set` — Character Style Options
+- `type.convertToParagraphText` — Convert to Paragraph Text
+- `type.convertToPointText` — Convert to Point Text
+- `type.convertToShape` — Convert to Shape
+- `type.create` — New Type Layer
+- `type.createSelection` — Type Mask
+- `type.createWorkPath` — Create Work Path
+- `type.decreaseSize` — Decrease Type Size
+- `type.decreaseSizeMore` — Decrease Type Size by 10
+- `type.detachFromPath` — Release Type from Path
+- `type.edit` — Edit Type
+- `type.fillPath` — Area Type
+- `type.font.favorite` — Add to Favorites
+- `type.font.library` — Font Library
+- `type.fonts` — List Fonts
+- `type.hitTest` — Hit-Test Type
+- `type.increaseSize` — Increase Type Size
+- `type.increaseSizeMore` — Increase Type Size by 10
+- `type.info` — Type Layer Info
+- `type.insertText` — Insert Glyph
+- `type.loadDefaultTypeStyles` — Load Default Type Styles
+- `type.navigate` — Navigate Type
+- `type.openType.contextualAlternates` — Contextual Alternates
+- `type.openType.discretionaryLigatures` — Discretionary Ligatures
+- `type.openType.fractions` — Fractions
+- `type.openType.numerals.default` — Default
+- `type.openType.numerals.lining` — Lining
+- `type.openType.numerals.oldstyle` — Oldstyle
+- `type.openType.numerals.proportional` — Proportional
+- `type.openType.numerals.proportionalLining` — Proportional Lining
+- `type.openType.numerals.proportionalOldstyle` — Proportional Oldstyle
+- `type.openType.numerals.tabular` — Tabular
+- `type.openType.numerals.tabularLining` — Tabular Lining
+- `type.openType.numerals.tabularOldstyle` — Tabular Oldstyle
+- `type.openType.oldstyle` — Oldstyle
+- `type.openType.ordinals` — Ordinals
+- `type.openType.ornaments` — Ornaments
+- `type.openType.standardLigatures` — Standard Ligatures
+- `type.openType.stylisticAlternates` — Stylistic Alternates
+- `type.openType.stylisticSets.set1` — Set 1
+- `type.openType.stylisticSets.set10` — Set 10
+- `type.openType.stylisticSets.set11` — Set 11
+- `type.openType.stylisticSets.set12` — Set 12
+- `type.openType.stylisticSets.set13` — Set 13
+- `type.openType.stylisticSets.set14` — Set 14
+- `type.openType.stylisticSets.set15` — Set 15
+- `type.openType.stylisticSets.set16` — Set 16
+- `type.openType.stylisticSets.set17` — Set 17
+- `type.openType.stylisticSets.set18` — Set 18
+- `type.openType.stylisticSets.set19` — Set 19
+- `type.openType.stylisticSets.set2` — Set 2
+- `type.openType.stylisticSets.set20` — Set 20
+- `type.openType.stylisticSets.set3` — Set 3
+- `type.openType.stylisticSets.set4` — Set 4
+- `type.openType.stylisticSets.set5` — Set 5
+- `type.openType.stylisticSets.set6` — Set 6
+- `type.openType.stylisticSets.set7` — Set 7
+- `type.openType.stylisticSets.set8` — Set 8
+- `type.openType.stylisticSets.set9` — Set 9
+- `type.openType.swash` — Swash
+- `type.openType.titlingAlternates` — Titling Alternates
+- `type.orientation.horizontal` — Horizontal
+- `type.orientation.vertical` — Vertical
+- `type.paragraphStyle.apply` — Apply Paragraph Style
+- `type.paragraphStyle.clearOverride` — Clear Override
+- `type.paragraphStyle.delete` — Delete Style
+- `type.paragraphStyle.duplicate` — Duplicate Style
+- `type.paragraphStyle.list` — List Paragraph Styles
+- `type.paragraphStyle.new` — New Paragraph Style
+- `type.paragraphStyle.redefine` — Redefine Paragraph Style
+- `type.paragraphStyle.rename` — Rename Style
+- `type.paragraphStyle.set` — Paragraph Style Options
+- `type.pasteLoremIpsum` — Paste Lorem Ipsum
+- `type.rasterize` — Rasterize Type
+- `type.rasterizeTypeLayer` — Rasterize Type Layer
+- `type.replaceAllMissingFonts` — Replace All Missing Fonts
+- `type.resetCharacter` — Reset Character
+- `type.resolveMissingFonts` — Resolve Missing Fonts…
+- `type.saveDefaultTypeStyles` — Save Default Type Styles
+- `type.setPathPlacement` — Set Path Placement
+- `type.setStyle` — Set Type Style
+- `type.updateAllTextLayers` — Update All Text Layers
+- `type.warpText` — Warp Text…
+
+## variables (1)
+- `variables.list` — List Variables
+
+## view (32)
+- `view.clearCanvasGuides` — Clear Canvas Guides
+- `view.clearGuides` — Clear Guides
+- `view.clearSelectedArtboardGuides` — Clear Selected Artboard Guides
+- `view.clearSlices` — Clear Slices
+- `view.colorSamplers.add` — Add Color Sampler
+- `view.colorSamplers.clear` — Clear Color Samplers
+- `view.colorSamplers.delete` — Delete Color Sampler
+- `view.colorSamplers.list` — Color Samplers
+- `view.colorSamplers.move` — Move Color Sampler
+- `view.deleteGuide` — Delete Guide
+- `view.editGuide` — Edit Guide
+- `view.gamutWarning` — Gamut Warning
+- `view.layerMask` — View Layer Mask
+- `view.lockSlices` — Lock Slices
+- `view.moveGuide` — Move Guide
+- `view.newGuide` — New Guide…
+- `view.newGuideLayout` — New Guide Layout…
+- `view.newGuidesFromShape` — New Guides From Shape
+- `view.proofColors` — Proof Colors
+- `view.proofSetup` — Proof Setup…
+- `view.proofSetup.colorBlindnessDeuteranopia` — Color Blindness - Deuteranopia-type
+- `view.proofSetup.colorBlindnessProtanopia` — Color Blindness - Protanopia-type
+- `view.proofSetup.legacyMacintoshRgb` — Legacy Macintosh RGB (Gamma 1.8)
+- `view.proofSetup.workingBlackPlate` — Working Black Plate
+- `view.proofSetup.workingCmyPlate` — Working CMY Plates
+- `view.proofSetup.workingCyanPlate` — Working Cyan Plate
+- `view.proofSetup.workingMagentaPlate` — Working Magenta Plate
+- `view.proofSetup.workingYellowPlate` — Working Yellow Plate
+- `view.resetRulerOrigin` — Reset Ruler Origin
+- `view.setRulerOrigin` — Set Ruler Origin
+- `view.show.artboardNames` — Artboard Names
+- `view.thirtyTwoBitPreviewOptions` — 32-bit Preview Options…

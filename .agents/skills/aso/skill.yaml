@@ -1,0 +1,9 @@
+name: aso
+title: "App Store Optimisation"
+description: "Use when optimising app-store listing. Use launch for web SEO."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: ASO.md
+conditional_on: "intake: app stores = yes"
+neighbours: [launch, seo-content-ops, brand-assets]

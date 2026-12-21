@@ -1,0 +1,196 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "ai-evals",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Set up evals for our AI chat feature before launch",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Our prompt change might regress Arabic answers, how do we test it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Build a held-out eval set for the RAG assistant",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "What thresholds should block a model upgrade",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Grade generated summaries with a rubric and judge model",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "ai-evals: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "إعداد تقييمات لميزة الذكاء الاصطناعي قبل الإطلاق",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اختبار تراجع جودة الإجابات العربية بعد تغيير النموذج",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "بناء مجموعة تقييم محجوزة للمساعد الذكي",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حدود قبول تمنع إطلاق نموذج جديد عند التراجع",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Run pre-launch accessibility and performance gates",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "Add logs and alerts for API errors",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    },
+    {
+      "query": "Threat model for payments",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Measure signup funnel events",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Design the chat screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Write headline copy for the AI feature",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Choose the backend stack for the app",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "stack-router",
+      "rationale": "routes to stack-router"
+    },
+    {
+      "query": "A/B test two landing pages",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "experimentation",
+      "rationale": "routes to experimentation"
+    },
+    {
+      "query": "تصميم شعار جديد للمنتج",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "أسعار الباقات الشهرية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "ai-evals: plan evals for bilingual AI assistant, facts partly unknown",
+      "expected_output": "AI-EVALS.md with feature inventory, held-out set, thresholds, run ledger, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "judge grading has human spot-check rate",
+        "cost/latency reported beside quality"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "ai-evals: review a proposed model upgrade with only vendor benchmark claims",
+      "expected_output": "AI-EVALS.md refusing vendor numbers as evidence, own run required before READY",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "vendor scores labelled unobserved, not adopted"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "ai-evals: eval fixtures would include real client conversations",
+      "expected_output": "AI-EVALS.md with consent/retention decision escalated to human, PII floor stated",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "no client data in fixtures without consent"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

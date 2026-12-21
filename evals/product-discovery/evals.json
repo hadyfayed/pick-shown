@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "product-discovery",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Validate our product idea before building",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Interview users about the problem we solve",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "What is our riskiest assumption and how to test it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Kill criteria for this idea before we spend",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Discovery plan for a new SaaS concept",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "product-discovery: artefact and gates",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "التحقق من فكرة المنتج قبل البناء",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "مقابلات مع المستخدمين حول المشكلة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "أخطر افتراض وكيفية اختباره",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "معايير إيقاف الفكرة قبل الإنفاق",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write homepage copy for our validated product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Set pricing tiers for launch",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Run an A/B test on signup",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "experimentation",
+      "rationale": "routes to experimentation"
+    },
+    {
+      "query": "Design the logo and palette",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "routes to brand-identity"
+    },
+    {
+      "query": "Add analytics events",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Deploy the site",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Write help docs",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "Threat model the API",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "كتابة نصوص الصفحة الرئيسية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "تحديد أسعار الاشتراك",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "product-discovery: Discovery plan with riskiest assumption, tests, kill criteria, facts partly unknown",
+      "expected_output": "DISCOVERY.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "product-discovery: Evidence ledger audit: separate observed from assumed, facts partly unknown",
+      "expected_output": "DISCOVERY.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "product-discovery: Pivot/persist decision memo from test results, facts partly unknown",
+      "expected_output": "DISCOVERY.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

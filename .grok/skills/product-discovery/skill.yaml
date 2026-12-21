@@ -1,0 +1,9 @@
+name: product_discovery
+title: "Product Discovery"
+description: "Use when problem/users unvalidated. Use copywriting-voice for words."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: DISCOVERY.md
+conditional_on: "intake: problem or users unvalidated"
+neighbours: [copywriting-voice, pricing-packaging, experimentation]

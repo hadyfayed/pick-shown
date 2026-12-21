@@ -1,0 +1,9 @@
+name: support_iteration
+title: "Support Iteration"
+description: "Use when support/feedback loops needed. Use docs-help for help content."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: SUPPORT-ITERATION.md
+conditional_on: "intake: launched product with users"
+neighbours: [docs-help, observability, onboarding]

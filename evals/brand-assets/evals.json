@@ -1,0 +1,186 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "brand-assets",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Make banner options for the studio",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "OG image 1200x630 for this page",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Social card set light and dark",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Favicon and app icon ladder",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Arabic RTL banner pair",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Asset batch after logo change",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "GitHub social preview image",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "LinkedIn banner with exact logo",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "صمم بانر للاستوديو بالعربية والإنجليزية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "صمم أصول العلامة بالعربية والإنجليزية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write the headline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not brand-assets."
+    },
+    {
+      "query": "Build the landing page in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not brand-assets."
+    },
+    {
+      "query": "Trace this illustration",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not brand-assets."
+    },
+    {
+      "query": "Retouch a portrait",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not brand-assets."
+    },
+    {
+      "query": "Pick Tailwind or UnoCSS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not brand-assets."
+    },
+    {
+      "query": "Review frontend code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not brand-assets."
+    },
+    {
+      "query": "Motion design for cards",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not brand-assets."
+    },
+    {
+      "query": "Search the web for pricing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not brand-assets."
+    },
+    {
+      "query": "اكتب نص صفحة الهبوط",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not brand-assets."
+    },
+    {
+      "query": "راجع كود الواجهة الأمامية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Banner options — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "Six numbered banner options EN/AR light/dark",
+      "files": [],
+      "expectations": [
+        "User picks",
+        "Exact logo geometry"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "OG set — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "OG+social+favicon set with manifest",
+      "files": [],
+      "expectations": [
+        "Sizes verified",
+        "Recipe sidecar"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "RTL pair — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "Arabic RTL banner pair",
+      "files": [],
+      "expectations": [
+        "Shaping correct",
+        "Mirrored layout"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

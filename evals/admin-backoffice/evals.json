@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "admin-backoffice",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Design the internal admin panel for support staff",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Role matrix for back-office refunds and exports",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Add audit log and impersonation rules to the ops console",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Bulk delete in admin needs safety checks",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Build vs buy for our internal tools",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "admin-backoffice: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "تصميم لوحة تحكم داخلية لفريق الدعم",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "صلاحيات الأدوار وسجل التدقيق في المكتب الخلفي",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "قواعد انتحال المستخدم بأمان في لوحة الإدارة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حماية الحذف الجماعي وتصدير البيانات في الإدارة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Threat model the whole product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Design customer dashboard screens",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Critique the admin UI design",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "routes to design-review"
+    },
+    {
+      "query": "Choose the CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "routes to css-frameworks"
+    },
+    {
+      "query": "Deploy the admin service",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Pricing tiers for the SaaS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "API contract for partner integrations",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "api-data",
+      "rationale": "routes to api-data"
+    },
+    {
+      "query": "Onboarding checklist for customers",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "onboarding",
+      "rationale": "routes to onboarding"
+    },
+    {
+      "query": "كتابة نصوص الصفحة الرئيسية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "إعداد التنبيهات والسجلات للخادم",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "admin-backoffice: plan staff console with refunds, exports, impersonation",
+      "expected_output": "ADMIN-BACKOFFICE.md with role/action matrix, audit log, safety UX, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "default deny enforced server-side",
+        "impersonation bannered, time-boxed, logged"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "admin-backoffice: team wants raw database access instead of an admin",
+      "expected_output": "ADMIN-BACKOFFICE.md presenting raw-DB option with risks stated for human pick",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "admin-backoffice: low-privilege staff can export the full user table",
+      "expected_output": "ADMIN-BACKOFFICE.md marking export floor failure NOT READY with test evidence required",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "denied actions tested with low-privilege account"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

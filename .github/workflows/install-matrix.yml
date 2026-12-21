@@ -1,0 +1,41 @@
+# Install matrix: macOS + Ubuntu, temp HOME, dry-run idempotency.
+# Dry-run only: CI must not download FigCraft or fetch third-party
+# skills on every push (supply-chain + flake). A real (non-dry) install
+# job is a deliberate, reviewed addition — see references/pin-bump-review.md.
+# NOTE: written Phase A (2026-12-20); actual CI run UNVERIFIED — no
+# git remote yet. The macOS runner is what will settle the previously
+# unverified macOS install path.
+name: install-matrix
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  install-dry-run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        profile: [core, design, marketing, motion, all]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dry-run (temp HOME), twice for idempotency
+        env:
+          HOME: ${{ runner.temp }}/kit-home
+        run: |
+          mkdir -p "$HOME"
+          ./install.sh --dry-run --profile=${{ matrix.profile }}
+          ./install.sh --dry-run --profile=${{ matrix.profile }} --frozen
+      - name: Fetch dry-runs
+        run: |
+          tools/fetch-third-party-skills.sh --dry-run --profile=${{ matrix.profile }}
+          tools/fetch-logo-design-skill.sh --dry-run --profile=${{ matrix.profile }}
+      - name: Mirrors unchanged after dry-runs
+        run: |
+          python3 tools/generate_mirrors.py --check
+          git diff --exit-code

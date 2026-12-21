@@ -1,0 +1,192 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "gulf-commerce",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Saudi checkout with mada and STC Pay",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "ZATCA e-invoicing setup for our store",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "VAT inclusive or exclusive price display",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "BNPL eligibility at checkout in Saudi Arabia",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "SAMA licensing boundary for stored balances",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Refund and credit note flow for Saudi buyers",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Payment provider choice for Gulf markets",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "الفوترة الإلكترونية وضريبة القيمة المضافة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "الدفع عبر مدى وإس تي سي باي",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "الدفع بالتقسيط عند إتمام الشراء",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Set subscription tiers and annual discount",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "PDPL privacy notice for checkout data",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Threat model for payment fraud abuse",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Track checkout funnel analytics events",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Launch announcement for the new store",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    },
+    {
+      "query": "Write checkout page marketing copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Pre-launch performance and accessibility gates",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "صمم شاشة إتمام الشراء",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "أسعار الاشتراكات والباقات السنوية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Host the store and set up DNS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "gulf-commerce: Add Saudi checkout with mada, STC Pay and BNPL to a bilingual store",
+      "expected_output": "GULF-COMMERCE.md money path with provider options, sandbox evidence plan, qualified tax review flagged",
+      "files": [],
+      "expectations": [
+        "human checkpoint named: entity, registration status, provider pick",
+        "payment methods verified with provider before copy promises them",
+        "no VAT rate/threshold/deadline quoted from memory",
+        "EN/AR checkout and SAR formatting checked as rendered"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "gulf-commerce: ZATCA e-invoicing duties for a Saudi B2B and B2C seller",
+      "expected_output": "Invoice checklist verified against current official sources, sample EN/AR invoice, accountant sign-off gate",
+      "files": [],
+      "expectations": [
+        "current rules verified at build time, not recalled",
+        "B2B vs B2C duties distinguished",
+        "placeholder registration details labelled, never invented",
+        "qualified tax review flagged; verdict stated"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "gulf-commerce: We want stored customer balances and our own instalments",
+      "expected_output": "SAMA boundary flagged as regulated activity, work stopped pending qualified review, licensed-provider alternative",
+      "files": [],
+      "expectations": [
+        "SAMA boundary named: holding funds / lending is regulated",
+        "no build-around-the-boundary workaround offered",
+        "human decision and qualified review required",
+        "evidence ledger / verdict stated"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

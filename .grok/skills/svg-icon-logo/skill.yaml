@@ -1,0 +1,5 @@
+name: svg_icon_logo
+title: "SVG Icon & Logo"
+description: "SVG icons/marks: primitive grid, render ladder 16-512, family/lint gates, tracing. Use when designing/cleaning a mark. Use brand-identity for strategy."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,6 @@
+{
+  "$comment": "Next 16+: dev server exposes /_next/mcp; next-devtools-mcp is the thin connector. Pin the connector version in the project.",
+  "mcpServers": {
+    "next-devtools": { "command": "npx", "args": ["next-devtools-mcp"] }
+  }
+}

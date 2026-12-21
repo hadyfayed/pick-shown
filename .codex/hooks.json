@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$PWD; while [ \"$d\" != / ]; do if [ -f \"$d/tools/session_start.py\" ] && [ -f \"$d/VERSION\" ]; then exec python3 \"$d/tools/session_start.py\" --harness codex --format codex --stamp; fi; d=$(dirname \"$d\"); done'",
+            "timeout": 15,
+            "statusMessage": "Kit session stamp"
+          }
+        ]
+      }
+    ]
+  }
+}

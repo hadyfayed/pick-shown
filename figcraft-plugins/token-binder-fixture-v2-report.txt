@@ -1,0 +1,65 @@
+Token binder — file scope, 211 layers, 7 variables
+478 hard-coded properties scanned, 0 already bound, 0 unbound gradient stops
+34 transparent (opacity 0) paints skipped — binding a colour variable would make them opaque
+
+BINDABLE (exact, unambiguous) — 155
+  color/brass (fill) x11
+  color/ink (fill) x55
+  color/line (fill) x12
+  color/line (stroke) x16
+  color/muted (fill) x34
+  color/paper (fill) x5
+  color/pine (fill) x17
+  color/positive (fill) x5
+
+AMBIGUOUS (never guessed) — 0
+
+NEAR ONLY (not bound) — 0
+
+STYLE ONLY (exact style, no variable) — 0
+
+UNMATCHED VALUES — 323 properties
+  cornerRadius 12 x36
+  fontSize 13 x25
+  fontSize 14 x25
+  lineHeight 18 x25
+  lineHeight 19 x25
+  fill #FFFFFF x22
+  fontSize 16 x20
+  lineHeight 22 x19
+  fontSize 15 x16
+  lineHeight 20 x16
+  fontSize 17 x11
+  lineHeight 23 x11
+  cornerRadius 16 x7
+  cornerRadius 3 x7
+  fill #E3EFE8 x7
+  cornerRadius 1 x6
+  letterSpacing -0.5 x4
+  fill #8A5A00 x3
+  fill #B9D2C4 x3
+  fill #E8C87A x3
+  fontSize 20 x3
+  fontSize 24 x2
+  fontSize 32 x2
+  fontSize 40 x2
+  lineHeight 27 x2
+  lineHeight 30 x2
+  lineHeight 32 x2
+  lineHeight 43 x2
+  lineHeight 54 x2
+  cornerRadius 2 x1
+  cornerRadius 26 x1
+  cornerRadius 4 x1
+  cornerRadius 40 x1
+  cornerRadius 44 x1
+  cornerRadius 48 x1
+  cornerRadius 8 x1
+  fontSize 22 x1
+  fontSize 64 x1
+  letterSpacing -1 x1
+  letterSpacing -1.5 x1
+  lineHeight 24 x1
+  lineHeight 68 x1
+
+Tip: opt-in create mode (applyCreate, or apply with createMissing) creates variables for unmatched values and gradient stops in a "Created tokens" collection; ambiguous/near/style-only values are never auto-created.

@@ -1,0 +1,5 @@
+name: design_review
+title: "Design Review"
+description: "Critique/polish screens/UI by discipline, one ranked report. Use when reviewing design. Use figcraft-design for new designs."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,101 @@
+{
+  "$comment": "Adopted component libraries: catalog schema (references/components.md) + a11y/RTL contract fixtures (frontend-landscape item 9). Live renders UNVERIFIED until each stack is scaffolded; contract spec: tests/specs/components.spec.ts, structural gate: tools/component_a11y_check.py.",
+  "libraries": [
+    {
+      "id": "shadcn-base",
+      "name": "shadcn/ui (Base UI base)",
+      "base": "base-ui",
+      "directionProvider": "dir attribute + shadcn rtl:true logical-class transform",
+      "localeDepth": "app-level (framework i18n)",
+      "tokenFormat": "CSS vars (tokens/generated/shadcn.css)",
+      "licence": "MIT",
+      "agentEndpoint": "shadcn skill pinned in skills-lock.json",
+      "fixture": "tests/fixtures/components/shadcn-base.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "shadcn-radix",
+      "name": "shadcn/ui (Radix base)",
+      "base": "radix",
+      "directionProvider": "Radix DirectionProvider dir prop",
+      "localeDepth": "app-level (framework i18n)",
+      "tokenFormat": "CSS vars (tokens/generated/shadcn.css)",
+      "licence": "MIT",
+      "agentEndpoint": "shadcn skill pinned in skills-lock.json",
+      "fixture": "tests/fixtures/components/shadcn-radix.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "shadcn-aria",
+      "name": "shadcn/ui (React Aria base)",
+      "base": "react-aria",
+      "directionProvider": "I18nProvider locale -> dir automatic",
+      "localeDepth": "deep: locale-aware formatting/announcements (Apache-2.0 base)",
+      "tokenFormat": "CSS vars (tokens/generated/shadcn.css)",
+      "licence": "MIT (React Aria Apache-2.0)",
+      "agentEndpoint": "shadcn skill pinned in skills-lock.json",
+      "fixture": "tests/fixtures/components/shadcn-aria.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "ark",
+      "name": "Ark UI (+Park UI styled)",
+      "base": "ark/zag",
+      "directionProvider": "dir prop per component/root; RTL fixes active upstream",
+      "localeDepth": "app-level; Zag machines locale-aware where applicable",
+      "tokenFormat": "Panda recipes/semanticTokens",
+      "licence": "MIT (Park UI MIT, copy-in)",
+      "agentEndpoint": "@ark-ui/mcp + ark-ui.com/llms.txt",
+      "fixture": "tests/fixtures/components/ark.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "nuxt-ui",
+      "name": "Nuxt UI",
+      "base": "reka-ui",
+      "directionProvider": "UApp locale prop -> dir",
+      "localeDepth": "Nuxt i18n module integration",
+      "tokenFormat": "Tailwind theme / CSS vars",
+      "licence": "MIT",
+      "agentEndpoint": "nuxt-ui skill pinned (--stacks=nuxt) + nuxt.com/mcp",
+      "fixture": "tests/fixtures/components/nuxt-ui.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "bits",
+      "name": "Bits UI (Svelte)",
+      "base": "bits/melt",
+      "directionProvider": "BitsConfig direction default + dir attribute",
+      "localeDepth": "app-level (SvelteKit i18n)",
+      "tokenFormat": "CSS vars / Tailwind",
+      "licence": "MIT",
+      "agentEndpoint": "svelte skills pinned (--stacks=sveltekit)",
+      "fixture": "tests/fixtures/components/bits.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "kobalte",
+      "name": "Kobalte (Solid)",
+      "base": "kobalte",
+      "directionProvider": "I18nProvider locale -> direction",
+      "localeDepth": "locale via I18nProvider",
+      "tokenFormat": "CSS vars",
+      "licence": "MIT",
+      "agentEndpoint": "none official found",
+      "fixture": "tests/fixtures/components/kobalte.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    },
+    {
+      "id": "web-awesome",
+      "name": "Web Awesome Core",
+      "base": "web-components",
+      "directionProvider": "dir/lang attributes on host element",
+      "localeDepth": "app-level; components read lang/dir",
+      "tokenFormat": "CSS custom properties (--wa-*)",
+      "licence": "Web Awesome Core licence (custom; Pro separate, gated)",
+      "agentEndpoint": "llms.txt per webawesome.com",
+      "fixture": "tests/fixtures/components/web-awesome.html",
+      "liveRender": "UNVERIFIED \u2014 contract fixture only; verify against the real library when the stack is scaffolded"
+    }
+  ]
+}

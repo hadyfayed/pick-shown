@@ -1,0 +1,192 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "onboarding",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Plan first-run for our product",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Design onboarding for EN and AR users",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "onboarding: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Review our onboarding approach before launch",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Set up onboarding with evidence, no invented metrics",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "onboarding options with trade-offs for human pick",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "خطة onboarding للمستخدمين بالعربية والإنجليزية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "مراجعة onboarding قبل الإطلاق",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "إعداد onboarding مع أدلة واضحة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "خيارات onboarding للمفاضلة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Set SaaS pricing tiers",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Draft privacy policy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Design screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Make a logo mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "Deploy release to production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Write headline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "أسعار الباقات الشهرية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "تصميم شعار جديد",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "Threat model for payments",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Choose stack for new app",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "stack-router",
+      "rationale": "routes to stack-router"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "onboarding: plan for bilingual product, facts partly unknown",
+      "expected_output": "ONBOARDING.md with human decisions, evidence ledger, labelled placeholders, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "onboarding: review existing approach before launch",
+      "expected_output": "ONBOARDING.md with human decisions, evidence ledger, labelled placeholders, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "onboarding: set up from zero with provider/stack choice",
+      "expected_output": "ONBOARDING.md with human decisions, evidence ledger, labelled placeholders, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

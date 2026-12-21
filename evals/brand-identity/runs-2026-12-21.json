@@ -1,0 +1,36 @@
+{
+  "skill": "brand-identity",
+  "date": "2026-12-21",
+  "judge": "structured self-judge (same agent authored outputs and judged; labelled, not independent)",
+  "harness": "benchmarks/taste (Playwright Chromium + axe-core 4.11.4) + rubric in benchmarks/taste/RESULTS.md",
+  "task_evals": [
+    {
+      "eval": "1 identity directions",
+      "verdict": "partial",
+      "reason": "single direction built (Y), not numbered options — benchmark constraint; palette one mechanism (paper/ink/deep green)"
+    },
+    {
+      "eval": "3 EN/AR type pairing",
+      "verdict": "partial",
+      "reason": "Inter + host Arabic named; licence not re-verified in this run; contrast measured 15.3/6.66/6.52:1"
+    }
+  ],
+  "trigger_sample": {
+    "note": "first 5 should-trigger + first 5 should-not, self-classified against skill description; tautology risk labelled, not a router measurement",
+    "should_trigger": [
+      "Our startup needs a logo and colour palette from scratch, where do we start?",
+      "Refresh our identity: the mark is dated and type feels generic",
+      "Pick a typeface pairing for an English/Arabic developer-tools brand",
+      "Critique this logo concept — does it survive at 16px and in mono?",
+      "We need brand colours but every competitor is blue, help us choose a mechanism"
+    ],
+    "should_not": [
+      "Write the homepage headline and hero copy for our new brand",
+      "Build this approved identity into a landing page screen",
+      "Review this existing dashboard UI for spacing and hierarchy problems",
+      "Draw this exact hexagon icon as clean SVG paths",
+      "Review the React code that renders our logo component"
+    ],
+    "self_classification": "all 10 matched expected routing"
+  }
+}

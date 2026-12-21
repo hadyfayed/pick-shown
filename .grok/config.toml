@@ -1,0 +1,43 @@
+# Grok Build project config for the E-Segments design kit.
+#
+# VERIFIED field names (xAI grok-build user guide, 07-mcp-servers.md,
+# checked 2026-12-20): MCP servers live under [mcp_servers.<name>]
+# with keys command / args / env / enabled; Grok expands ${VAR} and
+# ${VAR:-default} in command, args, env and headers at load time.
+# Project config: .grok/config.toml is loaded from the cwd -> git-root
+# chain (deepest wins); project files contribute [mcp_servers],
+# [plugins] and [permission] only. Skills are discovered from
+# ./.grok/skills/ (SKILL.md folders). Diagnose with `grok inspect`
+# (what was discovered) and `grok mcp doctor figcraft`.
+#
+# WORKSPACE ROOT REQUIREMENT (Grok host Phase 1, 2026-12-20): start
+# Grok with THIS folder as the workspace/cwd (cd here, then `grok`,
+# or open this folder as the project). A session started elsewhere
+# does not load this config or .grok/skills — that is expected Grok
+# behaviour, not a kit failure. Repo-level MCP also applies only
+# once the folder is trusted (accept Grok's trust prompt).
+#
+# FigCraft binary: ./install.sh links the stable path
+# ./figcraft/bin/figcraft-cli -> the platform binary it extracted
+# (macOS layout: figcraft/figcraft-cli-0.21.0-macos-universal/
+# figcraft-cli). FIGCRAFT_CLI overrides if you keep the CLI elsewhere.
+
+[mcp_servers.figcraft]
+command = "./tools/figcraft-mcp.sh"
+args = []  # wrapper passes absolute roots = this kit folder (F-005); FIGCRAFT_CLI still overrides the binary
+enabled = true
+
+# Exa (web research) — OPTIONAL, deliberately commented out. The
+# primary path is the exa-search skill helper, which reads
+# EXA_API_KEY from the environment or .env. Only enable an Exa MCP
+# server per Exa's current official MCP setup; never write the key
+# into this file — reference it as ${EXA_API_KEY} in env.
+#
+# [mcp_servers.exa]
+# command = "<per Exa's official MCP docs>"
+# args = []
+# env = { EXA_API_KEY = "${EXA_API_KEY}" }
+
+# ComfyUI (optional local image exploration): no MCP assumed; local
+# UI/API at http://127.0.0.1:8188. Qwen-Image 2.1 is
+# non-commercial/research — exploration only. See LICENSES.md.

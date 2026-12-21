@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "support-iteration",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Set up customer support process and SLAs",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Turn support tickets into product fixes",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Triage taxonomy for incoming requests",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Arabic and English support coverage plan",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Feedback loop from users to roadmap",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "support-iteration: artefact and gates",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "إعداد عملية دعم العملاء ومستويات الخدمة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تحويل تذاكر الدعم إلى إصلاحات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تصنيف طلبات الدعم وفرزها",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تغطية الدعم بالعربية والإنجليزية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write help centre articles",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "Add error alerts and dashboards",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    },
+    {
+      "query": "Design onboarding flow",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "onboarding",
+      "rationale": "routes to onboarding"
+    },
+    {
+      "query": "Send lifecycle emails",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "lifecycle-email",
+      "rationale": "routes to lifecycle-email"
+    },
+    {
+      "query": "Run pricing experiment",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "experimentation",
+      "rationale": "routes to experimentation"
+    },
+    {
+      "query": "Write release notes",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "Fix production incident",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    },
+    {
+      "query": "Collect analytics events",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "كتابة مقالات مركز المساعدة",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "إضافة تنبيهات الأخطاء",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "support-iteration: Support operating model with SLA and escalation, facts partly unknown",
+      "expected_output": "SUPPORT-ITERATION.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "support-iteration: Ticket-theme to findings-loop design, facts partly unknown",
+      "expected_output": "SUPPORT-ITERATION.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "support-iteration: Monthly support quality audit template, facts partly unknown",
+      "expected_output": "SUPPORT-ITERATION.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

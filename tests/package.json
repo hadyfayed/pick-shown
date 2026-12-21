@@ -1,0 +1,22 @@
+{
+  "name": "esegments-design-kit-tests",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Playwright visual + axe a11y + EN/AR RTL harness. Exact pins only; see README for lockfile status.",
+  "scripts": {
+    "test": "playwright test",
+    "test:update": "playwright test --update-snapshots",
+    "test:visual": "playwright test specs/visual.spec.ts",
+    "test:a11y": "playwright test specs/a11y.spec.ts",
+    "test:rtl": "playwright test specs/rtl.spec.ts",
+    "test:css": "python3 ../tools/lightning_css_check.py ../tokens/generated/tokens.css ../tokens/generated/shadcn.css"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.57.0",
+    "lightningcss-cli": "1.33.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

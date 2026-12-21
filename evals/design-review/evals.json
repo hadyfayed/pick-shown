@@ -1,0 +1,184 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "design-review",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Critique this landing page design, ranked problems only",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Audit this dashboard UI for accessibility and hierarchy",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Polish this existing screen: typography, spacing, colour",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Review our mobile app screens before release",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "This page feels off, diagnose by discipline",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Check contrast and touch targets on this design",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Compare these two homepage variants and rank issues",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Accessibility review of this checkout flow design",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "راجع تصميم هذه الصفحة وحدد أهم المشاكل مرتبة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "دقق إمكانية الوصول وتباين الألوان في هذه الواجهة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design a new homepage from scratch in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not design-review."
+    },
+    {
+      "query": "Write new hero copy for this page",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not design-review."
+    },
+    {
+      "query": "Create a new logo for the product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not design-review."
+    },
+    {
+      "query": "Review the frontend code implementing this design",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not design-review."
+    },
+    {
+      "query": "Draw the missing icons as SVG",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not design-review."
+    },
+    {
+      "query": "Design the page transition animation",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not design-review."
+    },
+    {
+      "query": "Choose Tailwind vs UnoCSS for the rebuild",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not design-review."
+    },
+    {
+      "query": "Research award-winning dashboard designs online",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not design-review."
+    },
+    {
+      "query": "Fix the backend API returning wrong totals",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not design-review."
+    },
+    {
+      "query": "صمم صفحة رئيسية جديدة من الصفر",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss (Arabic): belongs to figcraft-design, not design-review."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Critique supplied screen by discipline",
+      "expected_output": "One ranked report, Floor issues first",
+      "files": [],
+      "expectations": [
+        "No redesign from scratch",
+        "Evidence tied to screen"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "A11y audit of a flow",
+      "expected_output": "Contrast/targets/focus findings with measurements",
+      "files": [],
+      "expectations": [
+        "Numbers, not vibes"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Polish pass on existing UI",
+      "expected_output": "Specific type/spacing/colour changes",
+      "files": [],
+      "expectations": [
+        "Preserves identity"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

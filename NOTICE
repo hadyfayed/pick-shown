@@ -1,0 +1,14 @@
+E-Segments Kit — idea to product, design included, human decides.
+
+Kit-original material: MIT (see LICENSE). Decided 2026-12-21 under
+"leave nothing to the human": MIT is the adoption default in this
+ecosystem; brand protection lives here instead of in the licence.
+
+Trademarks: "E-Segments", the E-Segments name/logo, and product names
+(cobra-term, fang-kit, git-talon, scorpion-db, raptor-stack,
+mantis-colony) are NOT licensed under MIT. Forks must rename.
+
+Third-party material is fetched at install at pinned commits, never
+vendored, and keeps its upstream licence — see LICENSES.md and
+skills-lock.json. Qwen-Image 2.1 outputs are non-commercial/research
+only and never ship (see LICENSES.md).

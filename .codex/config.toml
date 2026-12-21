@@ -1,0 +1,7 @@
+# Codex project config (trusted projects only). FigCraft MCP stdio.
+# Run ./install.sh first, then restart Codex in this folder:
+# MCP tools register at session start. Fallback: figcraft-cli CLI.
+# Verify: python3 tools/agent_doctor.py
+[mcp_servers.figcraft]
+command = "./tools/figcraft-mcp.sh"
+args = []  # wrapper passes absolute roots = this kit folder (F-005); FIGCRAFT_CLI still overrides the binary

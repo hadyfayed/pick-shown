@@ -1,0 +1,18 @@
+Design lint — Mobile app — Home (390x844), Web landing — Hero (1440x900)
+142 layers, 74 text, contrast checked 56 (18 unchecked: gradient/image backdrop)
+
+FLOOR (never ship) — 2
+  - "nav home pill": touch target 72x34pt is under 44pt
+  - "stat3 n": invented-stat copy "4.9/5" — use checkable proof
+
+REFLEX (override with a reason) — 7
+  - "avatar bg": purple-to-blue gradient — the canonical AI-fintech default
+  - "card bg": purple-to-blue gradient — the canonical AI-fintech default
+  - "logo bg": purple-to-blue gradient — the canonical AI-fintech default
+  - "subhead": generic AI copy ("one beautiful app")
+  - "hero cta bg": purple-to-blue gradient — the canonical AI-fintech default
+  - "mini card bg": purple-to-blue gradient — the canonical AI-fintech default
+  - "mini cta bg": purple-to-blue gradient — the canonical AI-fintech default
+
+FINISH (polish) — 0
+  clean

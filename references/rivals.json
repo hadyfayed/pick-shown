@@ -1,0 +1,209 @@
+{
+ "as_of": "2026-12-21",
+ "dimensions": [
+  "e2e",
+  "design",
+  "en_ar",
+  "human_picks",
+  "deterministic_gates",
+  "cost",
+  "distribution",
+  "host_proof",
+  "ecosystem"
+ ],
+ "kits": [
+  {
+   "evidence": "local tree: 37 skills, detector rules counted by proof_dist, EN/AR, options gates, cost ledger; unpublished, licence undecided",
+   "name": "esegments-design-kit (this kit)",
+   "scores": {
+    "cost": 2,
+    "design": 2,
+    "deterministic_gates": 2,
+    "distribution": 0,
+    "e2e": 2,
+    "ecosystem": 1,
+    "en_ar": 2,
+    "host_proof": 1,
+    "human_picks": 2
+   },
+   "stars": null
+  },
+  {
+   "evidence": "comparable sweep 2026-12-20: design/UI, 63-rule detector in CI, one-line install, before/after site",
+   "name": "Impeccable",
+   "scores": {
+    "cost": 1,
+    "design": 2,
+    "deterministic_gates": 2,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 1
+   },
+   "stars": 128000
+  },
+  {
+   "evidence": "comparable sweep 2026-12-20: pages/websites, dealt themes, rendered checkers, gallery",
+   "name": "Hallmark / Taste",
+   "scores": {
+    "cost": 1,
+    "design": 2,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 1
+   },
+   "stars": 130000
+  },
+  {
+   "evidence": "comparable sweep + UI study 2026-12-21: workspace/decks/video, design systems/templates gallery, Apache-2.0",
+   "name": "OpenDesign",
+   "scores": {
+    "cost": 1,
+    "design": 2,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 1
+   },
+   "stars": 112907
+  },
+  {
+   "evidence": "comparable sweep 2026-12-20: closest e2e process, modules/marketplaces/spec kernel+memlog, text-only",
+   "name": "BMAD",
+   "scores": {
+    "cost": 1,
+    "design": 0,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 2,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 1,
+    "human_picks": 1
+   },
+   "stars": 57000
+  },
+  {
+   "evidence": "investigation 2026-12-21: MIT, constitution/specify/clarify/plan/tasks/converge, design-blind no AR",
+   "name": "GitHub Spec Kit",
+   "scores": {
+    "cost": 1,
+    "design": 0,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 1
+   },
+   "stars": 156432
+  },
+  {
+   "evidence": "investigation 2026-12-21: MIT v7.1.0, code-stage discipline, bootstrap/TDD dogma, no EN/AR/design gates",
+   "name": "Superpowers",
+   "scores": {
+    "cost": 0,
+    "design": 0,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 0
+   },
+   "stars": 341444
+  },
+  {
+   "evidence": "adoption survey 2026-12-20: huge catalog, guided setup, bloat cautionary, domain skills on demand",
+   "name": "ECC",
+   "scores": {
+    "cost": 0,
+    "design": 1,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 1,
+    "ecosystem": 2,
+    "en_ar": 0,
+    "host_proof": 1,
+    "human_picks": 1
+   },
+   "stars": 325000
+  },
+  {
+   "evidence": "comparable sweep 2026-12-20: $199-1499, launch code locked one stack, auth/billing/marketing",
+   "name": "Paid SaaS kits (generic)",
+   "scores": {
+    "cost": 1,
+    "design": 1,
+    "deterministic_gates": 1,
+    "distribution": 2,
+    "e2e": 2,
+    "ecosystem": 1,
+    "en_ar": 0,
+    "host_proof": 2,
+    "human_picks": 0
+   },
+   "stars": null
+  },
+  {
+   "name": "builder-kit",
+   "stars": null,
+   "evidence": "rival research 2026-12-21 Exa: 26-27 skills Arabic/RTL idea-to-launch SHIP/BLOCKED, Claude only, created 2026-10-31",
+   "scores": {
+    "e2e": 2,
+    "design": 1,
+    "en_ar": 2,
+    "human_picks": 0,
+    "deterministic_gates": 1,
+    "cost": 1,
+    "distribution": 1,
+    "host_proof": 1,
+    "ecosystem": 0
+   }
+  },
+  {
+   "name": "dualkit",
+   "stars": 6,
+   "evidence": "rival research 2026-12-21 Exa: Gulf EN/AR formats Hijri/IBAN/phone-bidi depth, v0.1 beta",
+   "scores": {
+    "e2e": 0,
+    "design": 0,
+    "en_ar": 2,
+    "human_picks": 0,
+    "deterministic_gates": 1,
+    "cost": 1,
+    "distribution": 1,
+    "host_proof": 0,
+    "ecosystem": 0
+   }
+  },
+  {
+   "name": "hosted builders v0/Lovable/Bolt",
+   "stars": null,
+   "evidence": "rival research 2026-12-21: prompt-to-deployed auth/db/hosting, no strategy/operate/EN-AR gates",
+   "scores": {
+    "e2e": 1,
+    "design": 2,
+    "en_ar": 0,
+    "human_picks": 1,
+    "deterministic_gates": 0,
+    "cost": 1,
+    "distribution": 2,
+    "host_proof": 2,
+    "ecosystem": 2
+   }
+  }
+ ],
+ "note": "Scores 0=absent 1=partial 2=strong, judgement from cited public evidence at as_of; stars are attention not quality. Re-verify before quoting externally."
+}

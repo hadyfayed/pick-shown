@@ -1,0 +1,62 @@
+{
+  "api": 15,
+  "codegen": {
+    "extension": "tsx",
+    "language": "React TSX (design2code)"
+  },
+  "commands": [
+    {
+      "id": "export",
+      "label": "Export frame as code\u2026",
+      "params": [
+        {
+          "name": "target",
+          "label": "Target",
+          "type": "select",
+          "options": [
+            "React TSX",
+            "React TSX (Next App Router)",
+            "React TSX (React Router)",
+            "HTML + CSS",
+            "React + Tailwind CSS v4",
+            "Astro",
+            "Vue SFC",
+            "Svelte",
+            "Jinja template",
+            "Twig template",
+            "Tera template",
+            "Askama template",
+            "Nunjucks template",
+            "Blade template",
+            "Liquid section",
+            "Go templ component",
+            "SwiftUI",
+            "Manifest JSON"
+          ],
+          "default": "React TSX"
+        },
+        {
+          "name": "tokens",
+          "label": "Include token definitions",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "description": "Exports the selected frame as a single file \u2014 React TSX (Vite / Next App Router server component / React Router route), HTML+CSS, React + Tailwind CSS v4, Astro (static, no hydration by default), Vue SFC, Svelte, server templates (Jinja/Twig/Tera/Askama/Nunjucks/Blade/Liquid/Go templ, escaping-safe, context contract in-file), SwiftUI, or a Manifest JSON layer tree \u2014 with full-palette design tokens defined and referenced, repeated spacing/type/radius as rem tokens, flow layout inferred from auto-layout or geometry, landmarks/sections and named components, semantic buttons/lists/nav/forms with focus states, scene/artwork collapsed to asset placeholders, repeated rows deduped into typed data arrays / template loops, logical properties for RTL, and fluid responsive sizing. Also registers a React TSX codegen language for Developer Mode.",
+  "id": "dev.hady.design2code",
+  "main": "design2code.wasm",
+  "name": "Design to code",
+  "permissions": {
+    "access": "read",
+    "commands": [
+      "page.list",
+      "node.get",
+      "variable.export",
+      "variable.list"
+    ],
+    "saveFile": true
+  },
+  "version": "3.2.0"
+}

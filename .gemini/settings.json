@@ -1,0 +1,30 @@
+{
+  "_comment": "Gemini CLI: context import + FigCraft MCP stdio. fileName lists GEMINI.md only: it imports AGENTS.md once (listing both loaded AGENTS.md twice). Run ./install.sh first, restart Gemini in this folder (MCP registers at session start). Fallback: figcraft-cli CLI. Verify: python3 tools/agent_doctor.py",
+  "context": {
+    "fileName": [
+      "GEMINI.md"
+    ]
+  },
+  "mcpServers": {
+    "figcraft": {
+      "command": "./tools/figcraft-mcp.sh",
+      "args": []
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "kit-session-start",
+            "description": "Kit version/fingerprint + stale-session banner (stdout JSON only)",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/tools/session_start.py\" --harness gemini --format gemini --stamp",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}

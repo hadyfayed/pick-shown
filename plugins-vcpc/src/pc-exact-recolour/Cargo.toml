@@ -1,0 +1,9 @@
+[package]
+name = "pc-exact-recolour"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PhotoCraft filter: exact RGB recolour"
+
+[lib]
+crate-type = ["cdylib"]

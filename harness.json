@@ -1,0 +1,212 @@
+{
+  "_comment": "Machine-readable harness capability matrix. Human version: references/clients.md. tools/harness_matrix_check.py floors drift between this file and the shipped configs. Status: proven = exercised on a real host; documented = vendor docs, not run here; unverified = schema not documented, do not guess.",
+  "harnesses": {
+    "claude": {
+      "commands": [
+        ".claude/commands/kit-doctor.md",
+        ".claude/commands/kit-options.md"
+      ],
+      "contract": [
+        "CLAUDE.md (@AGENTS.md import)"
+      ],
+      "hooks": [
+        ".claude/settings.json SessionStart -> tools/session_start.py"
+      ],
+      "label": "Claude Code",
+      "mcp": [
+        ".mcp.json (project scope, approval prompt)"
+      ],
+      "notes": "SessionStart hook stdout (plain text) is added to context; --stamp writes .kit-session.json (the stamp is the point, not read-only). Cursor/Grok cross-load this file; session_start dedupes repeat stamps <90s.",
+      "presentation": "Embed/attach rendered PNGs inline in the reply, numbered; file paths alone are not shown.",
+      "restart": "Restart after install or kit update; SessionStart hook re-injects kit version/fingerprint + stale warning.",
+      "skills": [
+        ".claude/skills/"
+      ],
+      "status": "documented",
+      "trust": "Accept workspace trust + project MCP approval; hooks do not run until trusted.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness claude",
+        "/hooks",
+        "/kit-doctor"
+      ],
+      "workspaceRoot": "Open this folder; CLAUDE.md imports AGENTS.md. Claude does not read .agents/skills — .claude/skills relay mirror is mandatory."
+    },
+    "codex": {
+      "commands": [],
+      "contract": [
+        "AGENTS.md (native, merged root->cwd)"
+      ],
+      "hooks": [
+        ".codex/hooks.json SessionStart -> tools/session_start.py --format codex"
+      ],
+      "label": "Codex",
+      "mcp": [
+        ".codex/config.toml (trusted projects only)"
+      ],
+      "notes": "Untrusted project = silent skip of .codex/ (config+hooks); non-managed hooks must be reviewed/trusted in /hooks (trust bound to definition hash — re-trust after edits). SessionStart returns hookSpecificOutput.additionalContext (vendor docs 2026-12-21); matcher startup|resume|clear|compact. Hook resolves the kit root by walking up from $PWD and execs session_start.py by absolute path (no Codex project-dir env var documented; relative path broke from subdir cwd) — re-trust in /hooks after edits. Doctor cannot see trust state. Host UNVERIFIED.",
+      "presentation": "Embed/attach rendered PNGs inline, numbered; paths alone are not shown.",
+      "restart": "New session after install/update; skills metadata + MCP register at start.",
+      "skills": [
+        ".agents/skills/"
+      ],
+      "status": "documented",
+      "trust": "Mark project trusted or .codex/ layers (config, hooks, rules) are skipped silently.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness codex",
+        "/hooks (trust kit SessionStart)"
+      ],
+      "workspaceRoot": "Run from this folder (repo root); AGENTS.md chunks merge root->cwd, later wins — keep kit contract at root."
+    },
+    "cursor": {
+      "commands": [
+        ".cursor/commands/kit-doctor.md"
+      ],
+      "contract": [
+        "AGENTS.md",
+        ".cursor/rules/kit-harness.mdc (alwaysApply pointer)"
+      ],
+      "hooks": [
+        ".cursor/hooks.json sessionStart -> tools/session_start.py --format cursor"
+      ],
+      "label": "Cursor",
+      "mcp": [
+        ".cursor/mcp.json"
+      ],
+      "notes": "Rules must be .mdc. sessionStart hook (schema verified vendor docs 2026-12-21): fire-and-forget, returns {additional_context}; project hooks run only in trusted workspace; cloud agents skip sessionStart. Cursor also loads .claude/settings.json hooks — session_start dedupes the double stamp/banner. Host UNVERIFIED.",
+      "presentation": "Attach images to the chat or @-mention the PNG files so they render inline; bare paths are not shown.",
+      "restart": "Reload window / new chat after install or kit update so rules, skills and MCP re-register.",
+      "skills": [
+        ".agents/skills/",
+        ".cursor/skills/ (compat)",
+        ".claude/skills/ (compat)"
+      ],
+      "status": "documented",
+      "trust": "Approve MCP tools when prompted (Cursor asks by default).",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness cursor",
+        "/kit-doctor",
+        "Hooks tab / session banner fingerprint"
+      ],
+      "workspaceRoot": "Open this folder as the workspace; nested AGENTS.md combines, root contract wins for kit process."
+    },
+    "gemini": {
+      "commands": [],
+      "contract": [
+        "GEMINI.md (@./AGENTS.md import)",
+        ".gemini/settings.json context.fileName=[GEMINI.md] (imports AGENTS.md once; listing both double-loaded it)"
+      ],
+      "hooks": [
+        ".gemini/settings.json SessionStart -> tools/session_start.py --format gemini"
+      ],
+      "label": "Gemini CLI",
+      "mcp": [
+        ".gemini/settings.json mcpServers"
+      ],
+      "notes": "Hook stdout strict JSON (golden rule): session_start --format gemini prints only the JSON object; --stamp writes .kit-session.json.",
+      "presentation": "Embed/attach rendered PNGs inline, numbered; paths alone are not shown.",
+      "restart": "New session after install/update; SessionStart hook emits version/stale JSON (stdout must be JSON only).",
+      "skills": [
+        ".agents/skills/"
+      ],
+      "status": "documented",
+      "trust": "Hooks/MCP from project settings run only in trusted folders; first-seen hooks warn + record.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness gemini",
+        "/memory list",
+        "/hooks panel"
+      ],
+      "workspaceRoot": "Run from this folder; GEMINI.md hierarchy loads project context."
+    },
+    "grok": {
+      "commands": [],
+      "contract": [
+        "AGENTS.md"
+      ],
+      "hooks": [
+        ".grok/hooks/kit-session-start.json SessionStart -> tools/session_start.py --stamp"
+      ],
+      "label": "Grok Build",
+      "mcp": [
+        ".grok/config.toml",
+        ".mcp.json (compat)"
+      ],
+      "notes": "Project hooks require /hooks-trust (or --trust) before they run. Terminal UI SessionStart is passive: stdout ignored, hook stamps only — agent must still run session_start.py --check + doctor. Grok also reads .claude/settings.json and .cursor/hooks.json; session_start dedupes repeat stamps. Hook itself host UNVERIFIED (harness proven, hook new). grok mcp doctor attribution bug: grok mcp list '(project)' is truth.",
+      "presentation": "Embed PNGs inline in the reply. Local-path markdown links did not render on host (2026-12-20) — attach the image files themselves.",
+      "restart": "Install in a terminal first, then start a NEW session here. MCP tools register at session start; installing mid-session cannot add them.",
+      "skills": [
+        ".grok/skills/"
+      ],
+      "status": "proven",
+      "trust": "Accept folder trust; repo-level MCP applies only once trusted.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness grok",
+        "grok inspect",
+        "grok mcp doctor figcraft",
+        "/hooks-trust",
+        "/hooks"
+      ],
+      "workspaceRoot": "Open THIS folder as workspace root before starting the session; a session started elsewhere loads neither config nor skills."
+    },
+    "muse": {
+      "commands": [],
+      "contract": [
+        "AGENTS.md (preferred over CLAUDE.md)"
+      ],
+      "hooks": [],
+      "label": "Muse",
+      "mcp": [
+        "global only: ~/.config/muse/settings.json mcp_servers (no project MCP documented)"
+      ],
+      "notes": "Project hooks live in .muse/hooks.json upstream but no complete schema is documented — not shipped rather than guessed. FigCraft MCP is global-config only: CLI fallback is the project route.",
+      "presentation": "Embed/attach rendered PNGs inline, numbered; paths alone are not shown.",
+      "restart": "New session after install/update.",
+      "skills": [
+        ".agents/skills/",
+        ".claude/skills/ (compat scan)",
+        ".codex/skills/ (compat scan)"
+      ],
+      "status": "documented",
+      "trust": "Accept workspace trust or rules/skills/hooks do not load.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness muse",
+        "muse skills list"
+      ],
+      "workspaceRoot": "Open this folder; instruction loading walks to .git boundary, deeper wins; project rules load after workspace trust."
+    },
+    "opencode": {
+      "commands": [],
+      "contract": [
+        "AGENTS.md (root; CLAUDE.md fallback only when AGENTS.md missing)"
+      ],
+      "hooks": [],
+      "label": "OpenCode",
+      "mcp": [
+        "opencode.json (mcp.servers.figcraft, V2 schema)"
+      ],
+      "notes": "UNVERIFIED on a real OpenCode host. Schema verified against current vendor docs 2026-12-21: V2 groups servers under mcp.servers, disabled (not enabled) suppresses; V1 placed names directly under mcp with enabled — a V1 host may not read this file. Project-local only; never add FigCraft to global OpenCode config (roots must stay this kit folder). Hooks: none shipped — OpenCode hooks live in JS/TS plugins, not a hooks.json; a plugin hook is labelled later (thin front door only, after publish + host proof), never a kit delivery vehicle.",
+      "presentation": "Embed/attach rendered PNGs inline, numbered; paths alone are not shown.",
+      "restart": "Install/upgrade in a terminal first, then restart OpenCode in this folder; MCP/skills register at session start.",
+      "skills": [
+        ".agents/skills/",
+        ".claude/skills/ (compat)"
+      ],
+      "status": "documented",
+      "trust": "Open this folder as workspace root; approve MCP/permissions if prompted.",
+      "verify": [
+        "python3 tools/agent_doctor.py --harness opencode",
+        "opencode mcp list"
+      ],
+      "workspaceRoot": "Open THIS folder as workspace root; root AGENTS.md is the contract, .agents/skills/ the skill source (no forked .opencode mirror)."
+    }
+  },
+  "kit": {
+    "bootstrap": "python3 tools/agent_doctor.py",
+    "canonicalSkills": "skills/",
+    "contract": "AGENTS.md",
+    "presentation": "Options are shown as rendered images embedded inline in the chat, numbered, recommendation labelled only. Markdown links to local PNG paths do NOT count as shown (Grok v5: links did not render). If the harness cannot embed, attach/upload the files or open them for the user and say so explicitly.",
+    "sessionStamp": ".kit-session.json",
+    "versionFile": "VERSION",
+    "hooks": "SessionStart stamp/banner only (Claude/Gemini/Cursor/Codex/Grok). No enforcement hooks (PreToolUse/beforeShell/etc): schemas diverge, fail-open/closed differs; doctor+detector own enforcement. Hooks cannot register MCP, prove in-session roots, or freshen a stale session — restart still required.",
+    "plugins": "Thin front doors later, not delivery: repo/zip/get.sh is source of truth, human opens the live folder. Per-harness plugins (after publish, licence, frozen hashes, host proof) only name the kit and point at AGENTS.md/install/restart/doctor; never vendor skills/tools/FigCraft into a harness cache (stale-root failure). npx skills add is the portable skill channel first."
+  }
+}

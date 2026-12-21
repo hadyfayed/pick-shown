@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Segments token fixture</title>
+<!-- Static fixture: consumes the generated token CSS directly.
+     Logical properties only (tools/rtl_check.py gates this file).
+     Query params: ?lang=en|ar&theme=light|dark -->
+<link rel="stylesheet" href="../../tokens/generated/tokens.css">
+<style>
+  body {
+    margin: 0;
+    background: var(--es-color-semantic-background);
+    color: var(--es-color-semantic-text);
+    font-family: var(--es-font-sans);
+    font-size: var(--es-spacing-md);
+    line-height: var(--es-spacing-lg);
+    padding-inline: var(--es-spacing-md);
+  }
+  [dir="rtl"] body { font-family: var(--es-font-arabic); }
+  main { max-inline-size: 72rem; margin-inline: auto; padding-block: var(--es-spacing-lg); }
+  h1 {
+    font-size: var(--es-spacing-lg);
+    line-height: var(--es-spacing-xl);
+    text-align: start;
+    margin-block: 0 var(--es-spacing-sm);
+  }
+  .lead { color: var(--es-color-neutral-secondary); text-align: start; }
+  .card {
+    border: 1px solid var(--es-color-neutral-pale);
+    border-inline-start: 6px solid var(--es-color-accent-primary);
+    border-radius: var(--es-radius-md);
+    padding-block: var(--es-spacing-md);
+    padding-inline: var(--es-spacing-md);
+    margin-block-start: var(--es-spacing-md);
+  }
+  .card h2 { margin-block: 0 var(--es-spacing-xs); text-align: start; }
+  .chip {
+    display: inline-block;
+    border-radius: var(--es-radius-lg);
+    background: var(--es-color-neutral-pale);
+    color: var(--es-color-accent-primary-text);
+    padding-block: 4px;
+    padding-inline: var(--es-spacing-sm);
+    margin-inline-end: var(--es-spacing-xs);
+  }
+  a { color: var(--es-color-accent-primary-text); }
+  .ltr-island { direction: ltr; unicode-bidi: isolate; }
+  nav { display: flex; gap: var(--es-spacing-md); justify-content: flex-start; }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="fixture">
+    <a href="#products" data-en="Products" data-ar="المنتجات">Products</a>
+    <a href="#services" data-en="Services" data-ar="الخدمات">Services</a>
+  </nav>
+  <h1 data-en="The logo is the roster" data-ar="الشعار هو قائمة المنتجات">The logo is the roster</h1>
+  <p class="lead" data-en="Six named vertices, one product each. Colour belongs to products; the studio stays ink on ground."
+     data-ar="ستة رؤوس مسماة، لكل رأس منتج واحد. اللون للمنتجات، ويبقى الاستوديو حبرًا على أرضية.">Six named vertices, one product each.</p>
+  <section class="card" id="products">
+    <h2><span class="ltr-island">example-tool</span></h2>
+    <p><span class="chip" data-en="status: placeholder" data-ar="الحالة: عنصر نائب">status: placeholder</span></p>
+    <p data-en="Placeholder copy for harness purposes only — not product claims."
+       data-ar="نص عنصر نائب لأغراض الاختبار فقط، وليس ادعاءات عن المنتج.">Placeholder copy.</p>
+  </section>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang') === 'ar' ? 'ar' : 'en';
+  const theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.dataset[lang];
+  });
+</script>
+</body>
+</html>

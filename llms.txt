@@ -1,0 +1,218 @@
+# E-Segments design kit
+
+> An agent kit that aids users from idea to product end-to-end —
+> intake, inventory, strategy, copy EN/AR, identity, design, code,
+> launch, operate — with a human deciding the path at checkpoints.
+> Multimodal (text, canvas, SVG/vector, raster, motion, decks) and
+> multi-harness (any agent that reads AGENTS.md and skill folders).
+> Honest limits below: several stages are gaps or unverified, and are
+> labelled as such rather than implied. Evidence, including failures:
+> EVIDENCE.md.
+
+Agents: read AGENTS.md first — it is the contract (process, gates,
+banned defaults, EN/AR rules, licence fences). This file is the map
+and the limits; it does not replace the contract.
+
+## Wedge
+
+- Human-in-the-loop path choice: a mobile app, a SaaS on Rust, a SaaS
+  on TypeScript, a marketing site, a desktop tool and an API product
+  are different routes. Intake presents options with trade-offs, the
+  human picks, install profiles follow that path — never all-on,
+  never a default stack.
+- Production design included: FigCraft canvas design with rendered
+  proof, SVG/logo helpers, optional VectorCraft/PhotoCraft, banner/
+  OG asset sets — not only HTML mockups.
+- EN/AR throughout: Arabic authored as Arabic (never generated image
+  text), RTL mirroring with LTR islands, shaping-aware rendering.
+- Supply chain: third-party skills are fetched at install at pinned
+  commits, rules-only, never committed; licence recorded per item in
+  LICENSES.md. Kit-original material is MIT (LICENSE); E-Segments trademarks
+  reserved (NOTICE) — forks rename.
+
+## Install
+
+Publish-ready v0.1.0: sh tools/publish.sh does the whole release;
+sole external step is gh auth login. Until then get.sh fails closed
+against its placeholder URL.
+After publish: curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh | sh -s -- --profile=core
+(inspect-first + --dry-run alternatives in README). Local archive
+works today: sh get.sh --archive <kit.zip> --sha256 <from SHA256SUMS>
+--dir ./esegments-design-kit --path=marketing-site [--dry-run].
+get.sh: no sudo, never overwrites, pinned SHA-256 required for
+remote archives, traversal/link-safe extraction, wraps install.sh.
+
+Intake first, then the exact command it emits:
+
+    python3 tools/project_init.py my-site --path marketing-site
+    ./install.sh --profile=marketing-site
+
+Profiles (profiles.json): core (default), design, marketing, motion,
+marketing-site, launch, all (explicit opt-in only). Apps (binaries
+not in the zip; pinned + checksum-verified fetches, README "Apps"):
+FigCraft 0.21.0 canvas, fetched by default; VectorCraft 0.26.0
+vector live-trace and PhotoCraft 0.24.6 layered raster, opt-in only
+via --artcraft=vectorcraft,photocraft, in no default profile —
+intake offers them, human picks. Trial extras via
+--extras=iconflow,deck,seamproof,uxui,snapshot,animotion,superpowers,icm likewise
+opt-in (animotion = AniCraft/EffectCraft skills from the gokalp pin
+via artcraft-production vendor, apps untested; snapshot =
+FigCraft Snapshot 0.8.1 pinned chrome/firefox extension zips into
+apps/figcraft-snapshot, capture-first recreate inventory, host
+load/agent steps, third-party captures study-only;
+references/figcraft-snapshot-adoption.md; uxui =
+plugin87 subset into design-review vendor, corpus never fetched). install.sh
+--dry-run prints the plan;
+--frozen verifies fetched skills against skills-lock.json hashes.
+
+## Coverage (37 canonical skills)
+
+37 canonical skills in skills/ (catalog/catalog.md, generated):
+core design/copy/code — brand-identity, copywriting-voice,
+figcraft-design, design-review, frontend-code-review,
+css-frameworks, motion-design, svg-icon-logo, logo-design
+(canonical wrapper; fetched upstream vendor optional),
+artcraft-production,
+brand-assets, deck-production, exa-search, recreate-loop,
+stack-router; launch/operate — quality-gates, deploy, launch,
+analytics, legal-privacy, pricing-packaging, gulf-commerce,
+security-threat-model, onboarding, lifecycle-email,
+experimentation, observability, seo-content-ops, docs-help;
+conditional routers (load only when their intake trigger is yes,
+a no recorded in ROUTING.md) — product-discovery,
+naming-clearance, api-data, admin-backoffice, aso, ai-evals,
+i18n-qa, support-iteration. Routers structure human decisions,
+artefacts and gates; they do not replace the specialists they
+route to (counsel for naming, native reviewers for Arabic,
+provider accounts for payments/stores).
+
+## What it does not do yet (gaps, labelled)
+
+- Backend/API/data: api-data conditional router (contract, data
+  model, migrations, idempotency) + runnable reference adapter
+  (CRUD/auth/checkout/webhook, smoke-tested) + stack-router; no
+  backend-architecture skill yet — production framework and
+  architecture per picked stack, recorded in STACK.md/API-DATA.md.
+- Auth/payments: adapter flows + gulf-commerce and
+  security-threat-model routers; live provider account
+  UNVERIFIED, no auth-payments build skill yet.
+- Mobile build/signing/store submission: aso router for store
+  listing/metadata + PWA/Capacitor config adapter; native
+  build/signing/store submission UNVERIFIED (human accounts).
+- SaaS stack skills: official per-stack tooling is fetched
+  pinned/opt-in for some frontend stacks (stackProfiles in
+  profiles.json: Next, SvelteKit, Nuxt, Angular, React Router,
+  Astro, UnoCSS/Panda); a Rust/TypeScript backend pick is
+  recorded at intake and routed by stack-router, with no
+  Rust-specific skill fetched yet.
+- Host-specific deploy: deploy router + Docker/compose/CI
+  adapter; no named-host preview→production run yet
+  (UNVERIFIED).
+- Operate/support: support-iteration router (triage, SLA,
+  feedback→FINDINGS loop) plus observability, onboarding,
+  lifecycle-email, experimentation, seo-content-ops and
+  docs-help; support itself is staffed by humans — no helpdesk
+  is bundled or operated by the kit.
+- Admin/AI/i18n depth: admin-backoffice, ai-evals and i18n-qa
+  are conditional routers with artefact gates, not built
+  admin panels, eval harnesses or translation pipelines.
+- Arabic sign-off: glossary, reviewer checklist, i18n-qa router
+  and a fail-closed shaping-aware render helper exist; no
+  native reviewer capability, so Arabic output is UNVERIFIED
+  until a human reviews it.
+- Discovery/naming: product-discovery router (assumption map,
+  evidence ledger, kill criteria) and naming-clearance router
+  (domain/handle/trademark screens, EN/AR connotation) exist;
+  neither invents users/market nor claims legal clearance —
+  qualified counsel decides, screens are dated evidence.
+
+## Unverified (not run on a real host)
+
+- macOS install end-to-end and FigCraft GUI plugin import.
+- Grok Build config fields (marked unverified in .grok/config.toml)
+  and some harnesses' native skill discovery. SessionStart hooks
+  (Claude/Gemini/Cursor/Codex/Grok) and the OpenCode pointer are
+  fixture/document-verified, host-pending (KIT-046/KIT-047); real
+  kit-upgrade apply + install + restart + MCP rebind on a host is
+  likewise pending (KIT-039).
+- Live third-party fetches; lockfile computed hashes are recorded
+  only after a first reviewed fetch, so --frozen fails closed until
+  then.
+- Playwright/axe harness execution, visual baselines, LLM-graded
+  evals (scaffolds and deterministic checkers pass; runs not done).
+- Optional apps/extras on host (alpha/trial grade).
+- v6 review docs routing (gate/stage-pack/frames/build/sheets) and
+  the KIT-028/029 fixture fixes: fixture-verified, host retest
+  pending (FINDINGS KIT-035; KIT-012 independent retest open).
+
+## Evidence
+
+- EVIDENCE.md — dated test record with wins and losses: rejected
+  first directions, a broken logo ring rationalised then fixed,
+  product-mark rounds and unfair kills, banner and tracing bake-offs
+  with metrics, a cold test that found the kit would not launch a
+  product, and an independent retest that scored the fixes
+  1 closed / 8 partial / 1 open and caught overstated claims.
+- No external users, stars, testimonials, or launched sites are
+  claimed. Fix round 2 (scaffold, launch checker, decontamination
+  finish, path honesty) is builder-reported, not yet independently
+  retested.
+
+## Map
+
+- AGENTS.md — agent contract: process steps 0–8, routing, gates.
+- README.md — human quickstart and per-harness setup.
+- references/e2e.md — stage map with per-stage coverage and gaps.
+- references/clients.md + harness.json — harness capability matrix
+  (grok/claude/cursor/codex/gemini/muse/opencode: contract, skills, MCP,
+  hooks/commands, trust, restart, presentation). Kit VERSION +
+  tools/session_start.py fingerprint: STALE session = restart,
+  missing tool means stale kit, not UNVERIFIED.
+- references/modalities.md — modality routing and licence fences.
+- references/arabic.md — EN/AR rules and Arabic capability status.
+- references/process-articles-adoption.md — Exa process-articles
+  register (design-to-code/skills/HITL/evals/token/evidence/EN-AR/
+  launch verdicts); templates CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF.
+- skills/ — 37 canonical skills (mirrors generated, never edited);
+  catalog/ — generated browsable catalog (html/md/json).
+- templates/ + tools/project_init.py — intake-first project stamp.
+- tools/detector.py — unified detector CLI over all gates (180 rules,
+  terminal/JSON/HTML report, CI exit codes; --rules lists catalogue).
+- tools/gate.py — one quiet stage verdict per human checkpoint
+  (axes/design/mark/copy/launch; WAITING-HUMAN is not a pass);
+  tools/stage_load.py --path P --stage S --pack — one stage-pack.md
+  to read instead of whole skills/refs.
+- tools/ builders (quiet, script JSON/logs to disk, not context):
+  site_frames (DESIGN.md+COPY.md -> EN/AR web+mobile option frames),
+  fc_build (quiet FigCraft run/export), proof_sheet (numbered
+  contact sheet shown inline), mark_sheet (parametric marks, 32px
+  sheet), fcbuild/fc_patch/fc_ops, brief_apply, copy_draft,
+  project_init/project_reset, render, screenshot, placeholder_image.
+- tools/ checkers — deterministic gates: design-lint,
+  repetition-check, frontend-lint, options_check, copy_check,
+  routing_check, stage_check, findings_check, design_qa_check,
+  component_a11y_check, nav_check, commerce_check, recreate_check,
+  site_audit, arabic_render (fail-closed), rtl_check, axe_perf,
+  browser_check, visual_diff, catalog/mirror/token/eval/harness/
+  bundle/coverage/router/stack/engineering/template-render/
+  agent-config/agent-tooling/lightning-css checkers; bootstrap
+  agent_doctor + session_start; search (FTS5) + outline for
+  token-shaped reads; launch_check.py (og:locale parity) +
+  run_ledger.py (hash-chained evidence, certificate withheld
+  fail-closed) in detector/gate flow.
+- tokens/ — DTCG design-token source and compiler.
+- tests/ — Playwright/axe/RTL harness scaffold (not yet run).
+- evals/ — per-skill eval scaffold; LLM-graded runs for six skills
+  2026-12-21 (self-judge labelled), rest not executed.
+- First run: tools/quickstart.py (1 command); find by need:
+  tools/catalog_search.py; browse docs/site/index.html (generated
+  by tools/docs_site.py); references/onboarding-lite.md.
+- Depth: tools/depth_router.py lite/standard/full
+  (references/depth-router.md); existing project: scan-first
+  tools/project_scan.py (references/entry-states.md).
+- Skill cost: tools/skill_budget.py L1/L2/L3 + collisions +
+  CRITICAL install gate (references/skill-budget.md); conditional
+  routers explicit-only, core profile L1 ~230 tok/turn.
+- figcraft-plugins/ — FigCraft plugins, official and kit-built.
+- LICENSES.md — fetched/folded/excluded licences with reasons.
+- EVIDENCE.md — proof record, losses included.

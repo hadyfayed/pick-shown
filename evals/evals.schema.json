@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esegments-design-kit/evals.schema.json",
+  "title": "Kit skill evals (Anthropic skill-creator style + trigger queries)",
+  "type": "object",
+  "required": [
+    "skill_name",
+    "version",
+    "trigger_queries",
+    "evals",
+    "trigger_policy",
+    "reference_solution",
+    "efficiency"
+  ],
+  "properties": {
+    "skill_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "grading": {
+      "type": "string"
+    },
+    "trigger_queries": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "query",
+          "should_trigger",
+          "language"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 8
+          },
+          "should_trigger": {
+            "type": "boolean"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "ar"
+            ]
+          },
+          "neighbor_skill": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "expected_output",
+          "files",
+          "expectations",
+          "suite",
+          "grading"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 8
+          },
+          "expected_output": {
+            "type": "string",
+            "minLength": 8
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "suite": {
+            "enum": [
+              "capability",
+              "regression"
+            ]
+          },
+          "grading": {
+            "enum": [
+              "binary",
+              "qualitative"
+            ]
+          }
+        }
+      }
+    },
+    "trigger_policy": {
+      "type": "object",
+      "required": [
+        "target_rate",
+        "balanced",
+        "near_miss"
+      ],
+      "properties": {
+        "target_rate": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 0.95
+        },
+        "balanced": {
+          "const": true
+        },
+        "near_miss": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "reference_solution": {
+      "type": "object",
+      "required": [
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "status": {
+          "const": "must-pass-before-grading"
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "efficiency": {
+      "type": "object",
+      "required": [
+        "scored_separately",
+        "metrics"
+      ],
+      "properties": {
+        "scored_separately": {
+          "const": true
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "degrees_of_freedom": {
+      "type": "string"
+    }
+  }
+}

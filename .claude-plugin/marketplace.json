@@ -1,0 +1,29 @@
+{
+  "name": "esegments-design-kit",
+  "owner": {
+    "name": "E-Segments"
+  },
+  "metadata": {
+    "description": "E-Segments Kit \u2014 idea to product, design included, human decides (EN/AR, Gulf formats, mechanical gates, evidence/cost ledgers). Publish-ready: tools/publish.sh performs the one-command release once a GitHub account is authenticated; no decisions remain.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "esegments-design-kit",
+      "source": "./",
+      "description": "Canonical skills in skills/ (figcraft-design, svg-icon-logo, brand-identity, copywriting-voice, design-review, frontend-code-review, css-frameworks, motion-design, exa-search); third-party skills fetched pinned at install, never vendored. Read AGENTS.md first; user picks from numbered options.",
+      "version": "0.1.0",
+      "category": "design",
+      "keywords": [
+        "design",
+        "figcraft",
+        "svg",
+        "logo",
+        "rtl",
+        "arabic",
+        "design-tokens",
+        "agent-skills"
+      ]
+    }
+  ]
+}

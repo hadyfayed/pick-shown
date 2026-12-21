@@ -1,0 +1,6 @@
+{
+  "$comment": "Remote official Svelte MCP; local alternative: @sveltejs/mcp pinned in project.",
+  "mcpServers": {
+    "svelte": { "type": "http", "url": "https://mcp.svelte.dev/mcp" }
+  }
+}

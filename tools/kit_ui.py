@@ -1,0 +1,678 @@
+#!/usr/bin/env python3
+"""Kit UI: thin localhost viewer + options picker + live loop.
+
+Files + CLI stay truth. Renders one project from disk per request;
+the ONLY browser write is a human pick: explicit Confirm POST,
+bound to the OPTIONS.md sha256 the page was rendered from (stale
+page = friendly 409 echoing the selections, never silent
+overwrite), appended to ui-events.jsonl (seq/id/at, idempotent on
+submit_id) + OPTIONS.md pick lines + ui-picks.json latest (atomic).
+Agent wake-up is harness-agnostic: `kit_ui.py PROJECT --wait`
+long-polls the journal, heartbeats ui-presence.json (page shows
+agent-waiting vs amber no-agent), prints ONE JSON event line and
+exits 0 (timeout = JSON line, exit 3); `--ack SEQ` records receipt
+so a restarted agent resumes at the first unacked event, never
+replays acked picks. `--status` / `--set-status` expose/post the
+waiting-next banner (ui-status.json). Page live-reloads via
+same-origin /app.js polling GET /state (sha changed + untouched =
+reload, dirty = banner). No DB/build/CDN/fonts/telemetry, loopback
+only, per-run token (never in JS source), Host check, CSP,
+containment. EN/AR authored, dir=rtl. references/kit-ui.md.
+
+Usage:
+  kit_ui.py PROJECT [--port 0] [--idle 1800] [--exit-on-pick]
+  kit_ui.py PROJECT --wait [--timeout N] [--since SEQ]
+  kit_ui.py PROJECT --ack SEQ | --status
+  kit_ui.py PROJECT --set-status STATE [--message-en S] [--message-ar S]
+  kit_ui.py PROJECT --export FILE.html | --json | --fixtures
+Agent flow: build options -> proof -> shown evidence -> serve
+(background) -> --wait (blocks, prints pick JSON) -> --ack SEQ ->
+gate.py -> --set-status working/done. UI never gates/commits.
+"""
+import argparse, hashlib, html, json, os, re, secrets, sys, tempfile
+import threading, time, uuid
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
+
+KIT = Path(__file__).resolve().parent.parent
+# axis, OPTIONS.md heading (parse key), pick field, EN label, AR label
+AXES = [("colors", "Color options", "colors-pick", "Colors", "الألوان"),
+        ("schemas", "Schema options", "schemas-pick", "Schemas", "البنية"),
+        ("typography", "Typography options", "typography-pick", "Typography", "الخطوط"),
+        ("imagery", "Imagery options", "imagery-pick", "Imagery", "الصور"),
+        ("design", "Design options", "design-pick", "Design", "التصميم"),
+        ("mark", "Mark options", "mark-pick", "Mark", "العلامة")]
+STR = {
+ "en": dict(title="Kit UI", status="Status", findings="Findings",
+   options="Options — your pick", proof="Proof", confirm="Confirm picks",
+   none="None of these", notes="Notes (optional)", rec="Recommendation only",
+   axis_notes="Note on this axis (optional)", enlarge="Enlarge",
+   stale="STALE: session stamp does not match this kit — restart in the kit folder. Picks disabled.",
+   stale_options="OPTIONS.md changed since this page loaded — your picks were NOT saved. They are echoed below; reload and pick again on the fresh options.",
+   invalid="That pick is not one of the shown options — nothing was saved.",
+   readonly="Read-only snapshot — picks happen in the live viewer or chat.",
+   picked="Pick recorded. The agent has been woken; it will read the journal and run gate.py.",
+   root="Kit root", project="Project", open_="open", waiting="waiting-human",
+   agent_waiting="Agent is waiting for your pick",
+   agent_absent="No agent waiting right now — your pick still records and the agent reads it on return",
+   settled="Settled", remaining="still to decide", all_settled="All axes settled",
+   partial="Partial pick recorded — not done yet, remaining axes above.",
+   echo="Your unsaved selections", reload="Reload fresh options",
+   changed="Options changed on disk.", reload_now="Reload",
+   keys="Tip: click a card, or focus an axis and press 1–9 (N = none)."),
+ "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
+   options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
+   none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
+   axis_notes="ملاحظة على هذا المحور (اختياري)", enlarge="تكبير",
+   stale="قديم: ختم الجلسة لا يطابق هذه العدة — أعد البدء في مجلد العدة. الاختيار معطّل.",
+   stale_options="تغيّر ملف OPTIONS.md منذ تحميل الصفحة — لم يُحفظ اختيارك. اختيارك معروض أدناه؛ أعد التحميل واختر من جديد.",
+   invalid="هذا الاختيار ليس من الخيارات المعروضة — لم يُحفظ شيء.",
+   readonly="لقطة للقراءة فقط — الاختيار في العارض الحي أو المحادثة.",
+   picked="سُجّل الاختيار. استُدعي الوكيل وسيقرأ السجل ويشغّل gate.py.",
+   root="جذر العدة", project="المشروع", open_="مفتوح", waiting="بانتظار الإنسان",
+   agent_waiting="الوكيل بانتظار اختيارك",
+   agent_absent="لا وكيل بانتظارك الآن — سيُسجّل اختيارك وسيقرأه الوكيل عند عودته",
+   settled="حُسم", remaining="ما زال بانتظار القرار", all_settled="حُسمت كل المحاور",
+   partial="سُجّل اختيار جزئي — لم ينتهِ بعد، المحاور المتبقية أعلاه.",
+   echo="اختياراتك غير المحفوظة", reload="إعادة تحميل الخيارات الجديدة",
+   changed="تغيّرت الخيارات على القرص.", reload_now="إعادة التحميل",
+   keys="تلميح: انقر بطاقة، أو ركّز على محور واضغط 1–9 (N = لا شيء).")}
+APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty),
+// presence dot, keyboard picks. Token read from the page URL only.
+(function(){
+ var q=new URLSearchParams(location.search), token=q.get("token")||"";
+ var sha=document.body.dataset.optionsSha||"", dirty=false;
+ var banner=document.getElementById("live-banner");
+ var dot=document.getElementById("presence-dot"), ptxt=document.getElementById("presence-text");
+ document.addEventListener("change",function(){dirty=true;});
+ document.addEventListener("input",function(e){if(e.target.tagName==="TEXTAREA")dirty=true;});
+ var rb=document.getElementById("live-reload");
+ if(rb)rb.addEventListener("click",function(){location.reload();});
+ document.addEventListener("keydown",function(e){
+   var t=e.target; if(t.tagName==="TEXTAREA"||t.tagName==="INPUT"&&t.type==="text")return;
+   var sec=t.closest?t.closest("section[data-axis]"):null; if(!sec)return;
+   var v=/^[1-9]$/.test(e.key)?e.key:(e.key.toLowerCase()==="n"?"none":null); if(!v)return;
+   var r=sec.querySelector('input[type="radio"][value="'+v+'"]');
+   if(r){r.checked=true;dirty=true;r.focus();}
+ });
+ function poll(){
+   fetch("/state?token="+encodeURIComponent(token)).then(function(r){return r.json();})
+   .then(function(s){
+     if(dot&&ptxt){dot.className="dot "+(s.agent_waiting?"ok":"amber");
+       ptxt.textContent=s.agent_waiting?ptxt.dataset.waiting:ptxt.dataset.absent;}
+     if(s.options_sha&&sha&&s.options_sha!==sha){
+       if(dirty){if(banner)banner.hidden=false;}else{location.reload();}
+     }
+   }).catch(function(){});
+ }
+ setInterval(poll,2000); poll();
+})();
+"""
+_LOCK = threading.Lock()
+
+def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def now_iso(): return datetime.now(timezone.utc).isoformat()
+def field(text, name):
+    m = re.search(rf"(?im)^\s*{re.escape(name)}:\s*(.+?)\s*$", text)
+    return m.group(1).strip() if m else None
+def atomic_json(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False))
+    os.replace(tmp, path)
+def read_json(path, default=None):
+    try: return json.loads(Path(path).read_text())
+    except Exception: return default
+
+def parse_options(text):
+    clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    out = {}
+    for axis, heading, *_ in AXES:
+        m = re.search(rf"(?ims)^##\s+{re.escape(heading)}\s*$(.*?)(?=^##\s|\Z)", clean)
+        rows = []
+        if m:
+            for line in m.group(1).splitlines():
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(cells) >= 2 and cells[0].isdigit():
+                    img = next((c for c in cells if re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I)), None)
+                    rows.append(dict(n=int(cells[0]), name=cells[1],
+                                     cells=cells[2:], image=img))
+        out[axis] = rows
+    return out
+
+def findings_counts(project):
+    f, counts = project / "FINDINGS.md", {}
+    if f.exists():
+        for line in f.read_text(errors="ignore").splitlines():
+            if line.startswith("|") and "---" not in line:
+                for s in ("open", "fixed", "waiting-human", "waived-human"):
+                    if re.search(rf"\|\s*{s}\s*\|", line):
+                        counts[s] = counts.get(s, 0) + 1
+    return counts
+
+def fingerprint():
+    try:
+        sys.path.insert(0, str(KIT / "tools"))
+        import session_start
+        return session_start.fingerprint(KIT)[1]
+    except Exception:
+        return "unknown"
+
+def stale():
+    stamp = KIT / ".kit-session.json"
+    if not stamp.exists(): return False
+    try:
+        return json.loads(stamp.read_text()).get("fingerprint") not in (None, fingerprint())
+    except Exception:
+        return True
+
+def events(project):
+    p, out = project / "ui-events.jsonl", []
+    if p.exists():
+        for line in p.read_text(errors="ignore").splitlines():
+            try: out.append(json.loads(line))
+            except Exception: pass
+    return out
+
+def acked_seq(project, default=0):
+    a = read_json(project / "ui-ack.json", {})
+    return a.get("acked_seq", default) if isinstance(a, dict) else default
+
+def agent_waiting(project):
+    p = read_json(project / "ui-presence.json", {})
+    return bool(isinstance(p, dict) and p.get("agent_waiting")
+                and time.time() - float(p.get("at_epoch", 0)) < 8)
+
+def progress(options, picks):
+    axes = [a for a, *_ in AXES if options.get(a)]
+    settled = [a for a in axes if picks.get(a)]
+    return dict(settled=len(settled), total=len(axes),
+                remaining=[a for a in axes if a not in settled],
+                complete=bool(axes) and len(settled) == len(axes))
+
+def state(project):
+    opt = project / "OPTIONS.md"
+    text = opt.read_text(errors="ignore") if opt.exists() else ""
+    options = parse_options(text)
+    picks = {a: field(text, pk) for a, _, pk, *_ in AXES}
+    ev = events(project)
+    proof = sorted(str(p.relative_to(project)) for p in project.rglob("*")
+                   if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+                   and "node_modules" not in p.parts)[:60]
+    return dict(kit_root=str(KIT), version=(KIT / "VERSION").read_text().strip()
+                if (KIT / "VERSION").exists() else "?",
+                fingerprint=fingerprint(), stale=stale(),
+                project=str(project), status=field(text, "status"),
+                shown=field(text, "shown"), recommendation=field(text, "recommendation"),
+                options_sha=sha(opt) if opt.exists() else None,
+                options=options, picks=picks, findings=findings_counts(project),
+                proof=proof, progress=progress(options, picks),
+                agent_waiting=agent_waiting(project),
+                agent_status=read_json(project / "ui-status.json"),
+                last_seq=ev[-1]["seq"] if ev else 0,
+                acked_seq=acked_seq(project),
+                latest_event=ev[-1] if ev else None)
+
+def axis_label(axis, lang):
+    row = next(r for r in AXES if r[0] == axis)
+    return row[4] if lang == "ar" else row[3]
+
+def render(project, lang="en", token="", live=True, msg="", echo=None):
+    s, s_ = state(project), STR.get(lang, STR["en"])
+    rtl = ' dir="rtl"' if lang == "ar" else ""
+    esc = html.escape
+    latest = s["latest_event"] or {}
+    def img(rel):
+        if not rel: return ""
+        src = f"/asset?token={token}&path={quote(rel)}" if live else esc(rel)
+        return f'<img src="{src}" alt="{esc(rel)}" loading="lazy">'
+    def enlarge(rel):
+        if not (live and rel): return ""
+        return (f'<a class=enlarge target="_blank" rel="noopener" '
+                f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
+    cards = []
+    for axis, heading, _, en, ar in AXES:
+        rows = s["options"][axis]
+        if not rows: continue
+        def card(value, title, sub="", image=None):
+            checked = " checked" if s["picks"].get(axis) == value else ""
+            radio = (f'<input type="radio" name="{axis}" value="{value}"{checked}>'
+                     if live else "")
+            return (f'<div class="card{" none" if value == "none" else ""}">'
+                    f'<label>{img(image)}<b>{title}</b>{sub}{radio}</label>'
+                    f'{enlarge(image)}</div>')
+        opts = "".join(card(str(r["n"]), f'{r["n"]}. {esc(r["name"])}',
+                            f'<span>{esc(" · ".join(c for c in r["cells"] if not re.search(r"\\.(png|jpe?g|svg)$", c)))}</span>',
+                            r["image"]) for r in rows)
+        opts += card("none", f'✗ {s_["none"]}')
+        note = ""
+        if live and not s["stale"]:
+            prev = esc((latest.get("axis_notes") or {}).get(axis, ""))
+            note = (f'<label class=axis-note>{s_["axis_notes"]}'
+                    f'<textarea name="notes-{axis}" rows="1">{prev}</textarea></label>')
+        cards.append(f'<section data-axis="{axis}" tabindex="0"><h3>{esc(ar if lang == "ar" else en)}</h3>'
+                     f'<div class=grid>{opts}</div>{note}</section>')
+    proof = "".join(f'<figure>{img(p)}<figcaption>{esc(p)}</figcaption></figure>'
+                    for p in s["proof"])
+    banner = f'<p class=stale>{s_["stale"]}</p>' if s["stale"] else ""
+    pr = s["progress"]
+    prog = ""
+    if pr["total"]:
+        rem = ", ".join(axis_label(a, lang) for a in pr["remaining"])
+        prog = (f'<p class=progress>{s_["settled"]} {pr["settled"]}/{pr["total"]}'
+                + (f' · {s_["all_settled"]}' if pr["complete"]
+                   else f' · {s_["remaining"]}: {esc(rem)}') + "</p>")
+    presence = ""
+    if live:
+        w = s["agent_waiting"]
+        presence = (f'<p class=presence><span id="presence-dot" class="dot {"ok" if w else "amber"}"></span>'
+                    f'<span id="presence-text" data-waiting="{esc(s_["agent_waiting"])}" '
+                    f'data-absent="{esc(s_["agent_absent"])}">'
+                    f'{s_["agent_waiting"] if w else s_["agent_absent"]}</span></p>')
+    agent_status = ""
+    st = s["agent_status"]
+    if isinstance(st, dict) and st.get("state"):
+        message = st.get(f"message_{lang}") or st.get("message_en") or st.get("message_ar") or ""
+        agent_status = (f'<p class=agent-status>{esc(str(st["state"]))}'
+                        + (f' — {esc(str(message))}' if message else "") + "</p>")
+    echo_html = ""
+    if echo:
+        items = "".join(f'<li>{esc(axis_label(a, lang))}: {esc(str(v))}</li>'
+                        for a, v in (echo.get("picks") or {}).items() if v)
+        notes = "".join(f'<p>{esc(n)}</p>' for n in
+                        [echo.get("notes", "")] + list((echo.get("axis_notes") or {}).values()) if n)
+        echo_html = (f'<div class=echo><b>{s_["echo"]}</b><ul>{items}</ul>{notes}'
+                     f'<a href="/?token={token}&lang={lang}">{s_["reload"]}</a></div>')
+    form = ""
+    if live and not s["stale"] and cards:
+        form = (f'<form method="post" action="/pick?token={token}">'
+                f'<input type="hidden" name="options_sha" value="{s["options_sha"]}">'
+                f'<input type="hidden" name="lang" value="{lang}">'
+                f'<input type="hidden" name="submit_id" value="{uuid.uuid4().hex}">'
+                + "".join(cards)
+                + f'<label>{s_["notes"]}<textarea name="notes" rows="2">'
+                  f'{esc(latest.get("notes", ""))}</textarea></label>'
+                f'<p class=keys>{s_["keys"]}</p><button>{s_["confirm"]}</button></form>')
+    elif cards:
+        form = "".join(cards) + ("" if live else f'<p>{s_["readonly"]}</p>')
+    other = "ar" if lang == "en" else "en"
+    script = f'<script src="/app.js?token={token}" defer></script>' if live else ""
+    return f"""<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{s_['title']} — {esc(Path(s['project']).name)}</title><style>
+body{{font-family:system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:20px;line-height:1.5}}
+header{{border-block-end:2px solid #888;padding-block-end:10px}} .grid{{display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}
+.card{{border:2px solid #999;border-radius:10px;padding:10px}}
+.card label{{display:block;cursor:pointer}} .card:has(:checked){{border-color:#1a7f37;
+background:rgba(26,127,55,.09);box-shadow:0 0 0 2px rgba(26,127,55,.35)}}
+.card:has(:focus-visible),section:focus-visible{{outline:3px solid #0969da;outline-offset:2px}}
+.card input{{accent-color:#1a7f37;width:1.2em;height:1.2em}}
+.card img,figure img{{max-width:100%;height:auto;display:block}} .card span{{display:block;opacity:.75;font-size:.9em}}
+.enlarge{{font-size:.85em}} .axis-note{{display:block;margin-block-start:8px;font-size:.9em}}
+.stale{{background:#b00020;color:#fff;padding:12px;border-radius:8px}} .msg{{background:#e6f4ea;padding:10px}}
+.echo{{background:#fff4e0;border:1px solid #b26a00;padding:12px;border-radius:8px}}
+.dot{{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.4em}}
+.dot.ok{{background:#1a7f37}} .dot.amber{{background:#d29922}}
+.progress{{font-weight:600}} .agent-status{{background:#eef2ff;padding:8px;border-radius:6px}}
+#live-banner{{background:#fff4e0;padding:10px;border-radius:8px}}
+button{{font-size:1.05em;padding:10px 22px;margin-block-start:14px}} textarea{{width:100%}}
+figure{{display:inline-block;margin:6px;max-width:320px;vertical-align:top}} figcaption{{font-size:.8em;opacity:.7}}
+</style></head><body data-options-sha="{s['options_sha'] or ''}"><header><h1>{s_['title']}</h1>
+<p>{s_['root']}: <code>{esc(s['kit_root'])}</code> · v{esc(s['version'])} ·
+fingerprint <code>{esc(str(s['fingerprint']))}</code><br>
+{s_['project']}: <code>{esc(s['project'])}</code> · {s_['status']}: {esc(str(s['status']))} ·
+{s_['findings']}: {s['findings'].get('open',0)} {s_['open_']},
+{s['findings'].get('waiting-human',0)} {s_['waiting']}
+{f' · <a href="/?token={token}&lang={other}">{other.upper()}</a>' if live else ''}</p>
+<p>{s_['rec']}: {esc(str(s['recommendation']))}</p>{banner}{presence}{agent_status}{prog}
+{f'<p class=msg>{esc(msg)}</p>' if msg else ''}{echo_html}
+<p id="live-banner" hidden>{s_['changed']} <button id="live-reload" type="button">{s_['reload_now']}</button></p>
+</header><h2>{s_['options']}</h2>{form or '<p>—</p>'}
+<h2>{s_['proof']}</h2>{proof or '<p>—</p>'}{script}
+</body></html>"""
+
+def apply_pick(project, picks, notes, expect_sha, _stale=None,
+               axis_notes=None, submit_id=None):
+    """Returns (code, msg, event|None). Idempotent on submit_id:
+    a retried/double submit returns the recorded event, no re-apply."""
+    with _LOCK:
+        if submit_id:
+            for ev in events(project):
+                if ev.get("id") == submit_id:
+                    return 200, "duplicate — already recorded", ev
+        opt = project / "OPTIONS.md"
+        if not opt.exists() or sha(opt) != expect_sha:
+            return 409, "stale OPTIONS.md — reload", None
+        if (stale() if _stale is None else _stale):
+            return 403, "stale session — restart in kit folder", None
+        options = parse_options(opt.read_text(errors="ignore"))
+        valid = {a: {str(r["n"]) for r in rows} | {"none"}
+                 for a, rows in options.items()}
+        picks = {a: v for a, v in picks.items() if v}
+        if not picks or any(v not in valid.get(a, set()) for a, v in picks.items()):
+            return 400, "invalid pick", None
+        text = opt.read_text()
+        for axis, _, pk, *_ in AXES:
+            if axis not in picks: continue
+            line = f"{pk}: {picks[axis]}"
+            text = re.sub(rf"(?im)^\s*{pk}:.*$", line, text, count=1) \
+                if field(text, pk) else text.rstrip() + f"\n{line}\n"
+        tmp = opt.with_suffix(".md.tmp"); tmp.write_text(text); os.replace(tmp, opt)
+        merged = {a: field(text, pk) for a, _, pk, *_ in AXES}
+        pr = progress(options, merged)
+        ev = dict(seq=(events(project)[-1]["seq"] + 1) if events(project) else 1,
+                  id=submit_id or uuid.uuid4().hex, type="pick", at=now_iso(),
+                  picks=picks, notes=notes or "",
+                  axis_notes={a: n for a, n in (axis_notes or {}).items() if n},
+                  settled=pr["settled"], total=pr["total"],
+                  remaining=pr["remaining"], complete=pr["complete"],
+                  options_sha_before=expect_sha, options_sha_after=sha(opt),
+                  fingerprint=fingerprint())
+        with open(project / "ui-events.jsonl", "a") as fh:
+            fh.write(json.dumps(ev, ensure_ascii=False) + "\n"); fh.flush()
+            os.fsync(fh.fileno())
+        atomic_json(project / "ui-picks.json", ev)
+        return 200, "recorded", ev
+
+def heartbeat(project, waiting):
+    atomic_json(project / "ui-presence.json",
+                dict(agent_waiting=waiting, at=now_iso(),
+                     at_epoch=time.time(), pid=os.getpid()))
+
+def wait_for_pick(project, timeout=0, since=None):
+    """Block for first event seq>since (default: first unacked).
+    Returns (event_dict, exit_code): pick=0, timeout=3."""
+    if since is None: since = acked_seq(project, default=-1)
+    deadline = time.time() + timeout if timeout else None
+    heartbeat(project, True); last_beat = time.time()
+    try:
+        while True:
+            ev = [e for e in events(project) if e.get("seq", 0) > since]
+            if ev: return ev[0], 0
+            if since < 0 and not events(project):
+                legacy = read_json(project / "ui-picks.json")
+                if isinstance(legacy, dict) and legacy.get("picks"):
+                    return dict(seq=0, id="legacy", type="pick", legacy=True,
+                                picks=legacy["picks"], notes=legacy.get("notes", "")), 0
+            if deadline and time.time() >= deadline:
+                return dict(type="timeout", since=since,
+                            last_seq=state(project)["last_seq"]), 3
+            if time.time() - last_beat > 2:
+                heartbeat(project, True); last_beat = time.time()
+            time.sleep(0.25)
+    finally:
+        heartbeat(project, False)
+
+def ack(project, seq):
+    atomic_json(project / "ui-ack.json", dict(acked_seq=seq, at=now_iso()))
+    return dict(acked_seq=seq)
+
+def set_status(project, status, message_en="", message_ar=""):
+    rec = dict(state=status, message_en=message_en,
+               message_ar=message_ar, at=now_iso())
+    atomic_json(project / "ui-status.json", rec)
+    return rec
+
+def status_report(project):
+    s = state(project)
+    return dict(agent_waiting=s["agent_waiting"], agent_status=s["agent_status"],
+                acked_seq=s["acked_seq"], last_seq=s["last_seq"],
+                progress=s["progress"], picks=s["picks"],
+                latest_event=s["latest_event"], stale=s["stale"])
+
+def serve(project, port=0, idle=1800, exit_on_pick=False):
+    token = secrets.token_urlsafe(24)
+    last = [time.time()]
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def _ok(self, q):
+            return (self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
+                    and secrets.compare_digest(q.get("token", [""])[0], token))
+        def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
+            b = body if isinstance(body, bytes) else body.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Security-Policy",
+                "default-src 'none'; script-src 'self'; connect-src 'self'; "
+                "img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; "
+                "base-uri 'none'; frame-ancestors 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            for k, v in (extra or {}).items(): self.send_header(k, v)
+            self.end_headers(); self.wfile.write(b)
+        def do_GET(self):
+            last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
+            if not self._ok(q): return self._send(403, "forbidden")
+            lang = q.get("lang", ["en"])[0]
+            if lang not in STR: lang = "en"
+            if u.path == "/app.js":
+                return self._send(200, APP_JS, "text/javascript; charset=utf-8")
+            if u.path == "/state":
+                s = state(project)
+                return self._send(200, json.dumps(dict(
+                    options_sha=s["options_sha"], last_seq=s["last_seq"],
+                    acked_seq=s["acked_seq"], agent_waiting=s["agent_waiting"],
+                    agent_status=s["agent_status"], progress=s["progress"],
+                    stale=s["stale"])), "application/json")
+            if u.path == "/asset":
+                rel = unquote(q.get("path", [""])[0])
+                p = (project / rel).resolve()
+                if project.resolve() not in p.parents or not p.is_file():
+                    return self._send(404, "not found")
+                types = {".png": "image/png", ".jpg": "image/jpeg",
+                         ".jpeg": "image/jpeg", ".webp": "image/webp",
+                         ".svg": "image/svg+xml"}
+                return self._send(200, p.read_bytes(),
+                                  types.get(p.suffix.lower(), "application/octet-stream"))
+            if u.path == "/":
+                msg = ""
+                if q.get("picked", [""])[0].isdigit():
+                    s_ = STR[lang]; pr = state(project)["progress"]
+                    msg = s_["picked"] + ("" if pr["complete"] else " " + s_["partial"])
+                return self._send(200, render(project, lang, token, msg=msg))
+            return self._send(404, "not found")
+        def do_POST(self):
+            last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
+            if u.path != "/pick" or not self._ok(q): return self._send(403, "forbidden")
+            body = self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 65536))
+            f = {k: v[0] for k, v in parse_qs(body.decode()).items()}
+            lang = f.get("lang", "en") if f.get("lang") in STR else "en"
+            picks = {a: f.get(a) for a, *_ in AXES}
+            axis_notes = {a: f.get(f"notes-{a}", "") for a, *_ in AXES}
+            code, _msg, ev = apply_pick(project, picks, f.get("notes", ""),
+                                        f.get("options_sha", ""),
+                                        axis_notes=axis_notes,
+                                        submit_id=f.get("submit_id") or None)
+            if code != 200:
+                s_ = STR[lang]
+                msg = {409: s_["stale_options"], 403: s_["stale"],
+                       400: s_["invalid"]}.get(code, _msg)
+                return self._send(code, render(
+                    project, lang, token, msg=msg,
+                    echo=dict(picks=picks, notes=f.get("notes", ""),
+                              axis_notes=axis_notes)))
+            loc = "/?" + urlencode(dict(token=token, lang=lang, picked=ev["seq"]))
+            self._send(303, "", extra={"Location": loc})
+            if exit_on_pick:
+                threading.Thread(target=srv.shutdown, daemon=True).start()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), H); srv.token = token
+    def watchdog():
+        while time.time() - last[0] < idle: time.sleep(5)
+        srv.shutdown()
+    threading.Thread(target=watchdog, daemon=True).start()
+    print(f"kit-ui: http://127.0.0.1:{srv.server_address[1]}/?token={token}", flush=True)
+    print("loopback only; Ctrl-C to stop. Agent: kit_ui.py PROJECT --wait "
+          "(blocks, prints pick JSON, exit 0; timeout exit 3), then --ack SEQ.", flush=True)
+    return srv
+
+def fixtures():
+    import urllib.request, urllib.error
+    checks = []
+    def check(name, cond):
+        checks.append(name); assert cond, name
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k): return None
+    opener = urllib.request.build_opener(NoRedirect)
+    def req(url, data=None):
+        try:
+            r = opener.open(url, data=urlencode(data).encode() if data else None)
+            return r.status, dict(r.headers), r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read().decode()
+    globals()["stale"] = lambda: False  # fixtures independent of live stamp
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "proj"; (p / "design").mkdir(parents=True)
+        (p / "design" / "c1.png").write_bytes(b"\x89PNG")
+        (p / "OPTIONS.md").write_text(
+            "status: awaiting-pick\nshown: yes\nrecommendation: Option 1 (recommendation only)\n\n"
+            "## Color options\n| # | name | hex | image |\n|---|---|---|---|\n"
+            "| 1 | Olive | #556B2F | design/c1.png |\n| 2 | Teal | #008080 | design/c1.png |\n\n"
+            "## Design options\n| # | name | image |\n|---|---|---|\n| 1 | Split | design/c1.png |\n")
+        (p / "FINDINGS.md").write_text("| K-1 | x | open |\n| K-2 | y | waiting-human |\n")
+        srv = serve(p, idle=60)
+        t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        code, hdrs, page = req(f"{base}/?token={srv.token}")
+        check("HTTP page + cards", code == 200 and "Olive" in page)
+        check("CSP script-src self", "script-src 'self'" in hdrs.get("Content-Security-Policy", ""))
+        check("presence amber + progress 0/2", "dot amber" in page and "Settled 0/2" in page)
+        check("card :has + enlarge + axis notes + keys",
+              ":has(:checked)" in page and "Enlarge" in page
+              and 'name="notes-colors"' in page and "1–9" in page)
+        code, _, _ = req(f"{base}/"); check("no-token 403", code == 403)
+        code, _, _ = req(f"{base}/asset?token={srv.token}&path=../OPTIONS.md")
+        check("traversal 404", code == 404)
+        code, _, js = req(f"{base}/app.js?token={srv.token}")
+        check("/app.js poll, token not in JS", code == 200 and "/state" in js
+              and srv.token not in js and "setInterval(poll,2000)" in js)
+        code, _, stj = req(f"{base}/state?token={srv.token}")
+        sj = json.loads(stj)
+        check("/state JSON", code == 200 and sj["progress"]["total"] == 2
+              and sj["agent_waiting"] is False and sj["options_sha"])
+        submit_id = re.search(r'name="submit_id" value="([0-9a-f]+)"', page).group(1)
+        code, hdrs, _ = req(f"{base}/pick?token={srv.token}", dict(
+            colors="2", notes="warm please", **{"notes-colors": "teal ok"},
+            options_sha=sj["options_sha"], lang="ar", submit_id=submit_id))
+        check("PRG 303 lang preserved", code == 303
+              and "lang=ar" in hdrs.get("Location", "") and "picked=1" in hdrs["Location"])
+        code, _, page_ar = req(base + hdrs["Location"])
+        check("AR picked + partial + axis heading AR",
+              "سُجّل الاختيار" in page_ar and "جزئي" in page_ar and "الألوان" in page_ar)
+        ev = events(p)
+        check("journal seq/id/axis-notes/partial", len(ev) == 1 and ev[0]["seq"] == 1
+              and ev[0]["id"] == submit_id and ev[0]["axis_notes"] == {"colors": "teal ok"}
+              and ev[0]["complete"] is False and ev[0]["remaining"] == ["design"])
+        check("ui-picks latest compat", json.loads((p / "ui-picks.json").read_text())["seq"] == 1)
+        code, _, dup = apply_pick(p, {"colors": "1"}, "", "stale-sha",
+                                  _stale=False, submit_id=submit_id)
+        check("idempotent duplicate returns recorded", code == 200 and dup["seq"] == 1
+              and len(events(p)) == 1)
+        code, _, body = req(f"{base}/pick?token={srv.token}", dict(
+            design="1", notes="keep me", options_sha=sj["options_sha"],
+            lang="ar", submit_id="other"))
+        check("stale 409 friendly AR echo + reload", code == 409 and "keep me" in body
+              and "لم يُحفظ" in body and "lang=ar" in body and "التصميم" in body)
+        srv.shutdown(); t.join(5)
+        st = state(p)
+        check("parse + findings + progress partial",
+              st["options"]["colors"][0]["name"] == "Olive"
+              and st["findings"] == {"open": 1, "waiting-human": 1}
+              and st["progress"] == dict(settled=1, total=2, remaining=["design"], complete=False))
+        code, _, ev2 = apply_pick(p, {"design": "none"}, "", sha(p / "OPTIONS.md"), _stale=False)
+        check("second pick seq2 complete + OPTIONS line", code == 200 and ev2["seq"] == 2
+              and ev2["complete"] and "design-pick: none" in (p / "OPTIONS.md").read_text())
+        check("none radio rechecked", 'value="none" checked' in render(p, "en", token="x"))
+        code, _, _ = apply_pick(p, {"colors": "99"}, "", sha(p / "OPTIONS.md"), _stale=False)
+        check("invalid 400", code == 400)
+        ack(p, 2)
+        check("ack recorded", acked_seq(p) == 2 and status_report(p)["last_seq"] == 2)
+        result = {}
+        wt = threading.Thread(target=lambda: result.update(
+            zip(("ev", "code"), wait_for_pick(p, timeout=10))), daemon=True)
+        wt.start(); time.sleep(0.4)
+        check("presence heartbeat while waiting", agent_waiting(p) is True
+              and "Agent is waiting" in render(p, "en", token="x"))
+        apply_pick(p, {"colors": "1"}, "changed mind", sha(p / "OPTIONS.md"), _stale=False)
+        wt.join(5)
+        check("--wait wakes with one event exit 0", result["code"] == 0
+              and result["ev"]["seq"] == 3 and result["ev"]["picks"] == {"colors": "1"})
+        check("presence cleared after wait", agent_waiting(p) is False)
+        ack(p, 3)
+        ev_t, code_t = wait_for_pick(p, timeout=0.3)
+        check("--wait timeout distinct exit 3", code_t == 3 and ev_t["type"] == "timeout")
+        set_status(p, "working", "Building your pick", "أبني اختيارك")
+        check("ui-status banner EN/AR", "Building your pick" in render(p, "en", token="x")
+              and "أبني اختيارك" in render(p, "ar", token="x"))
+        html_ar = render(p, "ar", live=False)
+        check("AR RTL + export read-only no JS", 'dir="rtl"' in html_ar
+              and "الخيارات" in html_ar and "<script" not in html_ar
+              and "Confirm" not in render(p, "en", live=False))
+        globals()["stale"] = lambda: True
+        stale_page = render(p, "en", token="x")
+        globals()["stale"] = lambda: False
+        check("stale session banner + picks disabled",
+              "STALE" in stale_page and "<form" not in stale_page)
+        # legacy ui-picks (pre-journal) resume + ack suppresses replay
+        q = Path(td) / "legacy"; q.mkdir()
+        (q / "OPTIONS.md").write_text("status: awaiting-pick\n")
+        atomic_json(q / "ui-picks.json", dict(picks={"colors": "1"}, notes="old"))
+        ev_l, code_l = wait_for_pick(q, timeout=1)
+        ack(q, 0)
+        _, code_l2 = wait_for_pick(q, timeout=0.3)
+        check("legacy pick delivered once, ack stops replay",
+              code_l == 0 and ev_l["legacy"] and code_l2 == 3)
+        # --exit-on-pick
+        srv2 = serve(p, idle=60, exit_on_pick=True)
+        t2 = threading.Thread(target=srv2.serve_forever, daemon=True); t2.start()
+        base2 = f"http://127.0.0.1:{srv2.server_address[1]}"
+        code, _, _ = req(f"{base2}/pick?token={srv2.token}", dict(
+            colors="2", options_sha=sha(p / "OPTIONS.md"), lang="en",
+            submit_id="exit-test"))
+        t2.join(5)
+        check("--exit-on-pick shuts server", code == 303 and not t2.is_alive())
+        print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
+              f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
+    return 0
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("project", nargs="?")
+    ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("--idle", type=int, default=1800)
+    ap.add_argument("--exit-on-pick", action="store_true")
+    ap.add_argument("--wait", action="store_true")
+    ap.add_argument("--timeout", type=float, default=0)
+    ap.add_argument("--since", type=int, default=None)
+    ap.add_argument("--ack", type=int, default=None)
+    ap.add_argument("--status", action="store_true")
+    ap.add_argument("--set-status")
+    ap.add_argument("--message-en", default=""); ap.add_argument("--message-ar", default="")
+    ap.add_argument("--export"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--fixtures", action="store_true")
+    a = ap.parse_args(argv)
+    if a.fixtures: return fixtures()
+    if not a.project: ap.error("PROJECT required")
+    project = Path(a.project).resolve()
+    if not project.is_dir(): print(f"no project dir: {project}"); return 2
+    if a.wait:
+        ev, code = wait_for_pick(project, timeout=a.timeout, since=a.since)
+        print(json.dumps(ev, ensure_ascii=False), flush=True); return code
+    if a.ack is not None:
+        print(json.dumps(ack(project, a.ack))); return 0
+    if a.set_status:
+        print(json.dumps(set_status(project, a.set_status,
+                                    a.message_en, a.message_ar), ensure_ascii=False))
+        return 0
+    if a.status: print(json.dumps(status_report(project), indent=2, ensure_ascii=False)); return 0
+    if a.json: print(json.dumps(state(project), indent=2, ensure_ascii=False)); return 0
+    if a.export:
+        Path(a.export).write_text(render(project, live=False))
+        print(f"exported read-only snapshot: {a.export}"); return 0
+    srv = serve(project, a.port, a.idle, exit_on_pick=a.exit_on_pick)
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

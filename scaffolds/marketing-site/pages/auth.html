@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — {{PROJECT}}</title><link rel="icon" href="../assets/favicon.svg">
+<meta name="description" content="[PLACEHOLDER description]">
+<link rel="alternate" hreflang="en" href="auth.html"><link rel="alternate" hreflang="ar" href="../ar/pages/auth.html"><link rel="alternate" hreflang="x-default" href="auth.html">
+<link rel="stylesheet" href="../assets/components.css"></head><body>
+<header class="auth-head"><a href="../index.html"><strong>{{PROJECT}}</strong></a><a href="../index.html">Back to home</a></header>
+<main><section class="auth"><h1>Sign in</h1><form data-endpoint="/api/auth/sign-in" data-placeholder-endpoint="true"><label>Email <input type="email" required autocomplete="email" aria-label="Email"></label>
+<label>Password <input type="password" required autocomplete="current-password" aria-label="Password"></label>
+<button class="btn">Sign in</button><p role="status">[PLACEHOLDER: auth backend not configured]</p></form>
+<p><a href="auth.html?mode=signup">[PLACEHOLDER: sign up]</a> · <a href="auth.html?mode=reset">[PLACEHOLDER: reset password]</a></p></section></main>
+
+<script src="../assets/components.js"></script></body></html>

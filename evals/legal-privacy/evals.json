@@ -1,0 +1,193 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "legal-privacy",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Draft a privacy policy for our signup flow",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Cookie consent banner wording and choices",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "PDPL and GDPR duties for Saudi users",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Terms of service draft for the SaaS product",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Data retention and deletion policy",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Map personal data, subprocessors and storage regions",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "User rights runbook for access and deletion",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "سياسة الخصوصية لنموذج التسجيل",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "موافقة ملفات تعريف الارتباط في الموقع",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حقوق المستخدم وحذف البيانات الشخصية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Add analytics events and consent measurement",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Threat model for account takeover abuse",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "VAT invoice fields for Saudi checkout",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "gulf-commerce",
+      "rationale": "routes to gulf-commerce"
+    },
+    {
+      "query": "Set subscription tiers and trial length",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Contact form endpoint for a static site",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    },
+    {
+      "query": "Write marketing copy for the homepage",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Pre-launch accessibility and RTL checks",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "صمم شاشة التسجيل في التطبيق",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "أسعار الباقات والاشتراكات الشهرية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Deploy the site and configure DNS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "legal-privacy: Draft privacy and cookie text for a bilingual signup flow collecting email and analytics",
+      "expected_output": "LEGAL-PRIVACY.md data map plus EN/AR drafts for qualified review, placeholders labelled, no compliance claim",
+      "files": [],
+      "expectations": [
+        "human checkpoint named: entity, jurisdictions, controller/processor role",
+        "data map covers forms, analytics, subprocessors, regions, retention",
+        "unknowns are labelled placeholders, nothing invented",
+        "EN/AR drafts promise the same; unreviewed Arabic marked UNVERIFIED",
+        "qualified legal review flagged before any compliance claim"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "legal-privacy: Are we PDPL and GDPR compliant for Saudi and EU users?",
+      "expected_output": "Scope analysis with reasons recorded, gaps listed, verdict short of compliance pending qualified review",
+      "files": [],
+      "expectations": [
+        "PDPL baseline and GDPR territorial scope reasoned, not assumed",
+        "cross-border transfer and residency flagged for qualified review",
+        "no 'compliant' claim without sign-off in DECISION-LOG.md",
+        "evidence ledger / verdict stated"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "legal-privacy: Retention, deletion and user-rights runbook for account data",
+      "expected_output": "Retention table and rights runbook with human-set periods, owner, and deletion paths incl. backups",
+      "files": [],
+      "expectations": [
+        "human sets retention periods and request owner",
+        "deletion path covers backups and subprocessors",
+        "EN/AR user-facing wording considered",
+        "placeholders labelled where facts are missing"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

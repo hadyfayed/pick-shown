@@ -1,0 +1,6 @@
+{
+  "$comment": "Project-local @angular/cli (version = project's Angular), never npx -y latest. VS Code uses 'servers' instead of 'mcpServers'.",
+  "mcpServers": {
+    "angular-cli": { "command": "npx", "args": ["@angular/cli", "mcp"] }
+  }
+}

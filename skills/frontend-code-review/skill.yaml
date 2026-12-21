@@ -1,0 +1,5 @@
+name: frontend_code_review
+title: "Frontend Code Review"
+description: "Review frontend code: semantics, a11y, responsive, tokens, codegen failures. Use when reviewing UI code. Use design-review for polish."
+category: "Work and knowledge"
+include_in_prompt: true

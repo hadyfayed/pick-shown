@@ -1,0 +1,81 @@
+# Secrets — never commit. Copy .env.example to .env and fill it in locally.
+.env
+.env.*
+!.env.example
+
+# Per-folder MCP root stamp (./install.sh regenerates; F-005)
+.kit-mcp.json
+.kit-session.json
+
+# Downloaded FigCraft binaries (./install.sh recreates this; see LICENSES.md)
+figcraft/
+
+# Optional ArtCraft apps (./install.sh --artcraft=... recreates; LICENSES.md)
+apps/
+
+# Model weights — large, licence-restricted, never committed
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.onnx
+
+# Generated outputs / renders / exports (curated proof renders that a
+# project wants tracked belong under projects/, outside these folders)
+outputs/
+output/
+renders/
+exports/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Third-party skills are fetched at install, never committed (kit rule).
+# tools/fetch-third-party-skills.sh + tools/fetch-logo-design-skill.sh
+# recreate all of these at pinned commits; see LICENSES.md.
+vendor/
+# NOTE: skills/logo-design/ is the kit-original canonical wrapper and its
+# generated mirrors (.agents/.claude/.grok skills/logo-design/) ARE
+# committed like every other mirror; only the fetched upstream tree
+# under logo-design/vendor/ is ignored (the */vendor/ rules below).
+.grok/skills/*/vendor/
+.claude/skills/*/vendor/
+.agents/skills/*/vendor/
+skills/*/vendor/
+
+# Playwright harness (tests/): deps + run artifacts never committed;
+# snapshots/ ARE committed once generated in the pinned env (tests/README.md)
+node_modules/
+tests/test-results/
+tests/playwright-report/
+tests/fonts/out/
+
+# Local project + example data — never in git/archives (decontamination,
+# E2E test 2026-12-20). Only READMEs tracked.
+projects/*
+!projects/README.md
+examples/*
+!examples/README.md
+
+# Lightning CSS optional harness fetch (tools/lightning_css_check.py --fetch)
+tools/.lightningcss/
+
+# Plugin build outputs (build.sh recreates)
+figcraft-plugins/dist/
+figcraft-plugins/src/target/
+figcraft-plugins/upstream/
+
+# Generated search cache (tools/search.py rebuilds)
+.kit-cache/
+.kit-backup/
+.kit-upgrade.json

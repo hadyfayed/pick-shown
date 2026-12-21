@@ -1,0 +1,344 @@
+{
+  "$comment": "Install profiles per chosen path. Default install profile is 'core' (never all-on; 'all' is explicit opt-in only). Intake emits exact command via tools/project_init.py.",
+  "profiles": {
+    "core": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design"
+      ]
+    },
+    "design": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "brand-identity",
+        "css-frameworks",
+        "artcraft-production",
+        "brand-assets",
+        "recreate-loop",
+        "stack-router"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "fatihaydost-brand-identity",
+        "shadcn",
+        "lombiq-tailwind",
+        "gokalpgecekusu-artcraft",
+        "owl-designer-skills"
+      ]
+    },
+    "marketing": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "copywriting-voice"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "marketingskills",
+        "samber-tone-of-voice"
+      ]
+    },
+    "motion": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "motion-design"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "emilkowalski-motion",
+        "lottiefiles-motion"
+      ]
+    },
+    "all": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "brand-identity",
+        "css-frameworks",
+        "copywriting-voice",
+        "motion-design",
+        "artcraft-production",
+        "brand-assets",
+        "deploy",
+        "quality-gates",
+        "analytics",
+        "launch",
+        "deck-production",
+        "recreate-loop",
+        "legal-privacy",
+        "pricing-packaging",
+        "gulf-commerce",
+        "security-threat-model",
+        "stack-router",
+        "onboarding",
+        "lifecycle-email",
+        "experimentation",
+        "observability",
+        "seo-content-ops",
+        "docs-help",
+        "ai-evals",
+        "i18n-qa",
+        "admin-backoffice",
+        "api-data",
+        "aso",
+        "product-discovery",
+        "naming-clearance",
+        "support-iteration"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "fatihaydost-brand-identity",
+        "shadcn",
+        "lombiq-tailwind",
+        "marketingskills",
+        "samber-tone-of-voice",
+        "emilkowalski-motion",
+        "lottiefiles-motion",
+        "antfu-unocss",
+        "daisyui",
+        "bootstrap-v6",
+        "gokalpgecekusu-artcraft",
+        "owl-designer-skills",
+        "gokalp-animotion",
+        "obra-superpowers",
+        "rindig-icm-architect"
+      ]
+    },
+    "launch": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "brand-assets",
+        "deck-production",
+        "copywriting-voice",
+        "deploy",
+        "quality-gates",
+        "analytics",
+        "launch",
+        "legal-privacy",
+        "pricing-packaging",
+        "gulf-commerce",
+        "security-threat-model",
+        "stack-router",
+        "onboarding",
+        "lifecycle-email",
+        "experimentation",
+        "observability",
+        "seo-content-ops",
+        "docs-help",
+        "ai-evals",
+        "i18n-qa",
+        "admin-backoffice",
+        "api-data",
+        "support-iteration"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "snowyukitty-iconflow",
+        "mbgrao-deck",
+        "plugin87-uxui"
+      ]
+    },
+    "marketing-site": {
+      "ownSkills": [
+        "figcraft-design",
+        "design-review",
+        "frontend-code-review",
+        "exa-search",
+        "svg-icon-logo",
+        "logo-design",
+        "brand-identity",
+        "css-frameworks",
+        "copywriting-voice",
+        "brand-assets",
+        "artcraft-production",
+        "deploy",
+        "quality-gates",
+        "analytics",
+        "launch",
+        "motion-design",
+        "recreate-loop",
+        "legal-privacy",
+        "pricing-packaging",
+        "gulf-commerce",
+        "security-threat-model",
+        "stack-router"
+      ],
+      "thirdParty": [
+        "jakubkrehel-better",
+        "kaankiziltug-logo-design",
+        "fatihaydost-brand-identity",
+        "shadcn",
+        "lombiq-tailwind",
+        "marketingskills",
+        "samber-tone-of-voice",
+        "gokalpgecekusu-artcraft"
+      ]
+    }
+  },
+  "optionalApps": {
+    "$comment": "OPT-IN only, in NO default profile (hady 2026-12-20): ./install.sh --artcraft=vectorcraft,photocraft. Pinned+checksum in tools/fetch-artcraft-apps.sh, lockfile apps[], LICENSES.md.",
+    "vectorcraft": {
+      "version": "0.26.0",
+      "role": "svg-icon-logo live-trace helper route"
+    },
+    "photocraft": {
+      "version": "0.24.6",
+      "role": "raster layered-edit route (PIL stays primary for exact work)"
+    }
+  },
+  "optionalExtras": {
+    "$comment": "Opt-in extras, no default profile: ./install.sh --extras=iconflow,deck,seamproof,uxui,snapshot,animotion,superpowers,icm. UNVERIFIED until host QA.",
+    "iconflow": "platform icon sets via brand-assets",
+    "deck": "editable PPTX trial via deck-production",
+    "seamproof": "seam score/fix tool apps/seamproof",
+    "uxui": "plugin87 critique/design-qa/a11y-audit/design-doctrine + taste via design-review vendor (corpus never fetched)",
+    "snapshot": "FigCraft Snapshot 0.8.1 extension pinned chrome/firefox zips -> apps/figcraft-snapshot (capture-first recreate inventory; host load/agent steps, references/figcraft-snapshot-adoption.md)",
+    "animotion": "AniCraft/EffectCraft skills from gokalp pin via artcraft-production vendor (apps untested)",
+    "superpowers": "obra/superpowers v7.1.0 code-stage subset (8 skills) via quality-gates vendor; bootstrap/brainstorming/TDD-default/visual-companion/auto-update rejected, references/superpowers-adoption.md",
+    "icm": "RinDig/icm-architect folder-architecture skill (MIT, pinned rules-only via stack-router vendor; scripts rejected, references/icm-architect-adoption.md)"
+  },
+  "paths": {
+    "marketing-site": {
+      "install": "./install.sh --profile=marketing-site"
+    },
+    "mobile-app": {
+      "install": "./install.sh --profile=motion --extras=iconflow",
+      "gap": "No mobile build/signing/store scaffold yet."
+    },
+    "saas-rust": {
+      "install": "./install.sh --profile=design --stack=rust",
+      "gap": "No Rust stack skill fetched yet; backend/auth/data labelled GAP."
+    },
+    "saas-typescript": {
+      "install": "./install.sh --profile=design --stack=typescript"
+    },
+    "desktop-tool": {
+      "install": "./install.sh --profile=design"
+    },
+    "api-product": {
+      "install": "./install.sh --profile=core"
+    },
+    "any-stack": {
+      "install": "./install.sh --profile=design",
+      "note": "stack-router discovery first; profile/extras follow human stack pick, never example defaults"
+    }
+  },
+  "stackProfiles": {
+    "$comment": "Official agent tooling per picked stack (frontend-landscape item 7). Wire, never reimplement. Skills fetch pinned+opt-in via tools/fetch-third-party-skills.sh --stacks=<stack>; MCP/llms recorded here + snippets in scaffolds/adapters/agent-tooling/. Verified 2026-12-20 against official docs/repos.",
+    "next": {
+      "skills": [],
+      "fetch": "none \u2014 version-matched docs ship in node_modules/next/dist/docs (Next 16.2+); AGENTS.md managed block by create-next-app/next dev, merge never clobber",
+      "mcp": {
+        "name": "next-devtools",
+        "endpoint": "dev server /_next/mcp (Next 16+), connector vercel/next-devtools-mcp"
+      },
+      "llms": "node_modules/next/dist/docs/llms.txt"
+    },
+    "sveltekit": {
+      "skills": [
+        "svelte-official"
+      ],
+      "fetch": "--stacks=sveltekit",
+      "mcp": {
+        "name": "svelte",
+        "url": "https://mcp.svelte.dev/mcp",
+        "local": "@sveltejs/mcp (pin in project)"
+      },
+      "llms": "https://svelte.dev/llms.txt"
+    },
+    "nuxt": {
+      "skills": [
+        "nuxt-ui-official"
+      ],
+      "fetch": "--stacks=nuxt (Nuxt UI skill; core Nuxt ships MCP/llms, no skill verified)",
+      "mcp": {
+        "name": "nuxt",
+        "url": "https://nuxt.com/mcp"
+      },
+      "llms": "https://nuxt.com/llms.txt"
+    },
+    "angular": {
+      "skills": [
+        "angular-official"
+      ],
+      "fetch": "--stacks=angular (licence fence in skills-lock.json)",
+      "mcp": {
+        "name": "angular-cli",
+        "command": "project-local @angular/cli mcp (no npx -y latest)"
+      },
+      "llms": "https://angular.dev/llms.txt"
+    },
+    "react-router": {
+      "skills": [
+        "react-router-official"
+      ],
+      "fetch": "--stacks=react-router (create-react-router can also install it)",
+      "mcp": null,
+      "llms": "docs ship in node_modules (official, per remix-run/agent-skills archive note)"
+    },
+    "astro": {
+      "skills": [],
+      "fetch": "none \u2014 no official skills folder (verified); AGENTS.md from create-astro, merge never clobber",
+      "mcp": {
+        "name": "astro-docs",
+        "url": "https://mcp.docs.astro.build/mcp"
+      },
+      "llms": "https://docs.astro.build/llms.txt"
+    },
+    "panda-ark": {
+      "skills": [
+        "panda-official"
+      ],
+      "fetch": "--stacks=panda-ark (Ark/Park ship no skills \u2014 verified)",
+      "mcp": {
+        "name": "panda + ark",
+        "command": "@pandacss/mcp and @ark-ui/mcp (pin versions in project, no npx -y latest)"
+      },
+      "llms": "https://panda-css.com/llms.txt + https://ark-ui.com/llms.txt"
+    },
+    "uno": {
+      "skills": [
+        "antfu-unocss"
+      ],
+      "fetch": "--frameworks=unocss",
+      "mcp": null,
+      "llms": null
+    }
+  }
+}

@@ -1,0 +1,907 @@
+#!/usr/bin/env python3
+"""Options-gate presentation check (kit-original, stdlib only).
+
+Why: Grok host v5 (2026-12-20) reached the Safa Works
+design-options gate, detector PASS, and reported option names in
+text — but never SHOWED the rendered options, so the user could
+not choose. A gate the user cannot see is not a gate.
+
+Contract (templates/OPTIONS.md): a project at an options gate
+carries OPTIONS.md — the presentation manifest — with
+  status: awaiting-pick | picked
+  shown: yes — rendered images attached inline in the chat/report
+  shown-evidence: sheet sha256:<64-hex of the sheet file shown>
+  shown-at: YYYY-MM-DD (date shown inline; not future)
+  sheet: <contact-sheet image path, exists>
+  Template defaults are shown: no / *-consulted: no — a copied
+  template floors until actually shown/consulted. Placeholder
+  values (<...>, {{...}}, [PLACEHOLDER...]) in manifest fields or
+  option-table cells floor. The evidence hash is verified against
+  the sheet file when present: a sheet changed since it was shown
+  (or never shown) mismatches and must be re-shown/re-recorded.
+  recommendation: Option N (recommendation only)   [labelled]
+  pick-prompt: <asks the user to pick by number>
+  ## Typography options
+| # | pairing | coverage | licence | rationale | specimen |
+|---|---|---|---|---|---|
+| 1 | Plex Sans + Plex Arabic | EN+AR | OFL | neutral register, matched Arabic companion | design/type-1.png |
+| 2 | Fraunces + Noto Naskh | EN+AR | OFL | editorial serif voice, warmer headlines | design/type-2.png |
+
+## Imagery options
+| # | kind | rationale | image |
+|---|---|---|---|
+| 1 | vector diagram | exact geometry, licence-clean, no photo stock | design/imagery-1.png |
+| 2 | photo | real material and people, needs licensed shoots | design/imagery-2.png |
+
+## Design options / ## Mark options tables:
+    | # | name | image |  numbered from 1, image files exist
+Gate report must reference the sheet (report: field or the sheet
+path appears in OPTIONS.md report section).
+
+Consultation (hady 2026-12-20: agent never consulted on
+colors/schemas): an identity/design gate ALSO requires, BEFORE
+the design/mark pick —
+  colors-consulted: yes — swatches shown inline
+  schemas-consulted: yes — layout/schema options shown inline
+  ## Color options: >=2 rows, each with hex value(s), a measured
+     contrast ratio (N.N:1), rationale, and a swatch image that
+     exists. ## Schema options: >=2 layout/content-schema rows,
+     each with rationale and a rendered image that exists.
+  Per axis: colors-pick/schemas-pick: N (human pick recorded) OR
+  colors-recommendation/schemas-recommendation: Option N
+  (recommendation only). pick-prompt asks color + schema numbers.
+Missing consultation = FLOOR: palette/schema are user decisions,
+never agent defaults baked into design options unseen.
+
+Same class, visual axes (2026-12-20 audit): typography and
+imagery/art-direction were named variant axes with no consultation
+gate — typography even had a silent default (Plex Sans + Arabic).
+  typography-consulted: yes — specimens shown inline (EN+AR where
+     bilingual). ## Typography options: >=2 pairings, each with
+     EN/AR coverage, licence, rationale, specimen image that
+     exists; typography-pick: N OR typography-recommendation:
+     Option N (recommendation only). One pairing only if
+     typography-accepted: yes — user explicitly accepted the
+     labelled recommendation/default (specimen still shown).
+     not-applicable only with a reason, and almost never: only a
+     gate with no text at all (e.g. bare mark, no wordmark) —
+     any design with words has a type decision.
+  imagery-consulted: yes — art-direction options shown inline.
+     ## Imagery options: >=2 rows (photo/vector/illustration/
+     none/type-led...), rationale + image that exists;
+     imagery-pick: N OR imagery-recommendation: Option N
+     (recommendation only). OR imagery-consulted:
+     not-applicable — <reason> (e.g. text-only brief).
+  Bare not-applicable without a reason = FLOOR.
+pick-prompt asks every consulted axis number. Voice/copy needs
+no axis here: stage 3 already requires copy approved before
+layout (AGENTS.md; copywriting-voice), so no duplicate gate.
+
+Usage: options_check.py PROJECT [--json] [--require]
+       options_check.py --fixtures
+--require floors a missing manifest (gate claimed without one).
+Without it, a project with no manifest and no gate evidence
+(options artefacts / awaiting-pick stage text) passes silent.
+Exit 0 pass, 1 FLOOR findings, 2 usage.
+"""
+import hashlib
+import json
+import re
+import struct
+import zlib
+from datetime import date
+import sys
+import tempfile
+from pathlib import Path
+
+IMG = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
+GATE_HINT = re.compile(
+    r"awaiting[- ]pick|design[- ]options gate|options gate|pick pending",
+    re.I)
+
+
+def _field(text, name):
+    m = re.search(rf"(?im)^\s*{re.escape(name)}\s*:\s*(.+)$", text)
+    return m.group(1).strip() if m else None
+
+
+def _strip_comments_fences(text):
+    """Blank HTML comments + fenced code (line count preserved).
+
+    Manifest fields / option tables quoted in a comment or an
+    example fence are not the gate record: template comments must
+    never satisfy shown:/status:/*-pick: (first-field parsing then
+    reads the real manifest, not the instructions about it)."""
+    def blank(m):
+        return "".join("\n" if c == "\n" else " " for c in m.group(0))
+    text = re.sub(r"```.*?```|~~~.*?~~~", blank, text, flags=re.S)
+    return re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+
+
+def _pick_num(value):
+    """First field of a pick value: '2', 'Option 2', '2 — name'."""
+    if not value:
+        return None
+    m = re.match(r"\s*(?:option\s*)?([A-Za-z]?\d+)\b", value, re.I)
+    return m.group(1) if m else None
+
+
+def _image_info(path):
+    """(width, height) from a real PNG/JPEG/GIF/WebP/SVG header.
+
+    Extension + existence is not an image: a text file renamed
+    .png, a truncated header, or a 1x1 placeholder pixel floors.
+    Returns None when the header does not parse / is too small."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if len(data) < 32:
+        return None
+    wh = None
+    suffix = path.suffix.lower()
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR" \
+            and suffix == ".png" and b"IDAT" in data \
+            and data.rstrip().endswith(b"IEND\xaeB`\x82"):
+        wh = struct.unpack(">II", data[16:24])
+    elif suffix in (".jpg", ".jpeg") and data[:2] == b"\xff\xd8" \
+            and data.rstrip().endswith(b"\xff\xd9"):
+        # JPEG: scan for SOF0/1/2
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                break
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2):
+                wh = struct.unpack(">HH", data[i + 5:i + 9])[::-1]
+                break
+            seg = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if seg < 2:
+                break
+            i += 2 + seg
+    elif suffix == ".gif" and data[:6] in (b"GIF87a", b"GIF89a"):
+        wh = struct.unpack("<HH", data[6:10])
+    elif suffix == ".webp" and data[:4] == b"RIFF" \
+            and data[8:12] == b"WEBP":
+        wh = (64, 64) if len(data) >= 64 else None
+    elif suffix == ".svg" and b"<svg" in data[:4096].lower():
+        m = re.search(rb'width\s*=\s*"(\d+)', data[:4096])
+        n = re.search(rb'height\s*=\s*"(\d+)', data[:4096])
+        wh = (int(m.group(1)), int(n.group(1))) if m and n else (64, 64)
+    if not wh or wh[0] < 16 or wh[1] < 16:
+        return None
+    return wh
+
+
+def _contrast(hex_a, hex_b):
+    def lum(h):
+        h = h.lstrip("#")
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        rgb = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+               for c in rgb]
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+    hi, lo = sorted((lum(hex_a), lum(hex_b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+PLACEHOLDER = re.compile(
+    r"<[^>\n]{1,80}>|\{\{[^}\n]+\}\}|\[PLACEHOLDER[^\]\n]*\]",
+    re.I)
+
+
+def _placeholder(value):
+    return bool(value and PLACEHOLDER.search(value))
+
+
+def _sections(text):
+    """{heading-lower: [(num, name, image, cells), ...]} tables."""
+    out, cur = {}, None
+    for line in text.splitlines():
+        h = re.match(r"^#{1,3}\s+(.+options?)\s*$", line.strip(), re.I)
+        if h:
+            cur = h.group(1).strip().lower()
+            out.setdefault(cur, [])
+            continue
+        if line.startswith("#"):
+            cur = None
+            continue
+        if cur:
+            cells = [c.strip().strip("`") for c in
+                     line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and re.fullmatch(r"[A-Za-z]?\d+",
+                                                cells[0]) and \
+                    "---" not in line:
+                out[cur].append((cells[0], cells[1], cells[-1],
+                                 cells))
+    return out
+
+
+# axis: (field prefix, section headings, prompt regex, N/A allowed)
+AXES = (
+    ("colors", "color", ("color options", "colour options",
+                         "palette options"), r"colou?r|palette", False),
+    ("schemas", "schema", ("schema options", "layout options",
+                           "layout/schema options"),
+     r"schema|layout", False),
+    ("typography", "typography",
+     ("typography options", "type options", "font options"),
+     r"typography|type|font", True),
+    ("imagery", "imagery",
+     ("imagery options", "art-direction options",
+      "art direction options", "image options"),
+     r"imagery|art[- ]direction|image", True),
+)
+
+
+def _na_reason(consulted):
+    """Reason text after not-applicable, or None if not N/A."""
+    m = re.match(r"not[- ]applicable\b\s*[—:\-]?\s*(.*)$",
+                 consulted, re.I)
+    return m.group(1).strip() if m else None
+
+
+def gate_evidence(project):
+    """True when project claims an options gate without a manifest."""
+    for p in project.rglob("*"):
+        if p.is_file() and "options" in p.name.lower() and \
+                p.suffix.lower() in IMG | {".figcraft"}:
+            return f"options artefact {p.relative_to(project)}"
+    for name in ("STAGES.md", "DESIGN.md", "STATUS.md"):
+        f = project / name
+        if f.exists() and GATE_HINT.search(f.read_text(errors="ignore")):
+            return f"{name} claims an options gate / awaiting pick"
+    return None
+
+
+def _consultation(text, sections, accepted, floor):
+    """Axis consultation floors; returns ask list."""
+    ask = []  # axes the pick-prompt must ask numbers for
+    for prefix, axis, names, prompt_rx, na_ok in AXES:
+        rows = next((sections[n] for n in names if n in sections),
+                    None)
+        consulted = (_field(text, f"{prefix}-consulted") or
+                     _field(text, f"{axis}-consulted") or "").lower()
+        na = _na_reason(consulted) if na_ok else None
+        if na is not None:
+            if len(na) < 12:
+                floor(f"{prefix}-consulted: not-applicable needs a "
+                      "reason (e.g. 'not-applicable — text-only "
+                      "brief, no imagery'); bare N/A is a silent "
+                      "choice")
+            continue
+        if not consulted.startswith("yes"):
+            floor(f"{prefix} not consulted: {prefix}-consulted: "
+                  "must be 'yes — shown inline' before the design "
+                  f"pick; {axis} is a user decision, not an agent "
+                  "default baked into options unseen")
+        # Explicit acceptance of one labelled typography default
+        # replaces the >=2-pairings + pick requirement (specimen
+        # section still required below).
+        typo_accepted = axis == "typography" and \
+            accepted.startswith("yes") and len(accepted) > 12
+        if axis == "typography" and accepted.startswith("yes") \
+                and not typo_accepted:
+            floor("typography-accepted: yes needs who/what was "
+                  "accepted (e.g. 'yes — user accepted labelled "
+                  "recommendation Plex Sans + Arabic, 2026-12-20')")
+        if not typo_accepted:
+            ask.append((prefix, prompt_rx))
+        if rows is None:
+            floor(f"no ## {axis.capitalize()} options section — "
+                  f"present >=2 {axis} options and consult the "
+                  "user before asking for a design/mark pick")
+            continue
+        for num, _label, _image, cells in rows:
+            joined = " | ".join(cells)
+            if axis == "color":
+                hexes = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b",
+                                   joined)
+                claimed = re.search(r"(\d+(?:\.\d+)?)\s*:\s*1\b",
+                                    joined)
+                if len(hexes) < 2:
+                    floor(f"color option {num}: need fg/bg hex pair "
+                          "— swatches shown with hex, not names, so "
+                          "contrast can be recomputed")
+                if not claimed:
+                    floor(f"color option {num}: no measured "
+                          "contrast ratio (N.N:1)")
+                elif len(hexes) >= 2:
+                    actual = _contrast(hexes[0], hexes[1])
+                    if abs(actual - float(claimed.group(1))) > \
+                            max(0.25, actual * 0.03):
+                        floor(f"color option {num}: claimed contrast "
+                              f"{claimed.group(1)}:1 does not recompute "
+                              f"from {hexes[0]} / {hexes[1]} "
+                              f"(actual {actual:.1f}:1) — measured, "
+                              "not asserted")
+            if axis == "typography":
+                if not re.search(r"\bEN\b", joined) or not (
+                        re.search(r"\bAR\b", joined) or
+                        re.search(r"latin[- ]only|monolingual",
+                                  joined, re.I)):
+                    floor(f"typography option {num}: no EN/AR "
+                          "coverage stated — specimens cover both "
+                          "scripts where bilingual (or state "
+                          "Latin-only/monolingual explicitly)")
+                if not re.search(
+                        r"OFL|Apache|MIT|proprietary|licensed|"
+                        r"commercial|free", joined, re.I):
+                    floor(f"typography option {num}: no licence "
+                          "stated (OFL/Apache/proprietary/...)")
+            if axis == "imagery" and not re.search(
+                    r"photo|vector|illustrat|none|type[- ]led|"
+                    r"diagram|icon|render|3d", joined, re.I):
+                floor(f"imagery option {num}: no art-direction "
+                      "kind stated (photo/vector/illustration/"
+                      "none/type-led/...)")
+            rationale = max((len(c) for c in cells[1:-1]),
+                            default=0)
+            if rationale < 12:
+                floor(f"{axis} option {num}: no rationale — say "
+                      "why this option, in the table")
+        if typo_accepted:
+            continue
+        pick = _field(text, f"{prefix}-pick") or \
+            _field(text, f"{axis}-pick")
+        axis_rec = _field(text, f"{prefix}-recommendation") or \
+            _field(text, f"{axis}-recommendation") or ""
+        if pick:
+            if _pick_num(pick) not in [r[0] for r in rows]:
+                floor(f"{prefix}-pick {pick!r} is not among the "
+                      f"presented {axis} options")
+        elif "recommendation only" in axis_rec.lower():
+            m = re.search(r"option\s*([A-Za-z]?\d+)", axis_rec, re.I)
+            if not m or m.group(1) not in [r[0] for r in rows]:
+                floor(f"{prefix}-recommendation must name a "
+                      f"presented {axis} option")
+        else:
+            floor(f"no {prefix}-pick recorded and no labelled "
+                  f"{prefix}-recommendation (recommendation only) "
+                  f"— consult the user on {prefix}, do not decide "
+                  "for them")
+    return ask
+
+
+def _inside(project, path):
+    try:
+        path.resolve().relative_to(Path(project).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def findings(project, require=False):
+    project = Path(project)
+    out = []
+
+    def floor(msg, file="OPTIONS.md"):
+        out.append({"severity": "FLOOR", "message": msg, "file": file,
+                    "rule": "options.presentation"})
+
+    manifest = project / "OPTIONS.md"
+    if not manifest.exists():
+        ev = gate_evidence(project)
+        if require or ev:
+            floor("options gate claimed "
+                  f"({ev or '--require'}) but OPTIONS.md presentation "
+                  "manifest missing — options were never shown "
+                  "(templates/OPTIONS.md)")
+        return out
+    text = _strip_comments_fences(
+        manifest.read_text(errors="ignore"))
+    # Duplicate manifest fields are ambiguous (first-field parsing
+    # would silently keep the earlier status:/pick:); floor them.
+    for fname in ("status", "round", "shown", "shown-evidence",
+                  "shown-at", "sheet", "recommendation",
+                  "pick-prompt",
+                  *(f"{a}-{k}" for a in ("colors", "schemas",
+                                         "typography", "imagery",
+                                         "design", "mark")
+                    for k in ("consulted", "recommendation", "pick"))):
+        hits = re.findall(rf"(?im)^\s*{re.escape(fname)}\s*:", text)
+        if len(hits) > 1:
+            floor(f"{fname}: recorded {len(hits)} times — one "
+                  "manifest field, one value; delete the stale line")
+    status = (_field(text, "status") or "").lower()
+    if status not in ("awaiting-pick", "picked"):
+        floor(f"OPTIONS.md status must be awaiting-pick|picked, "
+              f"got {status!r}")
+    rnd = (_field(text, "round") or "").lower()
+    axes = [a.strip() for a in (_field(text, "axes-varied") or "").split(",") if a.strip()]
+    locked = (_field(text, "schema-locked") or "").lower()
+    if rnd not in ("a-directions", "b-refinements"):
+        floor("round: must be A-directions (before schema lock, >=2 axes) or B-refinements (labelled refinements of locked skeleton)")
+    elif rnd == "a-directions" and len(axes) < 2:
+        floor("Round A directions vary <2 axes — three skins of one skeleton = one direction; axes-varied: list >=2")
+    elif rnd == "b-refinements" and not locked.startswith("yes"):
+        floor("Round B refinements require schema-locked: yes — <skeleton name, date>; refinements are not fresh directions")
+    # Manifest-field placeholders (copied template) never pass.
+    for fname in ("status", "round", "axes-varied", "schema-locked",
+                  "shown", "shown-evidence", "shown-at", "sheet",
+                  "recommendation", "pick-prompt",
+                  *(f"{a}-{k}" for a in ("colors", "schemas",
+                                         "typography", "imagery",
+                                         "design", "mark")
+                    for k in ("consulted", "recommendation", "pick"))):
+        if _placeholder(_field(text, fname)):
+            floor(f"{fname}: placeholder value — fill it from the "
+                  "actual gate (template placeholders are not evidence)")
+    shown = (_field(text, "shown") or "").lower()
+    if not shown.startswith("yes"):
+        floor("options not shown: shown: must be 'yes — rendered "
+              "images attached inline' before asking for a pick; "
+              "naming options in text is not presenting them "
+              "(template default shown: no floors until shown)")
+    evidence = _field(text, "shown-evidence") or ""
+    ev = re.search(r"sheet\s+sha256:([0-9a-fA-F]{64})\b", evidence)
+    if not ev:
+        floor("shown-evidence: must be 'sheet sha256:<64-hex>' of "
+              "the sheet actually shown inline (sha256sum the sheet "
+              "file) — 'shown: yes' alone is an unverifiable claim")
+    shown_at = (_field(text, "shown-at") or "").strip()
+    try:
+        shown_date = date.fromisoformat(shown_at.split()[0])
+        if shown_date > date.today():
+            floor(f"shown-at: {shown_at!r} is in the future — record "
+                  "the date the sheet was actually shown")
+    except (ValueError, IndexError):
+        floor("shown-at: must be the YYYY-MM-DD date the sheet was "
+              "shown inline")
+    sheet = _field(text, "sheet")
+    seen_images = {}  # content hash -> first label (distinctness)
+    if not sheet:
+        floor("OPTIONS.md has no sheet: contact-sheet image — the "
+              "gate report must reference a rendered options sheet")
+    else:
+        sp = project / sheet.strip("`").split()[0]
+        if sp.suffix.lower() not in IMG or not sp.exists() or \
+                not _inside(project, sp) or not _image_info(sp):
+            floor(f"options sheet {sheet!r} missing, outside the "
+                  "project, or not a valid image (real PNG/JPEG "
+                  "header + size, not a renamed/truncated file)")
+        elif ev and hashlib.sha256(sp.read_bytes()).hexdigest() \
+                != ev.group(1).lower():
+            floor("shown-evidence hash does not match the sheet file "
+                  "— sheet changed since shown (or was never shown); "
+                  "re-show inline and re-record sha256 + shown-at")
+        if sp.exists() and _inside(project, sp):
+            seen_images[hashlib.sha256(sp.read_bytes()).hexdigest()] \
+                = "sheet"
+        if sheet.strip("`").split()[0] not in text.split("sheet:", 1)[-1]:
+            floor("gate report does not reference the options sheet")
+    rec = _field(text, "recommendation") or ""
+    if "recommendation only" not in rec.lower():
+        floor("recommendation must be labelled 'recommendation only' "
+              "(selection is the user's eye, never pre-committed)")
+    prompt = _field(text, "pick-prompt") or ""
+    if not re.search(r"pick|choose|reply", prompt, re.I) or \
+            not re.search(r"number|#|\d", prompt):
+        floor("pick-prompt missing: ask the user to pick by number "
+              "(e.g. 'Reply with design number + mark number')")
+    sections = _sections(text)
+    if not sections:
+        floor("OPTIONS.md lists no option sections "
+              "(## Design options / ## Mark options tables)")
+    for needed in ("design options", "mark options"):
+        if needed not in sections:
+            floor(f"no ## {needed.title()} section — the gate "
+                  "presents design AND mark variants (templates/"
+                  "OPTIONS.md); a missing section is a pick the "
+                  "user was never offered")
+    # Sections exempt from >=2: axis declared not-applicable, or a
+    # single typography pairing the user explicitly accepted.
+    exempt = set()
+    for prefix, _axis, names, _rx, na_ok in AXES:
+        consulted = (_field(text, f"{prefix}-consulted") or "").lower()
+        if na_ok and _na_reason(consulted) is not None:
+            exempt.update(names)
+    accepted = (_field(text, "typography-accepted") or "").lower()
+    if accepted.startswith("yes"):
+        exempt.update(AXES[2][2])
+    for name, rows in sections.items():
+        if len(rows) < 2 and name not in exempt:
+            floor(f"{name}: {len(rows)} option(s) — a gate needs "
+                  ">=2 fairly-tested variants to choose between")
+        nums = [r[0] for r in rows]
+        expect = [str(i) for i in range(1, len(rows) + 1)]
+        plain = [re.sub(r"^[A-Za-z]", "", n) for n in nums]
+        if plain != expect or len(set(nums)) != len(nums):
+            floor(f"{name}: numbering {nums} not sequential from 1")
+        for num, _label, image, _cells in rows:
+            if any(_placeholder(c) for c in _cells):
+                floor(f"{name} option {num}: placeholder cell — "
+                      "template rows are not presented options")
+            ip = project / image.split()[0]
+            if ip.suffix.lower() not in IMG or not ip.exists() or \
+                    not _inside(project, ip) or not _image_info(ip):
+                floor(f"{name} option {num}: rendered image "
+                      f"{image!r} missing, outside the project, or "
+                      "not a valid image (real PNG/JPEG header + "
+                      "size) — every option shown as an image, "
+                      "not a name")
+            else:
+                digest = hashlib.sha256(ip.read_bytes()).hexdigest()
+                if digest in seen_images:
+                    floor(f"{name} option {num}: image is identical "
+                          f"to {seen_images[digest]} — variants must "
+                          "be distinct renders, not one file "
+                          "presented twice")
+                else:
+                    seen_images[digest] = f"{name} option {num}"
+    for axis_name in ("design", "mark"):
+        rows = sections.get(f"{axis_name} options", [])
+        pick = _field(text, f"{axis_name}-pick")
+        if status == "picked" and not pick:
+            floor(f"status: picked but no {axis_name}-pick recorded "
+                  "— picked means the human picked design AND mark "
+                  "by number")
+        elif pick and _pick_num(pick) not in [r[0] for r in rows]:
+            floor(f"{axis_name}-pick {pick!r} is not among the "
+                  f"presented {axis_name} options "
+                  f"{[r[0] for r in rows]}")
+    ask = _consultation(text, sections, accepted, floor)
+    missing_ask = [prefix for prefix, rx in ask
+                   if prompt and not re.search(rx, prompt, re.I)]
+    if missing_ask:
+        floor("pick-prompt must ask for "
+              + " + ".join(p for p, _ in ask)
+              + " numbers as well as design/mark (consultation "
+              "before pick); missing: " + ", ".join(missing_ask))
+    if rec:
+        m = re.search(r"option\s*([A-Za-z]?\d+)", rec, re.I)
+        if m and sections and not any(
+                m.group(1) in [r[0] for r in rows]
+                for rows in sections.values()):
+            floor(f"recommendation Option {m.group(1)} is not among "
+                  "the presented options")
+    return out
+
+
+def _png(seed):
+    """Distinct valid 64x48 PNG per seed (header + size real)."""
+    w, h = 64, 48
+    rgb = bytes(hashlib.sha256(seed.encode()).digest()[:3])
+    raw = b"".join(b"\x00" + rgb * w for _ in range(h))
+    def chunk(tag, data):
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff))
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"IEND", b""))
+
+
+def _fixture(root, manifest, images=("design/option-1.png",
+                                     "design/option-2.png",
+                                     "design/mark-1.png",
+                                     "design/mark-2.png",
+                                     "design/sheet.png",
+                                     "design/color-1.png",
+                                     "design/color-2.png",
+                                     "design/schema-1.png",
+                                     "design/schema-2.png",
+                                     "design/type-1.png",
+                                     "design/type-2.png",
+                                     "design/imagery-1.png",
+                                     "design/imagery-2.png")):
+    p = Path(root)
+    for img in images:
+        f = p / img
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(_png(img))
+    if manifest is not None:
+        sheet_hash = hashlib.sha256(
+            _png("design/sheet.png")).hexdigest()
+        (p / "OPTIONS.md").write_text(
+            manifest.replace("__SHEET_SHA__", sheet_hash))
+    return p
+
+
+GOOD = """# Options gate
+status: awaiting-pick
+round: A-directions
+axes-varied: schema, palette, typography
+schema-locked: no
+shown: yes — rendered images attached inline in chat
+shown-evidence: sheet sha256:__SHEET_SHA__
+shown-at: 2026-12-20
+sheet: design/sheet.png
+recommendation: Option 1 (recommendation only)
+pick-prompt: Reply with color number + schema number + typography number + imagery number + design number + mark number
+colors-consulted: yes — swatches shown inline in chat
+schemas-consulted: yes — layout/schema options shown inline
+colors-recommendation: Option 1 (recommendation only)
+schemas-pick: 2
+typography-consulted: yes — specimens shown inline EN+AR
+imagery-consulted: yes — art-direction options shown inline
+typography-recommendation: Option 1 (recommendation only)
+imagery-pick: 1
+
+## Color options
+| # | name | hex | contrast | rationale | swatch |
+|---|---|---|---|---|---|
+| 1 | Warm paper | #FAF6EF / #1C1917 | 16.2:1 | warm ground, ink text, calm register | design/color-1.png |
+| 2 | Olive split | #F4F6EE / #3F6212 | 6.5:1 | olive accent carries identity | design/color-2.png |
+
+## Schema options
+| # | name | rationale | image |
+|---|---|---|---|
+| 1 | Single column | type-led, one reading path, fastest scan | design/schema-1.png |
+| 2 | Split copy+facts | facts rail beside copy, denser proof | design/schema-2.png |
+
+## Typography options
+| # | pairing | coverage | licence | rationale | specimen |
+|---|---|---|---|---|---|
+| 1 | Plex Sans + Plex Arabic | EN+AR | OFL | neutral register, matched Arabic companion | design/type-1.png |
+| 2 | Fraunces + Noto Naskh | EN+AR | OFL | editorial serif voice, warmer headlines | design/type-2.png |
+
+## Imagery options
+| # | kind | rationale | image |
+|---|---|---|---|
+| 1 | vector diagram | exact geometry, licence-clean, no photo stock | design/imagery-1.png |
+| 2 | photo | real material and people, needs licensed shoots | design/imagery-2.png |
+
+## Design options
+| # | name | image |
+|---|---|---|
+| 1 | Single column | design/option-1.png |
+| 2 | Split | design/option-2.png |
+
+## Mark options
+| # | name | image |
+|---|---|---|
+| 1 | Hexagon | design/mark-1.png |
+| 2 | Bars | design/mark-2.png |
+
+## Report
+Sheet shown to user: design/sheet.png — pick pending.
+"""
+
+
+def _fixture_cases_extra(td):
+    """Design/mark, picks, image validity, contrast, stripping."""
+    cases = []
+    no_mark = _fixture(
+        Path(td) / "nmk",
+        GOOD.split("## Mark options")[0] + "## Report\n"
+        + GOOD.split("## Report", 1)[1])
+    cases.append(("missing mark section floors",
+                  any("Mark Options" in f["message"]
+                      for f in findings(no_mark))))
+    picked_no_pick = _fixture(
+        Path(td) / "pnp",
+        GOOD.replace("status: awaiting-pick", "status: picked"))
+    cases.append(("status picked without design/mark picks floors",
+                  sum("no design-pick" in f["message"]
+                      or "no mark-pick" in f["message"]
+                      for f in findings(picked_no_pick)) == 2))
+    bad_pick = _fixture(
+        Path(td) / "bp",
+        GOOD.replace("status: awaiting-pick", "status: picked")
+        + "\ndesign-pick: 9\nmark-pick: banana\n")
+    cases.append(("picked numbers not presented floor",
+                  sum("is not among" in f["message"]
+                      for f in findings(bad_pick)) >= 2))
+    dup_img = _fixture(
+        Path(td) / "dup",
+        GOOD.replace("design/option-2.png", "design/option-1.png"))
+    cases.append(("same image presented twice floors",
+                  any("identical" in f["message"]
+                      for f in findings(dup_img))))
+    fake = _fixture(Path(td) / "fake", GOOD)
+    (fake / "design/option-1.png").write_bytes(
+        b"not an image, just renamed text padding padding")
+    cases.append(("renamed text file as PNG floors",
+                  any("not a valid image" in f["message"]
+                      for f in findings(fake))))
+    tiny = _fixture(Path(td) / "tiny", GOOD)
+    (tiny / "design/option-1.png").write_bytes(_png("x")[:40])
+    cases.append(("truncated PNG header floors",
+                  any("not a valid image" in f["message"]
+                      for f in findings(tiny))))
+    lie = _fixture(Path(td) / "lie",
+                   GOOD.replace("16.2:1", "4.6:1"))
+    cases.append(("contrast claim that does not recompute floors",
+                  any("does not recompute" in f["message"]
+                      for f in findings(lie))))
+    commented = _fixture(
+        Path(td) / "cmt",
+        "<!--\nstatus: picked\ndesign-pick: 1\nmark-pick: 1\n-->\n"
+        + GOOD.replace("status: awaiting-pick\n", "")
+        + "\n```\nstatus: picked\n```\n")
+    cases.append(("status/picks in comment+fence do not count",
+                  any("status must be" in f["message"]
+                      for f in findings(commented))))
+    dup_field = _fixture(Path(td) / "df",
+                         GOOD + "\nstatus: picked\n")
+    cases.append(("duplicate status field floors",
+                  any("recorded 2 times" in f["message"]
+                      for f in findings(dup_field))))
+    outside = _fixture(
+        Path(td) / "out",
+        GOOD.replace("design/option-1.png", "../outside.png"))
+    (Path(td) / "outside.png").write_bytes(_png("outside"))
+    cases.append(("option image outside project floors",
+                  any("outside the project" in f["message"]
+                      for f in findings(outside))))
+    jpg = _fixture(Path(td) / "jpg",
+                   GOOD.replace("design/option-1.png",
+                                "design/option-1.jpg"))
+    sof = (b"\xff\xd8\xff\xc0" + struct.pack(">H", 17)
+           + bytes([8]) + struct.pack(">HH", 48, 64)
+           + bytes([3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1])
+           + b"\xff\xda" + b"\x00" * 20 + b"\xff\xd9")
+    (jpg / "design/option-1.jpg").write_bytes(sof)
+    cases.append(("valid JPEG header+size passes",
+                  findings(jpg) == []))
+    return cases
+
+
+def fixtures():
+    cases = []
+    with tempfile.TemporaryDirectory() as td:
+        good = _fixture(Path(td) / "good", GOOD)
+        cases.append(("good manifest passes", findings(good) == []))
+        bad = _fixture(Path(td) / "bad",
+                       GOOD.replace("shown: yes", "shown: no"))
+        cases.append(("not shown floors", len(findings(bad)) == 1))
+        no_ev = _fixture(Path(td) / "nev", GOOD.replace(
+            "shown-evidence: sheet sha256:__SHEET_SHA__\n", ""))
+        cases.append(("shown without evidence hash floors",
+                      any("shown-evidence" in f["message"]
+                          for f in findings(no_ev))))
+        bad_hash = _fixture(Path(td) / "bh", GOOD.replace(
+            "sha256:__SHEET_SHA__", "sha256:" + "0" * 64))
+        cases.append(("evidence hash mismatch vs sheet floors",
+                      any("does not match" in f["message"]
+                          for f in findings(bad_hash))))
+        no_date = _fixture(Path(td) / "nd", GOOD.replace(
+            "shown-at: 2026-12-20", "shown-at: none"))
+        cases.append(("shown without shown-at date floors",
+                      any("shown-at" in f["message"]
+                          for f in findings(no_date))))
+        tmpl = _fixture(Path(td) / "tmpl", GOOD.replace(
+            "shown: yes", "shown: no")
+            .replace("colors-consulted: yes", "colors-consulted: no")
+            .replace("Warm paper", "<palette name>"))
+        cases.append(("template defaults/placeholders floor",
+                      len(findings(tmpl)) >= 3))
+        missing_img = _fixture(
+            Path(td) / "mi",
+            GOOD.replace("design/option-2.png", "design/gone.png"))
+        cases.append(("missing option image floors",
+                      any("gone.png" in f["message"]
+                          for f in findings(missing_img))))
+        unlabelled = _fixture(
+            Path(td) / "ul",
+            GOOD.replace(" (recommendation only)", "", 1))
+        cases.append(("unlabelled recommendation floors",
+                      len(findings(unlabelled)) == 1))
+        no_manifest = _fixture(Path(td) / "nm", None)
+        (no_manifest / "STAGES.md").write_text(
+            "design-options gate: awaiting pick\n")
+        cases.append(("gate claimed, no manifest floors",
+                      len(findings(no_manifest)) == 1))
+        no_consult = _fixture(
+            Path(td) / "nc",
+            GOOD.replace("colors-consulted: yes", "colors-consulted: no")
+                .replace("schemas-consulted: yes",
+                         "schemas-consulted: no"))
+        cases.append(("colors/schemas not consulted floors",
+                      len(findings(no_consult)) == 2))
+        no_hex = _fixture(Path(td) / "nh",
+                          GOOD.replace("#FAF6EF / #1C1917", "cream")
+                              .replace("16.2:1", "high"))
+        cases.append(("color without hex/contrast floors",
+                      len(findings(no_hex)) == 2))
+        no_schema = _fixture(
+            Path(td) / "ns",
+            GOOD.split("## Schema options")[0] +
+            "## Typography options" +
+            GOOD.split("## Typography options", 1)[1])
+        cases.append(("missing schema section floors",
+                      any("Schema options" in f["message"]
+                          for f in findings(no_schema))))
+        silent_type = _fixture(
+            Path(td) / "st",
+            GOOD.replace("typography-consulted: yes",
+                         "typography-consulted: no"))
+        cases.append(("silent typography default floors",
+                      any("typography not consulted" in f["message"]
+                          for f in findings(silent_type))))
+        no_imagery = _fixture(
+            Path(td) / "ni",
+            GOOD.replace("imagery-consulted: yes",
+                         "imagery-consulted: no"))
+        cases.append(("imagery not consulted floors",
+                      any("imagery not consulted" in f["message"]
+                          for f in findings(no_imagery))))
+        na_ok = _fixture(
+            Path(td) / "naok",
+            GOOD.replace(
+                "imagery-consulted: yes — art-direction options shown inline",
+                "imagery-consulted: not-applicable — text-only brief, no imagery")
+                .replace("imagery-pick: 1\n", "")
+                .replace(" + imagery number", "")
+                .split("## Imagery options")[0] +
+            "## Design options" +
+            GOOD.split("## Design options", 1)[1])
+        cases.append(("imagery N/A with reason passes",
+                      findings(na_ok) == []))
+        na_bare = _fixture(
+            Path(td) / "nab",
+            GOOD.replace(
+                "imagery-consulted: yes — art-direction options shown inline",
+                "imagery-consulted: not-applicable")
+                .replace("imagery-pick: 1\n", "")
+                .replace(" + imagery number", "")
+                .split("## Imagery options")[0] +
+            "## Design options" +
+            GOOD.split("## Design options", 1)[1])
+        cases.append(("imagery N/A without reason floors",
+                      any("needs a reason" in f["message"]
+                          for f in findings(na_bare))))
+        typo_na = _fixture(
+            Path(td) / "tna",
+            GOOD.replace(
+                "typography-consulted: yes — specimens shown inline EN+AR",
+                "typography-consulted: not-applicable — bare mark gate, no text or wordmark")
+                .replace(
+                    "typography-recommendation: Option 1 (recommendation only)\n",
+                    "")
+                .replace(" + typography number", "")
+                .split("## Typography options")[0] +
+            "## Imagery options" +
+            GOOD.split("## Imagery options", 1)[1])
+        cases.append(("typography N/A with reason passes",
+                      findings(typo_na) == []))
+        accepted = _fixture(
+            Path(td) / "acc",
+            GOOD.replace(
+                "typography-recommendation: Option 1 (recommendation only)",
+                "typography-accepted: yes — user accepted labelled recommendation Plex Sans + Arabic")
+                .replace(" + typography number", "")
+                .replace(
+                    "| 2 | Fraunces + Noto Naskh | EN+AR | OFL | editorial serif voice, warmer headlines | design/type-2.png |\n",
+                    ""))
+        cases.append(("accepted labelled typography default passes",
+                      findings(accepted) == []))
+        cases += _fixture_cases_extra(td)
+        quiet = Path(td) / "quiet"
+        quiet.mkdir()
+        cases.append(("no gate, no manifest silent",
+                      findings(quiet) == []))
+    ok = True
+    for name, passed in cases:
+        print(f"{'ok  ' if passed else 'FAIL'} {name}")
+        ok = ok and passed
+    print(f"options_check fixtures: "
+          f"{sum(p for _, p in cases)}/{len(cases)} passed")
+    return 0 if ok else 1
+
+
+def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__)
+        return 0
+    if "--fixtures" in argv:
+        return fixtures()
+    args = [a for a in argv if not a.startswith("--")]
+    if len(args) != 1 or not Path(args[0]).is_dir():
+        print("Usage: options_check.py PROJECT [--json] [--require] "
+              "| --fixtures", file=sys.stderr)
+        return 2
+    found = findings(args[0], require="--require" in argv)
+    if "--json" in argv:
+        print(json.dumps(found))
+    else:
+        for f in found:
+            print(f"FLOOR: {f['message']}")
+        print(f"options_check: {len(found)} floor")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

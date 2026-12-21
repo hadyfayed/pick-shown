@@ -1,0 +1,205 @@
+{
+  "marketing-site": {
+    "0-intake": {
+      "skills": [],
+      "refs": [
+        "e2e"
+      ],
+      "templates": [
+        "ENTRY-STATE",
+        "INTAKE",
+        "ROUTING",
+        "STAGES",
+        "IDEA-ASSESSMENT",
+        "STACK",
+        "CHECKPOINT"
+      ]
+    },
+    "1-inventory": {
+      "skills": [],
+      "refs": [],
+      "templates": [
+        "INVENTORY"
+      ]
+    },
+    "2-strategy": {
+      "skills": [],
+      "refs": [],
+      "templates": [
+        "STRATEGY"
+      ]
+    },
+    "3-copy": {
+      "skills": [
+        "copywriting-voice"
+      ],
+      "refs": [
+        "arabic"
+      ],
+      "templates": [
+        "TONE",
+        "COPY",
+        "LANGUAGE-BRIEF"
+      ]
+    },
+    "4-identity": {
+      "skills": [
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design"
+      ],
+      "refs": [
+        "imagery"
+      ],
+      "templates": []
+    },
+    "5-design": {
+      "skills": [
+        "figcraft-design"
+      ],
+      "refs": [
+        "components",
+        "navigation"
+      ],
+      "templates": [
+        "DESIGN"
+      ]
+    },
+    "6-code": {
+      "skills": [
+        "css-frameworks",
+        "frontend-code-review",
+        "motion-design"
+      ],
+      "refs": [
+        "scaffolds"
+      ],
+      "templates": []
+    },
+    "7-assets": {
+      "skills": [
+        "brand-assets",
+        "artcraft-production"
+      ],
+      "refs": [
+        "og-lucide",
+        "imagery"
+      ],
+      "templates": []
+    },
+    "8-launch": {
+      "skills": [
+        "quality-gates",
+        "deploy",
+        "analytics",
+        "launch"
+      ],
+      "refs": [
+        "launch-recipes"
+      ],
+      "templates": [
+        "LAUNCH-CHECKLIST",
+        "LAUNCH-BRIEF"
+      ]
+    },
+    "on-demand": {
+      "skills": [
+        "design-review",
+        "exa-search",
+        "recreate-loop",
+        "legal-privacy",
+        "pricing-packaging",
+        "gulf-commerce",
+        "security-threat-model",
+        "stack-router",
+        "onboarding",
+        "lifecycle-email",
+        "experimentation",
+        "observability",
+        "seo-content-ops",
+        "docs-help",
+        "ai-evals",
+        "i18n-qa",
+        "admin-backoffice",
+        "api-data",
+        "aso",
+        "product-discovery",
+        "naming-clearance",
+        "support-iteration"
+      ],
+      "refs": [],
+      "templates": []
+    },
+    "_gateNotes": [
+      "DESIGN.md needs ## Overview/Colors/Typography/Layout sections or design-lint Floor",
+      "Stage artefacts named exactly: IDENTITY.md, assets/tokens.css, IMAGERY.md, MOTION.md",
+      "Form hook: data-endpoint=\"\" placeholder, never fake success",
+      "OG/favicon SVG: no live <text> (logo-audit Floor) - outlined/shapes or labelled raster",
+      "Locale parity: EN 404 needs ar/404.html; hreflang both ways",
+      "Avoid banned-pattern words even negated in DESIGN.md (checker is lexical)"
+    ]
+  },
+  "_contracts": {
+    "intake": {
+      "inputs": "Human idea/brief; ENTRY-STATE scan of anything existing (tools/project_scan.py, references/entry-states.md); IDEA-ASSESSMENT if unvalidated; path/stack/language/budget options.",
+      "process": "Present path + apps options with trade-offs; human picks; stamp project; route every skill in ROUTING.md.",
+      "outputs": "ENTRY-STATE.md (when existing assets; human-confirmed reuse/redo), INTAKE.md, ROUTING.md, STAGES.md, STATUS.md with the human pick recorded.",
+      "check": "gate.py --stage intake; WAITING-HUMAN is not a pass; placeholders labelled and re-asked."
+    },
+    "inventory": {
+      "inputs": "Observed site/app, logo/assets, copy, products, audience, languages.",
+      "process": "Record observed/inferred/substituted separately; invent no facts.",
+      "outputs": "INVENTORY.md with a source for every fact.",
+      "check": "gate.py --stage inventory; gaps stay labelled placeholders, never guesses."
+    },
+    "strategy": {
+      "inputs": "INVENTORY.md; audience, offer, observed benchmarks.",
+      "process": "One-page positioning: who, problem, offer, proof, non-goals — before visuals.",
+      "outputs": "STRATEGY.md (one page).",
+      "check": "gate.py --stage strategy; human verdict before voice/design spend."
+    },
+    "copy": {
+      "inputs": "STRATEGY.md, INVENTORY.md, real client voice samples.",
+      "process": "copywriting-voice: TONE.md, then plain-text COPY.md EN+AR; no lorem, no placeholder headlines.",
+      "outputs": "TONE.md, COPY.md, LANGUAGE-BRIEF.md.",
+      "check": "copy_check + gate.py --stage copy; recorded copy-approved human verdict before layout."
+    },
+    "identity": {
+      "inputs": "Approved COPY.md, STRATEGY.md, real logo/assets.",
+      "process": "brand-identity concept/kill/reflex tests; consult colour/type/imagery axes; numbered mark options shown inline.",
+      "outputs": "IDENTITY.md, OPTIONS.md + sheet; human axes/mark picks recorded.",
+      "check": "gate.py --stage identity (options + detector); a recommendation is not a pick."
+    },
+    "design": {
+      "inputs": "DESIGN.md brief, approved COPY.md, identity picks, tokens.",
+      "process": "site_frames options, fc_build quiet build, proof_sheet numbered PNGs inline.",
+      "outputs": "Frames/screens, proofs/sheet.png, OPTIONS.md design pick.",
+      "check": "gate.py --stage design; detector floors fixed, human picks by number."
+    },
+    "code": {
+      "inputs": "Picked design, DESIGN.md tokens, COPY.md, specs/<cap>/spec.md.",
+      "process": "css-frameworks theme from tokens; build; frontend-code-review; bounded factory lane only.",
+      "outputs": "Working code, tokens, spec_check-clean specs.",
+      "check": "gate.py --stage code (detector + frontend-lint --strict); behaviour tests pass."
+    },
+    "assets": {
+      "inputs": "Picked identity/design, exact logo SVG + colour map.",
+      "process": "brand-assets/artcraft-production banner/OG/favicon sets; licence-clean sources only.",
+      "outputs": "Asset set in required sizes/formats, sources labelled.",
+      "check": "gate.py --stage assets; exact geometry/colours, no generated text/Arabic."
+    },
+    "launch": {
+      "inputs": "Built site/app, COPY/OPTIONS picks, asset set.",
+      "process": "quality-gates, deploy, launch/analytics; forms tested live.",
+      "outputs": "LAUNCH-CHECKLIST.md, LAUNCH-BRIEF.md, live URL, operate cadence.",
+      "check": "gate.py --stage launch; human go/no-go; rollback path named."
+    },
+    "on-demand": {
+      "inputs": "Routed situation + project registers (ROUTING/STAGES/FINDINGS).",
+      "process": "Load only the routed skill in full; record used/not-applicable/deferred-human.",
+      "outputs": "Artefact/decision the routed skill names; ROUTING.md updated.",
+      "check": "gate.py --stage on-demand; an unpicked OPTIONS.md still blocks READY."
+    }
+  },
+  "_comment": "Stage-scoped loading (tested 2026-12-20): load only current stage skills/templates + reference summary sections; drill to full reference only on need, log drill-down. On-demand skills load only when routed/gate fails."
+}

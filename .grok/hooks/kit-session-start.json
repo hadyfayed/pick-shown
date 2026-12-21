@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$GROK_WORKSPACE_ROOT/tools/session_start.py\" --harness grok --stamp",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

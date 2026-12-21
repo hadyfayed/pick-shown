@@ -1,0 +1,1030 @@
+{
+  "generated_by": "tools/catalog.py",
+  "count": 37,
+  "skills": [
+    {
+      "name": "admin-backoffice",
+      "title": "Admin Back-office",
+      "description": "Use when building admin/back-office tools. Use security-threat-model for threats.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "ADMIN-BACKOFFICE.md",
+      "conditional_on": "intake: staff/admin surface = yes",
+      "neighbours": [
+        "security-threat-model",
+        "figcraft-design",
+        "design-review"
+      ],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "api-product",
+        "mobile-app",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 699,
+      "source": "skill.yaml",
+      "path": "skills/admin-backoffice/SKILL.md"
+    },
+    {
+      "name": "ai-evals",
+      "title": "AI Evals",
+      "description": "Use when AI features need evals. Use quality-gates for non-AI gates.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "AI-EVALS.md",
+      "conditional_on": "intake: AI features = yes",
+      "neighbours": [
+        "quality-gates",
+        "observability",
+        "security-threat-model"
+      ],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 708,
+      "source": "skill.yaml",
+      "path": "skills/ai-evals/SKILL.md"
+    },
+    {
+      "name": "analytics",
+      "title": "Analytics",
+      "description": "Analytics: event plan, consent, tool choice, live verify. Use when measuring a product. Use launch for SEO.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "marketing-site",
+        "mobile-app",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "desktop-tool"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 202,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/analytics/SKILL.md"
+    },
+    {
+      "name": "api-data",
+      "title": "API & Data",
+      "description": "Use when designing APIs/data/migrations. Use stack-router for stack.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "API-DATA.md",
+      "conditional_on": "intake: API/data layer = yes",
+      "neighbours": [
+        "stack-router",
+        "security-threat-model",
+        "docs-help"
+      ],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "api-product",
+        "desktop-tool",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 717,
+      "source": "skill.yaml",
+      "path": "skills/api-data/SKILL.md"
+    },
+    {
+      "name": "artcraft-production",
+      "title": "ArtCraft Production",
+      "description": "Vector/raster production: VectorCraft trace, PhotoCraft layers/masks. Use for illustration/trace/retouch. Use svg-icon-logo for marks.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "marketing-site"
+      ],
+      "bundles": [
+        "marketing-site"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1093,
+      "source": "skill.yaml",
+      "path": "skills/artcraft-production/SKILL.md"
+    },
+    {
+      "name": "aso",
+      "title": "App Store Optimisation",
+      "description": "Use when optimising app-store listing. Use launch for web SEO.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "ASO.md",
+      "conditional_on": "intake: app stores = yes",
+      "neighbours": [
+        "launch",
+        "seo-content-ops",
+        "brand-assets"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "desktop-tool",
+        "mobile-app",
+        "operate-growth"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 694,
+      "source": "skill.yaml",
+      "path": "skills/aso/SKILL.md"
+    },
+    {
+      "name": "brand-assets",
+      "title": "Brand Assets",
+      "description": "Banner/social/OG/favicon sets, licence-clean, exact geometry, EN/AR. Use for banners/cards/batches. Use svg-icon-logo for marks.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "marketing-site",
+        "mobile-app"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 674,
+      "source": "skill.yaml",
+      "path": "skills/brand-assets/SKILL.md"
+    },
+    {
+      "name": "brand-identity",
+      "title": "Brand Identity",
+      "description": "Identity before screens: mark concept/tests, type, palette, kill gates. Use for brand/logo/type/palette. Use copywriting-voice for words.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "marketing-site"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1675,
+      "source": "skill.yaml",
+      "path": "skills/brand-identity/SKILL.md"
+    },
+    {
+      "name": "copywriting-voice",
+      "title": "Copywriting & Voice",
+      "description": "Positioning, tone, copywriting/editing in client voice. Use before design when words/offer undecided. Use figcraft-design for canvas.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1160,
+      "source": "skill.yaml",
+      "path": "skills/copywriting-voice/SKILL.md"
+    },
+    {
+      "name": "css-frameworks",
+      "title": "CSS Frameworks",
+      "description": "CSS router: Tailwind v4+shadcn default for React only; stack-router pick wins; tokens. Use when picking/theming CSS. Use frontend-code-review for code.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "marketing-site"
+      ],
+      "bundles": [
+        "marketing-site",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1568,
+      "source": "skill.yaml",
+      "path": "skills/css-frameworks/SKILL.md"
+    },
+    {
+      "name": "deck-production",
+      "title": "Deck Production",
+      "description": "Decks/editable PPTX/PDF from kit copy/tokens, facts-first. Use for decks/slides. Use copywriting-voice for words.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "marketing-site"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 579,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/deck-production/SKILL.md"
+    },
+    {
+      "name": "deploy",
+      "title": "Deploy",
+      "description": "Deploy/hosting: host, env, preview-to-prod, DNS/TLS, rollback, smoke. Use when shipping. Use quality-gates for pre-launch checks.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "marketing-site",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 274,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/deploy/SKILL.md"
+    },
+    {
+      "name": "design-review",
+      "title": "Design Review",
+      "description": "Critique/polish screens/UI by discipline, one ranked report. Use when reviewing design. Use figcraft-design for new designs.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1520,
+      "source": "skill.yaml",
+      "path": "skills/design-review/SKILL.md"
+    },
+    {
+      "name": "docs-help",
+      "title": "Docs Help",
+      "description": "Use when building docs/help centre. Use copywriting-voice for tone.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "DOCS-HELP.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "marketing-site"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 376,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/docs-help/SKILL.md"
+    },
+    {
+      "name": "exa-search",
+      "title": "Exa Search",
+      "description": "Web search/fetch via Exa, semantic ranking, clean text. Use when research needs Exa. Use design-review for screens. Needs EXA_API_KEY.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1179,
+      "source": "skill.yaml",
+      "path": "skills/exa-search/SKILL.md"
+    },
+    {
+      "name": "experimentation",
+      "title": "Experimentation",
+      "description": "Use when running A/B tests/feature flags. Use analytics for event plans.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "EXPERIMENTS.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "operate-growth"
+      ],
+      "conditional_in_bundles": [
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 363,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/experimentation/SKILL.md"
+    },
+    {
+      "name": "figcraft-design",
+      "title": "FigCraft Design",
+      "description": "Design web/mobile screens in FigCraft: DESIGN.md to PNG proof. Use when asked for design/mockup/app screen. Use design-review for critique.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 2204,
+      "source": "skill.yaml",
+      "path": "skills/figcraft-design/SKILL.md"
+    },
+    {
+      "name": "frontend-code-review",
+      "title": "Frontend Code Review",
+      "description": "Review frontend code: semantics, a11y, responsive, tokens, codegen failures. Use when reviewing UI code. Use design-review for polish.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1506,
+      "source": "skill.yaml",
+      "path": "skills/frontend-code-review/SKILL.md"
+    },
+    {
+      "name": "gulf-commerce",
+      "title": "Gulf Commerce",
+      "description": "Gulf commerce: ZATCA, VAT, mada/STC Pay/BNPL, SAMA boundary. Use for Saudi/Gulf checkout. Use legal-privacy for PDPL.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "GULF-COMMERCE.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "api-product",
+        "marketing-site",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 664,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/gulf-commerce/SKILL.md"
+    },
+    {
+      "name": "i18n-qa",
+      "title": "i18n QA",
+      "description": "Use when QA-ing locales/RTL. Use copywriting-voice for copy.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "I18N-QA.md",
+      "conditional_on": "intake: locales > 1 or RTL work",
+      "neighbours": [
+        "copywriting-voice",
+        "quality-gates",
+        "launch"
+      ],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 691,
+      "source": "skill.yaml",
+      "path": "skills/i18n-qa/SKILL.md"
+    },
+    {
+      "name": "launch",
+      "title": "Launch",
+      "description": "Launch: SEO, forms, announcement, social kit, operate cadence. Use when taking a product live. Use deploy for hosting.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 276,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/launch/SKILL.md"
+    },
+    {
+      "name": "legal-privacy",
+      "title": "Legal Privacy",
+      "description": "Legal/privacy: privacy/terms/cookies, PDPL/GDPR data map. Use when collecting user data. Use security-threat-model for threats.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "LEGAL-PRIVACY.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "marketing-site",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "desktop-tool",
+        "mobile-app"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 670,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/legal-privacy/SKILL.md"
+    },
+    {
+      "name": "lifecycle-email",
+      "title": "Lifecycle Email",
+      "description": "Use when planning transactional/lifecycle email. Use legal-privacy for consent law.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "LIFECYCLE-EMAIL.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "operate-growth"
+      ],
+      "conditional_in_bundles": [
+        "api-product",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 387,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/lifecycle-email/SKILL.md"
+    },
+    {
+      "name": "logo-design",
+      "title": "Logo Design",
+      "description": "Logo process wrapper: concepts, library study, audit sheets via fetched kaankiziltug skill. Use for logo exploration. Use svg-icon-logo for geometry.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 961,
+      "source": "skill.yaml",
+      "path": "skills/logo-design/SKILL.md"
+    },
+    {
+      "name": "motion-design",
+      "title": "Motion Design",
+      "description": "UI motion direction/polish; Emil + LottieFiles rules fetched pinned, kit overrides. Use when designing/reviewing animation. Use design-review for review.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1243,
+      "source": "skill.yaml",
+      "path": "skills/motion-design/SKILL.md"
+    },
+    {
+      "name": "naming-clearance",
+      "title": "Naming Clearance",
+      "description": "Use when naming product/company. Use brand-identity for identity.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "NAMING.md",
+      "conditional_on": "intake: new name needed",
+      "neighbours": [
+        "brand-identity",
+        "legal-privacy",
+        "aso"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "marketing-site"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 453,
+      "source": "skill.yaml",
+      "path": "skills/naming-clearance/SKILL.md"
+    },
+    {
+      "name": "observability",
+      "title": "Observability",
+      "description": "Use when adding logs/metrics/alerts/incident response. Use deploy for releases.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "OBSERVABILITY.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "api-product",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "mobile-app"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 369,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/observability/SKILL.md"
+    },
+    {
+      "name": "onboarding",
+      "title": "Onboarding",
+      "description": "Use when designing first-run/activation. Use analytics for funnel measurement.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "ONBOARDING.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "mobile-app",
+        "operate-growth",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "api-product"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 387,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/onboarding/SKILL.md"
+    },
+    {
+      "name": "pricing-packaging",
+      "title": "Pricing Packaging",
+      "description": "Pricing: tiers, value metric, trial, SAR/VAT display. Use when setting prices. Use gulf-commerce for tax/payments.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "PRICING.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 652,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/pricing-packaging/SKILL.md"
+    },
+    {
+      "name": "product-discovery",
+      "title": "Product Discovery",
+      "description": "Use when problem/users unvalidated. Use copywriting-voice for words.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "DISCOVERY.md",
+      "conditional_on": "intake: problem or users unvalidated",
+      "neighbours": [
+        "copywriting-voice",
+        "pricing-packaging",
+        "experimentation"
+      ],
+      "profiles": [
+        "all"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "marketing-site",
+        "operate-growth"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 524,
+      "source": "skill.yaml",
+      "path": "skills/product-discovery/SKILL.md"
+    },
+    {
+      "name": "quality-gates",
+      "title": "Quality Gates",
+      "description": "Pre-launch gates: a11y, RTL, perf, security, SEO, harness evidence. Use before launch. Use frontend-code-review for code.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 276,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/quality-gates/SKILL.md"
+    },
+    {
+      "name": "recreate-loop",
+      "title": "Recreate Loop",
+      "description": "Recreate loop: score target, rebuild own copy/assets, fidelity-diff, fix kit gaps, retest. Use when recreating a site. Use figcraft-design for originals.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "marketing-site"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "marketing-site"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 410,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/recreate-loop/SKILL.md"
+    },
+    {
+      "name": "security-threat-model",
+      "title": "Security Threat Model",
+      "description": "Threat model: assets, actors, boundaries, abuse cases. Use before auth/payments/data flows. Use quality-gates for launch checks.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "THREAT-MODEL.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 685,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/security-threat-model/SKILL.md"
+    },
+    {
+      "name": "seo-content-ops",
+      "title": "Seo Content Ops",
+      "description": "Use when planning SEO/content operations. Use launch for launch SEO wiring.",
+      "category": "Work and knowledge",
+      "kind": "thin-router",
+      "artefact": "SEO-CONTENT.md",
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [
+        "marketing-site",
+        "operate-growth"
+      ],
+      "conditional_in_bundles": [
+        "saas-typescript"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 379,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/seo-content-ops/SKILL.md"
+    },
+    {
+      "name": "stack-router",
+      "title": "Stack Router",
+      "description": "Use when choosing/adapting any stack. Use deploy for hosting.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "design",
+        "launch",
+        "marketing-site"
+      ],
+      "bundles": [
+        "api-product",
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 590,
+      "source": "SKILL.md frontmatter",
+      "path": "skills/stack-router/SKILL.md"
+    },
+    {
+      "name": "support-iteration",
+      "title": "Support Iteration",
+      "description": "Use when support/feedback loops needed. Use docs-help for help content.",
+      "category": "Work and knowledge",
+      "kind": "conditional-router",
+      "artefact": "SUPPORT-ITERATION.md",
+      "conditional_on": "intake: launched product with users",
+      "neighbours": [
+        "docs-help",
+        "observability",
+        "onboarding"
+      ],
+      "profiles": [
+        "all",
+        "launch"
+      ],
+      "bundles": [],
+      "conditional_in_bundles": [
+        "operate-growth"
+      ],
+      "has_evals": true,
+      "body_tokens_est": 445,
+      "source": "skill.yaml",
+      "path": "skills/support-iteration/SKILL.md"
+    },
+    {
+      "name": "svg-icon-logo",
+      "title": "SVG Icon & Logo",
+      "description": "SVG icons/marks: primitive grid, render ladder 16-512, family/lint gates, tracing. Use when designing/cleaning a mark. Use brand-identity for strategy.",
+      "category": "Work and knowledge",
+      "kind": "core",
+      "artefact": null,
+      "conditional_on": null,
+      "neighbours": [],
+      "profiles": [
+        "all",
+        "core",
+        "design",
+        "launch",
+        "marketing",
+        "marketing-site",
+        "motion"
+      ],
+      "bundles": [
+        "desktop-tool",
+        "marketing-site",
+        "mobile-app",
+        "saas-rust",
+        "saas-typescript"
+      ],
+      "conditional_in_bundles": [],
+      "has_evals": true,
+      "body_tokens_est": 1742,
+      "source": "skill.yaml",
+      "path": "skills/svg-icon-logo/SKILL.md"
+    }
+  ]
+}

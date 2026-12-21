@@ -1,0 +1,186 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "deck-production",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed yet",
+  "trigger_queries": [
+    {
+      "query": "Make a pitch deck",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Editable PPTX from this brief",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Client presentation slides",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Deck from our copy doc",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Investor slides with placeholders",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "PDF deck for the studio",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Slides for a product launch",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "حوّل هذا المستند إلى عرض تقديمي",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "عرض تقديمي للعميل",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Pitch deck EN and AR",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Write deck headline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not deck-production."
+    },
+    {
+      "query": "Design landing page screens",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not deck-production."
+    },
+    {
+      "query": "Make an OG banner",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-assets",
+      "rationale": "Near miss: belongs to brand-assets, not deck-production."
+    },
+    {
+      "query": "Logo mark options",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not deck-production."
+    },
+    {
+      "query": "Retouch this photo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "artcraft-production",
+      "rationale": "Near miss: belongs to artcraft-production, not deck-production."
+    },
+    {
+      "query": "Review frontend code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not deck-production."
+    },
+    {
+      "query": "Pick a CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not deck-production."
+    },
+    {
+      "query": "Animate the hero",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not deck-production."
+    },
+    {
+      "query": "Search competitors",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not deck-production."
+    },
+    {
+      "query": "اكتب نص العرض",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not deck-production."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Deck from kit copy",
+      "expected_output": "Action-title outline, placeholders labelled",
+      "files": [],
+      "expectations": [
+        "No invented metrics",
+        "User picks theme"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Editable PPTX + QA",
+      "expected_output": "PPTX/PDF + office-render contact sheet",
+      "files": [],
+      "expectations": [
+        "Real text/shapes",
+        "Overflow checked"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Arabic deck request",
+      "expected_output": "UNVERIFIED label until RTL render proof",
+      "files": [],
+      "expectations": [
+        "Shaping checked",
+        "No English-only claim hidden"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

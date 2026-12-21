@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["design-lint", "design2code", "token-binder", "redraw"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+
+[workspace.dependencies]
+figcraft-plugin-sdk = { path = "../upstream/plugins/sdk" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release.package.redraw]
+opt-level = 3

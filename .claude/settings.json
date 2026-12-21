@@ -1,0 +1,17 @@
+{
+  "_comment": "Claude Code project settings. SessionStart hook stamps .kit-session.json (--stamp writes the session fingerprint; that write is the point) and prints kit version/fingerprint + stale-session warning; stdout plain text is added to context. Hooks run only after workspace trust. Verify with /hooks. See references/clients.md.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/session_start.py\" --harness claude --stamp",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

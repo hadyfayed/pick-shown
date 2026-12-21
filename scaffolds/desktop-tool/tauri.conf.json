@@ -1,0 +1,21 @@
+{
+ "productName": "{{PROJECT}}",
+ "identifier": "com.example.{{PROJECT}}",
+ "build": {
+  "frontendDist": "../site"
+ },
+ "app": {
+  "windows": [
+   {
+    "title": "{{PROJECT}}",
+    "width": 1100,
+    "height": 760
+   }
+  ]
+ },
+ "bundle": {
+  "active": true,
+  "targets": "all",
+  "createUpdaterArtifacts": false
+ }
+}

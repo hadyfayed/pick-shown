@@ -1,0 +1,5 @@
+name: exa_search
+title: "Exa Search"
+description: "Web search/fetch via Exa, semantic ranking, clean text. Use when research needs Exa. Use design-review for screens. Needs EXA_API_KEY."
+category: "Work and knowledge"
+include_in_prompt: true

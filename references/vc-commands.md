@@ -1,0 +1,1890 @@
+# vectorcraft commands cheatsheet (generated, do not hand-edit)
+
+Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 bytes — never dump it into context. Regenerate: `tools/vc_ops.py commands --out references/vc-commands.md`. Params for one command: `commands --id ID`; search: `commands --filter TEXT`. One-call jobs: references/artcraft-ops.md.
+
+## action (1)
+- `action.batch` — Batch…
+
+## actionSet (1)
+- `actionSet.read` — Read Action Set File
+
+## addon (112)
+- `addon.arrange.artboardGuides` — Add Artboard Guides
+- `addon.arrange.grid` — Arrange in Grid
+- `addon.arrange.groupOverlapping` — Group Overlapping Objects
+- `addon.arrange.groupRows` — Group by Row
+- `addon.arrange.markBounds` — Mark Bounds of Each
+- `addon.arrange.match` — Match Objects
+- `addon.arrange.offset` — Offset Objects
+- `addon.arrange.randomizeOpacity` — Randomize Opacity
+- `addon.arrange.replace` — Replace with Top Object
+- `addon.arrange.size` — Set Size of Each
+- `addon.arrange.sort` — Sort Objects
+- `addon.arrange.swap` — Swap Objects
+- `addon.arrange.zoomSelection` — Zoom to Selection
+- `addon.cleanup.alignInPlace` — Set Alignment, Keep Position
+- `addon.cleanup.breakText` — Break Text
+- `addon.cleanup.check` — Health Check
+- `addon.cleanup.combineText` — Combine Point Text
+- `addon.cleanup.deepUngroup` — Deep Ungroup…
+- `addon.cleanup.fix` — Fix All Issues
+- `addon.cleanup.joinText` — Join Point Text
+- `addon.cleanup.rejoin` — Rejoin Path Pieces…
+- `addon.cleanup.releaseAll` — Release All Containers…
+- `addon.cleanup.removeBreaks` — Remove Breaks
+- `addon.cleanup.replaceFonts` — Replace Missing Fonts…
+- `addon.cleanup.resetTextTransform` — Reset Text Transform
+- `addon.cleanup.show` — Show Issue
+- `addon.cleanup.simplify` — Simplify Anchors (Keep Shape)…
+- `addon.cleanup.splitText` — Split Text at Cursor
+- `addon.color.applyNearestSwatch` — Apply Nearest Swatch
+- `addon.color.fillToStroke` — Apply Fill to Stroke
+- `addon.color.filter` — Apply as Filter
+- `addon.color.nearestSwatch` — Find Nearest Swatch
+- `addon.color.printFixes` — Print Ink Fixes
+- `addon.color.randomFill` — Randomize Fill Colors
+- `addon.color.screenMarks` — Create Screen Print Marks
+- `addon.color.select` — Select by Color Kind
+- `addon.color.strokeToFill` — Apply Stroke to Fill
+- `addon.color.swatchLegend` — Create Swatch Legend
+- `addon.contour.set` — Contour
+- `addon.cutting.banner` — Banner Hems and Grommets…
+- `addon.cutting.bridges` — Stencil Bridges…
+- `addon.cutting.nest` — Nest Shapes…
+- `addon.cutting.weed` — Weed Box and Lines…
+- `addon.document.batchTraceFolder` — Batch Trace Folder
+- `addon.document.exportAllOpen` — Export All Open Documents
+- `addon.document.floodFillArtboards` — Flood Fill Artboards
+- `addon.document.saveTimestampedCopy` — Save a Timestamped Copy
+- `addon.document.symbolsFromLayers` — New Symbols from Layers
+- `addon.image.applyColorMask` — Apply Color Mask
+- `addon.image.colorMask` — Color Mask…
+- `addon.image.removeBackground` — Remove Background…
+- `addon.image.removeColorMask` — Remove Color Mask
+- `addon.packaging.check` — Check Fold Lines
+- `addon.packaging.fold` — Fold
+- `addon.packaging.roles` — Fold Lines
+- `addon.packaging.setFoldAngle` — Set Fold Angle…
+- `addon.packaging.setRole` — Make Fold Line
+- `addon.packaging.setRoleSwatch` — Role Swatches…
+- `addon.pathtools.addPoints` — Add Points to Segments…
+- `addon.pathtools.boundingCircle` — Add Bounding Circle
+- `addon.pathtools.boundingRectangle` — Add Bounding Rectangle
+- `addon.pathtools.bridge` — Smooth Bridge
+- `addon.pathtools.close` — Close Path
+- `addon.pathtools.commonTangents` — Common Tangents
+- `addon.pathtools.corner` — Make Corner
+- `addon.pathtools.cornerRemove` — Remove Corners
+- `addon.pathtools.cornerSet` — Set Corners
+- `addon.pathtools.cornerTool` — Corner Tool
+- `addon.pathtools.crossings` — Add Points at Crossings
+- `addon.pathtools.divideDashes` — Divide into Dashes
+- `addon.pathtools.equalize` — Equalize Handles
+- `addon.pathtools.erase` — Anchor Eraser Brush
+- `addon.pathtools.expandDashes` — Expand Dashes into Paths
+- `addon.pathtools.extend` — Extend Path
+- `addon.pathtools.inscribedCircle` — Add Inscribed Circle
+- `addon.pathtools.inspect` — Measure & Inspect
+- `addon.pathtools.mergeEdge` — Merge Shared Edge
+- `addon.pathtools.movePointsTogether` — Keep Shared Points Together
+- `addon.pathtools.removeKeepShape` — Remove Points, Keep Shape
+- `addon.pathtools.setAnchor` — Set Anchor
+- `addon.pathtools.shape.convert` — Convert to Parametric Shape
+- `addon.pathtools.shape.create` — Parametric Shape
+- `addon.pathtools.shape.set` — Edit Parametric Shape
+- `addon.pathtools.sharedEdgeTool` — Shared Edge Merge Tool
+- `addon.pathtools.slideAnchor` — Slide Anchor Along Path
+- `addon.pathtools.smooth` — Make Smooth
+- `addon.pathtools.tangentCircle` — Tangent Circle
+- `addon.pathtools.trim` — Trim at Crossings
+- `addon.pen.append` — Smart Pen
+- `addon.pen.close` — Close Path
+- `addon.pen.closeJoin` — Close or Join
+- `addon.pen.nextSegment` — Next Segment
+- `addon.pen.removePoint` — Remove Points, Keep Shape
+- `addon.pen.reshape` — Reshape Segment
+- `addon.pen.segment` — Straight or Curved Segment
+- `addon.pen.togglePoint` — Convert Anchor Point
+- `addon.select.byArtboards` — Select by Artboards
+- `addon.select.byLinkStatus` — Select by Link Status
+- `addon.select.editPointsOnly` — Edit Points Only
+- `addon.shapes.box3d` — 3D Box
+- `addon.shapes.configure` — Configure Shape
+- `addon.shapes.ellipse` — Ellipse
+- `addon.shapes.polygon` — Polygon
+- `addon.shapes.rectangle` — Rectangle
+- `addon.shapes.spiral` — Spiral
+- `addon.shapes.star` — Star
+- `addon.type.fontSheet` — Create Font Sheet
+- `addon.type.numbers` — Make Numbers Sequence…
+- `addon.type.releasePath` — Release Type on a Path…
+- `addon.type.textTweaker` — Text Tweaker
+- `addon.units.convert` — Convert Units
+- `addon.units.selectionSize` — Selection Size in Units
+
+## align (18)
+- `align.distributeHorizontalCenter` — Horizontal Distribute Center
+- `align.distributeHorizontalLeft` — Horizontal Distribute Left
+- `align.distributeHorizontalRight` — Horizontal Distribute Right
+- `align.distributeHorizontalSpace` — Horizontal Distribute Space
+- `align.distributeVerticalBottom` — Vertical Distribute Bottom
+- `align.distributeVerticalCenter` — Vertical Distribute Center
+- `align.distributeVerticalSpace` — Vertical Distribute Space
+- `align.distributeVerticalTop` — Vertical Distribute Top
+- `align.horizontalCenter` — Horizontal Align Center
+- `align.horizontalLeft` — Horizontal Align Left
+- `align.horizontalRight` — Horizontal Align Right
+- `align.horizontalVerticalCenter` — Horizontal & Vertical Align Center
+- `align.toArtboard` — Align to Artboard
+- `align.toKeyObject` — Align to Key Object
+- `align.toSelection` — Align to Selection
+- `align.verticalBottom` — Vertical Align Bottom
+- `align.verticalCenter` — Vertical Align Center
+- `align.verticalTop` — Vertical Align Top
+
+## app (4)
+- `app.home` — Home
+- `app.language` — Interface Language
+- `app.quit` — Quit VectorCraft
+- `app.toast` — Show Message
+
+## appearance (17)
+- `appearance.addEffect` — Add Effect
+- `appearance.addFill` — Add New Fill
+- `appearance.addStroke` — Add New Stroke
+- `appearance.clear` — Clear Appearance
+- `appearance.copyFrom` — Eyedropper
+- `appearance.duplicateItem` — Duplicate Item
+- `appearance.moveItem` — Reorder Appearance Item
+- `appearance.newArt` — New Art Appearance
+- `appearance.reduceToBasic` — Reduce to Basic Appearance
+- `appearance.removeItem` — Remove Item
+- `appearance.setActiveItem` — Select Appearance Item
+- `appearance.setItem` — Appearance Item
+- `appearance.setNewArt` — Set New Art Appearance
+- `appearance.setNewArtBasic` — New Art Has Basic Appearance
+- `appearance.showAllHidden` — Show All Hidden Attributes
+- `appearance.targetContents` — Target Contents
+- `appearance.transfer` — Move Appearance
+
+## artboard (19)
+- `artboard.align` — Align
+- `artboard.convertToArtboards` — Convert to Artboards
+- `artboard.copy` — Copy Artboard
+- `artboard.cut` — Cut Artboard
+- `artboard.delete` — Delete Artboard
+- `artboard.deleteEmpty` — Delete Empty Artboards
+- `artboard.distribute` — Distribute
+- `artboard.distributeSpacing` — Distribute Spacing
+- `artboard.duplicate` — Duplicate Artboard
+- `artboard.fitToArt` — Fit to Artwork Bounds
+- `artboard.fitToSelection` — Fit to Selected Art
+- `artboard.move` — Move Artboard
+- `artboard.new` — New Artboard
+- `artboard.rearrange` — Rearrange All Artboards…
+- `artboard.rename` — Rename Artboards
+- `artboard.reorder` — Move Artboard Up/Down
+- `artboard.selectAll` — Select All Artboards
+- `artboard.setProps` — Artboard Options…
+- `artboard.switchOrientation` — Switch Orientation
+
+## assets (9)
+- `assets.add` — Collect for Export
+- `assets.add3D` — Export 3D Object
+- `assets.export` — Export Assets
+- `assets.export3D` — Export 3D Assets
+- `assets.list` — Assets
+- `assets.remove` — Remove Asset
+- `assets.rename` — Rename Asset
+- `assets.set3DFormat` — 3D Export Format
+- `assets.settings.set` — Asset Export Settings
+
+## attributes (3)
+- `attributes.info` — Attributes
+- `attributes.openUrl` — Browser
+- `attributes.set` — Attributes
+
+## brush (21)
+- `brush.addFromLibrary` — Add to Brushes
+- `brush.apply` — Apply Brush
+- `brush.delete` — Delete Brush
+- `brush.duplicate` — Duplicate Brush
+- `brush.freehand` — Paintbrush
+- `brush.get` — Brush Definition
+- `brush.libraries` — Brush Libraries
+- `brush.library` — Brush Library
+- `brush.list` — Brushes
+- `brush.loadLibrary` — Other Library…
+- `brush.move` — Move Brush
+- `brush.new` — New Brush…
+- `brush.objectOptions` — Options of Selected Object…
+- `brush.options` — Brush Options…
+- `brush.placeArt` — Place Brush Art
+- `brush.remove` — Remove Brush Stroke
+- `brush.replaceArt` — Replace Brush Art
+- `brush.saveLibrary` — Save Brush Library…
+- `brush.selectionArt` — Brush Art
+- `brush.setCurrent` — Current Brush
+- `brush.unused` — Select All Unused
+
+## charStyle (11)
+- `charStyle.apply` — Apply Character Style
+- `charStyle.delete` — Delete Character Style
+- `charStyle.duplicate` — Duplicate Character Style
+- `charStyle.edit` — Edit Character Style
+- `charStyle.list` — Character Styles
+- `charStyle.load` — Load Character Styles…
+- `charStyle.new` — New Character Style
+- `charStyle.redefine` — Redefine Character Style
+- `charStyle.rename` — Rename Character Style
+- `charStyle.setAttrs` — Character Style Options
+- `charStyle.unused` — Select All Unused
+
+## clipboard (14)
+- `clipboard.conflicts` — Swatch Conflicts
+- `clipboard.exportPdf` — Clipboard as PDF
+- `clipboard.exportPng` — Clipboard as PNG
+- `clipboard.exportSvg` — Clipboard as SVG
+- `clipboard.exportText` — Clipboard as Text
+- `clipboard.flavours` — Clipboard Formats
+- `clipboard.importCad` — Load CAD Drawing into Clipboard
+- `clipboard.importEmf` — Load Metafile into Clipboard
+- `clipboard.importEps` — Load EPS into Clipboard
+- `clipboard.importImage` — Load Image into Clipboard
+- `clipboard.importPdf` — Load PDF into Clipboard
+- `clipboard.importSvg` — Load SVG into Clipboard
+- `clipboard.importText` — Load Text into Clipboard
+- `clipboard.profileMismatch` — Paste Profile Mismatch
+
+## color (10)
+- `color.contrast` — Contrast
+- `color.convert` — Convert Color
+- `color.format` — Format Color
+- `color.gamutCheck` — Gamut Warning
+- `color.harmony` — Color Guide
+- `color.loadProfile` — Load Color Profile…
+- `color.parse` — Parse Color
+- `color.plates` — Plates
+- `color.removeProfile` — Remove Color Profile…
+- `color.used` — Document Colors
+
+## colorTheme (4)
+- `colorTheme.addToSwatches` — Add to Swatches
+- `colorTheme.delete` — Delete Theme
+- `colorTheme.list` — Color Themes
+- `colorTheme.save` — Save Theme
+
+## command (1)
+- `command.batch` — Batch
+
+## conceptVector (5)
+- `conceptVector.cancel` — Cancel Concept to Vector Job
+- `conceptVector.generate` — Generate Concept to Vector Styles
+- `conceptVector.insert` — Insert Concept to Vector Styles
+- `conceptVector.providers` — Concept to Vector Providers
+- `conceptVector.results` — Concept to Vector Results
+
+## connector (2)
+- `connector.create` — Smart Connector
+- `connector.get` — Smart Connector Info
+
+## css (5)
+- `css.copy` — Copy Selected Style
+- `css.export` — Export CSS
+- `css.exportFile` — Export CSS…
+- `css.generate` — Generate CSS
+- `css.selection` — CSS Properties
+
+## cut (5)
+- `cut.dryRun` — Dry Run Cut
+- `cut.export` — Export Cut File
+- `cut.machines` — Cutting Machines
+- `cut.marks` — Add Registration Marks
+- `cut.preview` — Preview Cut
+
+## dataset (12)
+- `dataset.capture` — Capture Data Set
+- `dataset.delete` — Delete Data Set
+- `dataset.export` — Export Data Sets…
+- `dataset.import` — Import Data Sets…
+- `dataset.list` — List Data Sets
+- `dataset.new` — New Data Set…
+- `dataset.next` — Next Data Set
+- `dataset.prev` — Previous Data Set
+- `dataset.rename` — Rename Data Set
+- `dataset.select` — Select Data Set
+- `dataset.set` — Edit Data Set…
+- `dataset.update` — Update Data Set
+
+## dimension (3)
+- `dimension.applyToAll` — Apply to All
+- `dimension.create` — Create Dimension
+- `dimension.update` — Update Dimensions
+
+## docInfo (1)
+- `docInfo.save` — Save Document Info…
+
+## document (47)
+- `document.activate` — Activate Document
+- `document.compare` — Compare with Image
+- `document.dxfInfo` — DXF Info
+- `document.export` — Export Document
+- `document.exportDxf` — Export DXF
+- `document.exportEps` — Export EPS
+- `document.exportFont` — Export Font
+- `document.exportForOffice` — Save for Office Documents…
+- `document.exportForScreens` — Export for Screens
+- `document.exportForWeb` — Save for Web
+- `document.exportForWeb.preview` — Save for Web Preview
+- `document.exportForWeb.saveColorTable` — Save Color Table
+- `document.exportPdf` — Export PDF
+- `document.exportPresets.delete` — Delete Export Preset
+- `document.exportPresets.export` — Export Export Presets
+- `document.exportPresets.import` — Import Export Presets
+- `document.exportPresets.list` — Export Presets
+- `document.exportPresets.save` — Save Export Preset
+- `document.exportSelection` — Export Selection…
+- `document.exportSettings` — Export for Screens Settings
+- `document.find` — Find Objects
+- `document.fontCoverage` — Font Coverage
+- `document.formats` — File Formats
+- `document.groupKerning` — Group Kerning
+- `document.importFontOutlines` — Import Font Outlines
+- `document.info` — Document Info
+- `document.inspect` — Inspect Document
+- `document.json` — Document JSON
+- `document.move` — Move Document
+- `document.node` — Inspect Object
+- `document.open` — Open Document
+- `document.pdfInfo` — PDF Info
+- `document.pdfSettings` — PDF Settings
+- `document.preflight` — Production Preflight
+- `document.psdInfo` — PSD Info
+- `document.rasterEffectsSettings` — Document Raster Effects Settings…
+- `document.resetRulerOrigin` — Reset Ruler Origin
+- `document.rulerOrigin` — Ruler Origin
+- `document.save` — Save Document
+- `document.serialize` — Serialize Document
+- `document.setFontSettings` — Save Font Settings
+- `document.setRulerOrigin` — Ruler Origin
+- `document.setSaved` — Set Saved State
+- `document.setUnits` — Units
+- `document.setup` — Document Setup
+- `document.suggestKerning` — Suggest Kerning
+- `document.switchUnits` — Switch Units
+
+## edit (36)
+- `edit.assignProfile` — Assign Profile…
+- `edit.autoSpellCheck` — Auto Spell Check
+- `edit.clear` — Clear
+- `edit.clearHistory` — Clear History
+- `edit.colorSettings` — Color Settings…
+- `edit.colors.adjustBalance` — Adjust Color Balance…
+- `edit.colors.blendFrontToBack` — Blend Front to Back
+- `edit.colors.blendHorizontally` — Blend Horizontally
+- `edit.colors.blendVertically` — Blend Vertically
+- `edit.colors.invert` — Invert Colors
+- `edit.colors.overprintBlack` — Overprint Black…
+- `edit.colors.saturate` — Saturate…
+- `edit.colors.toCMYK` — Convert to CMYK
+- `edit.colors.toGrayscale` — Convert to Grayscale
+- `edit.colors.toIndexed` — Convert to Indexed Color…
+- `edit.colors.toRGB` — Convert to RGB
+- `edit.copy` — Copy
+- `edit.cut` — Cut
+- `edit.dropSelection` — Drop Artwork
+- `edit.duplicate` — Duplicate
+- `edit.findNext` — Find Next
+- `edit.findReplace` — Find and Replace…
+- `edit.keyboardShortcuts` — Keyboard Shortcuts…
+- `edit.newDocumentFromState` — New Document from State
+- `edit.paste` — Paste
+- `edit.pasteInBack` — Paste in Back
+- `edit.pasteInFront` — Paste in Front
+- `edit.pasteInPlace` — Paste in Place
+- `edit.pasteOnAllArtboards` — Paste on All Artboards
+- `edit.pasteWithoutFormatting` — Paste without Formatting
+- `edit.preferences` — Preferences…
+- `edit.redo` — Redo
+- `edit.replaceMatch` — Replace
+- `edit.undo` — Undo
+- `edit.undoGroup.begin` — Begin Undo Group
+- `edit.undoGroup.end` — End Undo Group
+
+## effect (14)
+- `effect.apply` — Apply Effect
+- `effect.applyLast` — Apply Last Effect
+- `effect.deferredStatus` — Deferred Effects
+- `effect.dialog` — Effect…
+- `effect.duplicate` — Duplicate Effect
+- `effect.expandAppearance` — Expand Appearance
+- `effect.expandAsWireframes` — Expand as Wireframes
+- `effect.last` — Last Effect…
+- `effect.lightingPreset` — 3D Lighting Preset
+- `effect.list` — Effects
+- `effect.move` — Move Effect
+- `effect.refreshDeferred` — Refresh Deferred Effects
+- `effect.remove` — Remove Effect
+- `effect.setParams` — Effect Options
+
+## engine (1)
+- `engine.apiReference` — Command API Reference
+
+## eyedropper (1)
+- `eyedropper.setOptions` — Eyedropper Options
+
+## file (88)
+- `file.cancelExport` — Cancel Export
+- `file.cancelOpen` — Cancel Opening
+- `file.cancelPlace` — Cancel Place
+- `file.cancelSave` — Cancel Save
+- `file.clearRecent` — Clear Recent Files
+- `file.close` — Close
+- `file.closeAll` — Close All
+- `file.documentColorMode` — Document Color Mode
+- `file.documentSetup` — Document Setup…
+- `file.export` — Export…
+- `file.export.pdf` — Save as PDF…
+- `file.export.png` — Export As PNG…
+- `file.export.svg` — Export As SVG…
+- `file.export.svg.browser` — Show in Browser
+- `file.exportAs` — Export As…
+- `file.exportForScreens` — Export for Screens…
+- `file.exportInBackground` — Continue in Background
+- `file.exportSelection` — Export Selection…
+- `file.formatOptions` — Format Options
+- `file.info` — File Info…
+- `file.info.applyTemplate` — Import Metadata Template…
+- `file.info.saveTemplate` — Save Metadata Template…
+- `file.info.templates` — Metadata Templates
+- `file.list` — List Folder
+- `file.new` — New…
+- `file.newDialog` — New…
+- `file.newFromTemplate` — New from Template…
+- `file.newPresets` — New Document Presets
+- `file.newPresets.delete` — Delete Preset
+- `file.newPresets.save` — Save Preset
+- `file.newProfiles` — New Document Profiles
+- `file.newProfiles.applyDefaults` — Use Profile Defaults
+- `file.newProfiles.edit` — Edit Profile
+- `file.newProfiles.reset` — Reset Profile
+- `file.newWithoutDialog` — New Without Dialog
+- `file.open` — Open…
+- `file.openInBackground` — Continue in Background
+- `file.openRecent1` — Open Recent File 1
+- `file.openRecent10` — Open Recent File 10
+- `file.openRecent11` — Open Recent File 11
+- `file.openRecent12` — Open Recent File 12
+- `file.openRecent13` — Open Recent File 13
+- `file.openRecent14` — Open Recent File 14
+- `file.openRecent15` — Open Recent File 15
+- `file.openRecent16` — Open Recent File 16
+- `file.openRecent17` — Open Recent File 17
+- `file.openRecent18` — Open Recent File 18
+- `file.openRecent19` — Open Recent File 19
+- `file.openRecent2` — Open Recent File 2
+- `file.openRecent20` — Open Recent File 20
+- `file.openRecent21` — Open Recent File 21
+- `file.openRecent22` — Open Recent File 22
+- `file.openRecent23` — Open Recent File 23
+- `file.openRecent24` — Open Recent File 24
+- `file.openRecent25` — Open Recent File 25
+- `file.openRecent26` — Open Recent File 26
+- `file.openRecent27` — Open Recent File 27
+- `file.openRecent28` — Open Recent File 28
+- `file.openRecent29` — Open Recent File 29
+- `file.openRecent3` — Open Recent File 3
+- `file.openRecent30` — Open Recent File 30
+- `file.openRecent4` — Open Recent File 4
+- `file.openRecent5` — Open Recent File 5
+- `file.openRecent6` — Open Recent File 6
+- `file.openRecent7` — Open Recent File 7
+- `file.openRecent8` — Open Recent File 8
+- `file.openRecent9` — Open Recent File 9
+- `file.openWith` — Open With
+- `file.package` — Package
+- `file.place` — Place…
+- `file.place.info` — Placed File Info
+- `file.place.queue` — Load Place Cursor
+- `file.print` — Print
+- `file.recentFiles` — Recent Files
+- `file.recovery.discard` — Discard Recovered Documents
+- `file.recovery.list` — Recovery Data
+- `file.recovery.restore` — Restore Recovered Documents
+- `file.recovery.save` — Save Recovery Data
+- `file.reveal` — Show in Folder
+- `file.revert` — Revert
+- `file.save` — Save
+- `file.saveAs` — Save As…
+- `file.saveAsTemplate` — Save as Template…
+- `file.saveCopy` — Save a Copy…
+- `file.saveForWeb` — Save for Web (Legacy)…
+- `file.saveForWeb.browser` — Preview in Browser
+- `file.saveInBackground` — Continue in Background
+- `file.showPackage` — Show Package
+
+## flattener (6)
+- `flattener.presets.delete` — Delete Transparency Flattener Preset
+- `flattener.presets.export` — Export Transparency Flattener Presets
+- `flattener.presets.import` — Import Transparency Flattener Presets
+- `flattener.presets.list` — Transparency Flattener Presets
+- `flattener.presets.save` — Save Transparency Flattener Preset
+- `flattener.preview` — Flattener Preview
+
+## gradient (6)
+- `gradient.presets.apply` — Apply Gradient Preset
+- `gradient.presets.delete` — Delete Gradient Preset
+- `gradient.presets.list` — Gradient Presets
+- `gradient.presets.save` — Save Gradient Preset
+- `gradient.selectMidpoint` — Select Gradient Midpoint
+- `gradient.selectStop` — Select Gradient Stop
+
+## graph (6)
+- `graph.column` — Column…
+- `graph.create` — Create Graph
+- `graph.design` — Design…
+- `graph.marker` — Marker…
+- `graph.setData` — Data…
+- `graph.setType` — Type…
+
+## graphicStyle (18)
+- `graphicStyle.addFromLibrary` — Add to Graphic Styles
+- `graphicStyle.apply` — Apply Graphic Style
+- `graphicStyle.breakLink` — Break Link to Graphic Style
+- `graphicStyle.delete` — Delete Graphic Style
+- `graphicStyle.duplicate` — Duplicate Graphic Style
+- `graphicStyle.libraries` — Graphic Style Libraries
+- `graphicStyle.library` — Graphic Style Library
+- `graphicStyle.list` — List Graphic Styles
+- `graphicStyle.loadLibrary` — Other Library…
+- `graphicStyle.merge` — Merge Graphic Styles
+- `graphicStyle.move` — Move Graphic Style
+- `graphicStyle.new` — New Graphic Style
+- `graphicStyle.redefine` — Redefine Graphic Style
+- `graphicStyle.rename` — Rename Graphic Style
+- `graphicStyle.saveLibrary` — Save Graphic Style Library…
+- `graphicStyle.setOptions` — Graphic Styles Options
+- `graphicStyle.sortByName` — Sort by Name
+- `graphicStyle.unused` — Select All Unused
+
+## guide (6)
+- `guide.add` — Add Guide
+- `guide.list` — Guides
+- `guide.move` — Move Guide
+- `guide.remove` — Remove Guide
+- `guide.select` — Select Guides
+- `guide.setLayer` — Move Guide to Layer
+
+## help (15)
+- `help.about` — About VectorCraft
+- `help.appPage` — VectorCraft on getartcraft.com
+- `help.checkForUpdates` — Check for Updates…
+- `help.clearRecentCommands` — Clear Recent Commands
+- `help.commandPalette` — Search Commands…
+- `help.copyTroubleshootingInfo` — Copy Troubleshooting Info
+- `help.discord` — Join Our Discord
+- `help.discover` — VectorCraft Help…
+- `help.discover.back` — Back
+- `help.discover.choose` — Select
+- `help.discover.search` — Search
+- `help.github` — VectorCraft on GitHub
+- `help.links` — Links
+- `help.safeMode` — Safe Mode…
+- `help.website` — ArtCraft Website
+
+## image (1)
+- `image.info` — Image Info
+
+## imageTrace (13)
+- `imageTrace.cancelRuns` — Cancel Image Trace
+- `imageTrace.expand` — Expand
+- `imageTrace.hideRuns` — Continue in Background
+- `imageTrace.make` — Make
+- `imageTrace.makeAndExpand` — Make and Expand
+- `imageTrace.presets` — Image Trace Presets
+- `imageTrace.presets.delete` — Delete Image Trace Preset
+- `imageTrace.presets.export` — Export Image Trace Presets
+- `imageTrace.presets.import` — Import Image Trace Presets
+- `imageTrace.presets.save` — Save Image Trace Preset
+- `imageTrace.preview` — Image Trace Preview
+- `imageTrace.release` — Release
+- `imageTrace.setView` — Image Trace View
+
+## importMatches (3)
+- `importMatches.list` — Import Matches
+- `importMatches.reset` — Forget Import Matches
+- `importMatches.set` — Remember Import Matches
+
+## info (1)
+- `info.readout` — Info
+
+## layer (27)
+- `layer.clippingMask.toggle` — Make/Release Clipping Mask
+- `layer.collectInNew` — Collect in New Layer
+- `layer.delete` — Delete Selection
+- `layer.duplicate` — Duplicate Selection
+- `layer.flatten` — Flatten Artwork
+- `layer.hideOthers` — Hide Others
+- `layer.highlight` — Highlight Rows
+- `layer.locate` — Locate Object
+- `layer.lockOthers` — Lock Others
+- `layer.merge` — Merge Selected
+- `layer.move` — Move Rows
+- `layer.new` — New Layer…
+- `layer.newSublayer` — New Sublayer…
+- `layer.outlineOthers` — Outline Others
+- `layer.pasteRemembersLayers` — Paste Remembers Layers
+- `layer.previewAll` — Preview All Layers
+- `layer.releaseToLayers` — Release to Layers (Sequence)
+- `layer.releaseToLayersBuild` — Release to Layers (Build)
+- `layer.reverse` — Reverse Order
+- `layer.selectAll` — Select Art
+- `layer.selectHighlighted` — Select Art of Highlighted Rows
+- `layer.setCurrent` — Set Current Layer
+- `layer.setProps` — Layer Options…
+- `layer.showAll` — Show All Layers
+- `layer.target` — Target
+- `layer.template` — Template
+- `layer.unlockAll` — Unlock All Layers
+
+## learn (12)
+- `learn.back` — Back One Level
+- `learn.finish` — Finish Tutorial
+- `learn.list` — List Tutorials
+- `learn.locateTool` — Show Tool Location
+- `learn.markStep` — Mark Tutorial Step
+- `learn.next` — Next Tutorial
+- `learn.openSample` — Open Tutorial Sample
+- `learn.resetProgress` — Reset Learn Progress
+- `learn.show` — Show Tutorial
+- `learn.skill` — Show Skill
+- `learn.skills` — Back to Skills
+- `learn.tab` — Show Learn Tab
+
+## library (18)
+- `library.add` — Add to Library
+- `library.addToCharacterStyles` — Add to Character Styles
+- `library.create` — Create New Library
+- `library.createGroup` — New Library Group
+- `library.delete` — Delete Library
+- `library.deleteGroup` — Delete Library Group
+- `library.export` — Export Library
+- `library.get` — Library
+- `library.import` — Import Library
+- `library.list` — Libraries
+- `library.moveGroup` — Move Library Group
+- `library.moveItem` — Move Library Item to Group
+- `library.removeItem` — Delete Library Item
+- `library.rename` — Rename Library
+- `library.renameGroup` — Rename Library Group
+- `library.renameItem` — Rename Library Item
+- `library.setCurrent` — Show Library
+- `library.use` — Use Library Item
+
+## links (16)
+- `links.check` — Check Links
+- `links.copyInfo` — Copy Info
+- `links.editOriginal` — Edit Original
+- `links.embed` — Embed Image
+- `links.findFiles` — Find Linked Files
+- `links.goTo` — Go To Link
+- `links.info` — Link Info
+- `links.list` — Links
+- `links.marked` — Marked Missing Links
+- `links.placementOptions` — Placement Options
+- `links.relink` — Relink
+- `links.replaceEmbedded` — Replace Image
+- `links.reveal` — Show in Folder
+- `links.unembed` — Unembed
+- `links.update` — Update Links
+- `links.updateChanged` — Update Changed Links
+
+## livePaint (8)
+- `livePaint.expand` — Expand
+- `livePaint.fill` — Live Paint Bucket
+- `livePaint.gapOptions` — Gap Options
+- `livePaint.info` — Live Paint Info
+- `livePaint.make` — Make
+- `livePaint.merge` — Merge
+- `livePaint.release` — Release
+- `livePaint.strokeEdge` — Live Paint Bucket (Stroke)
+
+## magicWand (2)
+- `magicWand.options` — Magic Wand Settings
+- `magicWand.set` — Magic Wand Options
+
+## node (1)
+- `node.move` — Reorder
+
+## object (170)
+- `object.align` — Align
+- `object.arrange.bringForward` — Bring Forward
+- `object.arrange.bringToFront` — Bring to Front
+- `object.arrange.sendBackward` — Send Backward
+- `object.arrange.sendToBack` — Send to Back
+- `object.arrange.sendToCurrentLayer` — Send to Current Layer
+- `object.blend.createSpine` — Create Spine
+- `object.blend.expand` — Expand
+- `object.blend.info` — Blend Info
+- `object.blend.make` — Make…
+- `object.blend.options` — Blend Options…
+- `object.blend.release` — Release
+- `object.blend.replaceSpine` — Replace Spine
+- `object.blend.reverseFrontToBack` — Reverse Front to Back
+- `object.blend.reverseSpine` — Reverse Spine
+- `object.blend.setEasing` — Blend Easing
+- `object.blend.spine.addAnchor` — Add Spine Point
+- `object.blend.spine.convertAnchor` — Convert Anchor Point
+- `object.blend.spine.moveAnchor` — Move Spine Point
+- `object.blend.spine.removeAnchor` — Delete Spine Point
+- `object.blend.spine.reshapeSegment` — Reshape Spine Segment
+- `object.clippingMask.editContents` — Edit Contents
+- `object.clippingMask.editMask` — Edit Clipping Path
+- `object.clippingMask.make` — Make
+- `object.clippingMask.release` — Release
+- `object.compoundPath.make` — Make
+- `object.compoundPath.release` — Release
+- `object.compoundShape.expand` — Expand Compound Shape
+- `object.compoundShape.make` — Make Compound Shape
+- `object.compoundShape.release` — Release Compound Shape
+- `object.compoundShape.setMode` — Shape Mode
+- `object.convertDocumentColorMode` — Convert Document Color Mode
+- `object.createObjectMosaic` — Create Object Mosaic…
+- `object.createTrimMarks` — Create Trim Marks
+- `object.cropImage` — Crop Image
+- `object.distort` — Free Distort
+- `object.distribute` — Distribute
+- `object.distributeSpacing` — Distribute Spacing
+- `object.envelope.editContents` — Edit Contents
+- `object.envelope.expand` — Expand
+- `object.envelope.info` — Envelope Info
+- `object.envelope.makeWithMesh` — Make with Mesh…
+- `object.envelope.makeWithTopObject` — Make with Top Object
+- `object.envelope.makeWithWarp` — Make with Warp…
+- `object.envelope.options` — Envelope Options…
+- `object.envelope.release` — Release
+- `object.envelope.resetWithMesh` — Reset with Mesh…
+- `object.envelope.resetWithWarp` — Reset with Warp…
+- `object.envelope.setMeshPoint` — Move Envelope Mesh Point
+- `object.exitIsolation` — Exit Isolation Mode
+- `object.expand` — Expand…
+- `object.expand.info` — Expand Options
+- `object.expandBrush` — Expand Brush Strokes
+- `object.expandShape` — Expand Shape
+- `object.flattenTransparency` — Flatten Transparency…
+- `object.group` — Group
+- `object.hide` — Selection
+- `object.hide.above` — All Artwork Above
+- `object.hide.otherLayers` — Other Layers
+- `object.hide.unselected` — Unselected Artwork
+- `object.intertwine.arrange` — Arrange Intertwine Area
+- `object.intertwine.edit` — Edit
+- `object.intertwine.make` — Make
+- `object.intertwine.release` — Release
+- `object.isolate` — Enter Isolation Mode
+- `object.liquify` — Liquify
+- `object.lock` — Selection
+- `object.lock.above` — All Artwork Above
+- `object.lock.otherLayers` — Other Layers
+- `object.lock.unselected` — Unselected Artwork
+- `object.makePixelPerfect` — Make Pixel Perfect
+- `object.maskImage` — Mask
+- `object.mesh.addLine` — Add Mesh Line
+- `object.mesh.create` — Create Gradient Mesh…
+- `object.mesh.deletePoint` — Delete Mesh Point
+- `object.mesh.expand` — Expand Gradient Mesh
+- `object.mesh.movePoint` — Move Mesh Point
+- `object.mesh.movePoints` — Move Mesh Points
+- `object.mesh.setPointColor` — Set Mesh Point Color
+- `object.move` — Move…
+- `object.newGroup` — Group
+- `object.nudge` — Nudge
+- `object.objectsOnPath.attach` — Attach
+- `object.objectsOnPath.detach` — Detach Object from Path
+- `object.objectsOnPath.expand` — Expand
+- `object.objectsOnPath.moveMember` — Move Object on Path
+- `object.objectsOnPath.options` — Objects on Path Options
+- `object.objectsOnPath.selectMember` — Select Object on Path
+- `object.path.addAnchorPoints` — Add Anchor Points
+- `object.path.cleanUp` — Clean Up…
+- `object.path.divideObjectsBelow` — Divide Objects Below
+- `object.path.offsetPath` — Offset Path…
+- `object.path.outlineStroke` — Outline Stroke
+- `object.path.simplify` — Simplify…
+- `object.path.smooth` — Smooth…
+- `object.path.splitIntoGrid` — Split Into Grid…
+- `object.pathfinder.crop` — Crop
+- `object.pathfinder.divide` — Divide
+- `object.pathfinder.exclude` — Exclude
+- `object.pathfinder.intersect` — Intersect
+- `object.pathfinder.merge` — Merge
+- `object.pathfinder.minusBack` — Minus Back
+- `object.pathfinder.minusFront` — Minus Front
+- `object.pathfinder.options` — Pathfinder Options…
+- `object.pathfinder.outline` — Outline
+- `object.pathfinder.trap` — Trap…
+- `object.pathfinder.trim` — Trim
+- `object.pathfinder.unite` — Unite
+- `object.pattern.cancel` — Cancel
+- `object.pattern.done` — Done
+- `object.pattern.edit` — Edit Pattern
+- `object.pattern.make` — Make
+- `object.pattern.replaceArt` — Replace Pattern Art
+- `object.pattern.saveCopy` — Save a Copy
+- `object.puppetWarp` — Puppet Warp
+- `object.puppetWarp.pins` — Puppet Warp Pins
+- `object.rasterize` — Rasterize…
+- `object.reflect` — Reflect…
+- `object.repeat.expand` — Expand Repeat
+- `object.repeat.grid` — Grid
+- `object.repeat.mirror` — Mirror
+- `object.repeat.options` — Options…
+- `object.repeat.radial` — Radial
+- `object.repeat.release` — Release
+- `object.repeater.info` — Repeater Info
+- `object.repeater.make` — Repeater
+- `object.repeater.options` — Repeater Options
+- `object.repeater.tool` — Repeater Tool
+- `object.resetBoundingBox` — Reset Bounding Box
+- `object.rotate` — Rotate…
+- `object.rotateBoundingBox` — Rotate Bounding Box…
+- `object.scale` — Scale…
+- `object.setBounds` — Set Bounds
+- `object.setLiveShape` — Live Shape Properties
+- `object.setOverprint` — Overprint
+- `object.setPixelAligned` — Align to Pixel Grid
+- `object.setProps` — Object Properties
+- `object.shape.convertToShape` — Convert to Shape
+- `object.shear` — Shear…
+- `object.showAll` — Show All
+- `object.slice.clipToArtboard` — Clip to Artboard
+- `object.slice.combine` — Combine Slices
+- `object.slice.create` — Create Slice
+- `object.slice.delete` — Delete Slices
+- `object.slice.deleteAll` — Delete All
+- `object.slice.divide` — Divide Slices…
+- `object.slice.duplicate` — Duplicate Slice
+- `object.slice.fromGuides` — Create from Guides
+- `object.slice.fromSelection` — Create from Selection
+- `object.slice.make` — Make
+- `object.slice.move` — Move Slices
+- `object.slice.options` — Slice Options…
+- `object.slice.release` — Release
+- `object.slice.select` — Select Slices
+- `object.slice.setRect` — Set Slice Rectangle
+- `object.stepAndRepeat` — Step and Repeat…
+- `object.tag.add` — Attributes
+- `object.tag.remove` — Attributes
+- `object.tag.removeAll` — Attributes
+- `object.tag.set` — Attributes
+- `object.tags` — Attributes
+- `object.textWrap.make` — Make
+- `object.textWrap.options` — Text Wrap Options…
+- `object.textWrap.release` — Release
+- `object.transform` — Transform
+- `object.transformAgain` — Transform Again
+- `object.transformEach` — Transform Each…
+- `object.ungroup` — Ungroup
+- `object.unlockAll` — Unlock All
+- `object.vectorHalftone` — Vector Halftone…
+
+## paint (22)
+- `paint.complement` — Complement
+- `paint.default` — Default Fill and Stroke
+- `paint.editGradient` — Gradient
+- `paint.freeform.addLine` — Add Freeform Line
+- `paint.freeform.addPoint` — Add Freeform Point
+- `paint.freeform.deletePoint` — Delete Freeform Point
+- `paint.freeform.get` — Freeform Gradient
+- `paint.freeform.selectPoint` — Select Freeform Point
+- `paint.freeform.setPoint` — Edit Freeform Point
+- `paint.freeform.splitLine` — Split Freeform Line
+- `paint.invert` — Invert
+- `paint.lastColor` — Apply Last Color
+- `paint.lastGradient` — Apply Last Gradient
+- `paint.none` — None
+- `paint.proxies` — Fill and Stroke
+- `paint.recent` — Recent Colors
+- `paint.sampleColor` — Sample Color
+- `paint.setFill` — Fill
+- `paint.setGradientGeom` — Gradient Vector
+- `paint.setStroke` — Stroke
+- `paint.swap` — Swap Fill and Stroke
+- `paint.toggleActive` — Toggle Fill/Stroke Focus
+
+## paraStyle (11)
+- `paraStyle.apply` — Apply Paragraph Style
+- `paraStyle.delete` — Delete Paragraph Style
+- `paraStyle.duplicate` — Duplicate Paragraph Style
+- `paraStyle.edit` — Edit Paragraph Style
+- `paraStyle.list` — Paragraph Styles
+- `paraStyle.load` — Load Paragraph Styles…
+- `paraStyle.new` — New Paragraph Style
+- `paraStyle.redefine` — Redefine Paragraph Style
+- `paraStyle.rename` — Rename Paragraph Style
+- `paraStyle.setAttrs` — Paragraph Style Options
+- `paraStyle.unused` — Select All Unused
+
+## path (38)
+- `path.appendAnchor` — Add Anchor (Pen)
+- `path.average` — Average…
+- `path.averageJoin` — Average & Join…
+- `path.blob` — Blob Brush
+- `path.close` — Close Path
+- `path.convertAnchor` — Convert Anchor Point
+- `path.convertAnchors` — Convert Anchor Points
+- `path.create` — Create Path
+- `path.curvature` — Curvature
+- `path.curvatureEdit` — Curvature
+- `path.cutAtAnchors` — Cut Path at Selected Anchor Points
+- `path.deleteAnchors` — Delete Anchor Points
+- `path.editSegment` — Delete or Straighten Segment
+- `path.eraseRegion` — Eraser
+- `path.eraseSegments` — Path Eraser
+- `path.freehand` — Pencil
+- `path.insertAnchor` — Add Anchor Point
+- `path.join` — Join
+- `path.joinScrub` — Join
+- `path.knife` — Knife
+- `path.lineCut` — Line Cut
+- `path.mirrorCut` — Mirror & Cut
+- `path.moveAnchor` — Move Anchor Point
+- `path.moveAnchors` — Move Anchors
+- `path.moveHandles` — Move Direction Handles
+- `path.quickPen` — Quick Pen
+- `path.quickPenLength` — Quick Pen
+- `path.rectCut` — Rectangle Cut
+- `path.removeAnchor` — Delete Anchor Point
+- `path.removeAnchors` — Remove Anchor Points
+- `path.reshape` — Reshape
+- `path.reshapeSegment` — Reshape Segment
+- `path.reverse` — Reverse Path Direction
+- `path.setAnchors` — Set Anchors
+- `path.setFillRule` — Fill Rule
+- `path.setHandle` — Move Direction Handle
+- `path.smoothRegion` — Smooth
+- `path.split` — Split Path
+
+## pathfinder (1)
+- `pathfinder.repeat` — Repeat Pathfinder
+
+## pattern (5)
+- `pattern.delete` — Delete Pattern
+- `pattern.list` — List Patterns
+- `pattern.options` — Pattern Options
+- `pattern.placeArt` — Place Pattern Art
+- `pattern.transform` — Transform Patterns
+
+## pdf (5)
+- `pdf.preset.delete` — Delete PDF Preset
+- `pdf.preset.export` — Export PDF Presets
+- `pdf.preset.import` — Import PDF Presets
+- `pdf.preset.list` — PDF Presets
+- `pdf.preset.save` — Save PDF Preset
+
+## perspective (26)
+- `perspective.attach` — Attach to Active Plane
+- `perspective.draw` — Draw in Perspective
+- `perspective.editText` — Edit Text
+- `perspective.grid.define` — Define Perspective Grid
+- `perspective.grid.get` — Perspective Grid
+- `perspective.grid.lock` — Lock Grid
+- `perspective.grid.lockStation` — Lock Station Point
+- `perspective.grid.preset` — Perspective Grid Preset
+- `perspective.grid.rulers` — Show Rulers
+- `perspective.grid.set` — Define Perspective Grid
+- `perspective.grid.show` — Show Perspective Grid
+- `perspective.grid.snap` — Snap to Grid
+- `perspective.move` — Move in Perspective
+- `perspective.nudge` — Nudge in Perspective
+- `perspective.plane.infer` — Automatic Plane Positioning
+- `perspective.plane.matchObject` — Move Plane to Match Object
+- `perspective.plane.move` — Move Plane
+- `perspective.plane.set` — Active Perspective Plane
+- `perspective.presets.delete` — Delete Perspective Grid Preset
+- `perspective.presets.export` — Export Perspective Grid Presets
+- `perspective.presets.import` — Import Perspective Grid Presets
+- `perspective.presets.list` — Perspective Grid Presets
+- `perspective.presets.save` — Save Perspective Grid Preset
+- `perspective.release` — Release with Perspective
+- `perspective.transform` — Transform in Perspective
+- `perspective.widget.options` — Perspective Grid Options
+
+## plugin (20)
+- `plugin.applyLastFilter` — Apply Last Filter
+- `plugin.cancelRuns` — Cancel Plug-in Run
+- `plugin.clearCache` — Clear Plug-in Cache
+- `plugin.dialog` — Plug-in…
+- `plugin.editGenerated` — Edit Generated Art
+- `plugin.generate` — Generate Art
+- `plugin.generatedInfo` — Generated Art Info
+- `plugin.hideRuns` — Continue in Background
+- `plugin.info` — Plug-in Info
+- `plugin.inspect` — Inspect Plug-in
+- `plugin.install` — Install Plug-in
+- `plugin.lastFilter` — Last Filter…
+- `plugin.list` — List Plug-ins
+- `plugin.panelEvent` — Plug-in Panel Event
+- `plugin.reload` — Reload Plug-ins
+- `plugin.remove` — Remove Plug-in
+- `plugin.retry` — Retry Plug-in
+- `plugin.run` — Run Plug-in
+- `plugin.safeMode` — Safe Mode
+- `plugin.setEnabled` — Enable on Re-launch
+
+## prefs (7)
+- `prefs.agents` — AI Integrations
+- `prefs.export` — Export Preferences
+- `prefs.get` — Get Preferences
+- `prefs.import` — Import Preferences
+- `prefs.list` — List Preferences
+- `prefs.reset` — Reset Preferences
+- `prefs.set` — Set Preference
+
+## print (12)
+- `print.ppd` — Read PPD
+- `print.presets.delete` — Delete Print Preset
+- `print.presets.export` — Export Print Presets
+- `print.presets.import` — Import Print Presets
+- `print.presets.list` — Print Presets
+- `print.presets.save` — Save Print Preset
+- `print.preview` — Print Preview
+- `print.printerSetup` — Printer Setup…
+- `print.printers` — Printers
+- `print.setup` — Print Setup
+- `print.tiling` — Print Tiling Pages
+- `print.tiling.set` — Print Tiling
+
+## proof (3)
+- `proof.installPack` — Install Language Pack
+- `proof.packs` — Language Packs
+- `proof.removePack` — Remove Language Pack
+
+## recolor (6)
+- `recolor.apply` — Recolor Artwork
+- `recolor.colors` — Artwork Colors
+- `recolor.pickTheme` — Color Theme Picker
+- `recolor.randomize` — Randomize Colors
+- `recolor.reduce` — Reduce Colors
+- `recolor.weigh` — Prominent Colors
+
+## retype (5)
+- `retype.cancelSearch` — Cancel Font Search
+- `retype.find` — Find Matching Fonts
+- `retype.list` — List Matching Fonts
+- `retype.preview` — Retype Preview
+- `retype.reset` — Reset Retype Panel
+
+## script (13)
+- `script.check` — Check Script
+- `script.console` — Script Console
+- `script.console.clear` — Clear Script Console
+- `script.engine.drop` — Drop Script Engine
+- `script.engines` — List Script Engines
+- `script.grants` — List Script File Permissions
+- `script.grants.revoke` — Revoke Script File Permissions
+- `script.listInstalled` — List Installed Scripts
+- `script.palette.event` — Script Palette Event
+- `script.palettes` — List Script Palettes
+- `script.run` — Run Script
+- `script.startup.run` — Run Startup Scripts
+- `script.stop` — Stop Script
+
+## select (87)
+- `select.add` — Add to Selection
+- `select.all` — All
+- `select.allOnArtboard` — All on Active Artboard
+- `select.anchors` — Select Anchors
+- `select.anchorsMany` — Select Anchors
+- `select.byNote` — Select by Note
+- `select.color` — Select by Color
+- `select.editSaved` — Edit Selection…
+- `select.font` — Select Text by Font
+- `select.globalEdit` — Start Global Edit
+- `select.globalEditExclude` — Leave Out of Global Edit
+- `select.globalEditOptions` — Global Edit Options
+- `select.inverse` — Inverse
+- `select.key` — Cancel Key Object
+- `select.magicWand` — Magic Wand
+- `select.nextAbove` — Next Object Above
+- `select.nextBelow` — Next Object Below
+- `select.none` — Deselect
+- `select.object.allOnSameLayers` — All on Same Layers
+- `select.object.areaText` — Area Text Objects
+- `select.object.bristleBrushStrokes` — Bristle Brush Strokes
+- `select.object.brushStrokes` — Brush Strokes
+- `select.object.clippingMasks` — Clipping Masks
+- `select.object.directionHandles` — Direction Handles
+- `select.object.hairlineSlivers` — Hairline Slivers…
+- `select.object.notAlignedToPixelGrid` — Not Aligned to Pixel Grid
+- `select.object.openPaths` — Open Paths
+- `select.object.pointText` — Point Text Objects
+- `select.object.slices` — Slices
+- `select.object.strayPoints` — Stray Points
+- `select.object.textObjects` — All Text Objects
+- `select.recall` — Recall Selection
+- `select.recall1` — Saved Selection 1
+- `select.recall10` — Saved Selection 10
+- `select.recall11` — Saved Selection 11
+- `select.recall12` — Saved Selection 12
+- `select.recall13` — Saved Selection 13
+- `select.recall14` — Saved Selection 14
+- `select.recall15` — Saved Selection 15
+- `select.recall16` — Saved Selection 16
+- `select.recall17` — Saved Selection 17
+- `select.recall18` — Saved Selection 18
+- `select.recall19` — Saved Selection 19
+- `select.recall2` — Saved Selection 2
+- `select.recall20` — Saved Selection 20
+- `select.recall21` — Saved Selection 21
+- `select.recall22` — Saved Selection 22
+- `select.recall23` — Saved Selection 23
+- `select.recall24` — Saved Selection 24
+- `select.recall25` — Saved Selection 25
+- `select.recall3` — Saved Selection 3
+- `select.recall4` — Saved Selection 4
+- `select.recall5` — Saved Selection 5
+- `select.recall6` — Saved Selection 6
+- `select.recall7` — Saved Selection 7
+- `select.recall8` — Saved Selection 8
+- `select.recall9` — Saved Selection 9
+- `select.remove` — Remove from Selection
+- `select.reselect` — Reselect
+- `select.same.appearance` — Appearance
+- `select.same.appearanceAttribute` — Appearance Attribute
+- `select.same.blendingMode` — Blending Mode
+- `select.same.fillAndStroke` — Fill & Stroke
+- `select.same.fillColor` — Fill Color
+- `select.same.fontFamily` — Font Family
+- `select.same.fontFamilyStyle` — Font Family & Style
+- `select.same.fontFamilyStyleSize` — Font Family, Style & Size
+- `select.same.fontSize` — Font Size
+- `select.same.graphicStyle` — Graphic Style
+- `select.same.linkBlockSeries` — Link Block Series
+- `select.same.opacity` — Opacity
+- `select.same.shapeType` — Shape
+- `select.same.strokeColor` — Stroke Color
+- `select.same.strokeWeight` — Stroke Weight
+- `select.same.symbolInstance` — Symbol Instance
+- `select.same.textFillAndStrokeColor` — Text Fill & Stroke Color
+- `select.same.textFillColor` — Text Fill Color
+- `select.same.textStrokeColor` — Text Stroke Color
+- `select.save` — Save Selection…
+- `select.savedList` — Saved Selections
+- `select.segments` — Select Segments
+- `select.set` — Select Objects
+- `select.similar` — Select Similar Objects
+- `select.storedPath` — Select Path
+- `select.toggle` — Toggle Selection
+- `select.typePath` — Select Type Path
+- `select.update` — Update Selection
+
+## shape (14)
+- `shape.arc` — Arc
+- `shape.circleThroughPoints` — Circle Through Points
+- `shape.curvatureCircle` — Curvature Circle
+- `shape.editFlare` — Edit Flare
+- `shape.ellipse` — Ellipse
+- `shape.flare` — Flare
+- `shape.line` — Line Segment
+- `shape.polarGrid` — Polar Grid
+- `shape.polygon` — Polygon
+- `shape.rectangle` — Rectangle
+- `shape.rectangularGrid` — Rectangular Grid
+- `shape.spiral` — Spiral
+- `shape.star` — Star
+- `shape.threePointArc` — Three-Point Arc
+
+## shapeBuilder (3)
+- `shapeBuilder.copyRegion` — Fill Area
+- `shapeBuilder.merge` — Shape Builder
+- `shapeBuilder.regions` — Shape Builder Regions
+
+## shaper (5)
+- `shaper.expand` — Expand Shaper Group
+- `shaper.release` — Release Shaper Group
+- `shaper.releaseSource` — Remove from Shaper Group
+- `shaper.scribble` — Shaper
+- `shaper.select` — Select Shaper Face
+
+## shortcutSet (1)
+- `shortcutSet.read` — Read Shortcut Set File
+
+## shortcuts (8)
+- `shortcuts.conflicts` — Keyboard Shortcut Conflicts
+- `shortcuts.export` — Export Keyboard Shortcuts…
+- `shortcuts.exportText` — Export Keyboard Shortcuts as Text…
+- `shortcuts.import` — Import Keyboard Shortcuts…
+- `shortcuts.list` — List Keyboard Shortcuts
+- `shortcuts.preset` — Keyboard Shortcut Set
+- `shortcuts.reset` — Reset Keyboard Shortcuts
+- `shortcuts.set` — Set Keyboard Shortcut
+
+## slice (1)
+- `slice.list` — List Slices
+
+## stroke (17)
+- `stroke.arrowheads.edit` — Edit Arrowheads
+- `stroke.arrowheads.list` — Arrowheads
+- `stroke.arrowheads.reload` — Reload Arrowheads
+- `stroke.set` — Stroke Options
+- `stroke.setAdvanced` — Stroke Options
+- `stroke.weightDown` — Stroke Weight Down
+- `stroke.weightUp` — Stroke Weight Up
+- `stroke.widthPoint.copy` — Copy Width Point
+- `stroke.widthPoint.remove` — Delete Width Point
+- `stroke.widthPoint.set` — Width Point
+- `stroke.widthProfile.add` — Add to Profiles
+- `stroke.widthProfile.delete` — Delete Profile
+- `stroke.widthProfile.list` — Width Profiles
+- `stroke.widthProfile.move` — Move Width Profile
+- `stroke.widthProfile.rename` — Rename Profile
+- `stroke.widthProfile.reset` — Reset Profiles
+- `stroke.widthProfile.set` — Width Profile
+
+## svgFilter (5)
+- `svgFilter.apply` — Apply SVG Filter
+- `svgFilter.define` — New SVG Filter
+- `svgFilter.delete` — Delete SVG Filter
+- `svgFilter.import` — Import SVG Filter…
+- `svgFilter.list` — SVG Filters
+
+## svgInteractivity (6)
+- `svgInteractivity.addFile` — Add JavaScript File
+- `svgInteractivity.clearEvents` — Clear Events
+- `svgInteractivity.info` — SVG Interactivity
+- `svgInteractivity.removeEvent` — Remove Selected Entry
+- `svgInteractivity.removeFile` — Remove JavaScript File
+- `svgInteractivity.setEvent` — Add Event
+
+## swatch (24)
+- `swatch.addUsedColors` — Add Used Colors
+- `swatch.delete` — Delete Swatch
+- `swatch.duplicate` — Duplicate Swatch
+- `swatch.edit` — Swatch Options
+- `swatch.editGroup` — Edit Color Group
+- `swatch.library.add` — Add to Swatches
+- `swatch.library.copyToUser` — Copy to User Defined
+- `swatch.library.get` — Swatch Library
+- `swatch.library.list` — Swatch Libraries
+- `swatch.library.load` — Other Library…
+- `swatch.library.save` — Save Swatch Library…
+- `swatch.list` — Swatches
+- `swatch.merge` — Merge Swatches
+- `swatch.move` — Move Swatch
+- `swatch.new` — New Swatch
+- `swatch.newGroup` — New Color Group
+- `swatch.renameGroup` — Color Group Options
+- `swatch.resetDefaults` — Default Swatches
+- `swatch.setSpot` — Spot Color
+- `swatch.sortByKind` — Sort by Kind
+- `swatch.sortByName` — Sort by Name
+- `swatch.spotOptions` — Spot Colors
+- `swatch.ungroup` — Ungroup Color Group
+- `swatch.unused` — Select All Unused
+
+## symbol (28)
+- `symbol.addFromLibrary` — Add to Symbols
+- `symbol.adjust` — Symbolism Tool
+- `symbol.breakLink` — Break Link to Symbol
+- `symbol.delete` — Delete Symbol
+- `symbol.duplicate` — Duplicate Symbol
+- `symbol.edit` — Edit Symbol
+- `symbol.exitEditing` — Exit Symbol Editing Mode
+- `symbol.instance.reset` — Reset Symbol Instance
+- `symbol.instance.resetTransform` — Reset Transformation
+- `symbol.instance.selectPart` — Select Symbol Instance Part
+- `symbol.instance.setAppearance` — Symbol Instance Appearance
+- `symbol.libraries` — Symbol Libraries
+- `symbol.library` — Symbol Library
+- `symbol.list` — Symbols
+- `symbol.loadLibrary` — Other Library…
+- `symbol.new` — New Symbol…
+- `symbol.options` — Symbol Options…
+- `symbol.place` — Place Symbol Instance
+- `symbol.placeFromDocument` — Place Symbol Instance
+- `symbol.replace` — Replace Symbol
+- `symbol.saveLibrary` — Save Symbol Library…
+- `symbol.selectInstances` — Select All Instances
+- `symbol.setCurrent` — Current Symbol
+- `symbol.setDensity` — Symbol Set Density
+- `symbol.sortByName` — Sort by Name
+- `symbol.spray` — Symbol Sprayer
+- `symbol.unused` — Select All Unused
+- `symbol.update` — Redefine Symbol
+
+## text (50)
+- `text.addFontFiles` — Add Font Files
+- `text.areaOptions` — Area Type Options…
+- `text.convertListToText` — Convert to Text
+- `text.create` — Create Text
+- `text.createInPath` — Area / Path Type
+- `text.discardEmpty` — Discard Empty Type
+- `text.editRange` — Edit Text
+- `text.findFontFiles` — Find Font Files
+- `text.fitHeadline` — Fit Headline
+- `text.fontList` — Font List
+- `text.fonts` — Fonts in Document
+- `text.getRange` — Get Text Range
+- `text.glyphAlternates` — Glyphs
+- `text.glyphCategories` — Glyph Categories
+- `text.insertInline` — Insert Inline Symbol
+- `text.missingFonts` — Missing Fonts
+- `text.replaceFont` — Replace Font
+- `text.rescanFonts` — Refresh Font List
+- `text.reshapeArea` — Reshape Type Area
+- `text.reshapePath` — Reshape Type Path
+- `text.setFormat` — Character / Paragraph
+- `text.setGlyphAlternate` — Glyphs
+- `text.setPathHandle` — Move Type Path Handle
+- `text.setRangeStyle` — Character
+- `text.setStyle` — Character
+- `text.setText` — Set Text
+- `text.similarFonts` — Show Similar Fonts
+- `text.spelling.addWord` — Add to Custom Dictionary
+- `text.spelling.change` — Change All
+- `text.spelling.changeWord` — Change in Custom Dictionary
+- `text.spelling.check` — Check Spelling
+- `text.spelling.dictionary` — Edit Custom Dictionary
+- `text.spelling.editDictionary` — Edit Custom Dictionary
+- `text.spelling.exportDictionary` — Export Custom Dictionary
+- `text.spelling.ignoreAll` — Ignore All
+- `text.spelling.importDictionary` — Import Custom Dictionary
+- `text.spelling.removeWord` — Delete from Custom Dictionary
+- `text.spelling.suggest` — Spelling Suggestions
+- `text.startList` — Bullets and Numbering
+- `text.tabs.clear` — Clear All Tabs
+- `text.tabs.get` — Tab Stops
+- `text.tabs.set` — Set Tab Stops
+- `text.thread.add` — Thread Text
+- `text.thread.break` — Break Thread
+- `text.thread.create` — Create
+- `text.thread.info` — Threads
+- `text.thread.releaseSelection` — Release Selection
+- `text.thread.remove` — Remove Threading
+- `text.thread.setNeighbor` — Thread Text
+- `text.touchType` — Touch Type
+
+## textStyle (1)
+- `textStyle.loadAll` — Load All Styles…
+
+## threeD (6)
+- `threeD.addGraphic` — Add as Single Graphic
+- `threeD.bevels.edit` — Edit Bevels
+- `threeD.bevels.list` — Bevels
+- `threeD.bevels.reload` — Reload Bevels
+- `threeD.mapArt` — Map Art
+- `threeD.mapGraphic` — Map Graphic
+
+## tool (9)
+- `tool.options` — Tool Options…
+- `tool.quickPen.arcLarger` — Increase Arc Size
+- `tool.quickPen.arcSmaller` — Decrease Arc Size
+- `tool.quickPen.flipArc` — Flip Arc
+- `tool.select` — Select Tool
+- `tool.selectLastSelection` — Select Last Selection Tool
+- `tool.setOption` — Tool Option
+- `tool.switchSelectionTools` — Switch Selection Tools
+- `tool.toggleTouchMode` — Switch Selection and Drawing Modes
+
+## toolbar (7)
+- `toolbar.addCommand` — Toolbar: Add Command
+- `toolbar.addTool` — Toolbar: Add Tool
+- `toolbar.removeCommand` — Toolbar: Remove Command
+- `toolbar.removeTool` — Toolbar: Remove Tool
+- `toolbar.renameCommand` — Toolbar: Rename Button
+- `toolbar.reset` — Toolbar: Reset
+- `toolbar.show` — Toolbar: Show Controls
+
+## transparency (17)
+- `transparency.disableOpacityMask` — Disable Opacity Mask
+- `transparency.editOpacityMask` — Edit Opacity Mask
+- `transparency.enableOpacityMask` — Enable Opacity Mask
+- `transparency.info` — Transparency Info
+- `transparency.linkOpacityMask` — Link Opacity Mask
+- `transparency.makeOpacityMask` — Make Opacity Mask
+- `transparency.opacityMaskInfo` — Opacity Mask Info
+- `transparency.releaseOpacityMask` — Release Opacity Mask
+- `transparency.set` — Transparency
+- `transparency.setOpacityMask` — Opacity Mask Options
+- `transparency.stopEditingOpacityMask` — Stop Editing Opacity Mask
+- `transparency.toggleNewMasksClipping` — New Opacity Masks Are Clipping
+- `transparency.toggleNewMasksInverted` — New Opacity Masks Are Inverted
+- `transparency.togglePageIsolatedBlending` — Page Isolated Blending
+- `transparency.togglePageKnockoutGroup` — Page Knockout Group
+- `transparency.unlinkOpacityMask` — Unlink Opacity Mask
+- `transparency.viewOpacityMask` — View Opacity Mask
+
+## type (73)
+- `type.alignCenter` — Align center
+- `type.alignLeft` — Align left
+- `type.alignRight` — Align right
+- `type.applyBullets` — Apply Bullets
+- `type.applyNumbers` — Apply Numbers
+- `type.bold` — Bold
+- `type.changeCase` — Change Case
+- `type.compositeFonts.export` — Export Composite Fonts
+- `type.compositeFonts.import` — Import Composite Fonts
+- `type.compositeFonts.list` — Composite Fonts
+- `type.compositeFonts.set` — Composite Fonts…
+- `type.convertListToText` — Convert to Text
+- `type.convertToAreaType` — Convert To Area Type
+- `type.convertToPointType` — Convert To Point Type
+- `type.createFont` — Create Font…
+- `type.createOutlines` — Create Outlines
+- `type.dynamicText` — Dynamic Text
+- `type.dynamicTextPreset` — Dynamic Text Presets
+- `type.fillPlaceholder` — Fill with Placeholder Text
+- `type.findFont` — Find Font…
+- `type.fitHeadline` — Fit Headline
+- `type.fractionalWidths` — Fractional Widths
+- `type.hiddenCharacters` — Show Hidden Characters
+- `type.highlightFontName` — Highlight Font Name
+- `type.highlightFontSize` — Highlight Font Size
+- `type.highlightKerning` — Highlight Kerning
+- `type.highlightTracking` — Highlight Tracking
+- `type.hyphenate` — Hyphenate
+- `type.insert` — Insert Character
+- `type.italic` — Italic
+- `type.justifyAll` — Justify all lines
+- `type.justifyLeft` — Justify with last line aligned left
+- `type.kinsokuSets.base` — Kinsoku Set Base
+- `type.kinsokuSets.list` — Kinsoku Sets
+- `type.kinsokuSets.set` — Kinsoku Shori Settings…
+- `type.lineComposer` — Toggle Line Composer
+- `type.opticalMarginAlignment` — Optical Margin Alignment
+- `type.orientation.horizontal` — Horizontal
+- `type.orientation.vertical` — Vertical
+- `type.pathCenter.bottom` — Center on Bottom
+- `type.pathCenter.top` — Center on Top
+- `type.pathOptions` — Type on a Path Options…
+- `type.recentFont1` — Recent Font 1
+- `type.recentFont10` — Recent Font 10
+- `type.recentFont11` — Recent Font 11
+- `type.recentFont12` — Recent Font 12
+- `type.recentFont13` — Recent Font 13
+- `type.recentFont14` — Recent Font 14
+- `type.recentFont15` — Recent Font 15
+- `type.recentFont2` — Recent Font 2
+- `type.recentFont3` — Recent Font 3
+- `type.recentFont4` — Recent Font 4
+- `type.recentFont5` — Recent Font 5
+- `type.recentFont6` — Recent Font 6
+- `type.recentFont7` — Recent Font 7
+- `type.recentFont8` — Recent Font 8
+- `type.recentFont9` — Recent Font 9
+- `type.resetHorizontalScale` — Reset Horizontal Scale
+- `type.resetTracking` — Reset Tracking and Kerning
+- `type.retype` — Retype
+- `type.retypeFonts` — Find Matching Fonts
+- `type.ruby` — Ruby…
+- `type.scaleTextAttributes` — Scale Text Attributes
+- `type.size.decrease` — Decrease Font Size
+- `type.size.decreaseByFive` — Decrease Font Size by Five Steps
+- `type.size.increase` — Increase Font Size
+- `type.size.increaseByFive` — Increase Font Size by Five Steps
+- `type.smartPunctuation` — Smart Punctuation…
+- `type.step` — Step Type
+- `type.subscript` — Subscript
+- `type.superscript` — Superscript
+- `type.systemLayout` — System Layout
+- `type.underline` — Underline
+
+## ui (163)
+- `ui.action.buttonMode` — Button Mode
+- `ui.action.continue` — Continue Action
+- `ui.action.deleteStep` — Delete Action Step
+- `ui.action.insertMenuItem` — Insert Menu Item
+- `ui.action.insertSelectObject` — Select Object
+- `ui.action.insertSelectPath` — Insert Select Path
+- `ui.action.insertStop` — Insert Stop
+- `ui.action.moveStep` — Move Action Step
+- `ui.action.new` — New Action
+- `ui.action.options` — Action Options
+- `ui.action.play` — Play Action
+- `ui.action.playAt` — Play Action
+- `ui.action.playbackOptions` — Playback Options
+- `ui.action.record` — Begin Recording
+- `ui.action.rename` — Rename Action
+- `ui.action.stepsIncluded` — Include Action Steps
+- `ui.action.stop` — Stop Playing/Recording
+- `ui.actionSet.clear` — Clear Actions
+- `ui.actionSet.delete` — Delete Action Sets
+- `ui.actionSet.duplicate` — Duplicate Action or Action Set
+- `ui.actionSet.load` — Load Actions…
+- `ui.actionSet.replace` — Replace Actions…
+- `ui.actionSet.reset` — Reset Actions
+- `ui.actionSet.save` — Save Actions…
+- `ui.attributesPanelOptions` — Panel Options…
+- `ui.batchDialog` — Batch…
+- `ui.blendOptions` — Blend Options…
+- `ui.brushObjectOptions` — Options of Selected Object…
+- `ui.brushOptions` — Brush Options…
+- `ui.bulletsAndNumbering` — Bullets and Numbering…
+- `ui.charStyleOptions` — Character Style Options
+- `ui.charStyleOptions.resetPanel` — Reset Panel
+- `ui.checkScript` — Check Script…
+- `ui.checkSpelling` — Check Spelling…
+- `ui.collectForExport` — Collect for Export
+- `ui.colorBalanceDialog` — Adjust Color Balance…
+- `ui.colorGroupOptions` — Color Group Options…
+- `ui.colorGuideLimit` — Limit Color Guide to Library
+- `ui.colorGuideOptions` — Color Guide Options…
+- `ui.colorPanel` — Color Panel Options
+- `ui.colorPicker` — Color Picker…
+- `ui.colorRgbPercent` — Toggle RGB Percent
+- `ui.colorWheel` — Color Wheel Options
+- `ui.conceptVector` — Concept to Vector…
+- `ui.conceptVector.cancel` — Cancel Concept to Vector
+- `ui.conceptVector.generate` — Generate Concept to Vector Styles
+- `ui.copyScriptConsole` — Copy Script Console
+- `ui.corners` — Corners…
+- `ui.cropImage` — Crop Image
+- `ui.cutDialog` — Cut…
+- `ui.cutDryRun` — Dry Run
+- `ui.dialogReset` — Reset
+- `ui.dxfOptionsDialog` — DXF Options Dialog
+- `ui.editGeneratedArt` — Edit Generated Art…
+- `ui.effectGalleryDialog` — Effect Gallery Dialog
+- `ui.epsOptionsDialog` — EPS Options Dialog
+- `ui.expandDialog` — Expand…
+- `ui.failedPlugins` — Plug-ins That Didn't Load…
+- `ui.fileInfoDialog` — File Info Dialog
+- `ui.findAndReplace` — Find and Replace…
+- `ui.findFontsInFolder` — Find Fonts in Folder…
+- `ui.findLinksInFolder` — Find Linked Files in Folder…
+- `ui.flattenTransparencyDialog` — Flatten Transparency…
+- `ui.flattenerPresetsDialog` — Transparency Flattener Presets…
+- `ui.flattenerPreview` — Flattener Preview
+- `ui.foldPreview` — Fold Preview
+- `ui.graphicStyleOptions` — Graphic Style Options…
+- `ui.hpglOptionsDialog` — HP-GL Options Dialog
+- `ui.hyphenation` — Hyphenation…
+- `ui.importSvgFilter` — Import SVG Filter…
+- `ui.indexedColorDialog` — Convert to Indexed Color…
+- `ui.installPlugin` — Install Plug-in…
+- `ui.javascriptFilesDialog` — Link JavaScript Files…
+- `ui.justification` — Justification…
+- `ui.layerDelete` — Delete Selection
+- `ui.layerOptions` — Options for Selection…
+- `ui.layersExpand` — Expand Layers Panel Rows
+- `ui.layersFilter` — Filter Layers Panel Rows
+- `ui.layersPanelOptions` — Panel Options…
+- `ui.libraryPanel` — Library Panel Options
+- `ui.libraryPanel.locate` — Locate Library…
+- `ui.livePaintGapOptions` — Gap Options…
+- `ui.loadAllStyles` — Load All Styles…
+- `ui.loadCharStyles` — Load Character Styles…
+- `ui.loadParaStyles` — Load Paragraph Styles…
+- `ui.menuDialog` — Menu Dialog
+- `ui.mergeGraphicStyles` — Merge Graphic Styles…
+- `ui.missingFontsDialog` — Missing Fonts Dialog
+- `ui.navigatorPanelOptions` — Panel Options…
+- `ui.newArtboard` — New Artboard Options…
+- `ui.newBrush` — New Brush…
+- `ui.newCharStyle` — New Character Style…
+- `ui.newColorGroup` — New Color Group…
+- `ui.newLayer` — New Layer Options…
+- `ui.newParaStyle` — New Paragraph Style…
+- `ui.newSwatch` — New Swatch…
+- `ui.packageDialog` — Package…
+- `ui.panelView` — Set Panel View
+- `ui.paraStyleOptions` — Paragraph Style Options
+- `ui.paraStyleOptions.resetPanel` — Reset Panel
+- `ui.paramDialog` — Command Dialog
+- `ui.pdfPresetDialog` — PDF Preset
+- `ui.pdfPresetsDialog` — PDF Presets…
+- `ui.pdfSummary.save` — Save Summary…
+- `ui.perspectiveGridDialog` — Define Perspective Grid…
+- `ui.perspectivePlane` — Perspective Plane Options…
+- `ui.perspectivePresetsDialog` — Perspective Grid Presets…
+- `ui.perspectiveUserPreset1.1` — One Point Perspective Preset 1
+- `ui.perspectiveUserPreset1.2` — One Point Perspective Preset 2
+- `ui.perspectiveUserPreset1.3` — One Point Perspective Preset 3
+- `ui.perspectiveUserPreset1.4` — One Point Perspective Preset 4
+- `ui.perspectiveUserPreset1.5` — One Point Perspective Preset 5
+- `ui.perspectiveUserPreset2.1` — Two Point Perspective Preset 1
+- `ui.perspectiveUserPreset2.2` — Two Point Perspective Preset 2
+- `ui.perspectiveUserPreset2.3` — Two Point Perspective Preset 3
+- `ui.perspectiveUserPreset2.4` — Two Point Perspective Preset 4
+- `ui.perspectiveUserPreset2.5` — Two Point Perspective Preset 5
+- `ui.perspectiveUserPreset3.1` — Three Point Perspective Preset 1
+- `ui.perspectiveUserPreset3.2` — Three Point Perspective Preset 2
+- `ui.perspectiveUserPreset3.3` — Three Point Perspective Preset 3
+- `ui.perspectiveUserPreset3.4` — Three Point Perspective Preset 4
+- `ui.perspectiveUserPreset3.5` — Three Point Perspective Preset 5
+- `ui.placementOptionsDialog` — Placement Options…
+- `ui.printPresetDialog` — Print Preset
+- `ui.printPresetsDialog` — Print Presets…
+- `ui.proofSetupDialog` — Customize…
+- `ui.quickActions.add` — Add to Quick Actions
+- `ui.quickActions.list` — List Quick Actions
+- `ui.quickActions.move` — Move Quick Action
+- `ui.quickActions.remove` — Remove from Quick Actions
+- `ui.quickActions.reset` — Reset Quick Actions
+- `ui.rasterEffectsSettingsDialog` — Document Raster Effects Settings Dialog
+- `ui.recolorDialog` — Recolor Artwork…
+- `ui.recolorRedo` — Redo Changes
+- `ui.recolorUndo` — Undo Changes
+- `ui.relinkDialog` — Relink…
+- `ui.rename` — Rename
+- `ui.retype` — Retype
+- `ui.runInstalledScript` — Run Script
+- `ui.runScript` — Other Script…
+- `ui.sampleScreenColor` — Sample Color from Screen
+- `ui.saturateDialog` — Saturate…
+- `ui.saveBrushLibrary` — Save Brushes…
+- `ui.saveGraphicStyleLibrary` — Save Graphic Style Library…
+- `ui.savePdfDialog` — Save PDF Dialog
+- `ui.savePerspectivePreset` — Save Grid as Preset…
+- `ui.saveSwatchLibrary` — Save Swatch Library…
+- `ui.saveSymbolLibrary` — Save Symbols…
+- `ui.shortcutImportDialog` — Import Shortcut Set…
+- `ui.simplifyAuto` — Auto-Simplify
+- `ui.simplifyMoreOptions` — More Options
+- `ui.smoothAuto` — Auto-Smooth
+- `ui.spotColors` — Spot Colors…
+- `ui.svgFilterDialog` — Apply SVG Filter…
+- `ui.swatchOptions` — Swatch Options…
+- `ui.symbolOptions` — Symbol Options…
+- `ui.tateChuYokoSettings` — Tate-chu-yoko Settings…
+- `ui.threeDMaterials` — Materials…
+- `ui.tileEdgeColor` — Tile Edge Color…
+- `ui.tracingPresetsDialog` — Tracing Presets…
+- `ui.transform.scalePercentage` — Scale by Percentage…
+- `ui.warichuSettings` — Warichu Settings…
+- `ui.widthPointEdit` — Width Point Edit…
+
+## variable (17)
+- `variable.bind` — Bind Variable
+- `variable.define` — New Variable…
+- `variable.delete` — Delete Variable
+- `variable.highlight` — Highlight Variable
+- `variable.import` — Import…
+- `variable.list` — List Variables
+- `variable.loadLibrary` — Load Variable Library…
+- `variable.lock` — Lock Variables
+- `variable.makeGraphDynamic` — Make Graph Dynamic
+- `variable.makeImageDynamic` — Make Image Dynamic
+- `variable.makeTextDynamic` — Make Text Dynamic
+- `variable.makeVisibilityDynamic` — Make Visibility Dynamic
+- `variable.rename` — Rename Variable
+- `variable.saveLibrary` — Save Variable Library…
+- `variable.setBinding` — Bind Variable
+- `variable.sort` — Sort Variables
+- `variable.unbind` — Unbind Variable
+
+## view (91)
+- `view.actualSize` — Actual Size
+- `view.artboards` — Hide Artboards
+- `view.boundingBox` — Hide Bounding Box
+- `view.capsLock` — Caps Lock Cursor State
+- `view.cornerWidget` — Hide Corner Widget
+- `view.curvatureComb` — Show Curvature Comb
+- `view.drawMode` — Drawing Mode
+- `view.edges` — Hide Edges
+- `view.firstArtboard` — First Artboard
+- `view.fitAll` — Fit All in Window
+- `view.fitArtboard` — Fit Artboard in Window
+- `view.globalRulers` — Change to Global Rulers
+- `view.goToArtboard` — Go to Artboard
+- `view.goto1` — Saved View 1
+- `view.goto10` — Saved View 10
+- `view.goto11` — Saved View 11
+- `view.goto12` — Saved View 12
+- `view.goto13` — Saved View 13
+- `view.goto14` — Saved View 14
+- `view.goto15` — Saved View 15
+- `view.goto16` — Saved View 16
+- `view.goto17` — Saved View 17
+- `view.goto18` — Saved View 18
+- `view.goto19` — Saved View 19
+- `view.goto2` — Saved View 2
+- `view.goto20` — Saved View 20
+- `view.goto21` — Saved View 21
+- `view.goto22` — Saved View 22
+- `view.goto23` — Saved View 23
+- `view.goto24` — Saved View 24
+- `view.goto25` — Saved View 25
+- `view.goto3` — Saved View 3
+- `view.goto4` — Saved View 4
+- `view.goto5` — Saved View 5
+- `view.goto6` — Saved View 6
+- `view.goto7` — Saved View 7
+- `view.goto8` — Saved View 8
+- `view.goto9` — Saved View 9
+- `view.gradientAnnotator` — Hide Gradient Annotator
+- `view.grid` — Show Grid
+- `view.guides` — Hide Guides
+- `view.guides.clear` — Clear Guides
+- `view.guides.lock` — Lock Guides
+- `view.guides.make` — Make Guides
+- `view.guides.release` — Release Guides
+- `view.lastArtboard` — Last Artboard
+- `view.livePaintGaps` — Show Live Paint Gaps
+- `view.nextArtboard` — Next Artboard
+- `view.outline` — Outline
+- `view.overprintPreview` — Overprint Preview
+- `view.pixelPreview` — Pixel Preview
+- `view.preciseCursors` — Use Precise Cursors
+- `view.presentation` — Presentation Mode
+- `view.previousArtboard` — Previous Artboard
+- `view.printTiling` — Show Print Tiling
+- `view.proofColors` — Proof Colors
+- `view.proofSetup` — Proof Setup
+- `view.proofSetup.list` — Saved Proof Setups
+- `view.proofSetup.load` — Load Proof Setup…
+- `view.proofSetup.read` — Read Proof Setup
+- `view.proofSetup.save` — Save Proof Setup…
+- `view.refreshMonitorProfile` — Refresh Monitor Profile
+- `view.rotate` — Rotate View
+- `view.rotateReset` — Reset Rotate View
+- `view.rotateToSelection` — Rotate View to Selection
+- `view.rulers` — Show Rulers
+- `view.saved.edit` — Edit Views…
+- `view.saved.list` — Saved Views
+- `view.saved.new` — New View…
+- `view.screenMode` — Screen Mode
+- `view.separationsPreview` — Separations Preview
+- `view.setZoom` — Set Zoom
+- `view.shapeWidgets` — Hide Shape Widgets
+- `view.showMissingLinks` — Show Missing Links
+- `view.slices.hide` — Hide Slices
+- `view.slices.lock` — Lock Slices
+- `view.smartGuides` — Smart Guides
+- `view.snapToGlyph` — Snap to Glyph
+- `view.snapToGlyph.options` — Snap to Glyph Options
+- `view.snapToGrid` — Snap to Grid
+- `view.snapToPixel` — Snap to Pixel
+- `view.snapToPixel.options` — Pixel Snapping Options
+- `view.snapToPoint` — Snap to Point
+- `view.statusBarShow` — Status Bar Show
+- `view.template` — Hide Template
+- `view.textThreads` — Hide Text Threads
+- `view.transparencyGrid` — Show Transparency Grid
+- `view.trimView` — Trim View
+- `view.videoRulers` — Show Video Rulers
+- `view.zoomIn` — Zoom In
+- `view.zoomOut` — Zoom Out
+
+## webExport (6)
+- `webExport.loadColorTable` — Load Color Table
+- `webExport.optimizeToFileSize` — Optimize to File Size
+- `webExport.presets.delete` — Delete Save for Web Preset
+- `webExport.presets.list` — Save for Web Presets
+- `webExport.presets.save` — Save Save for Web Preset
+- `webExport.settings` — Save for Web Settings
+
+## window (112)
+- `window.arrange.cascade` — Cascade
+- `window.arrange.consolidateAllWindows` — Consolidate All Windows
+- `window.arrange.floatAllInWindows` — Float All in Windows
+- `window.arrange.floatInWindow` — Float in Window
+- `window.arrange.tile` — Tile
+- `window.brightness` — UI Brightness
+- `window.brushLibrary` — Brush Library
+- `window.brushLibrary.other` — Other Library…
+- `window.collapseDock` — Collapse Panels to Icons
+- `window.control` — Control
+- `window.control.dock` — Dock Control Bar
+- `window.control.options` — Control Bar Options
+- `window.dock` — Panels
+- `window.editToolbar` — Edit Toolbar
+- `window.floatTools` — Float Tool Group
+- `window.focusSelectionProperties` — Focus Selection Properties
+- `window.graphicStyleLibrary` — Graphic Style Library
+- `window.graphicStyleLibrary.other` — Other Library…
+- `window.helpBar` — Help Bar
+- `window.learn` — Learn
+- `window.newWindow` — New Window
+- `window.nextDocument` — Next Document
+- `window.panel` — Show Panel
+- `window.panel.activate` — Activate Panel
+- `window.panel.close` — Close Panel
+- `window.panel.collapse` — Collapse Panel Group
+- `window.panel.cycleOptions` — Cycle Display Sizes
+- `window.panel.dock` — Dock Panel
+- `window.panel.float` — Float Panel
+- `window.panel.layout` — Change Panel Layout
+- `window.panel.move` — Move Panel
+- `window.panels` — Panels Except Tools and Control
+- `window.panels.peek` — Show Hidden Panels at Edge
+- `window.pathfinder.compoundShapes` — Shape Mode Buttons Make Compound Shapes
+- `window.pluginPanel` — Plug-in Panel
+- `window.previousDocument` — Previous Document
+- `window.quickPenToolbar` — Quick Pen Toolbar
+- `window.quickPenToolbar.pin` — Pin Toolbar Position
+- `window.quickPenToolbar.reset` — Reset Toolbar Position
+- `window.swatchLibrary` — Swatch Library
+- `window.swatchLibrary.other` — Other Library…
+- `window.symbolLibrary` — Symbol Library
+- `window.symbolLibrary.other` — Other Library…
+- `window.taskBar` — Contextual Task Bar
+- `window.taskBar.actions` — Bar Actions
+- `window.taskBar.pin` — Pin Bar Position
+- `window.taskBar.reset` — Reset Bar Position
+- `window.taskBar.resetActions` — Reset Bar Actions
+- `window.toolbar` — Tools
+- `window.toolbar.custom` — Show Toolbar
+- `window.toolbar.delete` — Delete Toolbar
+- `window.toolbar.dock` — Dock Toolbar
+- `window.toolbar.duplicate` — Duplicate Toolbar
+- `window.toolbar.float` — Float Toolbar
+- `window.toolbar.list` — List Toolbars
+- `window.toolbar.manage` — Manage Toolbars…
+- `window.toolbar.new` — New Toolbar…
+- `window.toolbar.rename` — Rename Toolbar
+- `window.toolbarAdvanced` — Toolbar: Advanced / Basic
+- `window.toolbarColumns` — Toolbar: Single/Double Column
+- `window.toolbarCompact` — Compact Tools
+- `window.userBrushLibrary1` — User Brush Library 1
+- `window.userBrushLibrary10` — User Brush Library 10
+- `window.userBrushLibrary2` — User Brush Library 2
+- `window.userBrushLibrary3` — User Brush Library 3
+- `window.userBrushLibrary4` — User Brush Library 4
+- `window.userBrushLibrary5` — User Brush Library 5
+- `window.userBrushLibrary6` — User Brush Library 6
+- `window.userBrushLibrary7` — User Brush Library 7
+- `window.userBrushLibrary8` — User Brush Library 8
+- `window.userBrushLibrary9` — User Brush Library 9
+- `window.userGraphicStyleLibrary1` — User Graphic Style Library 1
+- `window.userGraphicStyleLibrary10` — User Graphic Style Library 10
+- `window.userGraphicStyleLibrary2` — User Graphic Style Library 2
+- `window.userGraphicStyleLibrary3` — User Graphic Style Library 3
+- `window.userGraphicStyleLibrary4` — User Graphic Style Library 4
+- `window.userGraphicStyleLibrary5` — User Graphic Style Library 5
+- `window.userGraphicStyleLibrary6` — User Graphic Style Library 6
+- `window.userGraphicStyleLibrary7` — User Graphic Style Library 7
+- `window.userGraphicStyleLibrary8` — User Graphic Style Library 8
+- `window.userGraphicStyleLibrary9` — User Graphic Style Library 9
+- `window.userSwatchLibrary1` — User Swatch Library 1
+- `window.userSwatchLibrary10` — User Swatch Library 10
+- `window.userSwatchLibrary2` — User Swatch Library 2
+- `window.userSwatchLibrary3` — User Swatch Library 3
+- `window.userSwatchLibrary4` — User Swatch Library 4
+- `window.userSwatchLibrary5` — User Swatch Library 5
+- `window.userSwatchLibrary6` — User Swatch Library 6
+- `window.userSwatchLibrary7` — User Swatch Library 7
+- `window.userSwatchLibrary8` — User Swatch Library 8
+- `window.userSwatchLibrary9` — User Swatch Library 9
+- `window.userSymbolLibrary1` — User Symbol Library 1
+- `window.userSymbolLibrary10` — User Symbol Library 10
+- `window.userSymbolLibrary2` — User Symbol Library 2
+- `window.userSymbolLibrary3` — User Symbol Library 3
+- `window.userSymbolLibrary4` — User Symbol Library 4
+- `window.userSymbolLibrary5` — User Symbol Library 5
+- `window.userSymbolLibrary6` — User Symbol Library 6
+- `window.userSymbolLibrary7` — User Symbol Library 7
+- `window.userSymbolLibrary8` — User Symbol Library 8
+- `window.userSymbolLibrary9` — User Symbol Library 9
+- `window.workspace` — Workspace
+- `window.workspace.delete` — Delete Workspace
+- `window.workspace.export` — Export Workspace…
+- `window.workspace.import` — Import Workspace…
+- `window.workspace.list` — List Workspaces
+- `window.workspace.manage` — Manage Workspaces…
+- `window.workspace.new` — New Workspace…
+- `window.workspace.options` — Workspace Options…
+- `window.workspace.rename` — Rename Workspace
+- `window.workspace.reset` — Reset Essentials
+- `window.workspace.setUnits` — Set Workspace Units

@@ -1,0 +1,9 @@
+name: i18n_qa
+title: "i18n QA"
+description: "Use when QA-ing locales/RTL. Use copywriting-voice for copy."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: I18N-QA.md
+conditional_on: "intake: locales > 1 or RTL work"
+neighbours: [copywriting-voice, quality-gates, launch]

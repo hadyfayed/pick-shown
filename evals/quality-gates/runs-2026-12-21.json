@@ -1,0 +1,36 @@
+{
+  "skill": "quality-gates",
+  "date": "2026-12-21",
+  "judge": "structured self-judge (same agent authored outputs and judged; labelled, not independent)",
+  "harness": "benchmarks/taste (Playwright Chromium + axe-core 4.11.4) + rubric in benchmarks/taste/RESULTS.md",
+  "task_evals": [
+    {
+      "eval": "1 pre-launch gates",
+      "verdict": "pass",
+      "reason": "axe=0, overflow=0, targets=0 small, detector run recorded; verdict stated with limits"
+    },
+    {
+      "eval": "3 RTL gate",
+      "verdict": "pass",
+      "reason": "dir=rtl lang=ar block renders mirrored, bdi amount, Arabic placeholder labelled for native review"
+    }
+  ],
+  "trigger_sample": {
+    "note": "first 5 should-trigger + first 5 should-not, self-classified against skill description; tautology risk labelled, not a router measurement",
+    "should_trigger": [
+      "Run pre-launch quality gates",
+      "Check accessibility before launch",
+      "RTL and Arabic layout gate",
+      "Performance budget check",
+      "Security headers audit"
+    ],
+    "should_not": [
+      "Design a new homepage screen",
+      "Write the hero headline",
+      "Make a logo mark",
+      "Review this frontend code",
+      "Banner options for social"
+    ],
+    "self_classification": "all 10 matched expected routing"
+  }
+}

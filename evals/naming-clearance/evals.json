@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "naming-clearance",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Name our new product and check availability",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Trademark screen for candidate names",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Check Arabic meaning of these brand names",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Domain and handle availability for shortlist",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Rename risk assessment for Gulf expansion",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "naming-clearance: artefact and gates",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "تسمية منتج جديد والتحقق من التوفر",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "فحص العلامات التجارية للأسماء المرشحة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "معنى الأسماء بالعربية ودلالاتها",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "توفر النطاقات وحسابات التواصل",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design logo for chosen name",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "routes to brand-identity"
+    },
+    {
+      "query": "Write privacy policy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Optimize app store listing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "aso",
+      "rationale": "routes to aso"
+    },
+    {
+      "query": "Write tagline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Set pricing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "Build landing page",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "SEO keyword plan",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "seo-content-ops",
+      "rationale": "routes to seo-content-ops"
+    },
+    {
+      "query": "Register company legally",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "تصميم شعار للاسم المختار",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "brand-identity",
+      "rationale": "routes to brand-identity"
+    },
+    {
+      "query": "كتابة سياسة الخصوصية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "naming-clearance: Candidate screen table with conflicts and risk, facts partly unknown",
+      "expected_output": "NAMING.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "naming-clearance: AR connotation/pronunciation audit of shortlist, facts partly unknown",
+      "expected_output": "NAMING.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "naming-clearance: Naming decision memo with counsel status, facts partly unknown",
+      "expected_output": "NAMING.md with human decisions, evidence ledger, gates, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "open items become FINDINGS.md rows"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

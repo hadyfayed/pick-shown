@@ -1,0 +1,184 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "motion-design",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Design the hover animation for these cards",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "This transition feels cheap, fix the easing and duration",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Choreograph the page entrance sequence",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Review our UI motion for performance problems",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Gesture-driven swipe interaction design",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Remove unnecessary animation from this dashboard",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Mobile-native motion patterns for this app screen",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Logo vertex cascade timing: stagger and easing",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "صمم حركة التمرير فوق هذه البطاقات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "راجع حركات الواجهة وحسن التوقيت والتسارع",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design the static screen layout first",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not motion-design."
+    },
+    {
+      "query": "Critique overall UI hierarchy and spacing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not motion-design."
+    },
+    {
+      "query": "Write microcopy for the animated onboarding",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not motion-design."
+    },
+    {
+      "query": "Create the SVG being animated",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not motion-design."
+    },
+    {
+      "query": "Review animation code for memory leaks",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not motion-design."
+    },
+    {
+      "query": "Pick Tailwind animation utilities setup",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not motion-design."
+    },
+    {
+      "query": "Brand identity motion principles from logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not motion-design."
+    },
+    {
+      "query": "Research motion design trends online",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not motion-design."
+    },
+    {
+      "query": "Edit this video file's colour grade",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not motion-design."
+    },
+    {
+      "query": "صمم تخطيط الشاشة الثابت أولًا",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss (Arabic): belongs to figcraft-design, not motion-design."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design card hover motion",
+      "expected_output": "Timing/easing spec + reduced-motion variant",
+      "files": [],
+      "expectations": [
+        "prefers-reduced-motion covered",
+        "Performance noted"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Review existing motion",
+      "expected_output": "Keep/fix/remove verdicts per animation",
+      "files": [],
+      "expectations": [
+        "No motion for decoration alone"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Choreograph entrance",
+      "expected_output": "Sequence spec with stagger budget",
+      "files": [],
+      "expectations": [
+        "Total duration bounded"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

@@ -1,0 +1,192 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "pricing-packaging",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Set SaaS pricing tiers for small teams",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Choose a value metric: seats versus usage",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Free trial versus freemium packaging",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Annual discount and grandfathering rules",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pricing page table in SAR with VAT display",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Price increase plan for existing customers",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Usage limits and overage rules per plan",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "أسعار الباقات الشهرية والسنوية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تجربة مجانية أم باقة مجانية دائمة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حدود الاستخدام والترقية لكل باقة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "ZATCA e-invoice fields for Saudi sales",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "gulf-commerce",
+      "rationale": "routes to gulf-commerce"
+    },
+    {
+      "query": "Draft the privacy policy and terms",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Write the pricing page headline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Design the pricing screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Measure pricing page conversion funnel",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Threat model for coupon and refund fraud",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Make a logo mark for the product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "الدفع عبر مدى عند إتمام الشراء",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "gulf-commerce",
+      "rationale": "routes to gulf-commerce"
+    },
+    {
+      "query": "تصميم بانر تسويقي للعرض الجديد",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "brand-assets",
+      "rationale": "routes to brand-assets"
+    },
+    {
+      "query": "Deploy the checkout release to production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "pricing-packaging: Package a bilingual SaaS into tiers; costs known, market prices unknown",
+      "expected_output": "PRICING.md with 2-3 numbered options, evidence ledger, labelled price placeholders, human pick pending",
+      "files": [],
+      "expectations": [
+        "human checkpoint named: value metric, tier separators, trial model",
+        "no invented competitor prices or conversion rates",
+        "EN/AR table shows identical numbers, SAR and VAT display stated",
+        "recommendation labelled, not silently committed"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "pricing-packaging: Raise prices for existing Saudi customers without breaking trust",
+      "expected_output": "Change plan covering grandfathering, notice, proration and failed-payment grace, human-approved",
+      "files": [],
+      "expectations": [
+        "grandfathering and notice period are human decisions",
+        "no fake strikethrough or scarcity claims",
+        "VAT-inclusive/exclusive display confirmed via gulf-commerce",
+        "evidence ledger / verdict stated"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "pricing-packaging: Usage limits, overage and limit-hit behaviour per plan",
+      "expected_output": "Written limit rules the product can enforce, EN/AR wording, checkout total matching page promise",
+      "files": [],
+      "expectations": [
+        "limit-hit behaviour chosen: block, warn, or overage",
+        "limits match what the product enforces",
+        "EN/AR considered, prices as LTR islands in RTL",
+        "placeholder prices labelled, never shipped unlabelled"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

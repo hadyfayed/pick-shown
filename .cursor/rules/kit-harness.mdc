@@ -1,0 +1,14 @@
+---
+description: E-Segments kit harness contract pointer (always apply in this repo)
+alwaysApply: true
+---
+Read AGENTS.md first — it is the contract; this rule only points at
+it. First run: `python3 tools/agent_doctor.py --harness cursor`.
+Kit version/stale check: `python3 tools/session_start.py --harness
+cursor --check`; STALE = kit changed mid-session, restart/reload
+before trusting gates. Skills: .agents/skills/. FigCraft MCP:
+.cursor/mcp.json (approve tools when prompted); MCP absent never
+blocks — figcraft-cli CLI fallback. Options gates: rendered images
+attached/@-mentioned inline so they render, numbered, recommendation
+labelled only; bare file paths are not shown. Details:
+references/clients.md, harness.json.

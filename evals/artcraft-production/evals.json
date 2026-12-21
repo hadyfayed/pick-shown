@@ -1,0 +1,186 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "artcraft-production",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Trace this raster logo in VectorCraft and clean it up",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Composite these layers in PhotoCraft with masks",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Retouch this product photo, keep it layered",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Vector illustration with Pathfinder booleans",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Make a seamless texture material",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Print-ready layout PDF production",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Clean up this SVG artwork",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Photo colour correction with adjustment layers",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "نظف هذا الشعار وحوله إلى فيكتور",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "صمم أصول العلامة بالعربية والإنجليزية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write homepage copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not artcraft-production."
+    },
+    {
+      "query": "Design a mobile app screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not artcraft-production."
+    },
+    {
+      "query": "Review this React component",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not artcraft-production."
+    },
+    {
+      "query": "Choose a CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not artcraft-production."
+    },
+    {
+      "query": "Animate this button hover",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not artcraft-production."
+    },
+    {
+      "query": "Research competitors on the web",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not artcraft-production."
+    },
+    {
+      "query": "Name the company",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not artcraft-production."
+    },
+    {
+      "query": "Fix this database query",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not artcraft-production."
+    },
+    {
+      "query": "اكتب نص صفحة الهبوط",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not artcraft-production."
+    },
+    {
+      "query": "راجع كود الواجهة الأمامية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Trace mark — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "Live-trace raster mark in VectorCraft, simplify, export SVG",
+      "files": [],
+      "expectations": [
+        "IoU reported",
+        "Named colour groups"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "PC composite — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "Composite banner layers in PhotoCraft, exact hex overlay",
+      "files": [],
+      "expectations": [
+        "0px brand hex diff",
+        "PSD layered source"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Texture — produce evidence, numbered options where taste is involved, user picks.",
+      "expected_output": "Make seamless material texture",
+      "files": [],
+      "expectations": [
+        "Seam check",
+        "Licence provenance"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

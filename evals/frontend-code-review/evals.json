@@ -1,0 +1,184 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "frontend-code-review",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Review this generated React code for div soup and a11y",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Audit this TSX component: semantics, tokens, states",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Check design2code output before we ship it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Review frontend code for RTL physical utilities",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "This Vue component review: responsive behaviour and CSS architecture",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Find undefined design tokens in this stylesheet",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Code review: missing focus states and aria labels",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Review HTML/CSS for absolute-positioning abuse",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "راجع كود الواجهة هذا وابحث عن مشاكل الدلالات وإمكانية الوصول",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "دقق مخرجات توليد الكود قبل التسليم",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Critique the visual design, not the code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not frontend-code-review."
+    },
+    {
+      "query": "Design a new screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not frontend-code-review."
+    },
+    {
+      "query": "Write the error-message copy for this form",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not frontend-code-review."
+    },
+    {
+      "query": "Create SVG icons used by this component",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not frontend-code-review."
+    },
+    {
+      "query": "Design the component's entrance animation",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not frontend-code-review."
+    },
+    {
+      "query": "Choose a CSS framework for the rewrite",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not frontend-code-review."
+    },
+    {
+      "query": "Decide brand colours for the theme",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not frontend-code-review."
+    },
+    {
+      "query": "Search the web for React best practices",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not frontend-code-review."
+    },
+    {
+      "query": "Fix the database query behind this page",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not frontend-code-review."
+    },
+    {
+      "query": "انتقد التصميم البصري لهذه الصفحة لا الكود",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss (Arabic): belongs to design-review, not frontend-code-review."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review generated TSX",
+      "expected_output": "Ranked findings: semantics/a11y/tokens/states, checker output attached",
+      "files": [],
+      "expectations": [
+        "Deterministic checker run",
+        "No taste-only findings"
+      ],
+      "suite": "capability",
+      "grading": "qualitative"
+    },
+    {
+      "id": 2,
+      "prompt": "RTL code audit",
+      "expected_output": "Physical utilities listed with logical replacements",
+      "files": [],
+      "expectations": [
+        "EN/AR impact stated"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Token fidelity check",
+      "expected_output": "Undefined/drifted tokens enumerated",
+      "files": [],
+      "expectations": [
+        "Compared to token SSOT"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

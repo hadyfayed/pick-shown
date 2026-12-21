@@ -1,0 +1,184 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "exa-search",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Search the web with Exa for DTCG token tooling comparisons",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Find recent articles on Playwright visual testing best practice",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Research competitor studios and fetch their pages cleanly",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Use Exa to find primary sources on Arabic typography on the web",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Semantic search: agent skills evals methodology",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Fetch clean text of these three URLs for analysis",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "What changed in Tailwind v4 RTL support? Search for it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Find GitHub repos for design token compilers, with licences",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "ابحث في الويب عن أدوات رموز التصميم وقارن بينها",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اجمع مصادر موثوقة عن طباعة العربية على الويب",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Critique this screen design without researching",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not exa-search."
+    },
+    {
+      "query": "Write copy based on what you already know about us",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not exa-search."
+    },
+    {
+      "query": "Design the research findings page in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not exa-search."
+    },
+    {
+      "query": "Create an SVG icon for search",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not exa-search."
+    },
+    {
+      "query": "Review this search component's code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not exa-search."
+    },
+    {
+      "query": "Animate the search box expansion",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not exa-search."
+    },
+    {
+      "query": "Decide our brand palette",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not exa-search."
+    },
+    {
+      "query": "Pick a CSS framework from memory of our stack",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not exa-search."
+    },
+    {
+      "query": "What is 2+2?",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not exa-search."
+    },
+    {
+      "query": "اكتب نصًا تسويقيًا لمنتجنا دون بحث خارجي",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss (Arabic): belongs to copywriting-voice, not exa-search."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Research a tooling question with sources",
+      "expected_output": "Cited findings, licence/cost noted, no invented figures",
+      "files": [],
+      "expectations": [
+        "Sources linked",
+        "Dates checked"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Fetch and summarise supplied URLs",
+      "expected_output": "Clean-text summary faithful to pages",
+      "files": [],
+      "expectations": [
+        "No hallucinated claims"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Compare two libraries",
+      "expected_output": "Evidence table incl. licence and maintenance",
+      "files": [],
+      "expectations": [
+        "Primary sources preferred"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

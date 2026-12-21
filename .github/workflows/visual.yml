@@ -1,0 +1,56 @@
+# Visual/a11y/RTL harness (N8): Playwright + axe in the pinned Docker
+# image so snapshot baselines are stable. NOTE: written Phase B
+# (2026-12-20); actual CI run UNVERIFIED — no git remote yet, no
+# lockfile/baselines until first reviewed install (tests/README.md).
+# First run will fail on missing baselines by design: generate them
+# via workflow_dispatch update mode, eyeball PNGs, commit snapshots/
+# + package-lock.json, then this becomes a compare gate.
+name: visual
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: "Generate/update snapshot baselines (review PNGs before committing)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deterministic gates (no install needed)
+        run: |
+          python3 tools/harness_check.py
+          python3 tools/rtl_check.py
+          python3 tools/tokens_compile.py --check
+      - name: Install harness deps (exact pins; npm ci once lockfile lands)
+        working-directory: tests
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --ignore-scripts; fi
+      - name: Playwright visual + axe a11y + RTL (12-project matrix)
+        working-directory: tests
+        run: |
+          if [ "${{ inputs.update-snapshots }}" = "true" ]; then
+            npx playwright test --update-snapshots
+          else
+            npx playwright test
+          fi
+      - name: Upload report + snapshots on failure/update
+        if: failure() || inputs.update-snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            tests/playwright-report/
+            tests/test-results/
+            tests/snapshots/
+          if-no-files-found: ignore

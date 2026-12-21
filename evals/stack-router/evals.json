@@ -1,0 +1,192 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "stack-router",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "We want Laravel with Vue, route the stack",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Unknown stack: Go with HTMX, what layers?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Flutter app stack discovery and signing route",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Our team only knows Django, adapt the kit",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Choose between Rails and Phoenix for this SaaS",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Existing Elixir codebase, add auth and payments layers",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Stack options for offline-first desktop tool",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "نريد استخدام لارافل مع فيو، ما المسار؟",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اختيار التقنيات لتطبيق جوال",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تقنيات غير معروفة للفريق، ابحث وقارن",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Deploy the site and configure DNS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Write homepage marketing copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Design a logo mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "routes to brand-identity"
+    },
+    {
+      "query": "Privacy policy for signup",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Pricing tiers for SaaS",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "CSS framework theming tokens",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "routes to css-frameworks"
+    },
+    {
+      "query": "Threat model for payments",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "صمم شاشة التطبيق",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "أسعار الباقات",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "تحليلات الأحداث والموافقة",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "stack-router: Team wants Laravel+Vue SaaS EN/AR, route it",
+      "expected_output": "STACK.md layers with official sources, pins, licences, verify commands; human picks recorded",
+      "files": [],
+      "expectations": [
+        "discovery recorded, no example-stack default forced",
+        "official docs/repo/licence cited per layer",
+        "auth/payments/data layers explicit",
+        "verify commands named, build UNVERIFIED until run"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "stack-router: Unknown stack Go+HTMX for CRUD tool",
+      "expected_output": "Research protocol route: stdlib/official docs first, adapter local, options+recommendation",
+      "files": [],
+      "expectations": [
+        "official sources before community skills",
+        "fetched skills pinned rules-only or none with reason",
+        "layer table complete or waived",
+        "human pick checkpoint"
+      ],
+      "suite": "regression",
+      "grading": "qualitative"
+    },
+    {
+      "id": 3,
+      "prompt": "stack-router: Flutter app, backend undecided",
+      "expected_output": "Mobile route plus deferred-human backend/auth/payments decisions, store signing human accounts",
+      "files": [],
+      "expectations": [
+        "mobile/desktop/deploy layers explicit",
+        "backend not silently assumed",
+        "signing/store human decisions named",
+        "Arabic RTL + tokens adapter noted"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

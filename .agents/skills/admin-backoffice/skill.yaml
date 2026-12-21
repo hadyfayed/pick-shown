@@ -1,0 +1,9 @@
+name: admin_backoffice
+title: "Admin Back-office"
+description: "Use when building admin/back-office tools. Use security-threat-model for threats."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: ADMIN-BACKOFFICE.md
+conditional_on: "intake: staff/admin surface = yes"
+neighbours: [security-threat-model, figcraft-design, design-review]

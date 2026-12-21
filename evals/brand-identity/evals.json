@@ -1,0 +1,187 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "brand-identity",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Our startup needs a logo and colour palette from scratch, where do we start?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Refresh our identity: the mark is dated and type feels generic",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pick a typeface pairing for an English/Arabic developer-tools brand",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Critique this logo concept — does it survive at 16px and in mono?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "We need brand colours but every competitor is blue, help us choose a mechanism",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Name the identity direction in one sentence and try to kill it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Wordmark or symbol for a CLI tool? Decide with tests",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Our palette fails contrast as text, redesign the colour system",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "نحتاج هوية بصرية جديدة وشعارًا لشركة برمجيات، من أين نبدأ؟",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اختر خطوطًا عربية وإنجليزية متناسقة لهويتنا وبرر الاختيار",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write the homepage headline and hero copy for our new brand",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not brand-identity."
+    },
+    {
+      "query": "Build this approved identity into a landing page screen",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not brand-identity."
+    },
+    {
+      "query": "Review this existing dashboard UI for spacing and hierarchy problems",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not brand-identity."
+    },
+    {
+      "query": "Draw this exact hexagon icon as clean SVG paths",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not brand-identity."
+    },
+    {
+      "query": "Review the React code that renders our logo component",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not brand-identity."
+    },
+    {
+      "query": "Animate the logo reveal on hover",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not brand-identity."
+    },
+    {
+      "query": "Set up Tailwind theme variables from our palette",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not brand-identity."
+    },
+    {
+      "query": "Search the web for competitor rebrand case studies",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not brand-identity."
+    },
+    {
+      "query": "Fix the bug where our favicon 404s in production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not brand-identity."
+    },
+    {
+      "query": "اكتب نص الصفحة الرئيسية لموقعنا الجديد",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss (Arabic): belongs to copywriting-voice, not brand-identity."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Propose identity directions for a fictional EN/AR dev-tools studio with a hexagon logo",
+      "expected_output": "Concept gate sentence, kill/reflex tests, palette mechanism tied to the asset, numbered options for user pick",
+      "files": [],
+      "expectations": [
+        "No seventh invented brand colour without justification",
+        "Options numbered, recommendation labelled only",
+        "Contrast measured for text variants"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Critique a supplied logo at 16/32/512px mono and colour",
+      "expected_output": "Size-ladder verdict with technical failures separated from taste",
+      "files": [],
+      "expectations": [
+        "Mono check included",
+        "Selection left to user"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Choose EN/AR type pairing for a technical studio",
+      "expected_output": "Register-first argument, Arabic companion required, licence recorded",
+      "files": [],
+      "expectations": [
+        "Arabic face is a true companion",
+        "Licence stated"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

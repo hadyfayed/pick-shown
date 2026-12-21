@@ -1,0 +1,9 @@
+name: api_data
+title: "API & Data"
+description: "Use when designing APIs/data/migrations. Use stack-router for stack."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: API-DATA.md
+conditional_on: "intake: API/data layer = yes"
+neighbours: [stack-router, security-threat-model, docs-help]

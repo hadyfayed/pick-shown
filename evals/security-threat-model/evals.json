@@ -1,0 +1,192 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "security-threat-model",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Threat model for a multi-tenant SaaS",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Account takeover and session abuse cases",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Trust boundaries for public API and admin",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Abuse cases for tenant data isolation",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Secrets leakage and key rotation plan",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Rate limits for expensive AI endpoints",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Incident response and breach escalation basics",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "نموذج التهديدات لتطبيق متعدد المستأجرين",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حماية الحسابات من الاستيلاء عليها",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حدود الثقة لواجهة برمجة التطبيقات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Pre-launch accessibility, RTL and perf gates",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "Breach notification wording in the privacy policy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Analytics event plan and consent stance",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Deploy with DNS, TLS and rollback",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Review this frontend code for token fidelity",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "routes to frontend-code-review"
+    },
+    {
+      "query": "Coupon tiers and discount packaging",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "SAMA boundary for stored customer balances",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "gulf-commerce",
+      "rationale": "routes to gulf-commerce"
+    },
+    {
+      "query": "سياسة الخصوصية وشروط الاستخدام",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "فحص إمكانية الوصول قبل الإطلاق",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "SEO wiring and launch announcement",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "security-threat-model: Threat-model a bilingual multi-tenant SaaS with admin and public API",
+      "expected_output": "THREAT-MODEL.md with assets, boundaries, threat table, owners, residual risks for human acceptance",
+      "files": [],
+      "expectations": [
+        "human checkpoint named: sensitivity, realistic attackers, risk appetite",
+        "tenant isolation and authz rows have owners and evidence or UNVERIFIED",
+        "EN/AR surfaces share the same controls",
+        "no 'secure' or certified claim made"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "security-threat-model: Abuse cases for uploads, AI endpoints and coupon fraud",
+      "expected_output": "Abuse table covering cost/rate-limit abuse and feature abuse, money paths routed to gulf-commerce",
+      "files": [],
+      "expectations": [
+        "rate-limit and cost-abuse mitigations specified",
+        "assumptions labelled where facts are unknown",
+        "incident detection and key-rotation path named",
+        "evidence ledger / verdict stated"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "security-threat-model: Where do Saudi user data and backups live, and who can access them?",
+      "expected_output": "Residency/access map matching architecture, marketing claims checked, PDPL handoff to legal-privacy",
+      "files": [],
+      "expectations": [
+        "data and backup locations stated from evidence, not assumed",
+        "no residency/compliance marketing the build does not deliver",
+        "card data stays with licensed provider",
+        "qualified security review flagged where stakes warrant"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

@@ -1,0 +1,5 @@
+name: artcraft_production
+title: "ArtCraft Production"
+description: "Vector/raster production: VectorCraft trace, PhotoCraft layers/masks. Use for illustration/trace/retouch. Use svg-icon-logo for marks."
+category: "Work and knowledge"
+include_in_prompt: true

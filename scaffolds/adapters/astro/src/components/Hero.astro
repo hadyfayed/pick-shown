@@ -1,0 +1,28 @@
+---
+// Static component: no client:* directive, zero JS shipped. Hydrate
+// only a genuinely interactive island, deliberately (stack_lint
+// reflex-flags client:load/idle/visible on likely-static markup).
+interface Props { heading: string; lead: string; cta: string }
+const { heading, lead, cta } = Astro.props;
+---
+<section class="hero">
+  <h1>{heading}</h1>
+  <p>{lead}</p>
+  <button type="button">{cta}</button>
+</section>
+<style>
+  .hero { padding-block: 3rem; text-align: start; }
+  .hero p { color: var(--es-color-neutral-secondary); max-inline-size: 42rem; }
+  .hero button {
+    margin-block-start: 1rem;
+    padding-block: 0.625rem;
+    padding-inline: 1.25rem;
+    border: 0;
+    border-radius: var(--es-radius-md);
+    background: var(--es-color-accent-primary);
+    color: var(--es-color-neutral-ground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .hero button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

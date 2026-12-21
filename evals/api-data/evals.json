@@ -1,0 +1,196 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "api-data",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Design the public API contract and versioning policy",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Data model and migration plan for orders",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Webhook signing, retries and idempotency design",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pagination and error format for list endpoints",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Expand-migrate-contract for a breaking schema change",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "api-data: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "تصميم عقد واجهة برمجة التطبيقات وإصداراتها",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "نموذج البيانات وخطة ترحيل قاعدة البيانات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "توقيع الويب هوك وإعادة المحاولة بأمان",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تصميم الأخطاء والتصفح في نقاط النهاية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Choose Rust vs TypeScript for the backend",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "stack-router",
+      "rationale": "routes to stack-router"
+    },
+    {
+      "query": "Threat model for the API",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "security-threat-model",
+      "rationale": "routes to security-threat-model"
+    },
+    {
+      "query": "Write API documentation and guides",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "Deploy the API to production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "routes to deploy"
+    },
+    {
+      "query": "Logs, metrics and alerts for services",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "observability",
+      "rationale": "routes to observability"
+    },
+    {
+      "query": "Privacy policy and PDPL duties",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Admin console for support staff",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "admin-backoffice",
+      "rationale": "routes to admin-backoffice"
+    },
+    {
+      "query": "Analytics event plan for the product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "تصميم شعار للمنتج",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "خطة الأسعار والباقات",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "api-data: design partner API with webhooks, volumes unknown",
+      "expected_output": "API-DATA.md with contract, scopes, idempotency, webhook rules, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "spec file is source of truth",
+        "no invented consumer volumes"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "api-data: migration renaming a column on a large table",
+      "expected_output": "API-DATA.md with expand-migrate-contract and tested rollback",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "rollback tested on production-shaped data"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "api-data: deletion request must reach backups and exports",
+      "expected_output": "API-DATA.md with retention/deletion path escalated via legal-privacy",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "secrets/PII never in URLs or errors"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

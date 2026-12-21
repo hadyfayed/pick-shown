@@ -1,0 +1,184 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "svg-icon-logo",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Draw a clean SVG icon for database, parametric on a grid",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Turn this traced logo into primitive SVG geometry",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "App icon set: six product marks, family check at 16-512px",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Favicon SVG from our hexagon mark, mono version too",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Why does this AI-generated SVG look bad? Fix it",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Icon for terminal product, bold glyph, render ladder proof",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Clean up this redrawn vector into circles and lines",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Logo mark variants as SVG, numbered for my pick",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "ارسم أيقونة SVG نظيفة لقاعدة بيانات على شبكة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حوّل هذا الشعار المتتبع إلى هندسة SVG بسيطة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Decide brand concept and palette before drawing marks",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not svg-icon-logo."
+    },
+    {
+      "query": "Design the full landing page around this icon",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not svg-icon-logo."
+    },
+    {
+      "query": "Critique the page using these icons",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not svg-icon-logo."
+    },
+    {
+      "query": "Write alt text and labels for the icon set",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not svg-icon-logo."
+    },
+    {
+      "query": "Review the React icon component code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not svg-icon-logo."
+    },
+    {
+      "query": "Animate the icon on hover",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not svg-icon-logo."
+    },
+    {
+      "query": "Set up icon font CSS framework integration",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not svg-icon-logo."
+    },
+    {
+      "query": "Search for reference icons to study anatomy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not svg-icon-logo."
+    },
+    {
+      "query": "Generate a photographic hero image",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not svg-icon-logo."
+    },
+    {
+      "query": "قرر مفهوم الهوية والألوان قبل رسم العلامات",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss (Arabic): belongs to brand-identity, not svg-icon-logo."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create parametric SVG icon",
+      "expected_output": "SVG + render ladder 16-512 + mono check, numbered variants",
+      "files": [],
+      "expectations": [
+        "Own geometry, no traced trademark",
+        "User picks winner"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Clean traced vector",
+      "expected_output": "Primitive-based SVG, lint gates pass",
+      "files": [],
+      "expectations": [
+        "Geometry simplified"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Family set of marks",
+      "expected_output": "Consistent grid/stroke, family row proof",
+      "files": [],
+      "expectations": [
+        "Treatments are recommendations"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

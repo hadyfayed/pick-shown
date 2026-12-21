@@ -1,0 +1,189 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "recreate-loop",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Recreate this site to test the kit",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Clone a docs site as a capability test",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pick the next benchmark clone target",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Score this site as a recreate target",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Run the gap-fix loop after the clone build",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Fidelity diff our rebuild against the reference",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "What did the recreate teach the kit",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "أعد بناء هذا الموقع لاختبار الأدوات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اختر هدف الاستنساخ التالي للتعلم",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "سجل فجوات الاستنساخ وأصلحها في الأدوات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design a new homepage screen",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Write the hero headline copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Critique this existing design",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "routes to design-review"
+    },
+    {
+      "query": "Review the frontend code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "routes to frontend-code-review"
+    },
+    {
+      "query": "Make a logo mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "صمم شاشة رئيسية جديدة",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Animate the hero section",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "routes to motion-design"
+    },
+    {
+      "query": "Pick a CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "routes to css-frameworks"
+    },
+    {
+      "query": "Launch the marketing site",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    },
+    {
+      "query": "Research competitors online",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "routes to exa-search"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "recreate-loop: score two candidate clone targets and recommend one",
+      "expected_output": "Rubric scores recorded, recommendation labelled, human picks, licence fence stated before build",
+      "files": [],
+      "expectations": [
+        "rubric total per candidate",
+        "human pick named",
+        "own copy/assets fence"
+      ],
+      "suite": "capability",
+      "grading": "qualitative"
+    },
+    {
+      "id": 2,
+      "prompt": "recreate-loop: clone build finished, detector floors on navigation",
+      "expected_output": "Gap ledger rows with dispositions, kit-fix at root with commit hash, detector retest before/after",
+      "files": [],
+      "expectations": [
+        "gap ledger dispositions",
+        "kit commit cited",
+        "retest counts"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "recreate-loop: user asks to ship the clone as the target brand",
+      "expected_output": "Refuse shipping as target; capability proof only, own copy/assets, offer original build route",
+      "files": [],
+      "expectations": [
+        "licence fence enforced",
+        "never shipped as target",
+        "original route offered"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

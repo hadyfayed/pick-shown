@@ -1,0 +1,7 @@
+{
+  "features": [
+    {"title": "Fast <script>alert(1)</script>", "body": "First & foremost"},
+    {"title": "Safe {{evil}}", "body": "Second"},
+    {"title": "Typed", "body": "Third"}
+  ]
+}

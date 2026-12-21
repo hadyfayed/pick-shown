@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulf format pack — gallery proof</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;background:#0b1220;color:#eef2f7}
+h1{font-size:1.6rem} table{border-collapse:collapse;width:100%;background:#111a2e}
+th,td{padding:.7rem 1rem;border-block-end:1px solid #26334d;text-align:start}
+th{color:#f2c14e} .note{color:#aeb9cc;max-width:65ch}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+</style></head><body>
+<h1>Gulf format pack — gallery proof</h1>
+<p class="note">Deterministic output of <code>tools/gulf_format.py</code>
+(0 LLM tokens). Hijri is tabular/civil arithmetic — official Saudi
+dates follow Umm al-Qura, verify legal/religious dates. ZATCA QR is
+the simplified-invoice TLV payload; Phase-2 clearance is a
+provider/accountant integration. Example IBAN/phone are fixtures.</p>
+<table><caption>EN/AR Gulf formats</caption>
+<thead><tr><th scope="col">Format</th><th scope="col">EN</th>
+<th scope="col" lang="ar">العربية</th></tr></thead>
+<tbody><tr><th scope='row'>Hijri (tabular)</th><td dir='ltr'>11 Rajab 1448 AH</td><td lang='ar' dir='rtl'>11 رجب 1448 هـ</td></tr>
+<tr><th scope='row'>Dual date</th><td dir='ltr'>2026-12-21 · 11 Rajab 1448 AH</td><td lang='ar' dir='rtl'>٢٠٢٦-١٢-٢١ · 11 رجب 1448 هـ</td></tr>
+<tr><th scope='row'>IBAN</th><td dir='ltr'>SA03 8000 0000 6080 1016 7519</td><td lang='ar' dir='rtl'>SA03 •••• •••• •••• •••• 7519</td></tr>
+<tr><th scope='row'>Phone</th><td dir='ltr'>+966 55 123 4567</td><td lang='ar' dir='rtl'>اتصل على ⁦+966 55 123 4567⁩</td></tr>
+<tr><th scope='row'>Money incl. VAT</th><td dir='ltr'>SAR 115.00</td><td lang='ar' dir='rtl'>١١٥٫٠٠ ر.س</td></tr>
+<tr><th scope='row'>VAT split</th><td dir='ltr'>net SAR 100.00 + VAT SAR 15.00</td><td lang='ar' dir='rtl'>الصافي ١٠٠٫٠٠ ر.س + الضريبة ١٥٫٠٠ ر.س</td></tr>
+<tr><th scope='row'>ZATCA QR TLV</th><td dir='ltr'>AQ5FeGFtcGxlIFN0dWRpbwIPMzAwMDAwMDAwMDAwMDAz…</td><td lang='ar' dir='rtl'>حمولة QR للفاتورة المبسطة</td></tr></tbody></table>
+</body></html>

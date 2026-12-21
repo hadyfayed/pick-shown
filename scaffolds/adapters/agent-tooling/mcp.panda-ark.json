@@ -1,0 +1,7 @@
+{
+  "$comment": "Pin @pandacss/mcp and @ark-ui/mcp versions in the project; no npx -y latest.",
+  "mcpServers": {
+    "panda": { "command": "npx", "args": ["@pandacss/mcp"] },
+    "ark-ui": { "command": "npx", "args": ["@ark-ui/mcp"] }
+  }
+}

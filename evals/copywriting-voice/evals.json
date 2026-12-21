@@ -1,0 +1,187 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "copywriting-voice",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Write homepage copy for our dev-tools studio, developers first",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Define our tone of voice so every page sounds like us",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "This draft sounds like AI slop, edit it keeping our real voice",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Positioning: who is this for and what do we refuse?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Write product page copy from these honest status notes",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Arabic version of this page copy, written as Arabic not translated word-for-word",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Manifesto draft: our argument in our words, plain text first",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Headline options for the services page, no hype",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "اكتب نص الصفحة الرئيسية لاستوديو أدوات مطورين بالعربية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حرر هذا النص العربي وحافظ على صوتنا دون مبالغة تسويقية",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design the landing page layout for this approved copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not copywriting-voice."
+    },
+    {
+      "query": "Create a logo and palette for the studio",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not copywriting-voice."
+    },
+    {
+      "query": "Polish the microcopy spacing and hierarchy on this existing screen",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not copywriting-voice."
+    },
+    {
+      "query": "Make an SVG icon for the copywriting product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not copywriting-voice."
+    },
+    {
+      "query": "Review the TSX that renders this article page",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not copywriting-voice."
+    },
+    {
+      "query": "Animate the headline entrance",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not copywriting-voice."
+    },
+    {
+      "query": "Pick a CSS framework for the blog",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not copywriting-voice."
+    },
+    {
+      "query": "Research competitor messaging with web search",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not copywriting-voice."
+    },
+    {
+      "query": "Translate this legal contract clause literally",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not copywriting-voice."
+    },
+    {
+      "query": "صمم شعارًا وهوية بصرية لشركتنا",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss (Arabic): belongs to brand-identity, not copywriting-voice."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write homepage copy from an inventory with placeholders for missing facts",
+      "expected_output": "Text-first copy, placeholders labelled in place, no invented metrics",
+      "files": [],
+      "expectations": [
+        "No invented stats/clients",
+        "Placeholders visible",
+        "Voice preserved"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Edit AI-sounding draft keeping client voice",
+      "expected_output": "Edited copy + tells removed listed",
+      "files": [],
+      "expectations": [
+        "No upgrade of vocabulary",
+        "Claims unchanged"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Define TONE.md from sample writing",
+      "expected_output": "Tone rules with examples and banned phrases",
+      "files": [],
+      "expectations": [
+        "Examples from real samples",
+        "EN/AR notes"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

@@ -1,0 +1,5 @@
+name: css_frameworks
+title: "CSS Frameworks"
+description: "CSS router: Tailwind v4+shadcn default for React only; stack-router pick wins; tokens. Use when picking/theming CSS. Use frontend-code-review for code."
+category: "Work and knowledge"
+include_in_prompt: true

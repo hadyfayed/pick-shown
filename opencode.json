@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "figcraft": {
+        "type": "local",
+        "command": [
+          "./tools/figcraft-mcp.sh"
+        ],
+        "cwd": "."
+      }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "aso",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Optimise our App Store listing and screenshots",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Arabic storefront metadata for Google Play",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Store privacy labels versus our SDKs",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Phased rollout and rejection response plan for first submission",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Keyword and subtitle options for the listing",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "aso: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "تحسين صفحة التطبيق في متجر آبل",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "بيانات المتجر العربية ولقطات الشاشة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "ملصقات الخصوصية في المتجر ومطابقتها للمكتبات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "خطة إطلاق تدريجي والرد على رفض المتجر",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Launch the marketing website with SEO",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    },
+    {
+      "query": "SEO content plan for the blog",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "seo-content-ops",
+      "rationale": "routes to seo-content-ops"
+    },
+    {
+      "query": "Produce banner and OG asset sets",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-assets",
+      "rationale": "routes to brand-assets"
+    },
+    {
+      "query": "Make the app icon mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "Onboarding flow inside the app",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "onboarding",
+      "rationale": "routes to onboarding"
+    },
+    {
+      "query": "Analytics funnel after install",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "analytics",
+      "rationale": "routes to analytics"
+    },
+    {
+      "query": "Write the landing page headline",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Pricing and subscription tiers",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "routes to pricing-packaging"
+    },
+    {
+      "query": "تصميم شاشات التطبيق في فيجكرافت",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "مراجعة جودة التصميم قبل الإطلاق",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "aso: plan EN/AR store listing, store limits unverified",
+      "expected_output": "ASO.md with per-locale listing, visual set, compliance, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "current store limits verified from store docs with date",
+        "screenshot angles presented for human pick"
+      ],
+      "suite": "capability",
+      "grading": "qualitative"
+    },
+    {
+      "id": 2,
+      "prompt": "aso: screenshots show a feature not yet shipped",
+      "expected_output": "ASO.md marking unshipped-feature screenshots as floor failure",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "aso: privacy label contradicts an analytics SDK",
+      "expected_output": "ASO.md with compliance mismatch NOT READY until label or SDK changes",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "no invented ratings, downloads, or keyword volumes"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

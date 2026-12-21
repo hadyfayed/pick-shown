@@ -1,0 +1,534 @@
+{
+ "version": 1,
+ "checked": "2026-12-21",
+ "method": "Exa contents/search of primary licence/API pages (see references/free-assets.md); per-item sources remain per-item",
+ "ranking_rule": "own VC/PC/code first, then CC0/ISC/OFL, then per-item filtered open, then custom-licence single-asset, then attribution/paid-conditional, avoid-default last",
+ "fields": [
+  "id",
+  "name",
+  "needs",
+  "licence",
+  "commercial",
+  "attribution",
+  "api_key",
+  "delivery",
+  "redistribute_in_kit_or_template",
+  "rank",
+  "verdict",
+  "url",
+  "licence_url",
+  "fence"
+ ],
+ "entries": [
+  {
+   "id": "own-vc-pc",
+   "name": "Own VectorCraft/PhotoCraft/code SVG",
+   "needs": [
+    "illustration",
+    "pattern",
+    "texture",
+    "banner",
+    "og",
+    "icon-scene"
+   ],
+   "licence": "own",
+   "commercial": "yes",
+   "attribution": "none",
+   "api_key": "local tools",
+   "delivery": "generate+commit source",
+   "redistribute_in_kit_or_template": "yes",
+   "rank": 1,
+   "verdict": "default",
+   "url": "",
+   "licence_url": "",
+   "fence": "Exact geometry/colour, licence-clean. Always try first; stock only fills a named gap."
+  },
+  {
+   "id": "own-code",
+   "name": "Own code/CSS/SVG placeholders & patterns",
+   "needs": [
+    "placeholder",
+    "pattern",
+    "avatar",
+    "texture"
+   ],
+   "licence": "own/MIT kit",
+   "commercial": "yes",
+   "attribution": "none",
+   "api_key": "none",
+   "delivery": "generate",
+   "redistribute_in_kit_or_template": "yes",
+   "rank": 1,
+   "verdict": "default",
+   "url": "",
+   "licence_url": "",
+   "fence": "Deterministic, no network. See placeholder-services.json."
+  },
+  {
+   "id": "open-peeps",
+   "name": "Open Peeps (Pablo Stanley)",
+   "needs": [
+    "illustration",
+    "people",
+    "avatar",
+    "empty-state"
+   ],
+   "licence": "CC0",
+   "commercial": "yes",
+   "attribution": "none (credit appreciated)",
+   "api_key": "no API; manual download",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "yes (CC0)",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://www.openpeeps.com/",
+   "licence_url": "https://www.openpeeps.com/",
+   "fence": "Hand-drawn people only; recolour to brand, do not ship default look unexamined."
+  },
+  {
+   "id": "humaaans",
+   "name": "Humaaans (Pablo Stanley)",
+   "needs": [
+    "illustration",
+    "people",
+    "empty-state"
+   ],
+   "licence": "CC0",
+   "commercial": "yes",
+   "attribution": "none",
+   "api_key": "no API; manual download",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "yes (CC0)",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://www.humaaans.com/",
+   "licence_url": "https://www.humaaans.com/",
+   "fence": "Mix-match people; same style-fatigue check as unDraw."
+  },
+  {
+   "id": "poly-haven",
+   "name": "Poly Haven",
+   "needs": [
+    "3d",
+    "texture",
+    "hdri",
+    "model"
+   ],
+   "licence": "CC0",
+   "commercial": "yes",
+   "attribution": "none (appreciated)",
+   "api_key": "API, no key for public reads",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "yes — explicitly incl. sold products",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://polyhaven.com/",
+   "licence_url": "https://polyhaven.com/license",
+   "fence": "Best 3D/texture/HDRI default. Record asset id anyway."
+  },
+  {
+   "id": "ambientcg",
+   "name": "ambientCG",
+   "needs": [
+    "texture",
+    "pbr",
+    "hdri",
+    "3d"
+   ],
+   "licence": "CC0",
+   "commercial": "yes",
+   "attribution": "none",
+   "api_key": "download/API",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "yes (CC0)",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://ambientcg.com/",
+   "licence_url": "https://ambientcg.com/",
+   "fence": "PBR textures; check resolution/file weight."
+  },
+  {
+   "id": "lucide",
+   "name": "Lucide icons",
+   "needs": [
+    "icon"
+   ],
+   "licence": "ISC (Feather-derived subset MIT)",
+   "commercial": "yes",
+   "attribution": "keep copyright+permission notice in copies",
+   "api_key": "npm/CDN/Iconify",
+   "delivery": "install package, self-host",
+   "redistribute_in_kit_or_template": "yes with notice",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://lucide.dev/",
+   "licence_url": "https://lucide.dev/license",
+   "fence": "Kit icon default. Ship notice file; do not claim as own mark/logo."
+  },
+  {
+   "id": "google-fonts",
+   "name": "Google Fonts",
+   "needs": [
+    "font"
+   ],
+   "licence": "mostly SIL OFL 1.1; some Apache/Ubuntu — per family",
+   "commercial": "yes, incl. sold products & logos",
+   "attribution": "per licence (OFL: keep licence, no selling font alone, reserved names)",
+   "api_key": "CSS API / download",
+   "delivery": "prefer self-host (Fontsource) over hotlink",
+   "redistribute_in_kit_or_template": "yes per licence",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://fonts.google.com/",
+   "licence_url": "https://developers.google.com/fonts/faq",
+   "fence": "Verify per-family licence + Arabic coverage before picking; hotlink leaks visitor IP."
+  },
+  {
+   "id": "fontsource",
+   "name": "Fontsource",
+   "needs": [
+    "font"
+   ],
+   "licence": "per-family (mirrors Google Fonts licences)",
+   "commercial": "yes per family",
+   "attribution": "per family",
+   "api_key": "npm packages",
+   "delivery": "self-host pinned version",
+   "redistribute_in_kit_or_template": "yes per licence",
+   "rank": 2,
+   "verdict": "use",
+   "url": "https://fontsource.org/",
+   "licence_url": "https://fontsource.org/docs/getting-started/introduction",
+   "fence": "Preferred delivery for Google Fonts: pinned, private, offline."
+  },
+  {
+   "id": "openverse",
+   "name": "Openverse (WordPress)",
+   "needs": [
+    "photo",
+    "illustration",
+    "audio",
+    "open-media"
+   ],
+   "licence": "per-item CC/PD — filter licence",
+   "commercial": "only if item licence allows (exclude NC/ND for commercial)",
+   "attribution": "per item (BY/BY-SA require it)",
+   "api_key": "REST API; anon rate-limited (search 10/day anon observed 2026-12-21), register for more; scraping banned",
+   "delivery": "download+self-host; record item licence+creator+landing URL",
+   "redistribute_in_kit_or_template": "only CC0/PD/BY items with attribution kept",
+   "rank": 3,
+   "verdict": "use-filtered",
+   "url": "https://openverse.org/",
+   "licence_url": "https://api.openverse.org/v1/",
+   "fence": "Never trust aggregate: licence is per item. Default filter license=cc0,commercial."
+  },
+  {
+   "id": "wikimedia-commons",
+   "name": "Wikimedia Commons",
+   "needs": [
+    "photo",
+    "illustration",
+    "map",
+    "diagram"
+   ],
+   "licence": "per-file free licence/PD; NC-only not accepted",
+   "commercial": "yes if file licence allows",
+   "attribution": "per file (often BY/BY-SA)",
+   "api_key": "MediaWiki API, no key",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "per file; SA is share-alike",
+   "rank": 3,
+   "verdict": "use-filtered",
+   "url": "https://commons.wikimedia.org/",
+   "licence_url": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+   "fence": "Check file page + non-copyright restrictions (trademarks, people, country PD variance)."
+  },
+  {
+   "id": "undraw",
+   "name": "unDraw",
+   "needs": [
+    "illustration",
+    "empty-state"
+   ],
+   "licence": "unDraw licence (custom)",
+   "commercial": "yes",
+   "attribution": "none",
+   "api_key": "no public API; manual download; scraping/automated download banned",
+   "delivery": "download+self-host single assets",
+   "redistribute_in_kit_or_template": "NO packs/redistribution/competing service; NO AI/ML training",
+   "rank": 3,
+   "verdict": "use-single",
+   "url": "https://undraw.co/",
+   "licence_url": "https://undraw.co/license",
+   "fence": "Use in a product yes; bundling into kit/template pack no. Brand logos in scenes are trademarks. Style is heavily overused — recolour/compose."
+  },
+  {
+   "id": "blush",
+   "name": "Blush",
+   "needs": [
+    "illustration",
+    "people"
+   ],
+   "licence": "Blush licence (custom)",
+   "commercial": "yes, incl. client End Product",
+   "attribution": "none (appreciated)",
+   "api_key": "editor/plugin; no open asset API assumed",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "NO resell/redistribute; no merch basis; no competing compilation",
+   "rank": 3,
+   "verdict": "use-single",
+   "url": "https://blush.design/",
+   "licence_url": "https://blush.design/license",
+   "fence": "Per-artist styles vary in quality; End Product yes, asset pack no."
+  },
+  {
+   "id": "pixabay",
+   "name": "Pixabay (illustrations/photos/video/audio)",
+   "needs": [
+    "illustration",
+    "photo",
+    "vector",
+    "video",
+    "audio"
+   ],
+   "licence": "Pixabay Content Licence (custom, not CC0 since 2019)",
+   "commercial": "yes with prohibitions",
+   "attribution": "none (appreciated); API display must show source",
+   "api_key": "REST API, free key, 100 req/60s, cache 24h, no mass download",
+   "delivery": "download to own server; permanent hotlinking NOT allowed (temp search display only)",
+   "redistribute_in_kit_or_template": "NO standalone sale/distribution; no trademark use; recognisable brands/people restrictions",
+   "rank": 4,
+   "verdict": "use-single",
+   "url": "https://pixabay.com/illustrations/",
+   "licence_url": "https://pixabay.com/service/license-summary/",
+   "fence": "Quality/licence variance per upload; check trademarks/people; never bundle raw files in kit/template."
+  },
+  {
+   "id": "pexels",
+   "name": "Pexels",
+   "needs": [
+    "photo",
+    "video"
+   ],
+   "licence": "Pexels licence (custom)",
+   "commercial": "yes",
+   "attribution": "none (appreciated); API: prominent Pexels link + credit photographers when possible",
+   "api_key": "REST API, free key, 200/hr 20k/mo default",
+   "delivery": "download+self-host preferred",
+   "redistribute_in_kit_or_template": "NO unaltered sale, no stock/wallpaper redistribution, no trademark",
+   "rank": 4,
+   "verdict": "use-single",
+   "url": "https://www.pexels.com/",
+   "licence_url": "https://www.pexels.com/license/",
+   "fence": "Photos/video, not illustration library. People/brand endorsement fences."
+  },
+  {
+   "id": "unsplash",
+   "name": "Unsplash",
+   "needs": [
+    "photo"
+   ],
+   "licence": "Unsplash licence (custom)",
+   "commercial": "yes",
+   "attribution": "none for direct use (appreciated); API use REQUIRES attribution+profile link+UTM, hotlinked urls.* , download_location ping",
+   "api_key": "REST API, key, approval for higher limits; keys confidential/proxy",
+   "delivery": "API: MUST hotlink returned URLs; manual download+self-host for site assets",
+   "redistribute_in_kit_or_template": "NO selling unmodified; NO compiling to replicate competing service",
+   "rank": 4,
+   "verdict": "use-single",
+   "url": "https://unsplash.com/",
+   "licence_url": "https://unsplash.com/license",
+   "fence": "Photos only — do not route illustration needs here. API rules differ from licence page; both bind API users."
+  },
+  {
+   "id": "iconify",
+   "name": "Iconify",
+   "needs": [
+    "icon"
+   ],
+   "licence": "per icon-set (200+ sets, varies)",
+   "commercial": "per set",
+   "attribution": "per set",
+   "api_key": "public API api.iconify.design free w/ fair-use limits; self-hostable",
+   "delivery": "prefer install set package; API on-demand ok",
+   "redistribute_in_kit_or_template": "per set only",
+   "rank": 4,
+   "verdict": "use-filtered",
+   "url": "https://iconify.design/",
+   "licence_url": "https://iconify.design/docs/api/",
+   "fence": "Aggregator, not a licence. Record set+its licence per icon; prefer Lucide."
+  },
+  {
+   "id": "hero-patterns",
+   "name": "Hero Patterns",
+   "needs": [
+    "pattern",
+    "background"
+   ],
+   "licence": "CC BY 4.0",
+   "commercial": "yes",
+   "attribution": "REQUIRED (CC BY)",
+   "api_key": "no API; copy SVG/CSS",
+   "delivery": "embed SVG",
+   "redistribute_in_kit_or_template": "yes with attribution",
+   "rank": 4,
+   "verdict": "use-attributed",
+   "url": "https://www.heropatterns.com/",
+   "licence_url": "https://www.heropatterns.com/",
+   "fence": "Attribution must ship; own-generated pattern usually cleaner."
+  },
+  {
+   "id": "dicebear",
+   "name": "DiceBear avatars",
+   "needs": [
+    "avatar"
+   ],
+   "licence": "MIT code; per-style varies (many CC0, some BY etc.)",
+   "commercial": "per style",
+   "attribution": "per style",
+   "api_key": "JS lib / API; self-host lib",
+   "delivery": "generate locally",
+   "redistribute_in_kit_or_template": "per style",
+   "rank": 4,
+   "verdict": "use-filtered",
+   "url": "https://www.dicebear.com/",
+   "licence_url": "https://dicebear.com/licenses/",
+   "fence": "Pick CC0 styles by default; never fake-person proof."
+  },
+  {
+   "id": "osm",
+   "name": "OpenStreetMap",
+   "needs": [
+    "map"
+   ],
+   "licence": "ODbL (data); tiles per tile policy",
+   "commercial": "yes",
+   "attribution": "REQUIRED credit OSM+contributors + ODbL notice",
+   "api_key": "tiles/APIs; heavy use self-host/paid tiles",
+   "delivery": "embed with attribution",
+   "redistribute_in_kit_or_template": "share-alike for derived databases",
+   "rank": 4,
+   "verdict": "use-attributed",
+   "url": "https://www.openstreetmap.org/",
+   "licence_url": "https://www.openstreetmap.org/copyright",
+   "fence": "Attribution visible on map; do not scrape tiles; Gulf borders/names sensitivity — review labels."
+  },
+  {
+   "id": "getillustrations-free",
+   "name": "GetIllustrations — Free Library",
+   "needs": [
+    "illustration",
+    "icon"
+   ],
+   "licence": "Free License (custom)",
+   "commercial": "yes WITH visible credit+link",
+   "attribution": "REQUIRED visible credit",
+   "api_key": "web; API only with paid bundles",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "NO products/templates for sale, NO pack redistribution, no standalone resale",
+   "rank": 5,
+   "verdict": "conditional",
+   "url": "https://getillustrations.com/",
+   "licence_url": "https://getillustrations.com/license",
+   "fence": "Free tier != template-safe. Credit must be visible, not buried."
+  },
+  {
+   "id": "storyset",
+   "name": "Storyset (Freepik)",
+   "needs": [
+    "illustration",
+    "animation"
+   ],
+   "licence": "Freepik licence free tier",
+   "commercial": "yes WITH attribution",
+   "attribution": "REQUIRED every use (free); premium removes",
+   "api_key": "no open API assumed; daily download caps free",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "NO standalone redistribution/competing library",
+   "rank": 5,
+   "verdict": "conditional",
+   "url": "https://storyset.com/",
+   "licence_url": "https://storyset.com/faqs",
+   "fence": "Animated/recolourable scenes; attribution fence + Freepik style fatigue."
+  },
+  {
+   "id": "freepik",
+   "name": "Freepik",
+   "needs": [
+    "illustration",
+    "vector",
+    "photo",
+    "icon",
+    "mockup"
+   ],
+   "licence": "Freepik/Magnific terms; free tier attribution, premium differs",
+   "commercial": "yes with attribution (free)",
+   "attribution": "REQUIRED (free)",
+   "api_key": "API is paid/partner; scraping banned",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "NO standalone redistribution; template use restricted per licence tier",
+   "rank": 5,
+   "verdict": "conditional",
+   "url": "https://www.freepik.com/",
+   "licence_url": "https://www.freepik.com/legal/terms-of-use",
+   "fence": "Per-asset licence label must be recorded; AI-generated content labelling variance. Prefer CC0/own."
+  },
+  {
+   "id": "getillustrations-paid",
+   "name": "GetIllustrations — paid (Standard/Shopper/Extended)",
+   "needs": [
+    "illustration",
+    "icon"
+   ],
+   "licence": "paid tiers: Standard no attribution, ≤500 assets/design, templates/themes for sale ok; Extended for packs/>500",
+   "commercial": "yes",
+   "attribution": "none (paid)",
+   "api_key": "API in All Access/Ultimate 1500 calls/mo; Pro 300k $49/mo",
+   "delivery": "download+self-host",
+   "redistribute_in_kit_or_template": "standalone resale NO; full-pack redistribution Extended only",
+   "rank": 5,
+   "verdict": "paid-conditional",
+   "url": "https://getillustrations.com/",
+   "licence_url": "https://getillustrations.com/license",
+   "fence": "Only if user already pays; kit never assumes a subscription. Record tier+date."
+  },
+  {
+   "id": "mockup-sites",
+   "name": "Mockup sites (MockupWorld etc.)",
+   "needs": [
+    "mockup",
+    "psd"
+   ],
+   "licence": "per-file/per-site, often free-with-credit or personal-only",
+   "commercial": "varies",
+   "attribution": "varies",
+   "api_key": "none",
+   "delivery": "download",
+   "redistribute_in_kit_or_template": "usually NO",
+   "rank": 6,
+   "verdict": "avoid-default",
+   "url": "",
+   "licence_url": "",
+   "fence": "No blanket licence found/verified; treat every mockup as unlicensed until its file page proves otherwise. Prefer own FigCraft/VC device frames."
+  },
+  {
+   "id": "openclipart-etc",
+   "name": "Other aggregators (Openclipart, SVGRepo, Flaticon free)",
+   "needs": [
+    "icon",
+    "illustration"
+   ],
+   "licence": "per-item; SVGRepo/Flaticon free tiers carry attribution + no-trademark fences",
+   "commercial": "varies",
+   "attribution": "often required",
+   "api_key": "varies",
+   "delivery": "download",
+   "redistribute_in_kit_or_template": "varies",
+   "rank": 6,
+   "verdict": "avoid-default",
+   "url": "",
+   "licence_url": "",
+   "fence": "Reference/anatomy study only for marks (existing kit rule); shipped asset needs per-item record."
+  }
+ ]
+}

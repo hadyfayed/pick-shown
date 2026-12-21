@@ -1,0 +1,31 @@
+/* Base for scaffold home pages (inner pages use components.css).
+   Tokens: assets/tokens.css (generated — regenerate, never hand-edit).
+   Logical properties only: mirrors in RTL. Tap targets >=44px. */
+:root{color-scheme:light dark;--ground:#fff;--ink:#111418;--mut:#4a5560;--acc:#175e4c;--line:#d8dde3}
+@media(prefers-color-scheme:dark){:root{--ground:#0d1117;--ink:#e8ecf1;--mut:#aeb8c4;--acc:#7fd1ae;--line:#2a333f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font:400 1.0625rem/1.6 "IBM Plex Sans",system-ui,sans-serif}
+body:lang(ar){font-family:"IBM Plex Sans Arabic","Geeza Pro","Noto Sans Arabic",sans-serif;line-height:1.75}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.skip{position:absolute;inset-inline-start:1rem;top:-4rem;z-index:9;
+  background:var(--ink);color:var(--ground);padding:.7rem 1rem;border-radius:0 0 8px 8px}
+.skip:focus{top:0}
+header,main,footer{max-width:1120px;margin-inline:auto;padding-inline:1.25rem}
+header{padding-block:.6rem}
+nav{display:flex;gap:.4rem 1.2rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600}
+main{padding-block:2.5rem 3.5rem}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.12;letter-spacing:-.025em;
+  margin:.4rem 0 1rem;max-width:22ch;text-wrap:balance}
+p{color:var(--mut);max-width:62ch}
+form{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end;margin-top:1.6rem}
+label{display:grid;gap:.35rem;font-weight:650}
+input,button{font:inherit;min-height:48px;padding:.7rem 1rem;border-radius:8px}
+input{border:1.5px solid var(--mut);background:var(--ground);color:var(--ink);min-width:min(320px,82vw)}
+button{background:var(--acc);color:#fff;border:0;font-weight:700;cursor:pointer}
+@media(prefers-color-scheme:dark){button{color:#0d1117}}
+footer{border-top:1px solid var(--line);padding-block:1.4rem 2.2rem;color:var(--mut);
+  display:flex;gap:1rem 2rem;flex-wrap:wrap;justify-content:space-between}
+footer nav{justify-content:flex-start}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

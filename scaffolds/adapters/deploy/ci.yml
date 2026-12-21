@@ -1,0 +1,9 @@
+name: gates
+on: [push, pull_request]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/detector.py . --summary
+      - run: python3 tools/adapter_check.py scaffolds/adapters

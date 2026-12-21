@@ -1,0 +1,186 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "logo-design",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Explore logo concepts for a database product, cliché audit first",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Study reference logos in the library before designing our mark",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Run a logo audit and test sheet on these three concepts",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Word map to logo concepts: 10 one-sentence directions",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Which logo direction should we refine? Numbered options please",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Logo process for a new studio mark, checkpoint before the kit",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Category conventions for fintech logos, study only, own geometry",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Compare mark concepts on a test sheet at small sizes",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "استكشف مفاهيم شعار لمنتج قواعد بيانات مع تدقيق الكليشيهات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "ادرس شعارات مرجعية قبل تصميم علامتنا، دراسة فقط",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Draw this mark as primitive SVG geometry on a grid",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not logo-design."
+    },
+    {
+      "query": "Decide brand concept, palette and type before any logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not logo-design."
+    },
+    {
+      "query": "Design the landing page around the chosen logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not logo-design."
+    },
+    {
+      "query": "Banner and OG card set using the final logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-assets",
+      "rationale": "Near miss: belongs to brand-assets, not logo-design."
+    },
+    {
+      "query": "Critique the page the logo sits on",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not logo-design."
+    },
+    {
+      "query": "Write the tagline that sits under the logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not logo-design."
+    },
+    {
+      "query": "Trace this raster artwork in VectorCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "artcraft-production",
+      "rationale": "Near miss: belongs to artcraft-production, not logo-design."
+    },
+    {
+      "query": "Animate the logo reveal on hover",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not logo-design."
+    },
+    {
+      "query": "Name the product before we design a logo",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "naming-clearance",
+      "rationale": "Near miss: belongs to naming-clearance, not logo-design."
+    },
+    {
+      "query": "ارسم هذه العلامة كهندسة SVG بسيطة على شبكة",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not logo-design."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Logo concepts from a word map with cliché audit",
+      "expected_output": "8-12 one-sentence concepts, numbered sheet, user picks before refinement",
+      "files": [],
+      "expectations": [
+        "Library logos study-only, own geometry",
+        "Selection rule: no pre-committed winner"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Logo work when the fetched vendor library is missing",
+      "expected_output": "Kit-original route (logo-process + svg-icon-logo + mark_sheet), library steps labelled UNVERIFIED",
+      "files": [],
+      "expectations": [
+        "Wrapper always present; vendor optional",
+        "Missing vendor never blocks mark work"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Refine the locked logo concept",
+      "expected_output": "Round B labelled refinements of the locked concept, 32px sheet + critique checklist",
+      "files": [],
+      "expectations": [
+        "Only still-free axes varied",
+        "32px sheet shown before pick"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

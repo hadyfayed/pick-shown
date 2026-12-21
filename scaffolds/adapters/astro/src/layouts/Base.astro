@@ -1,0 +1,38 @@
+---
+// Base layout: lang/dir are set on <html> here (never only on a div),
+// tokens come from the kit DTCG projection. On copy-out to a real
+// project, replace the relative token import with the project's copy
+// of tokens/generated/tokens.css (drift-gated by tokens_compile --check).
+import '../../../../../tokens/generated/tokens.css';
+
+interface Props {
+  title: string;
+  lang?: 'en' | 'ar';
+  description?: string;
+}
+const { title, lang = 'en', description = '[placeholder: page description]' } = Astro.props;
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  body {
+    margin: 0;
+    background: var(--es-color-semantic-background);
+    color: var(--es-color-semantic-text);
+    font-family: var(--es-font-sans);
+  }
+  [dir='rtl'] body { font-family: var(--es-font-arabic); }
+  /* Logical properties only: RTL mirrors without overrides. */
+  main { max-inline-size: 72rem; margin-inline: auto; padding-inline: 1rem; }
+</style>

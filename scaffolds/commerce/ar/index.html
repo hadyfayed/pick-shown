@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[مؤقت: اسم المتجر — بانتظار مراجعة عربية أصيلة] — المتجر</title>
+<meta name="description" content="[مؤقت: وصف المتجر — بانتظار مراجعة عربية أصيلة]">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="alternate" hreflang="ar" href="index.html">
+<link rel="stylesheet" href="../assets/commerce.css">
+</head>
+<body>
+<!-- Arabic copy UNVERIFIED until a named reviewer signs (references/arabic.md). -->
+<header>
+  <nav aria-label="الرئيسية"><a href="index.html" aria-current="page">المتجر</a>
+  <a href="../index.html" hreflang="en">English</a></nav>
+  <button data-cart-toggle aria-expanded="false">سلة التسوق (<span data-cart-count>0</span>)</button>
+</header>
+<main>
+  <h1>المتجر</h1>
+  <p>جميع الأسعار بالريال السعودي، شامل ضريبة القيمة المضافة.
+     [مؤقت: كتالوج تجريبي — تُستبدل المنتجات والأسعار والمخزون ببيانات التاجر الحقيقية — بانتظار مراجعة عربية أصيلة]</p>
+  <form class="c-facets" aria-label="التصفية">
+    <label>بحث في المنتجات <input type="search" data-commerce-search></label>
+    <label><input type="checkbox" data-facet-instock> المتوفر فقط</label>
+    <label>الترتيب <select data-commerce-sort>
+      <option value="relevance">الأكثر صلة</option>
+      <option value="price-asc">السعر: من الأقل</option>
+      <option value="price-desc">السعر: من الأعلى</option>
+    </select></label>
+  </form>
+  <section class="c-grid" data-product-grid aria-live="polite"></section>
+
+  <section id="checkout">
+    <h2>إتمام الشراء</h2>
+    <ol class="c-steps" data-checkout-steps>
+      <li aria-current="step">بيانات التواصل</li><li>التوصيل أو الاستلام</li>
+      <li>الدفع</li><li>مراجعة الطلب</li>
+    </ol>
+    <p>رسوم التوصيل 25 ر.س، والتوصيل مجاني للطلبات فوق 200 ر.س
+       [مؤقت: سياسة التوصيل لدى التاجر — بانتظار مراجعة عربية أصيلة]. الاستلام من الفرع مجاني.
+       تُختار مواعيد التوصيل عند إتمام الشراء؛ آخر موعد للطلب
+       [مؤقت: وقت الإغلاق — بانتظار مراجعة عربية أصيلة].</p>
+    <p>الدفع: مدى وفيزا وماستركارد وApple Pay وSTC Pay عبر
+       [مؤقت: مزود الدفع — لا تُفعَّل أي وسيلة قبل وجود عقد بوابة دفع لدى التاجر — بانتظار مراجعة عربية أصيلة].
+       أقساط الشراء الآن والدفع لاحقًا تخضع لأهلية وموافقة مزود خدمة التقسيط؛
+       قد تنطبق شروط ورسوم تأخير — راجع شروط المزود قبل الطلب.</p>
+    <p>الإرجاع والاستبدال: [مؤقت: مدة الإرجاع وشروطه ضمن نظام حماية المستهلك — بانتظار مراجعة عربية أصيلة].
+       يُسترد المبلغ إلى وسيلة الدفع الأصلية. الضمان: حسب المنتج كما هو موضح في صفحته
+       [مؤقت: مقدم الضمان وطريقة المطالبة — بانتظار مراجعة عربية أصيلة].</p>
+  </section>
+</main>
+<div class="c-drawer" data-cart-drawer hidden role="dialog" aria-modal="true" aria-label="سلة التسوق">
+  <h2>سلة التسوق</h2>
+  <ul class="c-cart-lines" data-cart-lines></ul>
+  <p class="c-cart-total" data-cart-total></p>
+  <a class="c-checkout-btn" href="#checkout">إتمام الشراء</a>
+</div>
+<footer><p class="c-policy">[مؤقت: الاسم القانوني ورقم السجل التجاري والرقم الضريبي — بانتظار مراجعة عربية أصيلة]
+  · الأسعار شامل ضريبة القيمة المضافة · <a href="../index.html">English</a></p></footer>
+<script type="module">
+  import { initCommerce } from "../assets/commerce.js";
+  initCommerce({ catalogUrl: "../catalog.json" });
+</script>
+</body>
+</html>

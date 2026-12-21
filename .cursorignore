@@ -1,0 +1,7 @@
+# Generated mirrors of skills/ — index canonical only (token economy).
+.agents/
+.claude/
+.grok/
+vendor/
+figcraft/
+apps/

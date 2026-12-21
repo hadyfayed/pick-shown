@@ -1,0 +1,9 @@
+name: ai_evals
+title: "AI Evals"
+description: "Use when AI features need evals. Use quality-gates for non-AI gates."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: AI-EVALS.md
+conditional_on: "intake: AI features = yes"
+neighbours: [quality-gates, observability, security-threat-model]

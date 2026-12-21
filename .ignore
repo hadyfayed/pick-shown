@@ -1,0 +1,9 @@
+# Search economy (token audit): mirrors are generated copies of skills/
+# and vendor/ is fetched third-party — searching them triples hits.
+# Canonical source is skills/. Delete this file locally to search all.
+.agents/
+.claude/
+.grok/
+vendor/
+figcraft/
+apps/

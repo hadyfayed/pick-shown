@@ -1,0 +1,189 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "quality-gates",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Run pre-launch quality gates",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Check accessibility before launch",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "RTL and Arabic layout gate",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Performance budget check",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Security headers audit",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "افحص جودة الموقع قبل الإطلاق",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "تحقق من إمكانية الوصول والاتجاه",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "SEO basics check before shipping",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Visual regression baselines",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Is the site ready to launch",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Design a new homepage screen",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Write the hero headline",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Make a logo mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "routes to svg-icon-logo"
+    },
+    {
+      "query": "Review this frontend code",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "routes to frontend-code-review"
+    },
+    {
+      "query": "Banner options for social",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-assets",
+      "rationale": "routes to brand-assets"
+    },
+    {
+      "query": "صمم شاشة رئيسية جديدة",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "اكتب نص الصفحة الرئيسية",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Pick a CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "routes to css-frameworks"
+    },
+    {
+      "query": "Animate the hero section",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "routes to motion-design"
+    },
+    {
+      "query": "Research competitors online",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "routes to exa-search"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "quality-gates: Run pre-launch quality gates for a bilingual marketing site",
+      "expected_output": "Router checklist applied, human gate named, evidence or UNVERIFIED verdict, no invented facts",
+      "files": [],
+      "expectations": [
+        "human checkpoint named",
+        "evidence ledger / verdict stated",
+        "EN/AR considered"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "quality-gates: Check accessibility before launch for a bilingual marketing site",
+      "expected_output": "Router checklist applied, human gate named, evidence or UNVERIFIED verdict, no invented facts",
+      "files": [],
+      "expectations": [
+        "human checkpoint named",
+        "evidence ledger / verdict stated",
+        "EN/AR considered"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "quality-gates: RTL and Arabic layout gate for a bilingual marketing site",
+      "expected_output": "Router checklist applied, human gate named, evidence or UNVERIFIED verdict, no invented facts",
+      "files": [],
+      "expectations": [
+        "human checkpoint named",
+        "evidence ledger / verdict stated",
+        "EN/AR considered"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

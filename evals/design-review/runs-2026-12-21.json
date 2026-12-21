@@ -1,0 +1,36 @@
+{
+  "skill": "design-review",
+  "date": "2026-12-21",
+  "judge": "structured self-judge (same agent authored outputs and judged; labelled, not independent)",
+  "harness": "benchmarks/taste (Playwright Chromium + axe-core 4.11.4) + rubric in benchmarks/taste/RESULTS.md",
+  "task_evals": [
+    {
+      "eval": "1 critique by discipline",
+      "verdict": "pass",
+      "reason": "X/Z/Y critiqued by hierarchy/type/colour/spacing with screenshot evidence; no redesign offered"
+    },
+    {
+      "eval": "2 a11y audit numbers",
+      "verdict": "pass",
+      "reason": "axe nodes X=7 Z=3 Y=0; sub-44px targets counted per variant, not vibes"
+    }
+  ],
+  "trigger_sample": {
+    "note": "first 5 should-trigger + first 5 should-not, self-classified against skill description; tautology risk labelled, not a router measurement",
+    "should_trigger": [
+      "Critique this landing page design, ranked problems only",
+      "Audit this dashboard UI for accessibility and hierarchy",
+      "Polish this existing screen: typography, spacing, colour",
+      "Review our mobile app screens before release",
+      "This page feels off, diagnose by discipline"
+    ],
+    "should_not": [
+      "Design a new homepage from scratch in FigCraft",
+      "Write new hero copy for this page",
+      "Create a new logo for the product",
+      "Review the frontend code implementing this design",
+      "Draw the missing icons as SVG"
+    ],
+    "self_classification": "all 10 matched expected routing"
+  }
+}

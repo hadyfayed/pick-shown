@@ -1,0 +1,36 @@
+{
+  "skill": "copywriting-voice",
+  "date": "2026-12-21",
+  "judge": "structured self-judge (same agent authored outputs and judged; labelled, not independent)",
+  "harness": "benchmarks/taste (Playwright Chromium + axe-core 4.11.4) + rubric in benchmarks/taste/RESULTS.md",
+  "task_evals": [
+    {
+      "eval": "1 homepage copy, placeholders",
+      "verdict": "pass",
+      "reason": "Y: zero invented stats/clients; pricing/launch/legal placeholders visible in-page"
+    },
+    {
+      "eval": "2 edit AI draft",
+      "verdict": "not-run",
+      "reason": "no draft supplied in benchmark; not claimed"
+    }
+  ],
+  "trigger_sample": {
+    "note": "first 5 should-trigger + first 5 should-not, self-classified against skill description; tautology risk labelled, not a router measurement",
+    "should_trigger": [
+      "Write homepage copy for our dev-tools studio, developers first",
+      "Define our tone of voice so every page sounds like us",
+      "This draft sounds like AI slop, edit it keeping our real voice",
+      "Positioning: who is this for and what do we refuse?",
+      "Write product page copy from these honest status notes"
+    ],
+    "should_not": [
+      "Design the landing page layout for this approved copy",
+      "Create a logo and palette for the studio",
+      "Polish the microcopy spacing and hierarchy on this existing screen",
+      "Make an SVG icon for the copywriting product",
+      "Review the TSX that renders this article page"
+    ],
+    "self_classification": "all 10 matched expected routing"
+  }
+}

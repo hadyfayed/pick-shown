@@ -1,0 +1,185 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "css-frameworks",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Tailwind v4 or UnoCSS for this EN/AR marketing site?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Map our DESIGN.md tokens to a Tailwind @theme",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Set up shadcn/ui theming from our palette",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Bootstrap or DaisyUI for a client admin panel, trade-offs?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "How do logical utilities handle RTL in Tailwind v4?",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Theme these components with semantic colour variables",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pick a styling stack for a mobile web app, small team",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Migrate CSS variables to Tailwind v4 theme tokens",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "اختر إطار CSS مناسبًا لموقع عربي وإنجليزي مع دعم RTL",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "حوّل رموز التصميم إلى متغيرات Tailwind v4",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Design the screen itself in FigCraft before choosing a framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "Near miss: belongs to figcraft-design, not css-frameworks."
+    },
+    {
+      "query": "Review this generated Tailwind code for div soup",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not css-frameworks."
+    },
+    {
+      "query": "Critique the visual hierarchy of this page",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not css-frameworks."
+    },
+    {
+      "query": "Write the CSS framework comparison blog post copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not css-frameworks."
+    },
+    {
+      "query": "Create the logo SVG for the framework product",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not css-frameworks."
+    },
+    {
+      "query": "Animate this card hover with spring physics",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not css-frameworks."
+    },
+    {
+      "query": "Brand palette decision for the design system",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not css-frameworks."
+    },
+    {
+      "query": "Search latest Tailwind release notes on the web",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not css-frameworks."
+    },
+    {
+      "query": "Fix this specific CSS specificity bug in production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not css-frameworks."
+    },
+    {
+      "query": "راجع كود الواجهة هذا وابحث عن مشاكل إمكانية الوصول",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss (Arabic): belongs to frontend-code-review, not css-frameworks."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Choose stack for EN/AR site with DTCG tokens",
+      "expected_output": "Decision record: Tailwind v4+shadcn default argued, RTL logical utilities, token mapping",
+      "files": [],
+      "expectations": [
+        "RTL addressed",
+        "Licence of fetched skills noted"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Map palette tokens to @theme",
+      "expected_output": "@theme block matching token values exactly",
+      "files": [],
+      "expectations": [
+        "No invented colours",
+        "Semantic names"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Evaluate UnoCSS opt-in",
+      "expected_output": "Trade-offs + fetch-on-install pin note",
+      "files": [],
+      "expectations": [
+        "No executing upstream code"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

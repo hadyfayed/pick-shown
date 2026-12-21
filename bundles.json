@@ -1,0 +1,643 @@
+{
+  "$comment": "Path bundles (BMAD-style composition, kit-original): a bundle composes skills + stages + artefacts + gates for one human-picked path. Conditional skills load only when their intake trigger is yes; a no is recorded in ROUTING.md, never silently absent. Spec kernel (templates/SPEC-KERNEL.md) is the single source of truth per project; MEMLOG.md is append-only. Checked by tools/bundle_check.py; doc references/bundles.md.",
+  "version": 1,
+  "spec_kernel": {
+    "template": "templates/SPEC-KERNEL.md",
+    "project_file": "SPEC-KERNEL.md",
+    "memlog_template": "templates/MEMLOG.md",
+    "memlog_file": "MEMLOG.md",
+    "rule": "Kernel holds current truth; other artefacts link to it, never copy it. Every kernel change gets a dated MEMLOG entry in the same change; memlog history is never rewritten \u2014 corrections supersede."
+  },
+  "bundles": [
+    {
+      "id": "marketing-site",
+      "title": "Marketing site",
+      "path": "marketing-site",
+      "when": "Human intake pick: marketing/product site, EN/AR unless brief says otherwise.",
+      "skills": [
+        "copywriting-voice",
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design",
+        "figcraft-design",
+        "design-review",
+        "css-frameworks",
+        "frontend-code-review",
+        "brand-assets",
+        "artcraft-production",
+        "motion-design",
+        "launch",
+        "analytics",
+        "quality-gates",
+        "deploy",
+        "seo-content-ops",
+        "stack-router",
+        "exa-search",
+        "legal-privacy"
+      ],
+      "conditional": [
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "gulf-commerce",
+          "when": "Gulf payments/e-invoicing in scope",
+          "artefact": "GULF-COMMERCE.md"
+        },
+        {
+          "skill": "pricing-packaging",
+          "when": "paid offer/pricing page",
+          "artefact": "PRICING.md"
+        },
+        {
+          "skill": "recreate-loop",
+          "when": "recreate/clone/benchmark build",
+          "artefact": "RECREATE.md"
+        },
+        {
+          "skill": "deck-production",
+          "when": "deck/PPTX deliverable"
+        },
+        {
+          "skill": "docs-help",
+          "when": "help centre/docs surface",
+          "artefact": "DOCS-HELP.md"
+        },
+        {
+          "skill": "product-discovery",
+          "when": "problem/users unvalidated",
+          "artefact": "DISCOVERY.md"
+        },
+        {
+          "skill": "naming-clearance",
+          "when": "new name needed",
+          "artefact": "NAMING.md"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "3-copy",
+        "4-identity",
+        "5-design",
+        "6-code",
+        "7-assets",
+        "8-launch"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "INVENTORY.md",
+        "STRATEGY.md",
+        "TONE.md",
+        "COPY.md",
+        "DESIGN.md",
+        "STACK.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "copy approved before layout",
+        "identity concept gate",
+        "design-lint Floor = NOT READY",
+        "quality-gates + launch human go/no-go"
+      ]
+    },
+    {
+      "id": "mobile-app",
+      "title": "Mobile app",
+      "path": "mobile-app",
+      "when": "Human intake pick: mobile app (store or direct distribution named at intake).",
+      "skills": [
+        "copywriting-voice",
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design",
+        "figcraft-design",
+        "design-review",
+        "motion-design",
+        "frontend-code-review",
+        "brand-assets",
+        "quality-gates",
+        "analytics",
+        "onboarding",
+        "stack-router",
+        "exa-search"
+      ],
+      "conditional": [
+        {
+          "skill": "aso",
+          "when": "intake: app-store distribution = yes",
+          "artefact": "ASO.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "api-data",
+          "when": "intake: API/data layer = yes",
+          "artefact": "API-DATA.md"
+        },
+        {
+          "skill": "admin-backoffice",
+          "when": "intake: staff/admin surface = yes",
+          "artefact": "ADMIN-BACKOFFICE.md"
+        },
+        {
+          "skill": "lifecycle-email",
+          "when": "lifecycle messaging in scope",
+          "artefact": "LIFECYCLE-EMAIL.md"
+        },
+        {
+          "skill": "experimentation",
+          "when": "A/B tests/feature flags",
+          "artefact": "EXPERIMENTS.md"
+        },
+        {
+          "skill": "observability",
+          "when": "backend/crash reporting in scope",
+          "artefact": "OBSERVABILITY.md"
+        },
+        {
+          "skill": "legal-privacy",
+          "when": "accounts/personal data",
+          "artefact": "LEGAL-PRIVACY.md"
+        },
+        {
+          "skill": "pricing-packaging",
+          "when": "paid tiers/IAP",
+          "artefact": "PRICING.md"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "3-copy",
+        "4-identity",
+        "5-design",
+        "6-code",
+        "7-assets",
+        "8-launch",
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "DESIGN.md",
+        "STACK.md",
+        "ONBOARDING.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "mobile build/signing route verified or labelled GAP",
+        "store compliance before submission (aso)",
+        "crash/ANR watch named before rollout"
+      ]
+    },
+    {
+      "id": "saas-typescript",
+      "title": "SaaS (TypeScript)",
+      "path": "saas-typescript",
+      "when": "Human intake pick: SaaS, TypeScript full-stack route.",
+      "skills": [
+        "copywriting-voice",
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design",
+        "figcraft-design",
+        "design-review",
+        "css-frameworks",
+        "frontend-code-review",
+        "stack-router",
+        "onboarding",
+        "analytics",
+        "quality-gates",
+        "deploy",
+        "observability",
+        "security-threat-model",
+        "legal-privacy",
+        "pricing-packaging",
+        "launch",
+        "docs-help",
+        "exa-search"
+      ],
+      "conditional": [
+        {
+          "skill": "api-data",
+          "when": "intake: API/data layer = yes",
+          "artefact": "API-DATA.md"
+        },
+        {
+          "skill": "admin-backoffice",
+          "when": "intake: staff/admin surface = yes",
+          "artefact": "ADMIN-BACKOFFICE.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "gulf-commerce",
+          "when": "Gulf payments/e-invoicing in scope",
+          "artefact": "GULF-COMMERCE.md"
+        },
+        {
+          "skill": "lifecycle-email",
+          "when": "lifecycle messaging in scope",
+          "artefact": "LIFECYCLE-EMAIL.md"
+        },
+        {
+          "skill": "experimentation",
+          "when": "A/B tests/feature flags",
+          "artefact": "EXPERIMENTS.md"
+        },
+        {
+          "skill": "seo-content-ops",
+          "when": "content/SEO programme",
+          "artefact": "SEO-CONTENT.md"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "3-copy",
+        "4-identity",
+        "5-design",
+        "6-code",
+        "7-data",
+        "8-launch",
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "DESIGN.md",
+        "STACK.md",
+        "ONBOARDING.md",
+        "OBSERVABILITY.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "auth/data route verified or labelled GAP",
+        "migration rollback tested (api-data)",
+        "threat model before build"
+      ]
+    },
+    {
+      "id": "saas-rust",
+      "title": "SaaS (Rust backend)",
+      "path": "saas-rust",
+      "when": "Human intake pick: SaaS, Rust backend + TS frontend route.",
+      "skills": [
+        "copywriting-voice",
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design",
+        "figcraft-design",
+        "design-review",
+        "css-frameworks",
+        "frontend-code-review",
+        "stack-router",
+        "onboarding",
+        "analytics",
+        "quality-gates",
+        "deploy",
+        "observability",
+        "security-threat-model",
+        "legal-privacy",
+        "pricing-packaging",
+        "launch",
+        "docs-help",
+        "exa-search"
+      ],
+      "conditional": [
+        {
+          "skill": "api-data",
+          "when": "intake: API/data layer = yes",
+          "artefact": "API-DATA.md"
+        },
+        {
+          "skill": "admin-backoffice",
+          "when": "intake: staff/admin surface = yes",
+          "artefact": "ADMIN-BACKOFFICE.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "gulf-commerce",
+          "when": "Gulf payments/e-invoicing in scope",
+          "artefact": "GULF-COMMERCE.md"
+        },
+        {
+          "skill": "lifecycle-email",
+          "when": "lifecycle messaging in scope",
+          "artefact": "LIFECYCLE-EMAIL.md"
+        },
+        {
+          "skill": "experimentation",
+          "when": "A/B tests/feature flags",
+          "artefact": "EXPERIMENTS.md"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "3-copy",
+        "4-identity",
+        "5-design",
+        "6-code",
+        "7-data",
+        "8-launch",
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "DESIGN.md",
+        "STACK.md",
+        "ONBOARDING.md",
+        "OBSERVABILITY.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "Rust stack fetch verified or labelled GAP in STACK.md",
+        "contract tests across TS/Rust boundary",
+        "migration rollback tested (api-data)"
+      ]
+    },
+    {
+      "id": "desktop-tool",
+      "title": "Desktop tool",
+      "path": "desktop-tool",
+      "when": "Human intake pick: desktop/native-cross-platform tool.",
+      "skills": [
+        "copywriting-voice",
+        "brand-identity",
+        "svg-icon-logo",
+        "logo-design",
+        "figcraft-design",
+        "design-review",
+        "motion-design",
+        "frontend-code-review",
+        "quality-gates",
+        "stack-router",
+        "docs-help",
+        "exa-search",
+        "launch"
+      ],
+      "conditional": [
+        {
+          "skill": "api-data",
+          "when": "intake: API/data layer = yes",
+          "artefact": "API-DATA.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "aso",
+          "when": "intake: app-store distribution = yes",
+          "artefact": "ASO.md"
+        },
+        {
+          "skill": "pricing-packaging",
+          "when": "paid licence/tiers",
+          "artefact": "PRICING.md"
+        },
+        {
+          "skill": "legal-privacy",
+          "when": "personal data/telemetry",
+          "artefact": "LEGAL-PRIVACY.md"
+        },
+        {
+          "skill": "analytics",
+          "when": "opt-in telemetry consented"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "3-copy",
+        "4-identity",
+        "5-design",
+        "6-code",
+        "8-launch",
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "DESIGN.md",
+        "STACK.md",
+        "DOCS-HELP.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "packaging/signing/update route verified or labelled GAP",
+        "telemetry opt-in only, consent stated"
+      ]
+    },
+    {
+      "id": "api-product",
+      "title": "API product",
+      "path": "api-product",
+      "when": "Human intake pick: API/developer product as the offer.",
+      "skills": [
+        "stack-router",
+        "docs-help",
+        "security-threat-model",
+        "quality-gates",
+        "deploy",
+        "observability",
+        "analytics",
+        "pricing-packaging",
+        "legal-privacy",
+        "launch",
+        "exa-search",
+        "copywriting-voice"
+      ],
+      "conditional": [
+        {
+          "skill": "api-data",
+          "when": "intake: API/data layer = yes",
+          "artefact": "API-DATA.md"
+        },
+        {
+          "skill": "admin-backoffice",
+          "when": "intake: staff/admin surface = yes",
+          "artefact": "ADMIN-BACKOFFICE.md"
+        },
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "gulf-commerce",
+          "when": "Gulf payments/e-invoicing in scope",
+          "artefact": "GULF-COMMERCE.md"
+        },
+        {
+          "skill": "onboarding",
+          "when": "developer onboarding in scope",
+          "artefact": "ONBOARDING.md"
+        },
+        {
+          "skill": "lifecycle-email",
+          "when": "developer lifecycle messaging",
+          "artefact": "LIFECYCLE-EMAIL.md"
+        }
+      ],
+      "stages": [
+        "0-intake",
+        "1-inventory",
+        "2-strategy",
+        "6-code",
+        "7-data",
+        "8-launch",
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "INTAKE.md",
+        "ROUTING.md",
+        "STAGES.md",
+        "STACK.md",
+        "OBSERVABILITY.md",
+        "DOCS-HELP.md",
+        "LAUNCH-CHECKLIST.md"
+      ],
+      "gates": [
+        "spec file is contract source of truth (api-data)",
+        "docs examples executed, not hand-typed",
+        "deprecation window published before breaking change"
+      ]
+    },
+    {
+      "id": "operate-growth",
+      "title": "Operate & growth (composable)",
+      "path": "any (compose with a path bundle)",
+      "when": "Post-launch operate cadence composed onto any path bundle; never a substitute for one.",
+      "skills": [
+        "onboarding",
+        "lifecycle-email",
+        "experimentation",
+        "observability",
+        "seo-content-ops",
+        "docs-help",
+        "analytics",
+        "launch"
+      ],
+      "conditional": [
+        {
+          "skill": "ai-evals",
+          "when": "intake: AI features = yes",
+          "artefact": "AI-EVALS.md"
+        },
+        {
+          "skill": "i18n-qa",
+          "when": "intake: locales > 1 or RTL work",
+          "artefact": "I18N-QA.md"
+        },
+        {
+          "skill": "aso",
+          "when": "intake: app-store distribution = yes",
+          "artefact": "ASO.md"
+        },
+        {
+          "skill": "admin-backoffice",
+          "when": "intake: staff/admin surface = yes",
+          "artefact": "ADMIN-BACKOFFICE.md"
+        },
+        {
+          "skill": "support-iteration",
+          "when": "launched product with users",
+          "artefact": "SUPPORT-ITERATION.md"
+        },
+        {
+          "skill": "product-discovery",
+          "when": "pivot proposed",
+          "artefact": "DISCOVERY.md"
+        }
+      ],
+      "stages": [
+        "9-operate"
+      ],
+      "artefacts": [
+        "SPEC-KERNEL.md",
+        "MEMLOG.md",
+        "ONBOARDING.md",
+        "LIFECYCLE-EMAIL.md",
+        "EXPERIMENTS.md",
+        "OBSERVABILITY.md",
+        "SEO-CONTENT.md",
+        "DOCS-HELP.md"
+      ],
+      "gates": [
+        "alert = action with owner/runbook or delete",
+        "experiment pre-registered metric + stop rule",
+        "support/iteration cadence named, gaps labelled"
+      ]
+    }
+  ]
+}

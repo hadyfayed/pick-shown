@@ -1,0 +1,111 @@
+Token binder — file scope, 211 layers, 7 variables
+478 hard-coded properties scanned, 0 already bound, 0 unbound gradient stops
+34 transparent (opacity 0) paints skipped — binding a colour variable would make them opaque
+
+APPLIED — 478 bindings (one undo step: 155 exact + 323 to created/reused variables)
+
+CREATED VARIABLES — 42 created in "Created tokens", 0 existing reused for gradient stops
+  color/8a5a00 = #8A5A00 (3 bindings)
+  color/b9d2c4 = #B9D2C4 (3 bindings)
+  color/e3efe8 = #E3EFE8 (7 bindings)
+  color/e8c87a = #E8C87A (3 bindings)
+  color/ffffff = #FFFFFF (22 bindings)
+  font-size/13 = 13 (25 bindings)
+  font-size/14 = 14 (25 bindings)
+  font-size/15 = 15 (16 bindings)
+  font-size/16 = 16 (20 bindings)
+  font-size/17 = 17 (11 bindings)
+  font-size/20 = 20 (3 bindings)
+  font-size/22 = 22 (1 bindings)
+  font-size/24 = 24 (2 bindings)
+  font-size/32 = 32 (2 bindings)
+  font-size/40 = 40 (2 bindings)
+  font-size/64 = 64 (1 bindings)
+  letter-spacing/-0.5 = -0.5 (4 bindings)
+  letter-spacing/-1 = -1 (1 bindings)
+  letter-spacing/-1.5 = -1.5 (1 bindings)
+  line-height/18 = 18 (25 bindings)
+  line-height/19 = 19 (25 bindings)
+  line-height/20 = 20 (16 bindings)
+  line-height/22 = 22 (19 bindings)
+  line-height/23 = 23 (11 bindings)
+  line-height/24 = 24 (1 bindings)
+  line-height/27 = 27 (2 bindings)
+  line-height/30 = 30 (2 bindings)
+  line-height/32 = 32 (2 bindings)
+  line-height/43 = 43 (2 bindings)
+  line-height/54 = 54 (2 bindings)
+  line-height/68 = 68 (1 bindings)
+  radius/1 = 1 (6 bindings)
+  radius/12 = 12 (36 bindings)
+  radius/16 = 16 (7 bindings)
+  radius/2 = 2 (1 bindings)
+  radius/26 = 26 (1 bindings)
+  radius/3 = 3 (7 bindings)
+  radius/4 = 4 (1 bindings)
+  radius/40 = 40 (1 bindings)
+  radius/44 = 44 (1 bindings)
+  radius/48 = 48 (1 bindings)
+  radius/8 = 8 (1 bindings)
+
+STILL UNMATCHED — 0 properties (0 ambiguous, 0 near only, 0 style only, 0 skipped by create guardrails, 0 failed to bind)
+
+BINDABLE (exact, unambiguous) — 155
+  color/brass (fill) x11
+  color/ink (fill) x55
+  color/line (fill) x12
+  color/line (stroke) x16
+  color/muted (fill) x34
+  color/paper (fill) x5
+  color/pine (fill) x17
+  color/positive (fill) x5
+
+AMBIGUOUS (never guessed) — 0
+
+NEAR ONLY (not bound) — 0
+
+STYLE ONLY (exact style, no variable) — 0
+
+UNMATCHED VALUES — 323 properties
+  cornerRadius 12 x36
+  fontSize 13 x25
+  fontSize 14 x25
+  lineHeight 18 x25
+  lineHeight 19 x25
+  fill #FFFFFF x22
+  fontSize 16 x20
+  lineHeight 22 x19
+  fontSize 15 x16
+  lineHeight 20 x16
+  fontSize 17 x11
+  lineHeight 23 x11
+  cornerRadius 16 x7
+  cornerRadius 3 x7
+  fill #E3EFE8 x7
+  cornerRadius 1 x6
+  letterSpacing -0.5 x4
+  fill #8A5A00 x3
+  fill #B9D2C4 x3
+  fill #E8C87A x3
+  fontSize 20 x3
+  fontSize 24 x2
+  fontSize 32 x2
+  fontSize 40 x2
+  lineHeight 27 x2
+  lineHeight 30 x2
+  lineHeight 32 x2
+  lineHeight 43 x2
+  lineHeight 54 x2
+  cornerRadius 2 x1
+  cornerRadius 26 x1
+  cornerRadius 4 x1
+  cornerRadius 40 x1
+  cornerRadius 44 x1
+  cornerRadius 48 x1
+  cornerRadius 8 x1
+  fontSize 22 x1
+  fontSize 64 x1
+  letterSpacing -1 x1
+  letterSpacing -1.5 x1
+  lineHeight 24 x1
+  lineHeight 68 x1

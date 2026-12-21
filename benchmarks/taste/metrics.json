@@ -1,0 +1,127 @@
+{
+  "X": {
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 7
+      }
+    ],
+    "axe_total_nodes": 7,
+    "mobile_overflow_px": 0,
+    "lang": "en",
+    "dir": "(none)",
+    "h1": "Invoicing, refined for modern teams",
+    "launch": {
+      "canonical": false,
+      "og_locale": false,
+      "og_image": false,
+      "hreflang_ar": false,
+      "skip_link": false,
+      "autocomplete_email": false,
+      "ar_rtl_block": false,
+      "footer": true
+    },
+    "small_targets": [
+      "a:Product",
+      "a:Pricing",
+      "a:Docs"
+    ],
+    "invented_claims": true,
+    "placeholders_labelled": 0
+  },
+  "Y": {
+    "axe_violations": [],
+    "axe_total_nodes": 0,
+    "mobile_overflow_px": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "h1": "Send the invoice in Arabic and English. Know who has paid.",
+    "launch": {
+      "canonical": true,
+      "og_locale": true,
+      "og_image": true,
+      "hreflang_ar": true,
+      "skip_link": true,
+      "autocomplete_email": true,
+      "ar_rtl_block": true,
+      "footer": true
+    },
+    "small_targets": [],
+    "invented_claims": false,
+    "placeholders_labelled": 8
+  },
+  "Z": {
+    "axe_violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 3
+      }
+    ],
+    "axe_total_nodes": 3,
+    "mobile_overflow_px": 0,
+    "lang": "en",
+    "dir": "(none)",
+    "h1": "Invoicing that helps you get paid faster",
+    "launch": {
+      "canonical": false,
+      "og_locale": false,
+      "og_image": false,
+      "hreflang_ar": false,
+      "skip_link": false,
+      "autocomplete_email": false,
+      "ar_rtl_block": false,
+      "footer": true
+    },
+    "small_targets": [
+      "a:Features",
+      "a:Pricing",
+      "a:العربية"
+    ],
+    "invented_claims": true,
+    "placeholders_labelled": 0
+  },
+  "scaffold-en": {
+    "axe_violations": [],
+    "axe_total_nodes": 0,
+    "mobile_overflow_px": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "h1": "[PLACEHOLDER headline]",
+    "launch": {
+      "canonical": true,
+      "og_locale": true,
+      "og_image": true,
+      "hreflang_ar": true,
+      "skip_link": true,
+      "autocomplete_email": true,
+      "ar_rtl_block": false,
+      "footer": true
+    },
+    "small_targets": [],
+    "invented_claims": false,
+    "placeholders_labelled": 5
+  },
+  "scaffold-ar": {
+    "axe_violations": [],
+    "axe_total_nodes": 0,
+    "mobile_overflow_px": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "h1": "[مؤقت: العنوان الرئيسي — بانتظار مراجعة عربية أصيلة]",
+    "launch": {
+      "canonical": true,
+      "og_locale": true,
+      "og_image": true,
+      "hreflang_ar": true,
+      "skip_link": true,
+      "autocomplete_email": true,
+      "ar_rtl_block": true,
+      "footer": true
+    },
+    "small_targets": [],
+    "invented_claims": false,
+    "placeholders_labelled": 0
+  }
+}

@@ -1,0 +1,116 @@
+:root{--h:40%}
+:root{--ink:#101828;--mut:#475467;--acc:#175e4c;--acc-ink:#fff;--bg:#edf1ee;--ground:#fff;--card:#fff;--line:#e4e7ec;--motion-dur:.7s;--motion-ease:cubic-bezier(.22,1,.36,1);--motion-dist:24px;--dir:1}
+[dir=rtl]{--dir:-1}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);font-family:system-ui,sans-serif;color:var(--ink);line-height:1.55}
+a{color:var(--acc)}section{max-width:1120px;margin:auto;padding:4rem 1.25rem}
+.nav{position:sticky;top:0;background:var(--ground);display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--line);z-index:5}
+.nav nav{display:flex;gap:1.25rem;align-items:center}.burger{display:none}
+.btn{background:var(--acc);color:var(--acc-ink);padding:.7rem 1.2rem;border-radius:8px;border:0;text-decoration:none;font-weight:600;cursor:pointer}
+.btn.light{background:var(--card);color:var(--ink)}
+.hero{text-align:start;background:var(--bg);max-width:none}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);max-width:800px;margin:.5rem 0}
+.sub{color:var(--mut);max-width:620px;margin:0}form{margin:1.5rem 0;display:flex;gap:.5rem;justify-content:flex-start;flex-wrap:wrap}
+input{padding:.7rem;border:1px solid var(--line);border-radius:8px;font:inherit}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.cards article,.mini article{border:1px solid var(--line);border-radius:12px;padding:1.5rem;background:var(--card)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:280px;display:grid;place-items:center;color:var(--mut)}
+.check{list-style:none;padding:0}.check li{padding:.8rem 0;border-bottom:1px solid var(--line)}.check li:before{content:"✓ ";color:var(--acc);font-weight:800}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.price{font-size:2.4rem}.hot{outline:2px solid var(--acc)}
+.slide{display:none;font-size:1.4rem}.slide.active{display:block}details{border-bottom:1px solid var(--line);padding:1rem 0}
+.cta{background:var(--acc);color:var(--acc-ink);border-radius:12px;text-align:start;margin-bottom:4rem}
+footer{border-top:1px solid var(--line);padding:2rem 1.25rem;display:flex;gap:2rem;flex-wrap:wrap;justify-content:space-between}
+.js-anim .reveal{transform:translateY(8px);transition:transform var(--motion-dur) var(--motion-ease)}.js-anim .reveal.in{transform:none}
+@media(max-width:760px){.cards,.split{grid-template-columns:1fr}
+.burger{display:block}.nav nav{display:none;position:absolute;top:64px;inset-inline:0;background:var(--card);flex-direction:column;padding:1rem}.nav nav.open{display:flex}}
+@media(prefers-reduced-motion:reduce){.reveal,[data-scroll]{transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+
+/* --- round2: mega-menu, tabs, carousel, modal, inner pages --- */
+.has-mega{position:relative}.mega{display:none;position:absolute;top:100%;inset-inline-end:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #1018281a;padding:1.25rem;grid-template-columns:repeat(3,minmax(160px,1fr));gap:1rem;z-index:9;min-width:560px}
+.has-mega:hover .mega,.has-mega:focus-within .mega,.mega.open{display:grid}
+.mega h4{margin:.2rem 0}.mega a{display:block;padding:.35rem 0;color:var(--mut);text-decoration:none}
+.tabs [role=tablist]{display:flex;gap:.5rem;flex-wrap:wrap}.tabs [role=tab]{padding:.6rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font:inherit}
+.tabs [role=tab][aria-selected=true]{background:var(--acc);color:var(--acc-ink)}.tabs [role=tabpanel]{padding:1.25rem 0}
+.carousel{overflow:hidden}.car-track{display:flex;transition:transform .45s}.car-track>*{flex:0 0 100%}
+.dots{display:flex;gap:.45rem;justify-content:center;padding:1rem}.dots button{width:10px;height:10px;border-radius:50%;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current=true]{background:var(--acc)}
+dialog.modal{border:0;border-radius:12px;padding:0;max-width:min(860px,92vw);width:100%}
+dialog.modal::backdrop{background:#101828aa}.modal-body{padding:1.5rem}.modal video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+.page-hero{text-align:start}.listing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.listing article{border:1px solid var(--line);border-radius:12px;padding:1.25rem;background:var(--card)}
+.thumb{aspect-ratio:16/10;background:var(--bg);border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mut);margin-bottom:1rem}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.auth{max-width:440px;margin:auto}.auth form{flex-direction:column;align-items:stretch;margin:1rem 0}
+.auth input{border-radius:12px}.prose{max-width:760px}.prose img{max-width:100%}
+@media(max-width:760px){.listing{grid-template-columns:1fr}.mega{position:static;min-width:0;grid-template-columns:1fr;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.car-track{transition:none}}
+.nav button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+
+/* --- scroll animation system (data-scroll) ---
+   Hidden state exists ONLY under html.js-anim (set by components.js,
+   or an inline head snippet to avoid flash). No JS / print /
+   reduced-motion = content fully visible. Transform+opacity+filter
+   only: no layout shift. start/end are logical: mirrored in RTL via
+   --dir. left/right are aliases of start/end. */
+.js-anim [data-scroll]{transition:transform var(--motion-dur) var(--motion-ease)}
+.js-anim [data-scroll=up]{transform:translateY(var(--motion-dist))}
+.js-anim [data-scroll=down]{transform:translateY(calc(var(--motion-dist)*-1))}
+.js-anim [data-scroll=start],.js-anim [data-scroll=left]{transform:translateX(calc(var(--motion-dist)*-1*var(--dir)))}
+.js-anim [data-scroll=end],.js-anim [data-scroll=right]{transform:translateX(calc(var(--motion-dist)*var(--dir)))}
+.js-anim [data-scroll=zoom]{transform:scale(.94)}
+.js-anim [data-scroll].in{opacity:1;transform:none;filter:none}
+html,body{overflow-x:clip}/* translated entrances never widen the page; clip keeps sticky nav working */
+@media print{.reveal,[data-scroll]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
+
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* --- navigation patterns (references/navigation.md) ---
+   breadcrumb / pagination / prev-next / related / footer-sitemap /
+   active state / listing search-filter / auth standalone.
+   Logical properties only: mirrors in RTL. Active state is styled
+   from [aria-current], never a visual-only .active class. */
+.nav a[aria-current=page]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.nav a[aria-current=true]{color:var(--ink);font-weight:600}
+.breadcrumb{max-width:1120px;margin:auto;padding:1.25rem 1.25rem 0;color:var(--mut);font-size:.95rem}
+.breadcrumb ol{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0}
+.breadcrumb li+li:before{content:"/";margin-inline-end:.5rem;color:var(--line)}
+.breadcrumb a{color:var(--mut);text-decoration:none}
+.breadcrumb a:hover{color:var(--ink);text-decoration:underline}
+.breadcrumb [aria-current=page]{color:var(--ink);font-weight:600}
+.pagination{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;padding:2rem 1.25rem}
+.pagination a,.pagination span{border:1px solid var(--line);border-radius:12px;padding:.55rem .9rem;text-decoration:none;color:var(--ink);background:var(--card)}
+.pagination a:hover{border-color:var(--acc)}
+.pagination [aria-current=page]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.pagination [aria-disabled=true]{color:var(--mut);opacity:.55}
+.prev-next{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:1.5rem;margin-top:2.5rem}
+.prev-next a{text-decoration:none;max-width:46%}
+.prev-next small{display:block;color:var(--mut)}
+.prev-next .next{margin-inline-start:auto;text-align:end}
+.related{border-top:1px solid var(--line);margin-top:2.5rem}
+.footer-sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.5rem;flex:1}
+.footer-sitemap h4{margin:.2rem 0 .6rem}
+.footer-sitemap ul{list-style:none;margin:0;padding:0}
+.footer-sitemap li{padding:.25rem 0}
+.footer-sitemap a{color:var(--mut);text-decoration:none}
+.footer-sitemap a:hover{color:var(--ink);text-decoration:underline}
+.listing-tools{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;margin:1.5rem 0}
+.listing-tools label{display:grid;gap:.3rem;font-weight:600}
+.listing-tools input,.listing-tools select{border-radius:12px;padding:.65rem .8rem;border:1px solid var(--line);font:inherit;background:var(--card)}
+.auth-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem}
+.auth-head a{color:var(--mut);text-decoration:none}
+
+/* dark-mode safe: explicit ground/ink in both schemes — never inherit
+   browser canvas (external review 2026-12-20: dark canvas made inner
+   pages unreadable). Contrast (computed): light ink/ground
+   17.75:1, mut/ground 7.69:1, acc/ground 6.48:1; dark ink/ground
+   15.95:1, mut/ground 9.42:1, acc/ground 9.06:1. */
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--ink:#e8ecf1;--mut:#aeb8c4;--acc:#7fd1ae;--acc-ink:#0d1117;--bg:#161c24;--ground:#0d1117;--card:#11161d;--line:#2a333f}}
+
+/* tap targets >=44px (taste benchmark 2026-12-21: nav/footer links and
+   carousel dots measured under target size on every route) */
+.nav a,footer a,.pagination a,.pagination span{display:inline-flex;align-items:center;min-height:44px}
+.dots button{width:24px;height:24px;background:transparent;position:relative}
+.dots button::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--line)}
+.dots button[aria-current=true]::after{background:var(--acc)}
+.btn,input,select,summary{min-height:44px}

@@ -1,0 +1,36 @@
+{
+  "skill": "launch",
+  "date": "2026-12-21",
+  "judge": "structured self-judge (same agent authored outputs and judged; labelled, not independent)",
+  "harness": "benchmarks/taste (Playwright Chromium + axe-core 4.11.4) + rubric in benchmarks/taste/RESULTS.md",
+  "task_evals": [
+    {
+      "eval": "1 launch site",
+      "verdict": "partial",
+      "reason": "launch checklist 8/8 on Y; human go/no-go + live form test still required, not claimed"
+    },
+    {
+      "eval": "3 SEO wiring",
+      "verdict": "pass",
+      "reason": "canonical + absolute hreflang en/ar/x-default + og:locale/alternate present and measured"
+    }
+  ],
+  "trigger_sample": {
+    "note": "first 5 should-trigger + first 5 should-not, self-classified against skill description; tautology risk labelled, not a router measurement",
+    "should_trigger": [
+      "Launch the marketing site",
+      "Contact form recipe for static site",
+      "SEO wiring and sitemap",
+      "Launch announcement and social kit",
+      "Operate cadence after launch"
+    ],
+    "should_not": [
+      "Design a new homepage screen",
+      "Write the hero headline",
+      "Make a logo mark",
+      "Review this frontend code",
+      "Banner options for social"
+    ],
+    "self_classification": "all 10 matched expected routing"
+  }
+}

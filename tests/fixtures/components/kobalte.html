@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kobalte (Solid) — a11y/RTL contract fixture</title>
+<!-- CONTRACT FIXTURE, not a Kobalte (Solid) render: the DOM/ARIA/keyboard/dir
+     behaviour the adopted library must produce in a real project.
+     Live library render is UNVERIFIED until the stack is scaffolded
+     and this spec runs against it (tests/specs/components.spec.ts).
+     Direction provider: I18nProvider locale -> direction. Locale: locale via I18nProvider. -->
+<link rel="stylesheet" href="../../../tokens/generated/tokens.css" />
+<style>
+  body { font-family: var(--es-font-sans); background: var(--es-color-semantic-background); color: var(--es-color-semantic-text); margin: 0; padding-inline: 1rem; }
+  [dir="rtl"] { font-family: var(--es-font-arabic); }
+  .card { border: 1px solid var(--es-color-neutral-pale); border-inline-start: 6px solid var(--es-color-accent-primary); border-radius: var(--es-radius-md); padding: 1rem; margin-block: 1rem; text-align: start; }
+  button { font: inherit; cursor: pointer; padding-block: .5rem; padding-inline: 1rem; border-radius: var(--es-radius-md); }
+  button:focus-visible, [role="tab"]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  [role="tablist"] { display: flex; gap: .5rem; }
+  [role="tab"][aria-selected="true"] { font-weight: 700; text-decoration: underline; }
+  dialog { border-radius: var(--es-radius-lg); padding: 1.5rem; text-align: start; }
+  .ltr-island { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body data-lib="kobalte" data-base="kobalte">
+<main>
+  <h1>Kobalte (Solid) contract</h1>
+  <section class="card" aria-label="dialog contract">
+    <button type="button" id="open-dialog" aria-haspopup="dialog">Open dialog</button>
+    <dialog id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+      <h2 id="dlg-title">Confirm</h2>
+      <p id="dlg-body">Dialog body. Escape closes and returns focus.</p>
+      <button type="button" id="close-dialog">Close</button>
+    </dialog>
+  </section>
+  <section class="card" aria-label="tabs contract">
+    <div role="tablist" aria-label="Example tabs">
+      <button type="button" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">One</button>
+      <button type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">Two</button>
+    </div>
+    <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">Panel one</div>
+    <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>Panel two</div>
+  </section>
+  <section class="card" dir="rtl" lang="ar" aria-label="rtl contract">
+    <h2>عقد الاتجاه</h2>
+    <p>النص العربي مع <span class="ltr-island">example-tool</span> كجزيرة لاتينية.</p>
+    <button type="button">إجراء</button>
+  </section>
+</main>
+<script>
+  const dlg = document.getElementById('dlg');
+  const openBtn = document.getElementById('open-dialog');
+  openBtn.addEventListener('click', () => { dlg.showModal(); document.getElementById('close-dialog').focus(); });
+  document.getElementById('close-dialog').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => openBtn.focus());
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(tab, focus) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      const rtl = document.documentElement.dir === 'rtl';
+      const next = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const prev = rtl ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === next) select(tabs[(i + 1) % tabs.length], true);
+      if (e.key === prev) select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+    });
+  });
+</script>
+</body>
+</html>

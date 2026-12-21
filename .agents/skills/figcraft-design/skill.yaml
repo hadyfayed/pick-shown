@@ -1,0 +1,5 @@
+name: figcraft_design
+title: "FigCraft Design"
+description: "Design web/mobile screens in FigCraft: DESIGN.md to PNG proof. Use when asked for design/mockup/app screen. Use design-review for critique."
+category: "Work and knowledge"
+include_in_prompt: true

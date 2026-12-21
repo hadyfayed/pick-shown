@@ -1,0 +1,9 @@
+name: naming_clearance
+title: "Naming Clearance"
+description: "Use when naming product/company. Use brand-identity for identity."
+category: "Work and knowledge"
+include_in_prompt: false
+kind: conditional-router
+artefact: NAMING.md
+conditional_on: "intake: new name needed"
+neighbours: [brand-identity, legal-privacy, aso]

@@ -1,0 +1,463 @@
+{
+  "$comment": "Pinned third-party skills fetched at install, never committed. computedHash recorded 2026-12-21 after reviewed fetch of every entry at its pin (rules-only trees; deck scripts + logo library are the documented exceptions). null = not yet recorded after a reviewed fetch (tools/skills_lock.py record). See LICENSES.md and references/pin-bump-review.md.",
+  "version": 1,
+  "hashAlgorithm": "sha256 over sorted relpath+NUL+bytes+NUL of installed tree in .agents/skills/<installPath>, excluding .pinned-commit and LOCAL-OVERRIDES.md",
+  "entries": [
+    {
+      "id": "jakubkrehel-better",
+      "source": "https://github.com/jakubkrehel/skills.git",
+      "path": [
+        "better-interface",
+        "better-accessibility",
+        "better-layout",
+        "better-writing",
+        "better-typography",
+        "better-colors",
+        "better-ui",
+        "better-motion"
+      ],
+      "installPath": "design-review/vendor/jakubkrehel",
+      "pin": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "computedHash": "af3a4e74ec3e2a5774ab5275c9c54f3ca7533482fe0657179c34c80e61a126ab",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "marketingskills",
+      "source": "https://github.com/coreyhaines31/marketingskills.git",
+      "path": [
+        "copywriting",
+        "copy-editing",
+        "product-marketing"
+      ],
+      "installPath": "copywriting-voice/vendor/marketingskills",
+      "pin": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "c9cc75cdd0850d15ebc3b3dbacdb9418aad156b4bd7089318941bdd2b72a81f2",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "samber-tone-of-voice",
+      "source": "https://github.com/samber/cc-skills.git",
+      "path": [
+        "copywriting-tone-of-voice-creator"
+      ],
+      "installPath": "copywriting-voice/vendor/samber",
+      "pin": "e5d716ee487337a59875121469094e8fa0e84fbe",
+      "computedHash": "d350126a5713579c4cfb98efd7e460fd2a387ec6d2c7c3059522c031516b025e",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "fatihaydost-brand-identity",
+      "source": "https://github.com/fatihaydost/brand-identity-skill.git",
+      "path": [
+        "brand-identity"
+      ],
+      "installPath": "brand-identity/vendor/fatihaydost",
+      "pin": "4639362602153ddeed49b593dd7f286bfa9627c2",
+      "computedHash": "9d359bd442f1c3efb90f7ea8771e5a4a94972b861324fe1202bd64ea34925f9d",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "emilkowalski-motion",
+      "source": "https://github.com/emilkowalski/skills.git",
+      "path": [
+        "emil-design-eng",
+        "animate",
+        "choreograph",
+        "gestures",
+        "animation-performance",
+        "animation-vocabulary",
+        "review-animations",
+        "improve-animations",
+        "find-animation-opportunities",
+        "remove-animations",
+        "interrupt-ui",
+        "mobile-native",
+        "break-ui",
+        "fix-layout-shift",
+        "apple-design"
+      ],
+      "installPath": "motion-design/vendor/emilkowalski",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "da93c5d2471d3aa8e4a520ce1c90b3c5a7ca33215944ff72cd558d2bce42615d",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "lottiefiles-motion",
+      "source": "https://github.com/LottieFiles/motion-design-skill.git",
+      "path": [
+        "skills/motion-design"
+      ],
+      "installPath": "motion-design/vendor/lottiefiles",
+      "pin": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+      "computedHash": "8d1d405567ae1c821fc1668f19a51e711a95ff4a30665cc7bcb5c6ae51a02985",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "shadcn",
+      "source": "https://github.com/shadcn-ui/ui.git",
+      "path": [
+        "skills/shadcn",
+        "skills/migrate-radix-to-base"
+      ],
+      "installPath": "css-frameworks/vendor/shadcn",
+      "pin": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "8153155af367f42e1b4f6ce0907bbbec5ecbe0429748b50da61e6818cce65c50",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "lombiq-tailwind",
+      "source": "https://github.com/Lombiq/Tailwind-Agent-Skills.git",
+      "path": [
+        "tailwind-4-docs"
+      ],
+      "installPath": "css-frameworks/vendor/tailwind",
+      "pin": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
+      "computedHash": "9fdd1945661a2a7366151d608cf7bb0e1a295159cc0c4f21a17fbf237741fb8e",
+      "licence": "BSD-3-Clause",
+      "optIn": false
+    },
+    {
+      "id": "antfu-unocss",
+      "source": "https://github.com/antfu/skills.git",
+      "path": [
+        "skills/unocss"
+      ],
+      "installPath": "css-frameworks/vendor/unocss",
+      "pin": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "14db1bd13a21ac198c163e2724114fa67d112fb79da779fb55744136252518ca",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "daisyui",
+      "source": "https://github.com/saadeghi/daisyui.git",
+      "path": [
+        "skills/daisyui"
+      ],
+      "installPath": "css-frameworks/vendor/daisyui",
+      "pin": "6b542047b900ec4c5a864c8397afc7486883b8be",
+      "computedHash": "82cc0872b5e7bc8cebcff42410b73595254d0d1617299597dcee06768e09ba58",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "bootstrap-v6",
+      "source": "https://github.com/twbs/bootstrap.git",
+      "path": [
+        "skills/bootstrap-v6-install",
+        "skills/bootstrap-npm",
+        "skills/bootstrap-webpack",
+        "skills/bootstrap-parcel",
+        "skills/bootstrap-vite",
+        "skills/bootstrap-component",
+        "skills/bootstrap-component-js",
+        "skills/bootstrap-color-system",
+        "skills/bootstrap-utility-api",
+        "skills/bootstrap-v5-v6-migration",
+        "skills/bootstrap-v4-v6-migration"
+      ],
+      "installPath": "css-frameworks/vendor/bootstrap",
+      "pin": "bcdd6f214aa8081ab89d57d6c721519ff6bc81c0",
+      "computedHash": "17877025487c0c45e1178d8d99da16b272208412e4f47220575718c890040136",
+      "licence": "MIT (code) / CC BY 3.0 (docs)",
+      "optIn": true
+    },
+    {
+      "id": "kaankiziltug-logo-design",
+      "source": "https://github.com/kaankiziltug/logo-design-skill.git",
+      "path": [
+        "skills/logo-design"
+      ],
+      "installPath": "logo-design/vendor/kaankiziltug/logo-design",
+      "pin": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
+      "computedHash": "767c98134002873a75f8835339b4ca55f056edc55046ce3d5c3c71dea72018d3",
+      "licence": "MIT (skill); reference library logos are trademarks, study-only",
+      "optIn": false
+    },
+    {
+      "id": "gokalpgecekusu-artcraft",
+      "source": "https://github.com/gokalpgecekusu/artcraft-skills.git",
+      "path": [
+        "vectorcraft",
+        "photocraft",
+        "materialcraft",
+        "texturecraft",
+        "designcraft",
+        "deckcraft"
+      ],
+      "installPath": "artcraft-production/vendor/gokalpgecekusu",
+      "pin": "5ffc79166e39a74e598c71b318a8055d34b4d5d6",
+      "computedHash": "915f073d29e58394323b423e84542e95492ac39c7280954ed5425439bc0d3e0b",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "snowyukitty-iconflow",
+      "source": "https://github.com/snowyukitty/ai-iconflow.git",
+      "path": [
+        "skills/iconflow"
+      ],
+      "installPath": "brand-assets/vendor/snowyukitty",
+      "pin": "345d3a304ee0e4b045cd1e83d12aca73209e5462",
+      "computedHash": "eb4a3ed894cb20ec2e23c4ea295784a2b0f2730618a58bbb92bbc30211c8eadb",
+      "licence": "CC-BY-SA-4.0 (skill text); tool Apache-2.0; templates CC0-1.0; corpus CC-BY-NC-ND never fetched",
+      "optIn": true
+    },
+    {
+      "id": "mbgrao-deck",
+      "source": "https://github.com/MBGrao/deck-skill.git",
+      "path": [
+        "skills/deck"
+      ],
+      "installPath": "deck-production/vendor/mbgrao",
+      "pin": "a83dc9f639b18c7ac2a831f4af43c0400ea675a9",
+      "computedHash": "1417d6b65ed55b3661cc3d6ab141751c00aaa0c0b2ea4b4a8a14ecc7a1817735",
+      "licence": "MIT (trial; scripts exception, never run by install)",
+      "optIn": true
+    },
+    {
+      "id": "panda-official",
+      "source": "https://github.com/chakra-ui/panda.git",
+      "path": [
+        "skills/panda-css",
+        "skills/panda-css-theming",
+        "skills/panda-css-migrate"
+      ],
+      "installPath": "css-frameworks/vendor/panda",
+      "pin": "3738876c97e09fea4961316b5aacf13508510aa1",
+      "computedHash": "e462c2de4ca5d5be12da846903060d9734e4064d02ec0008e4731539a751c54d",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "angular-official",
+      "source": "https://github.com/angular/skills.git",
+      "path": [
+        "angular-developer",
+        "angular-new-app"
+      ],
+      "installPath": "stack-router/vendor/angular",
+      "pin": "f78f1bb33185bb5a76035ce1b45be626d90188fb",
+      "computedHash": "75fc27b53d480777f327f72bf13e14deda1885bc8d3af1c448b326deca0dca96",
+      "licence": "NO licence file in repo (angular.dev states MIT-style code / CC BY 4.0 docs) \u2014 opt-in only, human review at fetch",
+      "optIn": true
+    },
+    {
+      "id": "svelte-official",
+      "source": "https://github.com/sveltejs/ai-tools.git",
+      "path": [
+        "tools/skills/svelte-code-writer",
+        "tools/skills/svelte-core-bestpractices"
+      ],
+      "installPath": "stack-router/vendor/svelte",
+      "pin": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
+      "computedHash": "7f694265e49120e6aa0d543513089d253accd9bb04aa23e883dfec454f173f79",
+      "licence": "MIT (svelte-mcp-feedback deliberately NOT fetched: it files upstream issues)",
+      "optIn": true
+    },
+    {
+      "id": "react-router-official",
+      "source": "https://github.com/remix-run/react-router.git",
+      "path": [
+        ".agents/skills/react-router"
+      ],
+      "installPath": "stack-router/vendor/react-router",
+      "pin": "0cdfce8f8ce17b8cacf7fdc5ce1cdb09d16237ea",
+      "computedHash": "51de17d4a6e7ccaf8fe71600301fc2c16702ab23b0ffedbbd49ca1842a38a289",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "nuxt-ui-official",
+      "source": "https://github.com/nuxt/ui.git",
+      "path": [
+        "skills/nuxt-ui"
+      ],
+      "installPath": "stack-router/vendor/nuxt-ui",
+      "pin": "a1c8e477e42228419691203932182b3d0055ccef",
+      "computedHash": "adcee36cfccad424b9d1cf813cf98767ec07c3f54d27094cf6be069a11b45ca1",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "plugin87-uxui",
+      "source": "https://github.com/plugin87/ux-ui-agent-skills.git",
+      "path": [
+        ".claude/skills/critique",
+        ".claude/skills/design-qa",
+        ".claude/skills/a11y-audit",
+        ".claude/skills/design-doctrine",
+        "taste"
+      ],
+      "installPath": "design-review/vendor/plugin87",
+      "pin": "d0ee2fa38edea5eba0b3d3a4a43f6b7e9ab923a6",
+      "computedHash": "ae21600e962ed322f5d0140f957a211d9fabca7f3e5f947bc2c551617e926d58",
+      "licence": "MIT (v3.1.1; direct-use subset only \u2014 2,144-system corpus never fetched by default, measured brand systems study-only/trademark fence)",
+      "optIn": true
+    },
+    {
+      "id": "owl-designer-skills",
+      "source": "https://github.com/Owl-Listener/designer-skills.git",
+      "path": [
+        "design-research/skills/jobs-to-be-done",
+        "design-research/skills/journey-map",
+        "design-research/skills/interview-script",
+        "design-research/skills/survey-design",
+        "design-research/skills/usability-test-plan",
+        "design-research/skills/qual-quant-triangulation",
+        "ux-strategy/skills/information-architecture",
+        "ux-strategy/skills/service-blueprint",
+        "ux-strategy/skills/competitive-analysis",
+        "ui-design/skills/data-visualization",
+        "prototyping-testing/skills/heuristic-evaluation",
+        "interaction-design/skills/state-machine",
+        "interaction-design/skills/form-design",
+        "interaction-design/skills/search-ux",
+        "interaction-design/skills/error-handling-ux",
+        "interaction-design/skills/navigation-patterns",
+        "interaction-design/skills/conversational-ux",
+        "design-ops/skills/handoff-spec",
+        "design-ops/skills/design-qa-checklist",
+        "visual-critique/skills/critique-visual-hierarchy",
+        "visual-critique/skills/critique-information-density",
+        "visual-critique/skills/critique-affordance",
+        "design-systems/skills/localization-design",
+        "design-systems/skills/accessibility-audit"
+      ],
+      "installPath": "design-review/vendor/designer-skills",
+      "pin": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
+      "computedHash": "d4bbb988ef43887f71a3978a4e36bacc37697cc1f1d3c9cb855c949d72ca491a",
+      "licence": "MIT",
+      "optIn": false
+    },
+    {
+      "id": "gokalp-animotion",
+      "source": "https://github.com/gokalpgecekusu/artcraft-skills.git",
+      "path": [
+        "anicraft",
+        "effectcraft"
+      ],
+      "installPath": "artcraft-production/vendor/gokalp-animotion",
+      "pin": "5ffc79166e39a74e598c71b318a8055d34b4d5d6",
+      "computedHash": "a486dba3e7280c671de2cd7b4c07b86b6150049a3f6444fee9857ecdadbd33ae",
+      "licence": "MIT",
+      "optIn": true
+    },
+    {
+      "id": "obra-superpowers",
+      "source": "https://github.com/obra/superpowers.git",
+      "path": [
+        "skills/systematic-debugging",
+        "skills/verification-before-completion",
+        "skills/writing-plans",
+        "skills/requesting-code-review",
+        "skills/receiving-code-review",
+        "skills/using-git-worktrees",
+        "skills/finishing-a-development-branch",
+        "skills/dispatching-parallel-agents"
+      ],
+      "installPath": "quality-gates/vendor/superpowers",
+      "pin": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "23e7c3911aa767f4a310e26dd981a6aa722f28a5fbe38cbc7de67f847e637f00",
+      "licence": "MIT (v7.1.0; code-stage subset only \u2014 using-superpowers bootstrap/hook, mandatory brainstorming, TDD default, visual-companion telemetry, auto-update rejected/not fetched)",
+      "optIn": true
+    },
+    {
+      "id": "rindig-icm-architect",
+      "source": "https://github.com/RinDig/icm-architect.git",
+      "path": [
+        "."
+      ],
+      "installPath": "stack-router/vendor/icm-architect",
+      "pin": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
+      "computedHash": "fe6b7d701f93da6ded06d028ff74a03ca428a012c45c71b033f82e1a59392115",
+      "licence": "MIT (root skill rules-only; upstream scripts/ rejected \u2014 never copied/run, viz.py CDN runtime; own tools/workspace_walk.py)",
+      "optIn": true
+    }
+  ],
+  "apps": [
+    {
+      "id": "vectorcraft",
+      "kind": "optional-app",
+      "source": "https://github.com/storytold/vectorcraft/releases/tag/v0.26.0",
+      "version": "0.26.0",
+      "licence": "MIT OR Apache-2.0",
+      "optIn": true,
+      "installPath": "apps/vectorcraft",
+      "assets": {
+        "macos-universal-cli-zip": {
+          "file": "vectorcraft-cli-0.26.0-macos-universal.zip",
+          "sha256": "10a773d0fe76f002b8636823c1a4b1018235e650273530e0c2fe3c782de72b0e"
+        },
+        "linux-x86_64-appimage": {
+          "file": "vectorcraft-0.26.0-linux-x86_64.AppImage",
+          "sha256": "91aafaa78d57a5bf69d249981e6bb2ab3c0e4796fe278945694ab2cdf649c558"
+        },
+        "linux-aarch64-appimage": {
+          "file": "vectorcraft-0.26.0-linux-aarch64.AppImage",
+          "sha256": "9829352f1dec617d99e179c55bb21d657f7b0cebead2c5f8c5aaeb0d4c0e711e"
+        }
+      }
+    },
+    {
+      "id": "photocraft",
+      "kind": "optional-app",
+      "source": "https://github.com/storytold/photocraft/releases/tag/v0.24.6",
+      "version": "0.24.6",
+      "licence": "MIT OR Apache-2.0",
+      "optIn": true,
+      "installPath": "apps/photocraft",
+      "assets": {
+        "macos-universal-cli-zip": {
+          "file": "photocraft-cli-0.24.6-macos-universal.zip",
+          "sha256": "5550efeeae6c8998746de67816a5ad5d350a0ac9db20456f6da773810fbf530a"
+        },
+        "linux-x86_64-appimage": {
+          "file": "photocraft-0.24.6-linux-x86_64.AppImage",
+          "sha256": "997155e6c0eeec84b90011f5d2e409414d730b9e62dc17b203ffb18edcb899fa"
+        },
+        "linux-aarch64-appimage": {
+          "file": "photocraft-0.24.6-linux-aarch64.AppImage",
+          "sha256": "8a06033d0af3b3415565b05b4faa531b386301dc3454eb9b68e73825f921f840"
+        }
+      }
+    },
+    {
+      "id": "seamproof",
+      "kind": "optional-tool",
+      "source": "https://github.com/RakTikoo/seamproof.git",
+      "pin": "35ad8504b1b48846530487ca4b64e6db38241718",
+      "version": "0.1.0",
+      "licence": "MIT",
+      "optIn": true,
+      "installPath": "apps/seamproof"
+    },
+    {
+      "id": "figcraft-snapshot",
+      "kind": "optional-extension",
+      "source": "https://github.com/joaosantos99/figcraft-snapshot/releases/tag/v0.8.1",
+      "pin": "4936ac6a69b693f3924ba986248833c4f05cf68a",
+      "version": "0.8.1",
+      "licence": "MIT",
+      "optIn": true,
+      "installPath": "apps/figcraft-snapshot",
+      "assets": {
+        "chrome-zip": {
+          "file": "figcraft-snapshot-0.8.1-chrome.zip",
+          "sha256": "4de1a18ed8b40ffeef58771d6d85c04fef57fe030055a6f9363b0fcf9b843fc0"
+        },
+        "firefox-zip": {
+          "file": "figcraft-snapshot-0.8.1-firefox.zip",
+          "sha256": "caac1a5be462cca9b0c7a1a6dc4c97a7e34f51bebe7d4f39061b94a1632eb1f3"
+        }
+      }
+    }
+  ]
+}

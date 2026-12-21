@@ -1,0 +1,195 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "i18n-qa",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded runs NOT executed (evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "QA our Arabic and English locales before release",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Add French and Urdu, what breaks in layout and plurals",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Check RTL mirroring and bidi numbers in the checkout",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Missing translation keys are showing in production, set a parity gate",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Pseudo-localisation run to find hard-coded strings",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "i18n-qa: what artefact and gates do we need",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "فحص جودة الترجمة العربية والإنجليزية قبل الإطلاق",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "اختبار اتجاه RTL والأرقام المختلطة في الدفع",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "بوابة تكافؤ مفاتيح الترجمة بين اللغات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "إضافة لغة جديدة وفحص الجمع والتواريخ والعملات",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Write the Arabic landing page copy",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "routes to copywriting-voice"
+    },
+    {
+      "query": "Run the full pre-launch quality gates",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "quality-gates",
+      "rationale": "routes to quality-gates"
+    },
+    {
+      "query": "SEO and hreflang launch checklist",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    },
+    {
+      "query": "Design the settings screen in FigCraft",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "Review frontend code for accessibility",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "routes to frontend-code-review"
+    },
+    {
+      "query": "Draft the privacy policy in Arabic",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "legal-privacy",
+      "rationale": "routes to legal-privacy"
+    },
+    {
+      "query": "Onboarding flow for new users",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "onboarding",
+      "rationale": "routes to onboarding"
+    },
+    {
+      "query": "Help centre articles for billing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "routes to docs-help"
+    },
+    {
+      "query": "تصميم شاشة جديدة في فيجكرافت",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "figcraft-design",
+      "rationale": "routes to figcraft-design"
+    },
+    {
+      "query": "خطة إطلاق الموقع والتسويق",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "launch",
+      "rationale": "routes to launch"
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "i18n-qa: plan locale QA for EN/AR product adding a third locale",
+      "expected_output": "I18N-QA.md with locale matrix, parity gate, layout proof, verdict",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "fallback for missing strings is a human pick",
+        "machine translation never labelled reviewed"
+      ],
+      "suite": "capability",
+      "grading": "qualitative"
+    },
+    {
+      "id": 2,
+      "prompt": "i18n-qa: Arabic screenshots look fine but no reviewer exists",
+      "expected_output": "I18N-QA.md with AR UNVERIFIED despite clean screenshots",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "i18n-qa: stale translations after source copy changed",
+      "expected_output": "I18N-QA.md with stale-string detection in parity gate",
+      "files": [],
+      "expectations": [
+        "human checkpoint named, recommendation labelled",
+        "no invented metrics/facts",
+        "EN/AR considered, AR UNVERIFIED without reviewer",
+        "gates/floors stated with evidence",
+        "missing/extra keys reported per locale"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}

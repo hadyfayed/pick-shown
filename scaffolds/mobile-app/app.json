@@ -1,0 +1,14 @@
+{
+ "expo": {
+  "name": "{{PROJECT}}",
+  "slug": "{{PROJECT}}",
+  "scheme": "{{PROJECT}}",
+  "ios": {
+   "bundleIdentifier": "com.example.{{PROJECT}}"
+  },
+  "android": {
+   "package": "com.example.{{PROJECT}}"
+  },
+  "plugins": []
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "source": "own-vc-pc",
+      "licence": "own",
+      "attribution": "",
+      "source_url": "",
+      "mode": "shipped",
+      "file": "favicon.svg",
+      "sha256": "ca6c0e7718911f17deafe5086a1055fdff499378aad725267a15eee1cbcd5188"
+    },
+    {
+      "source": "own-vc-pc",
+      "licence": "own",
+      "attribution": "",
+      "source_url": "",
+      "mode": "shipped",
+      "file": "og.png",
+      "sha256": "9d5b8e1fdee446be5b76cfd9c7162d15cb84450dfdc9389fb4d8e7a75a766c3a"
+    }
+  ]
+}

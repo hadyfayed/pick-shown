@@ -1,0 +1,8 @@
+{
+  "design-no-code": {"state": "design-no-code", "entry_stage": "design", "first_artefact_contains": "DESIGN-AUDIT.md"},
+  "code-no-content": {"state": "code-no-content", "entry_stage": "copy", "first_artefact_contains": "CONTENT-INVENTORY.md"},
+  "content-no-design": {"state": "brief-content-no-design", "entry_stage": "identity", "first_artefact_contains": "OPTIONS.md"},
+  "brand-only": {"state": "brand-only", "entry_stage": "strategy", "first_artefact_contains": "STRATEGY.md"},
+  "backend-only": {"state": "backend-no-frontend", "entry_stage": "inventory", "first_artefact_contains": "API-CONTRACT.md"},
+  "stale-site": {"state": "live-site-stale", "entry_stage": "inventory", "first_artefact_contains": "INVENTORY.md"}
+}

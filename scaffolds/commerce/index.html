@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[PLACEHOLDER: store name] — Shop</title>
+<meta name="description" content="[PLACEHOLDER: store description]">
+<link rel="alternate" hreflang="ar" href="ar/index.html">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="stylesheet" href="assets/commerce.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Shop</a>
+  <a href="ar/index.html" hreflang="ar">العربية</a></nav>
+  <button data-cart-toggle aria-expanded="false">Cart (<span data-cart-count>0</span>)</button>
+</header>
+<main>
+  <h1>Shop</h1>
+  <p>All prices in SAR, incl. VAT. [PLACEHOLDER: fictional demo catalog —
+     replace products, prices and stock with the merchant's real catalog.]</p>
+  <form class="c-facets" aria-label="Filters">
+    <label>Search products <input type="search" data-commerce-search></label>
+    <label><input type="checkbox" data-facet-instock> In stock only</label>
+    <label>Sort <select data-commerce-sort>
+      <option value="relevance">Relevance</option>
+      <option value="price-asc">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+    </select></label>
+  </form>
+  <section class="c-grid" data-product-grid aria-live="polite"></section>
+
+  <section id="checkout">
+    <h2>Checkout</h2>
+    <ol class="c-steps" data-checkout-steps>
+      <li aria-current="step">Contact</li><li>Delivery or pickup</li>
+      <li>Payment</li><li>Review order</li>
+    </ol>
+    <p>Delivery fee SAR 25, free delivery on orders over SAR 200
+       [PLACEHOLDER: merchant delivery policy]. Pickup from branch is free.
+       Delivery slots are chosen at checkout; order cut-off
+       [PLACEHOLDER: cut-off time].</p>
+    <p>Payment: mada, Visa, Mastercard, Apple Pay and STC Pay via
+       [PLACEHOLDER: payment provider — no method is live until the
+       merchant's gateway contract exists]. Buy-now-pay-later instalments
+       are subject to provider eligibility and approval; terms and late
+       fees may apply — see the provider's terms before ordering.</p>
+    <p>Returns and exchanges: [PLACEHOLDER: returns window and conditions
+       within current consumer law]. Refunds go to the original payment
+       method. Warranty: per product as shown on its page
+       [PLACEHOLDER: warranty provider and claim path].</p>
+  </section>
+</main>
+<div class="c-drawer" data-cart-drawer hidden role="dialog" aria-modal="true" aria-label="Cart">
+  <h2>Cart</h2>
+  <ul class="c-cart-lines" data-cart-lines></ul>
+  <p class="c-cart-total" data-cart-total></p>
+  <a class="c-checkout-btn" href="#checkout">Checkout</a>
+</div>
+<footer><p class="c-policy">[PLACEHOLDER: legal name, CR number, VAT
+  registration number] · Prices incl. VAT · <a href="ar/index.html">العربية</a></p></footer>
+<script type="module">
+  import { initCommerce } from "./assets/commerce.js";
+  initCommerce({ catalogUrl: "catalog.json" });
+</script>
+</body>
+</html>

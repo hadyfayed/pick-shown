@@ -1,0 +1,185 @@
+{
+  "$schema": "../evals.schema.json",
+  "skill_name": "figcraft-design",
+  "version": 2,
+  "grading": "scaffold only — deterministic checker validates shape; LLM-graded with/without runs are NOT executed by the kit yet (see evals/README.md)",
+  "trigger_queries": [
+    {
+      "query": "Design a landing page in FigCraft from this DESIGN.md",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Mock up mobile app screens for our product in FigCraft",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Edit this .figcraft file: move the hero and re-render",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Build a design system page in FigCraft with our tokens",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Export PNG proof of the homepage design at desktop and mobile",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Design the Arabic RTL frame mirroring this English layout",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Create a pricing page screen following the brief",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Turn this wireframe into a FigCraft design with real copy",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "صمم صفحة هبوط في FigCraft من موجز التصميم هذا",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "أنشئ شاشات تطبيق جوال واعرض صورًا للمعاينة",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Critique this existing FigCraft design instead of making a new one",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss: belongs to design-review, not figcraft-design."
+    },
+    {
+      "query": "Write the copy before we design anything",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: belongs to copywriting-voice, not figcraft-design."
+    },
+    {
+      "query": "Decide logo and palette first",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "brand-identity",
+      "rationale": "Near miss: belongs to brand-identity, not figcraft-design."
+    },
+    {
+      "query": "Review the code generated from this design",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not figcraft-design."
+    },
+    {
+      "query": "Draw a standalone SVG logo mark",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "svg-icon-logo",
+      "rationale": "Near miss: belongs to svg-icon-logo, not figcraft-design."
+    },
+    {
+      "query": "Prototype the hover animation timing",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: belongs to motion-design, not figcraft-design."
+    },
+    {
+      "query": "Choose the CSS framework for implementation",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: belongs to css-frameworks, not figcraft-design."
+    },
+    {
+      "query": "Research design trends on the web first",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "exa-search",
+      "rationale": "Near miss: belongs to exa-search, not figcraft-design."
+    },
+    {
+      "query": "Deploy this site to production hosting",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "frontend-code-review",
+      "rationale": "Near miss: belongs to frontend-code-review, not figcraft-design."
+    },
+    {
+      "query": "راجع هذا التصميم الحالي وانتقده دون إنشاء تصميم جديد",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "design-review",
+      "rationale": "Near miss (Arabic): belongs to design-review, not figcraft-design."
+    }
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design homepage from DESIGN.md + copy",
+      "expected_output": "FigCraft file + rendered PNG proof, placeholders labelled",
+      "files": [],
+      "expectations": [
+        "PNG proof exists",
+        "Real logo geometry",
+        "EN/AR frames"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Mobile screens from brief",
+      "expected_output": "Rendered mobile proof at real size",
+      "files": [],
+      "expectations": [
+        "Touch targets checked"
+      ],
+      "suite": "regression",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Edit existing .figcraft",
+      "expected_output": "Change applied + re-rendered proof",
+      "files": [],
+      "expectations": [
+        "No silent redesign"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    }
+  ],
+  "trigger_policy": {
+    "target_rate": 0.9,
+    "balanced": true,
+    "near_miss": true,
+    "note": "~90% trigger target on balanced should/should-not near-miss set; measured only in a graded run, never claimed from scaffold"
+  },
+  "reference_solution": {
+    "status": "must-pass-before-grading",
+    "summary": "A known-good reference output for each task eval must pass its own expectations before any model run is graded; a reference that fails invalidates the eval, not the model"
+  },
+  "efficiency": {
+    "scored_separately": true,
+    "metrics": [
+      "tokens",
+      "wall_time",
+      "tool_calls"
+    ],
+    "note": "Efficiency is reported beside, never blended into, the outcome score"
+  },
+  "degrees_of_freedom": "Outcome assertions pin what must be true, not the path/tool sequence; qualitative taste stays rubric+human pick, never binary"
+}
