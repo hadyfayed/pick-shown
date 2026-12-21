@@ -1,4 +1,4 @@
-# E-Segments design kit
+# Pick Shown
 
 > An agent kit that aids users from idea to product end-to-end —
 > intake, inventory, strategy, copy EN/AR, identity, design, code,
@@ -27,8 +27,8 @@ and the limits; it does not replace the contract.
   text), RTL mirroring with LTR islands, shaping-aware rendering.
 - Supply chain: third-party skills are fetched at install at pinned
   commits, rules-only, never committed; licence recorded per item in
-  LICENSES.md. Kit-original material is MIT (LICENSE); E-Segments trademarks
-  reserved (NOTICE) — forks rename.
+  LICENSES.md. Kit-original material is MIT (LICENSE); Pick Shown trademarks reserved (NOTICE)
+  — forks rename.
 
 ## Install
 
@@ -38,7 +38,7 @@ against its placeholder URL.
 After publish: curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh | sh -s -- --profile=core
 (inspect-first + --dry-run alternatives in README). Local archive
 works today: sh get.sh --archive <kit.zip> --sha256 <from SHA256SUMS>
---dir ./esegments-design-kit --path=marketing-site [--dry-run].
+--dir ./pick-shown --path=marketing-site [--dry-run].
 get.sh: no sudo, never overwrites, pinned SHA-256 required for
 remote archives, traversal/link-safe extraction, wraps install.sh.
 

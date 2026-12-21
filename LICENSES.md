@@ -16,7 +16,7 @@ composites are labelled own. Rules that produced this file:
   revision and update this file in the same change.
 
 Kit-original material (the studio's own skills text, tools, plugins, docs)
-is MIT-licensed (LICENSE, decided 2026-12-21); trademarks reserved in NOTICE.
+is MIT-licensed (LICENSE, human pick 2026-12-21); trademarks reserved in NOTICE.
 Everything below is third-party. Machine-readable pins/hashes:
 `skills-lock.json` (computedHash recorded 2026-12-21 for all 25
 entries after reviewed fetch at each pin; `--frozen` installs verify

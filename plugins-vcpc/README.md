@@ -1,4 +1,4 @@
-# E-Segments VectorCraft / PhotoCraft plug-ins
+# Pick Shown VectorCraft / PhotoCraft plug-ins
 
 Real plug-in support exists in both pinned apps (evidence:
 `../references/artcraft-plugins.md`). This pack is ours, MIT

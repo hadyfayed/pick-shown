@@ -1,4 +1,4 @@
-# AGENTS.md — E-Segments kit
+# AGENTS.md — Pick Shown kit
 
 **Vision: idea→product e2e, multimodal/multi-harness; human
 decides path** (e2e.md).

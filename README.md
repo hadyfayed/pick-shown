@@ -1,4 +1,4 @@
-# E-Segments design kit
+# Pick Shown
 
 **Vision: aid users from idea to product, end-to-end, everything
 between** — discovery, naming, identity, copy EN/AR, design, code,
@@ -197,15 +197,15 @@ Bootstrap — works even if your live kit predates `kit_upgrade.py`, from
 the extracted candidate folder alone:
 
 ```sh
-unzip ~/Downloads/esegments-design-kit.zip -d /tmp/kit-candidate
-cd /tmp/kit-candidate/esegments-design-kit-0.1.0
+unzip ~/Downloads/pick-shown.zip -d /tmp/kit-candidate
+cd /tmp/kit-candidate/pick-shown-0.1.0
 shasum -a 256 -c SHA256SUMS.txt        # verify extracted contents
 # --sha256 is OUT-OF-BAND only: the hash from the download page /
 # publisher sidecar. Hashing the zip you already have and passing
 # it back proves nothing about origin (AGENTS.md contract).
-python3 kit-upgrade.py check --archive ~/Downloads/esegments-design-kit.zip --sha256 <out-of-band-hash> --target <live-kit-folder>
-python3 kit-upgrade.py apply --archive ~/Downloads/esegments-design-kit.zip --sha256 <out-of-band-hash> --target <live-kit-folder> --dry-run
-python3 kit-upgrade.py apply --archive ~/Downloads/esegments-design-kit.zip --sha256 <out-of-band-hash> --target <live-kit-folder>
+python3 kit-upgrade.py check --archive ~/Downloads/pick-shown.zip --sha256 <out-of-band-hash> --target <live-kit-folder>
+python3 kit-upgrade.py apply --archive ~/Downloads/pick-shown.zip --sha256 <out-of-band-hash> --target <live-kit-folder> --dry-run
+python3 kit-upgrade.py apply --archive ~/Downloads/pick-shown.zip --sha256 <out-of-band-hash> --target <live-kit-folder>
 cd <live-kit-folder> && ./install.sh --profile=<your profile>
 # then RESTART the agent session IN THIS FOLDER, call a read-only
 # FigCraft tool in-session (agent_folders/inspect_ui), record its
@@ -238,15 +238,15 @@ No sudo, nothing installed system-wide.
 Local archive, today (no publish needed):
 
 ```sh
-sh get.sh --archive ./esegments-design-kit-0.1.0.zip \
-  --sha256 <hash from esegments-design-kit-0.1.0-SHA256SUMS.txt> \
-  --dir ./esegments-design-kit --path=marketing-site --dry-run
+sh get.sh --archive ./pick-shown-0.1.0.zip \
+  --sha256 <hash from pick-shown-0.1.0-SHA256SUMS.txt> \
+  --dir ./pick-shown --path=marketing-site --dry-run
 # drop --dry-run to extract + install
 ```
 
 ```sh
-git clone <this-repo> esegments-design-kit
-cd esegments-design-kit
+git clone <this-repo> pick-shown
+cd pick-shown
 python3 tools/project_init.py my-site --path marketing-site  # intake first: stamps templates/, prints exact install command for that path
 ./install.sh --profile=marketing-site  # run the emitted command once (profiles: core|design|marketing|motion|marketing-site|launch|all; default core, never all-on)
 ./install.sh --frozen    # verify fetched skills against skills-lock.json hashes
@@ -466,7 +466,7 @@ entry states, references/entry-states.md), never restart/overwrite.
 ## Licence summary
 
 Kit-original material is **MIT** ([LICENSE](LICENSE), decided
-2026-12-21); E-Segments name/logo/product names are trademarks, not
+2026-12-21); Pick Shown name/logo/product names are trademarks, not
 licensed — forks rename ([NOTICE](NOTICE)). All
 third-party skills are fetched at install (pinned in
 `skills-lock.json`, rules-only, never committed; `--frozen` verifies
