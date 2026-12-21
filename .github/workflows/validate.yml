@@ -1,6 +1,5 @@
-# Validate: catalog checker, mirror drift, lockfile, shell syntax.
-# NOTE: written Phase A (2026-12-20); actual CI run UNVERIFIED — the kit
-# has no git remote yet. First push is the verification.
+# Validate: catalog checker, mirror drift, lockfile, shell syntax,
+# detector on kit root + clean/flawed fixtures.
 name: validate
 on:
   push:

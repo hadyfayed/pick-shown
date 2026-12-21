@@ -1,0 +1,14 @@
+{
+ "assets": [
+  {
+   "file": "logo.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown fixture mark",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  }
+ ]
+}

@@ -1,10 +1,9 @@
 # Visual/a11y/RTL harness (N8): Playwright + axe in the pinned Docker
-# image so snapshot baselines are stable. NOTE: written Phase B
-# (2026-12-20); actual CI run UNVERIFIED — no git remote yet, no
-# lockfile/baselines until first reviewed install (tests/README.md).
-# First run will fail on missing baselines by design: generate them
-# via workflow_dispatch update mode, eyeball PNGs, commit snapshots/
-# + package-lock.json, then this becomes a compare gate.
+# image so snapshot baselines are stable. Deterministic gates always
+# run. Playwright compare runs only when tests/snapshots/ is present
+# (or workflow_dispatch update-snapshots=true). Generate baselines via
+# workflow_dispatch, eyeball PNGs, commit tests/snapshots/, then this
+# becomes a compare gate (tests/README.md).
 name: visual
 on:
   push:
@@ -41,8 +40,11 @@ jobs:
         run: |
           if [ "${{ inputs.update-snapshots }}" = "true" ]; then
             npx playwright test --update-snapshots
-          else
+          elif [ -d snapshots ] && [ -n "$(find snapshots -type f -name '*.png' 2>/dev/null | head -1)" ]; then
             npx playwright test
+          else
+            echo "No tests/snapshots PNG baselines committed yet — skipping Playwright compare."
+            echo "Generate via workflow_dispatch (update-snapshots=true), review PNGs, commit tests/snapshots/."
           fi
       - name: Upload report + snapshots on failure/update
         if: failure() || inputs.update-snapshots

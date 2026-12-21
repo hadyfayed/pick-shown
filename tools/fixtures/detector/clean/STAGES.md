@@ -14,3 +14,5 @@
 | stack | waived | detector clean fixture, not a real build |
 | routing | waived | detector clean fixture, not a real build |
 | launch | waived | detector clean fixture, not a real build |
+
+design2code-waiver: hady 2026-12-22 detector clean fixture, no canvas — hand-written HTML proof only, cost accepted
