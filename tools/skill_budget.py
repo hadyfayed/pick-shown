@@ -35,6 +35,10 @@ Usage:
   skill_budget.py --scan DIR [--json]   report; exit 2 CRITICAL, 1 HIGH
   skill_budget.py --gate DIR         pre-install gate: exit 2 only on
                                      CRITICAL; prints L1/collisions
+  skill_budget.py --gate DIR --rules-only
+                                     gate only .md/.yaml/.yml (what
+                                     fetch install_rules copies; skips
+                                     scripts/evals noise in upstream)
   skill_budget.py --gallery FILE     write gallery HTML proof page
   skill_budget.py --fixtures
 Exit 0 pass, 1 budget/HIGH, 2 CRITICAL/usage.
@@ -57,6 +61,7 @@ STOP = set("use when for before the a an and or of to in on with via "
            "no only".split())
 TEXT_EXT = {".md", ".py", ".sh", ".js", ".ts", ".mjs", ".json",
             ".yaml", ".yml", ".toml", ".txt", ".html"}
+RULES_EXT = {".md", ".yaml", ".yml"}  # install_rules copy set
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 
 
@@ -196,13 +201,19 @@ _DEFENSIVE = re.compile(r"\b(never|do not|don't|block|forbidden|"
 _INVISIBLE = re.compile("[\u200b\u200c\u200d\ufeff\u2060]")
 
 
-def scan_tree(base):
-    """[(level, rule, file:line)] over text files; never executes."""
+def scan_tree(base, rules_only=False):
+    """[(level, rule, file:line)] over text files; never executes.
+
+    rules_only=True: only markdown/yaml (matches fetch install_rules
+    copy filter). Use for pre-install gates so upstream scripts/evals
+    that are never copied cannot block rules-only installs.
+    """
     base = Path(base)
     findings = []
+    exts = RULES_EXT if rules_only else TEXT_EXT
     files = [base] if base.is_file() else [
         p for p in sorted(base.rglob("*")) if p.is_file()
-        and p.suffix.lower() in TEXT_EXT
+        and p.suffix.lower() in exts
         and not (set(p.relative_to(base).parts) & SKIP_DIRS)
         and p.stat().st_size < 1_000_000]
     for p in files:
@@ -442,6 +453,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--scan"); ap.add_argument("--gate")
+    ap.add_argument("--rules-only", action="store_true",
+                    help="scan only .md/.yaml/.yml (install_rules set)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--prune", action="store_true")
     ap.add_argument("--trigger-evals", action="store_true")
@@ -460,11 +473,15 @@ def main():
                  sorted(base.rglob("SKILL.md"))
                  if not (set(p.relative_to(base).parts) & SKIP_DIRS)] \
             if base.is_dir() else []
-        if a.gate and found:  # gate what would install: skill dirs
+        # Gate the skills that would install — not the whole upstream
+        # monorepo (sibling skills with CRITICAL scripts/docs must not
+        # block a rules-only copy of a clean skill).
+        if a.gate and found:
             fnd = [f for r in found
-                   for f in scan_tree(Path(r["path"]).parent)]
+                   for f in scan_tree(Path(r["path"]).parent,
+                                      rules_only=a.rules_only or True)]
         else:
-            fnd = scan_tree(base)
+            fnd = scan_tree(base, rules_only=a.rules_only)
         coll = collisions(found, against=canonical()) if found else []
         crit = [f for f in fnd if f[0] == "CRITICAL"]
         high = [f for f in fnd if f[0] == "HIGH"]

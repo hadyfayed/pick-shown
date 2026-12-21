@@ -88,19 +88,38 @@ entry() {
   else SKIP=1; log "$1: not in profile '$PROFILE', skipped."; fi
 }
 
-# gate_vendor <vendor-name> — pre-install security/budget gate
-# (tools/skill_budget.py --gate, references/skill-budget.md):
-# CRITICAL blocks install (exit 2), HIGH prints file:line review
-# list + L1/collision report, never blocks. Runs on the fetched
-# pinned tree before any rules are copied into mirrors.
+# gate_vendor <vendor-name> [skill-folder...] — pre-install security
+# gate (tools/skill_budget.py --gate --rules-only). CRITICAL blocks
+# (exit 2); HIGH prints file:line, never blocks. Prefer gating the
+# skill folders about to be copied — not the whole upstream tree
+# (sibling skills with CRITICAL docs/scripts must not block a clean
+# rules-only install). --rules-only matches install_rules (md/yaml only).
 gate_vendor() {
   [ "$SKIP" -eq 1 ] && return 0
-  [ "$DRY_RUN" -eq 1 ] && { plan "skill_budget.py --gate vendor/$1 (CRITICAL blocks)"; return 0; }
-  local out rc
-  out="$(python3 "$ROOT/tools/skill_budget.py" --gate "$ROOT/vendor/$1" 2>&1)" && rc=0 || rc=$?
-  log "$out"
-  [ "$rc" -eq 2 ] && die "skill_budget CRITICAL in vendor/$1 — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
-  [ "$rc" -eq 0 ] || die "skill_budget gate failed rc=$rc for vendor/$1"
+  local name="$1"; shift
+  local targets=() rel out rc
+  if [ "$#" -gt 0 ]; then
+    for rel in "$@"; do
+      if [ -d "$ROOT/vendor/$name/$rel" ]; then
+        targets+=("$ROOT/vendor/$name/$rel")
+      elif [ -d "$ROOT/vendor/$name/skills/$rel" ]; then
+        targets+=("$ROOT/vendor/$name/skills/$rel")
+      else
+        # fall back to find_skill_dir once vendor is present
+        targets+=("$ROOT/vendor/$name")
+        break
+      fi
+    done
+  else
+    targets+=("$ROOT/vendor/$name")
+  fi
+  [ "$DRY_RUN" -eq 1 ] && { plan "skill_budget.py --gate --rules-only ${targets[*]} (CRITICAL blocks)"; return 0; }
+  for rel in "${targets[@]}"; do
+    out="$(python3 "$ROOT/tools/skill_budget.py" --rules-only --gate="$rel" 2>&1)" && rc=0 || rc=$?
+    log "$out"
+    [ "$rc" -eq 2 ] && die "skill_budget CRITICAL in $rel — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
+    [ "$rc" -eq 0 ] || die "skill_budget gate failed rc=$rc for $rel"
+  done
 }
 
 # fetch_repo <vendor-name> <repo-url> <pinned-commit>
@@ -114,7 +133,6 @@ fetch_repo() {
     current="$(git -C "$dest" rev-parse HEAD)"
     if [ "$current" = "$pin" ]; then
       log "  ok: already fetched at pinned commit."
-      gate_vendor "$name"
       return 0
     fi
     die "vendor/$name is at $current, expected $pin. Move it aside yourself, then re-run."
@@ -127,7 +145,6 @@ fetch_repo() {
     [ "$(git -C "$dest" rev-parse HEAD)" = "$pin" ] || die "commit mismatch for $name"
     log "  ok: fetched and verified."
   fi
-  gate_vendor "$name"
 }
 
 # fetch_repo_sparse <vendor-name> <repo-url> <pinned-commit> <path...>
@@ -143,7 +160,6 @@ fetch_repo_sparse() {
     current="$(git -C "$dest" rev-parse HEAD)"
     if [ "$current" = "$pin" ]; then
       log "  ok: already fetched at pinned commit."
-      gate_vendor "$name"
       return 0
     fi
     die "vendor/$name is at $current, expected $pin. Move it aside yourself, then re-run."
@@ -158,7 +174,6 @@ fetch_repo_sparse() {
     [ "$(git -C "$dest" rev-parse HEAD)" = "$pin" ] || die "commit mismatch for $name"
     log "  ok: fetched (sparse) and verified."
   fi
-  gate_vendor "$name"
 }
 
 # find_skill_dir <vendor-name> <skill-folder-name> — shortest path with SKILL.md
@@ -210,7 +225,24 @@ hide_vendor_skills() {
 install_rules() {
   [ "$SKIP" -eq 1 ] && return 0
   local vname="$1" pin="$2" kit="$3" sub="$4"; shift 4
-  local mirror dest skill src
+  local mirror dest skill src gate_paths=()
+  # Gate each skill about to be copied (rules-only), not the whole
+  # upstream vendor tree — sibling CRITICAL docs must not block.
+  for skill in "$@"; do
+    src="$(find_skill_dir "$vname" "$skill")"
+    gate_paths+=("$src")
+  done
+  if [ "$DRY_RUN" -eq 1 ]; then
+    plan "skill_budget.py --gate --rules-only ${gate_paths[*]}"
+  else
+    local out rc g
+    for g in "${gate_paths[@]}"; do
+      out="$(python3 "$ROOT/tools/skill_budget.py" --rules-only --gate="$g" 2>&1)" && rc=0 || rc=$?
+      log "$out"
+      [ "$rc" -eq 2 ] && die "skill_budget CRITICAL in $g — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
+      [ "$rc" -eq 0 ] || die "skill_budget gate failed rc=$rc for $g"
+    done
+  fi
   for mirror in .agents .claude .grok; do
     dest="$ROOT/$mirror/skills/$kit/vendor/$sub"
     if [ -f "$dest/.pinned-commit" ] && grep -qx "$pin" "$dest/.pinned-commit"; then
@@ -336,6 +368,8 @@ install_rules owl-designer-skills 42241ae6e1f74a536a731923b4ea3ec24a3a6a43 \
 entry marketingskills
 fetch_repo marketingskills https://github.com/coreyhaines31/marketingskills.git \
   90606af73c0848bc7d86e011a2e305c83961e0b3
+gate_vendor marketingskills \
+  skills/copywriting skills/copy-editing skills/product-marketing
 install_rules marketingskills 90606af73c0848bc7d86e011a2e305c83961e0b3 \
   copywriting-voice marketingskills \
   copywriting copy-editing product-marketing
@@ -343,6 +377,8 @@ install_rules marketingskills 90606af73c0848bc7d86e011a2e305c83961e0b3 \
 entry samber-tone-of-voice
 fetch_repo samber-cc-skills https://github.com/samber/cc-skills.git \
   e5d716ee487337a59875121469094e8fa0e84fbe
+gate_vendor samber-cc-skills \
+  skills/copywriting-tone-of-voice-creator
 install_rules samber-cc-skills e5d716ee487337a59875121469094e8fa0e84fbe \
   copywriting-voice samber \
   copywriting-tone-of-voice-creator
@@ -350,10 +386,10 @@ install_rules samber-cc-skills e5d716ee487337a59875121469094e8fa0e84fbe \
 entry fatihaydost-brand-identity
 fetch_repo fatihaydost-brand-identity https://github.com/fatihaydost/brand-identity-skill.git \
   4639362602153ddeed49b593dd7f286bfa9627c2
+gate_vendor fatihaydost-brand-identity skills/brand-identity
 install_rules fatihaydost-brand-identity 4639362602153ddeed49b593dd7f286bfa9627c2 \
   brand-identity fatihaydost \
   brand-identity
-
 # --- Emil Kowalski motion skills -> motion-design wrapper -----------------
 entry emilkowalski-motion
 fetch_repo emilkowalski-skills https://github.com/emilkowalski/skills.git \

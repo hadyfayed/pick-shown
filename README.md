@@ -1,77 +1,33 @@
 # Pick Shown
 
-**Vision: aid users from idea to product, end-to-end, everything
-between** — discovery, naming, identity, copy EN/AR, design, code,
-backend, auth, payments, deploy, mobile, launch, operate (stage map:
-references/e2e.md). Backend/auth/payments/deploy/mobile capability
-ships as runnable stack-router adapters + scaffolds
-(`scaffolds/adapters/`, gated by `tools/adapter_check.py`, functional
-smoke `test_adapters.py`: CRUD, auth flows, checkout stub, webhook);
-the picked stack's own framework remains primary for production —
-adapters are the verified reference implementation of the contracts
-(session, webhook idempotency, healthcheck, PWA) each stack must
-meet, not a production backend by themselves. Only truly
-unverified items are labelled UNVERIFIED (host install, live provider
-accounts, store signing, Arabic reviewer). Today strongest:
-inventory → strategy → voice/copy → identity → design → code, with mechanical gates (design-lint
-Floor/Reflex/Finish, anti-self-repetition, frontend-lint) and an evidence
-ledger so placeholders and invented claims cannot sneak into client work.
+An open-source kit that walks AI agents from idea to shipped product — design included, human decides.
 
-**Multimodal, multi-harness** (hady, 2026-12-20): text/copy,
-screens/canvas, SVG/vector, raster image generation/editing, motion,
-decks/PDF and audio where relevant — in Grok Build, Claude Code,
-Cursor, Codex, OpenCode, Gemini CLI, Muse, or any agent that can read
-`AGENTS.md`, load skill folders, run Python checkers, and talk MCP to
-FigCraft. No harness is primary; canonical `skills/` feeds generated
-mirrors per harness (`.agents/skills` cross-client, `.claude/skills`
-relay, `.grok/skills`). Nothing depends on a specific agent product,
-account, or machine: clone, run `./install.sh`, open in your agent.
-Modality routing + licence fences: [references/modalities.md](references/modalities.md);
-harness map: [references/clients.md](references/clients.md) +
-`harness.json` capability matrix; kit `VERSION` + fingerprint
-(`tools/session_start.py`) detects stale sessions after updates.
+Clone it, run install, open your agent on [`AGENTS.md`](AGENTS.md). Strongest today: copy → identity → design → code, with Floor/Reflex/Finish gates that block invented claims and AI-default design. Multi-harness (Cursor, Claude Code, Grok, Codex, and peers); no agent vendor lock-in.
 
-**Human-in-the-loop** (hady, 2026-12-20): there is no default stack
-or one-size path. A mobile app, a SaaS on Rust, a SaaS on TypeScript,
-a marketing site, a desktop tool and an API product are different
-routes through the kit. Work starts with an **intake checkpoint** —
-product type, platform, stack preferences/constraints,
-language/market, budget/hosting — where the agent presents path
-options with trade-offs and the human picks. Stage gates (direction,
-stack, design options, scope/cost, launch) stop for a human decision;
-within the chosen path the agent tests and decides tool/skill
-adoption. Install profiles/extras follow the chosen path, never
-all-on. Path examples: [references/e2e.md](references/e2e.md).
+**Agents: read [AGENTS.md](AGENTS.md) first.** This README is the human quickstart.
 
-**Agents: read [AGENTS.md](AGENTS.md) first.** It is the contract — process,
-gates, banned patterns, EN/AR rules, licence rules. This README is the
-human quickstart.
-
-## First 5 minutes (lite surface)
-
-One command — doctor → intake → first artefact:
+## First 5 minutes
 
 ```sh
+git clone https://github.com/hadyfayed/pick-shown.git
+cd pick-shown
+./install.sh
 python3 tools/quickstart.py
 # non-interactive: --yes --name my-site --idea "…" --path marketing-site
 ```
 
-It reports the doctor verdict verbatim (a FLOOR still means restart
-in the kit root before in-session agent intake/design; quickstart
-only scaffolds local files), asks the intake questions with the
-path as your pick, stamps the project, and writes
-`projects/<name>/FIRST-ARTEFACT.md` with the exact next prompt.
-Find any later capability by need instead of browsing everything:
-`python3 tools/catalog_search.py "<need>"` (lite top-5;
-`--all` expands). Browse skills/tools/proof/gallery in the
-generated static site: open `docs/site/index.html`
-(regenerate: `python3 tools/docs_site.py`). Everything else is
-progressive disclosure — lite first, full kit by stage/need:
-[references/onboarding-lite.md](references/onboarding-lite.md);
-measured steps/tokens/time before vs after:
-[references/onboarding-measurement.md](references/onboarding-measurement.md).
-(Skill/tool counts in generated pages are live at generation time
-and may change as the kit grows.)
+Browse the generated catalog: open [`docs/site/index.html`](docs/site/index.html) (regenerate: `python3 tools/docs_site.py`). Search by need: `python3 tools/catalog_search.py "<need>"`.
+
+## Honest limits
+
+- Not a hosted product. Not a Figma UI library.
+- FigCraft and third-party skill trees **fetch at install** (not committed in git).
+- Name/domain clearance for “Pick Shown”: **UNVERIFIED** (adjacent PickShow exists).
+- Playwright snapshot baselines and frozen vendor hashes: not recorded yet.
+- Adapters/scaffolds are verified *reference contracts*; your picked framework stays primary for production.
+
+Proof and losses: [EVIDENCE.md](EVIDENCE.md). Short LLM map: [llms.txt](llms.txt). Stage map: [references/e2e.md](references/e2e.md). Licence: [MIT](LICENSE).
+
 
 ## Apps — FigCraft, VectorCraft, PhotoCraft
 
@@ -154,14 +110,14 @@ the placeholder URL and the local archive form under Quickstart
 works today.
 
 ```sh
-# After publish (placeholder — do not run yet):
-curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh | sh -s -- --profile=core
+# Tagged release install (when a release exists):
+curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.1.0/get.sh | sh -s -- --profile=core
 ```
 
 Inspect-first alternative (recommended — read before you run):
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh
+curl -fsSLO https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.1.0/get.sh
 less get.sh
 sh get.sh --dry-run --profile=core   # full plan, writes nothing
 sh get.sh --profile=core
