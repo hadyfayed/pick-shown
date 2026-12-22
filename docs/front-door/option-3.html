@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pick Shown — option 3 · pick grid</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@450;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0d0f12;
+      --paper: #ffffff;
+      --mute: #555b63;
+      --fill: #111418;
+      --edge: #111418;
+      --display: "Space Grotesk", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+      --body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--body);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; z-index: 9; border: 2px solid var(--ink); }
+    .frame {
+      min-height: 100vh;
+      border: 10px solid var(--edge);
+    }
+    .inner {
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 3rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .brand {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-decoration: none;
+      letter-spacing: -.03em;
+    }
+    nav a {
+      margin-inline-start: 1rem;
+      text-decoration: none;
+      color: var(--mute);
+      font-size: .95rem;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      margin: 0 0 .85rem;
+      max-width: 16ch;
+    }
+    .support {
+      margin: 0 0 2rem;
+      max-width: 38rem;
+      color: var(--mute);
+      font-size: 1.05rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem;
+      max-width: 40rem;
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .frame { border-width: 6px; }
+    }
+    .cell {
+      border: 2.5px solid var(--edge);
+      min-height: 7.5rem;
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #fff;
+    }
+    .cell strong {
+      font-family: var(--display);
+      font-size: 1.15rem;
+      letter-spacing: -.02em;
+    }
+    .cell span { color: var(--mute); font-size: .9rem; }
+    .cell.pick {
+      background: var(--fill);
+      color: #fff;
+    }
+    .cell.pick span { color: #c5cbc8; }
+    .cell:hover { outline: 3px solid color-mix(in srgb, var(--accent, #0c5c45) 0%, var(--ink)); outline-offset: 2px; }
+    .cell.pick:hover { outline-color: #fff; }
+    .limits {
+      margin-top: 2.5rem;
+      max-width: 42rem;
+      color: var(--mute);
+      font-size: .9rem;
+    }
+    .meta {
+      margin-top: 1.5rem;
+      font-size: .78rem;
+      color: var(--mute);
+      font-family: var(--display);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="frame">
+    <div class="inner">
+      <header>
+        <a class="brand" href="option-3.html" aria-current="page">Pick Shown</a>
+        <nav aria-label="Main">
+          <a href="../site/">Catalog</a>
+          <a href="https://github.com/hadyfayed/pick-shown">GitHub</a>
+        </nav>
+      </header>
+      <main id="main">
+        <h1>Aid users from idea to product — the kit shows paths, you pick.</h1>
+        <p class="support">Open-source kit for AI agents — design included. Gates floor invented claims and AI-default design. Strongest today: inventory → strategy → voice → identity → design → code.</p>
+        <div class="grid" role="list">
+          <a class="cell pick" role="listitem" href="https://github.com/hadyfayed/pick-shown">
+            <strong>Clone &amp; install</strong>
+            <span>./install.sh → quickstart.py</span>
+          </a>
+          <a class="cell" role="listitem" href="../site/">
+            <strong>Catalog</strong>
+            <span>Skills, tools, proof, search</span>
+          </a>
+          <a class="cell" role="listitem" href="https://github.com/hadyfayed/pick-shown/blob/main/AGENTS.md">
+            <strong>AGENTS.md</strong>
+            <span>Contract for the harness</span>
+          </a>
+          <a class="cell" role="listitem" href="https://github.com/hadyfayed/pick-shown/blob/main/README.md">
+            <strong>README</strong>
+            <span>Founder-voice source of truth</span>
+          </a>
+        </div>
+        <p class="limits">Not a hosted product. Name/domain clearance UNVERIFIED. Arabic README WAITING-HUMAN. This page is a Round A direction — pick before it becomes the Pages front door.</p>
+        <p class="meta">Round A · option 3 · pick grid · stark B/W · Space Grotesk + Plex Sans</p>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

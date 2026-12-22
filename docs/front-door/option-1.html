@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pick Shown — option 1 · command slab</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #111418;
+      --paper: #f4f5f4;
+      --mute: #5a6560;
+      --line: #c9d0cb;
+      --accent: #0c5c45;
+      --display: "IBM Plex Sans", "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--display);
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #ebeeed 0%, var(--paper) 42%, #e8ebe8 100%);
+      line-height: 1.5;
+    }
+    a { color: var(--accent); }
+    .skip {
+      position: absolute; left: -999px; top: 0;
+    }
+    .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; z-index: 9; }
+    .shell {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 4rem;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      font-size: 1.15rem;
+    }
+    .brand img { width: 36px; height: 36px; display: block; }
+    nav a {
+      margin-inline-start: 1rem;
+      text-decoration: none;
+      color: var(--mute);
+      font-size: .95rem;
+    }
+    nav a:hover { color: var(--ink); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 2.5rem;
+      align-items: end;
+      min-height: min(72vh, 38rem);
+      padding-top: 2.5rem;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      max-width: 14ch;
+    }
+    .support {
+      margin: 0 0 1.75rem;
+      max-width: 36rem;
+      color: var(--mute);
+      font-size: 1.05rem;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: .8rem 1.15rem;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 650;
+      border: 2px solid var(--ink);
+    }
+    .btn:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: #fff; color: var(--ink); border-color: var(--ink); }
+    .term {
+      background: var(--ink);
+      color: #d7ddd8;
+      padding: 1.25rem 1.35rem 1.4rem;
+      font-family: var(--mono);
+      font-size: .92rem;
+      line-height: 1.65;
+      box-shadow: 0 24px 60px rgba(17, 20, 24, .18);
+      border: 1px solid #2a3036;
+    }
+    .term .prompt { color: #7dcbad; }
+    .term .cmd { color: #fff; }
+    .term .hint { color: #7a8580; margin-top: .85rem; display: block; font-size: .8rem; }
+    .limits {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      color: var(--mute);
+      font-size: .9rem;
+      max-width: 44rem;
+    }
+    .meta {
+      margin-top: 2rem;
+      font-size: .8rem;
+      color: var(--mute);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <header>
+      <a class="brand" href="option-1.html" aria-current="page">
+        <img src="assets/logo.svg" alt="">
+        Pick Shown
+      </a>
+      <nav aria-label="Main">
+        <a href="../site/">Catalog</a>
+        <a href="https://github.com/hadyfayed/pick-shown">GitHub</a>
+      </nav>
+    </header>
+    <main id="main" class="hero">
+      <div>
+        <h1>Aid users from idea to product — agents run the path, humans decide.</h1>
+        <p class="support">Open-source operating kit for AI agents: intake → copy → identity → design → code → launch, with Floor/Reflex/Finish gates and an evidence ledger. Strongest today on the design-included path; adapters are reference contracts, not a hosted product.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://github.com/hadyfayed/pick-shown">Clone the repo</a>
+          <a class="btn btn-ghost" href="../site/">Browse the catalog</a>
+        </div>
+      </div>
+      <aside class="term" aria-label="Install commands">
+        <div><span class="prompt">$</span> <span class="cmd">git clone https://github.com/hadyfayed/pick-shown.git</span></div>
+        <div><span class="prompt">$</span> <span class="cmd">cd pick-shown &amp;&amp; ./install.sh</span></div>
+        <div><span class="prompt">$</span> <span class="cmd">python3 tools/quickstart.py</span></div>
+        <span class="hint">Then open AGENTS.md in your harness. Name/domain clearance: UNVERIFIED.</span>
+      </aside>
+    </main>
+    <p class="limits">Not a Figma library. FigCraft and third-party skill trees fetch at install (not in git). Frozen vendor hashes: not recorded yet. Arabic README: waiting on a human reviewer.</p>
+    <p class="meta">Round A · option 1 · command slab · ink/paper · Plex Sans + Mono</p>
+  </div>
+</body>
+</html>
