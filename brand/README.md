@@ -14,10 +14,12 @@ clearest match to “show options, human picks.” Ink `#111418` on paper
 `#FFFFFF`. Licence: kit-original (MIT material; name/mark are
 trademarks per NOTICE — not licensed for forks to keep).
 
-Derived rasters (for GitHub social / square use): `brand/derived/logo-512.png`,
-`brand/derived/social-preview.png` (1280×640). Repo About homepage points at
-GitHub Pages (`docs/` → `site/`). Custom social card may still need a one-time
-Settings → Social preview upload if the uploads API rejects the file.
+Derived rasters: `brand/derived/logo-512.png`,
+`brand/derived/social-preview.png` (1280×640). GitHub has **no public API**
+for social preview — upload once via
+Settings → Social preview → Edit →
+`brand/derived/social-preview.png`. Repo homepage =
+`https://hadyfayed.github.io/pick-shown/` (Pages `/docs` → `site/`).
 
 Clearance of the **name** “Pick Shown” remains **UNVERIFIED** (adjacent
 PickShow). Do not treat this mark as trademark clearance.
