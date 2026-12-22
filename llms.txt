@@ -32,13 +32,12 @@ and the limits; it does not replace the contract.
 
 ## Install
 
-Publish-ready v0.1.0: sh tools/publish.sh does the whole release;
-sole external step is gh auth login. Until then get.sh fails closed
-against its placeholder URL.
-After publish: curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh | sh -s -- --profile=core
-(inspect-first + --dry-run alternatives in README). Local archive
-works today: sh get.sh --archive <kit.zip> --sha256 <from SHA256SUMS>
---dir ./pick-shown --path=marketing-site [--dry-run].
+Today: git clone https://github.com/hadyfayed/pick-shown.git, then
+./install.sh --profile=core. No v0.1.0 release/tag exists yet and
+get.sh still carries its placeholder owner/repo + empty archive SHA,
+so the one-line front door refuses to run; do not claim it works.
+Local archive form: sh get.sh --archive <kit.zip> --sha256 <from
+SHA256SUMS> --dir ./pick-shown --path=marketing-site [--dry-run].
 get.sh: no sudo, never overwrites, pinned SHA-256 required for
 remote archives, traversal/link-safe extraction, wraps install.sh.
 
