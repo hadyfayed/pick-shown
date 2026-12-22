@@ -208,6 +208,26 @@ def zatca_errors(inv):
     return errs
 
 # --- Artefact check -------------------------------------------------
+def _visible_text(markup):
+    """Text a reader sees: drop script/style/comments, keep element
+    text (incl. SVG <text>) + alt/title/aria-label. Tag attributes
+    (SVG path d, viewBox, href, class, inline style) are not prose —
+    scanning them floored 125 false gulf.phone-bidi on the Musifolio
+    recreate (path data read as phone tokens). Supersedes dropping
+    whole <svg> blocks, which also hid visible SVG <text> phones."""
+    t = re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>",
+               " ", markup, flags=re.S | re.I)
+    attrs = re.findall(
+        r"""(?:alt|title|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')""",
+        t, flags=re.I)
+    # Isolated islands stay isolated after tag strip (bidi_errors
+    # honours U+2066…U+2069), else <bdi> content would false-floor.
+    t = re.sub(r"<bdi[^>]*>(.*?)</bdi>|<[^>]+dir=[\"']?ltr[\"']?[^>]*>(.*?)</[^>]+>",
+               lambda m: LRI + (m.group(1) or m.group(2) or "") + PDI,
+               t, flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return html.unescape(t + " " + " ".join(a or b for a, b in attrs))
+
 def check_dir(d):
     d = Path(d); errs = []  # (rule, message)
     art = d / "GULF-FORMAT.md"
@@ -226,10 +246,7 @@ def check_dir(d):
                for part in p.parts): continue
         text = p.read_text(errors="ignore")
         if 'dir="rtl"' in text or "dir='rtl'" in text or ARABIC.search(text):
-            # Drop SVG so viewBox="0 0 480 210" is not read as a phone.
-            scanned = re.sub(r"<script.*?</script>", "", text, flags=re.S)
-            scanned = re.sub(r"<svg\b.*?</svg>", "", scanned, flags=re.S | re.I)
-            for tok in bidi_errors(scanned):
+            for tok in bidi_errors(_visible_text(text)):
                 if re.search(r"\d{7,}", tok.replace(" ", "")):
                     errs.append(("gulf.phone-bidi",
                                  f"{p.name}: unisolated LTR token in RTL: {tok[:40]!r} "
@@ -286,6 +303,22 @@ provider/accountant integration. Example IBAN/phone are fixtures.</p>
 <tbody>{trs}</tbody></table>
 </body></html>
 """
+
+def _markup_fixtures(t, d):
+    # Markup is not prose: SVG path/style/attrs must not floor
+    # (Musifolio recreate: 125 false phone-bidi), visible phone must.
+    (d / "index.html").write_text(
+        '<html lang="ar" dir="rtl"><head><style>.a{margin:10px 20px 30px}'
+        '</style></head><body>مرحبا '
+        '<svg viewBox="0 0 100 100"><path d="M10 10 0 0 0-8 12 2 34 56 78 90"/>'
+        '</svg><a href="tel:+966551234567" class="x12345678">اتصل</a>'
+        '<span dir="ltr">+966 55 123 4567</span></body></html>')
+    t("check-markup-not-prose", not check_dir(d))
+    (d / "index.html").write_text(
+        '<html lang="ar" dir="rtl"><body>مرحبا '
+        '<svg><text>+966551234567</text></svg></body></html>')
+    t("check-svg-text-still-floors",
+      any(r == "gulf.phone-bidi" for r, _ in check_dir(d)))
 
 def fixtures():
     ok = total = 0
@@ -354,6 +387,7 @@ def fixtures():
           not any(r == "gulf.phone-bidi" for r, _ in check_dir(d)))
         (d / "GULF-FORMAT.md").write_text("calendar digits phone iban vat zatca\n")
         t("check-artefact-ok", not check_dir(d))
+        _markup_fixtures(t, d)
     print(f"gulf_format fixtures: {ok}/{total} passed")
     return 0 if ok == total else 1
 

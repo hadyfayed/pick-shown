@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
+
+`gulf.phone-bidi` scanned raw HTML, so SVG path data, inline
+style, href/class attributes read as unisolated phone tokens
+(125 false floors on the Musifolio recreate). The scan now
+reads visible text only: script/style/comments dropped, tags
+stripped, alt/title/aria-label kept, `<bdi>`/`dir=ltr` kept
+as bidi isolates, and SVG `<text>` still scanned — superseding
+the KIT-078 whole-`<svg>` drop that hid visible SVG text.
+Renumbered KIT-080 on port; KIT-078 is the host-v14 finding.
+
 ## 2026-12-21 — Post-install first-user gates (KIT-079)
 
 After `install.sh --profile=core`, doctor walked the extracted
