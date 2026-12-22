@@ -51,6 +51,12 @@ run a `curl … | sh` line for this repo yet; none is published.
 Prerequisites: macOS or Linux, `python3`, `git`, `curl` or `wget`.
 No sudo, nothing system-wide, install never deletes.
 
+Optional extras are opt-in and pinned, never in a default profile:
+`./install.sh --extras=iconflow,deck,seamproof,uxui,snapshot,animotion,superpowers,icm`
+— `snapshot` is the FigCraft Snapshot 0.8.1 capture extension
+(`references/figcraft-snapshot-adoption.md`); each extra stays
+UNVERIFIED until host QA.
+
 ## How a run looks
 
 | Stage | What happens | Gate |

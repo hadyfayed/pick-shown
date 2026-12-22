@@ -50,6 +50,11 @@ def _fragment_stack(prose):
     # Drop style/script so .75rem / selectors cannot look like sentences
     prose = re.sub(r"<style\b[^>]*>.*?</style>", " ", prose, flags=re.I | re.S)
     prose = re.sub(r"<script\b[^>]*>.*?</script>", " ", prose, flags=re.I | re.S)
+    # Filenames/code tokens (./install.sh, quickstart.py) are not
+    # sentences; their dots must not fake a fragment stack (AR card
+    # "استنساخ وتثبيت ./install.sh → quickstart.py", 2026-12-22).
+    prose = re.sub(r"\S*[/\\]\S*|\b\S+\.(?:sh|py|md|json|html|css|js|ts|tsx|ya?ml|toml)\b",
+                   " ", prose)
     for para in re.split(r"\n\s*\n", prose):
         clean = re.sub(r"[*_`#>\[\]()]", " ", para)
         clean = re.sub(r"\s+", " ", clean).strip()
@@ -213,6 +218,10 @@ def fixtures():
             "<h1><span>[PLACEHOLDER: headline]</span></h1>", True)
         run("nested2.html",
             "<p>[PLACEHOLDER: hero [draft] headline here]</p>", True)
+        run("filename-card.html",
+            "<p>استنساخ وتثبيت ./install.sh \u2192 quickstart.py</p>", False)
+        run("fragment-stack.html",
+            "<p>Show options. You pick. Then ship.</p>", True)
         run("meta-order.html",
             '<meta content="[PLACEHOLDER: description]" '
             'name="description"><h1>Real headline</h1>', True)
