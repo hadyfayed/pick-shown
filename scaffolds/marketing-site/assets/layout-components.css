@@ -44,7 +44,8 @@ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;counter-reset:
 .lc caption{text-align:start;font-weight:700;padding-bottom:.6rem}
 .lc th,.lc td{border-bottom:1px solid var(--lc-line);padding:.7rem .8rem;text-align:start;vertical-align:top}
 .lc thead th{border-bottom:2px solid var(--lc-ink)}
-.lc .table-wrap{overflow-x:auto}
+.lc .table-wrap{overflow-x:auto;max-inline-size:100%}
+.lc .table-wrap:focus-visible{outline:3px solid var(--lc-acc,var(--acc,#175e4c));outline-offset:2px}
 /* pricing / product cards / gallery: grids only when items are peers */
 .lc-pricing .tiers,.lc-product-cards .grid,.lc-gallery-grid .grid{
 display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}

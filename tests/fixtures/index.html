@@ -27,6 +27,12 @@
     margin-block: 0 var(--es-spacing-sm);
   }
   .lead { color: var(--es-color-neutral-secondary); text-align: start; }
+  /* Dark: secondary ink is light-ground mute (#4A5560) — remap for WCAG on dark ground. */
+  [data-theme="dark"] .lead { color: #AEB8C4; }
+  [data-theme="dark"] .chip {
+    background: #161C24;
+    color: var(--es-color-semantic-accent);
+  }
   .card {
     border: 1px solid var(--es-color-neutral-pale);
     border-inline-start: 6px solid var(--es-color-accent-primary);
@@ -45,7 +51,9 @@
     padding-inline: var(--es-spacing-sm);
     margin-inline-end: var(--es-spacing-xs);
   }
-  a { color: var(--es-color-accent-primary-text); }
+  /* Links use semantic accent so dark theme remaps (#7FD1AE); accent-primary-text
+     stays the light-ground ink green and fails WCAG on dark ground. */
+  a { color: var(--es-color-semantic-accent); }
   .ltr-island { direction: ltr; unicode-bidi: isolate; }
   nav { display: flex; gap: var(--es-spacing-md); justify-content: flex-start; }
 </style>

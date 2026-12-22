@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Pick Shown mark — corner pick</title>
+  <rect width="64" height="64" fill="#FFFFFF"/>
+  <path d="M12 20 V12 H20" fill="none" stroke="#111418" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M44 12 H52 V20" fill="none" stroke="#111418" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M52 44 V52 H44" fill="none" stroke="#111418" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M20 52 H12 V44" fill="none" stroke="#111418" stroke-width="3.5" stroke-linecap="square"/>
+  <rect x="24" y="24" width="16" height="16" fill="#111418"/>
+</svg>

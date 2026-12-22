@@ -57,14 +57,9 @@ them from memory — adaptations here; pin bumps: LICENSES.md.
 - **Voice erasure is the cardinal sin.** A client/founder voice —
   even awkward, engineer-written — is edited lightly, never sanded
   into slogans or upgraded. Diagnose "real voice present" first.
-- **Kit surfaces are founder voice too.** `README.md`, `AGENTS.md`,
-  `llms.txt`, `NOTICE`: light edit for facts/URLs/paths only. Never
-  rewrite them to sound “friendly,” “GitHub-ready,” or “clearer for
-  strangers” — that is product voice erasure (dogfood loss
-  2026-12-22: agent replaced the kit README with “Show options.
-  You pick. Then ship.”). Density is not a defect when it is the
-  real voice. `tools/copy_check.py` floors short declarative
-  fragment stacks.
+- **Kit surfaces = founder voice.** README/AGENTS/llms/NOTICE:
+  facts/URLs only — never “friendly” rewrite (dogfood 2026-12-22).
+  `copy_check.py` floors fragment stacks.
 - **Banned cadences** (AI-manifesto tells): short declarative fragment
   stacks ("One tool. One job. Sharpened to a point."), antithesis pairs
   ("it's not X, it's Y", "no X, no Y, no Z"), noun-phrase drama
@@ -86,14 +81,7 @@ them from memory — adaptations here; pin bumps: LICENSES.md.
   image text; missing = `[مؤقت: … — بانتظار مراجعة عربية أصيلة]`;
   ships only after native-reviewer sign-off.
 
-## Websites
-
-- [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)
-  — upstream updates; growth/SEO bulk not vendored.
-- [samber/cc-skills](https://github.com/samber/cc-skills) — other
-  copywriting-* skills if a gap appears.
-AI-slop: references/ai-slop.md, detector `slop.*`.
-
-Thin brief: brief_upscale.py first; no meta copy.
-
-Copy: component budget (layout_plan).
+## Refs
+marketingskills / samber tone (fetch-on-install). AI-slop:
+`references/ai-slop.md`, detector `slop.*`. Thin brief:
+`brief_upscale.py`. Copy: component budget (layout_plan).

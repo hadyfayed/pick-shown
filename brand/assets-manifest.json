@@ -1,0 +1,54 @@
+{
+ "assets": [
+  {
+   "file": "brand/mark.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/logo.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/mark-option-1-pick-frame.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/mark-option-2-shown-stack.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/mark-option-3-corner-pick.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  }
+ ]
+}
