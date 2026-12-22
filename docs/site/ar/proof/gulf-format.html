@@ -84,7 +84,7 @@ header.top {
   color: inherit;
   font-family: var(--display);
   font-weight: 700;
-  letter-spacing: -.03em;
+  letter-spacing: -.03em; /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
   font-size: 1.15rem;
 }
 .brand img { width: 32px; height: 32px; display: block; }
@@ -115,13 +115,13 @@ nav.top-nav a[aria-current="page"] {
 h1 {
   font-family: var(--display);
   font-size: clamp(1.85rem, 3.6vw, 2.6rem);
-  letter-spacing: -.03em;
+  letter-spacing: -.03em; /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
   line-height: 1.1;
   margin: 1.5rem 0 .75rem;
 }
 h2 {
   font-family: var(--display);
-  letter-spacing: -.025em;
+  letter-spacing: -.025em; /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
   margin: 1.75rem 0 .6rem;
   font-size: 1.35rem;
 }
@@ -177,7 +177,7 @@ h2 {
 .thumb strong,
 .proof-row strong {
   font-family: var(--display);
-  letter-spacing: -.02em;
+  letter-spacing: -.02em; /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
   display: block;
   margin-bottom: .25rem;
 }
@@ -321,7 +321,7 @@ footer.giant {
 footer.giant .word {
   font-family: var(--display);
   font-size: clamp(2.5rem, 8vw, 5.5rem);
-  letter-spacing: -.05em;
+  letter-spacing: -.05em; /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
   line-height: .9;
   margin: 0 0 1rem;
   font-weight: 700;
@@ -369,7 +369,7 @@ html[dir="rtl"] .cmd code,
 html[dir="rtl"] .term,
 html[dir="rtl"] [lang="en"] {
   direction: ltr;
-  text-align: left;
+  text-align: start; /* rtl-allow: install commands stay LTR */
 }
 
 .cmdk {
@@ -493,6 +493,10 @@ header.top { flex-wrap: wrap; }
 .pal-box li a:hover, .pal-box li a:focus { background: var(--paper); }
 .pal-box .hint, .pal-box .empty { font-family: var(--mono); font-size: .75rem; color: var(--mute); }
 
+/* Arabic script joins letters: tracking above is latin-only. */
+html[dir="rtl"] * {
+  letter-spacing: normal;
+}
 html[dir="rtl"] h1,
 html[dir="rtl"] h2,
 html[dir="rtl"] .brand,

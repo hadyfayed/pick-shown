@@ -480,7 +480,7 @@ html[dir="rtl"] .deal h3 { letter-spacing: 0; }
   white-space: pre-wrap;
   color: #c5cdc8;
 }
-.pane h2 { margin: 0 0 .35rem; font-size: 1.25rem; letter-spacing: -.02em; color: #fff; }
+.pane h2 { margin: 0 0 .35rem; font-size: 1.25rem; letter-spacing: -.02em; color: #fff; } /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
 .pane .sub { color: #9aa39e; margin: 0 0 1rem; font-size: .95rem; }
 .opts {
   display: grid;
@@ -627,7 +627,7 @@ input.cmp-range {
   color: var(--ink);
   padding-inline-start: 52%;
 }
-.real h3 { font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -.03em; margin: .4rem 0 .6rem; max-width: 16ch; }
+.real h3 { font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -.03em; margin: .4rem 0 .6rem; max-width: 16ch; } /* rtl-allow: latin tracking; Arabic reset to normal under dir=rtl below */
 .real .rows { border-top: 2px solid var(--ink); margin-top: 1rem; }
 .real .rows div {
   display: flex;
