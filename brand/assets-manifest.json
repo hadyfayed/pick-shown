@@ -49,6 +49,26 @@
    "licence_url": "",
    "mode": "shipped",
    "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/derived/logo-512.png",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown mark raster \u2014 derived from brand/logo.svg",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
+   "file": "brand/derived/social-preview.png",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown GitHub social preview \u2014 derived from brand/logo.svg",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
   }
  ]
 }

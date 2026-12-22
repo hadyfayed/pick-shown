@@ -1,5 +1,7 @@
 # Pick Shown
 
+<p align="left"><img src="brand/logo.svg" alt="Pick Shown mark" width="72" height="72"></p>
+
 **Vision: aid users from idea to product, end-to-end, everything
 between** — discovery, naming, identity, copy EN/AR, design, code,
 backend, auth, payments, deploy, mobile, launch, operate (stage map:
