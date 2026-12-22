@@ -296,6 +296,7 @@ def checker_plan(project, stage):
     add("findings", "findings_check.py", "--summary", p)
     add("stage", "stage_check.py", p)
     add("routing", "routing_check.py", p)
+    add("skill-census", "skill_census.py", p, "--check", "--stage", stage)
     return plan
 
 def run_checkers(project, stage):
@@ -483,6 +484,19 @@ def fixtures():
                             "Open placeholders/assumptions",
                             "Verdict")))
         (proj / "MEMLOG.md").write_text("# Memlog\nFixture entry.\n")
+        # Census: every stage skill decided pull-missing (fixture
+        # harness has none) so gate census check passes earned.
+        import json as _json
+        _smap = _json.loads((TOOLS.parent / "stage-map.json").read_text())
+        _need = sorted({sk for spec in _smap["marketing-site"].values()
+                        if isinstance(spec, dict)
+                        for sk in spec.get("skills", [])})
+        (proj / "SKILL-CENSUS.json").write_text(_json.dumps(
+            {"stage": "design", "path": "marketing-site", "decisions": [
+                {"skill": sk, "decision": "pull-missing",
+                 "reason": "fixture harness has none",
+                 "kit_hash": "k", "existing_hash": None}
+                for sk in _need]}))
         (proj / "STATUS.md").write_text(
             "# STATUS — proj\n\nStage: design options gate.\n")
         # Scan-first: existing files without ENTRY-STATE.md floor

@@ -64,7 +64,7 @@ def summaries_text():
     for p in sorted((ROOT / "references").glob("*.md")):
         # Survey/adoption/audit records are evidence, not stage
         # drill-downs; CONTEXT.md is the folder contract.
-        if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","ai-slop.md","brief-upscale.md","layout-components.md"): continue
+        if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","ai-slop.md","brief-upscale.md","layout-components.md","skill-census.md"): continue
         lines = p.read_text(errors="ignore").splitlines()
         heads = [l.lstrip("# ") for l in lines if l.startswith("#")]
         first = [l[:70] for l in lines if l.strip() and not l.startswith("#")][:2]
@@ -312,7 +312,8 @@ def skill_pack(rel, budget_chars):
 
 def pack_commands(stage):
     g = gate_stage(stage)
-    cmds = [f"python3 tools/gate.py <project> --stage {g}"]
+    cmds = [f"python3 tools/skill_census.py <project> --stage {g} --write",
+            f"python3 tools/gate.py <project> --stage {g}"]
     if g in ("intake", "inventory", "strategy"):
         cmds += ["python3 tools/stage_check.py <project>",
                  "python3 tools/routing_check.py <project>",

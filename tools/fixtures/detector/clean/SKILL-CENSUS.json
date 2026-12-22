@@ -1,0 +1,104 @@
+{
+  "stage": "launch",
+  "path": "marketing-site",
+  "decisions": [
+    {
+      "skill": "copywriting-voice",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "brand-identity",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "svg-icon-logo",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "logo-design",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "figcraft-design",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "css-frameworks",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "frontend-code-review",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "motion-design",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "brand-assets",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "artcraft-production",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "quality-gates",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "deploy",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "analytics",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    },
+    {
+      "skill": "launch",
+      "decision": "pull-missing",
+      "reason": "fixture harness has none",
+      "kit_hash": "k",
+      "existing_hash": null
+    }
+  ]
+}

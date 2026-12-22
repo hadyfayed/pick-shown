@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22 — Skill census: inventory + dedupe + use-existing (KIT-081)
+
+Receiving agents ignored kit skills, or forced pulls duplicated a
+skill already available. `tools/skill_census.py` inventories
+harness skills vs the stage pack (name/capability/hash match),
+records use-existing / use-kit / pull-missing / conflict / waived
+per needed skill in SKILL-CENSUS.json, pull = delta only, tokens
+saved reported. Gate checks census at every stage; detector
+census.* x4 (184 rules) floors missing/ignored/duplicate/conflict.
+Stage packs now emit the census command first.
+
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
 `gulf.phone-bidi` scanned raw HTML, so SVG path data, inline

@@ -308,7 +308,7 @@ and never fake-closed.
 
 ## Detector as product surface (2026-12-20, steal #4)
 
-Unified `tools/detector.py`: 12 checkers, 36-rule catalogue *(at that time; now 180 rules — coverage_check floors drift in all docs)*
+Unified `tools/detector.py`: 12 checkers, 36-rule catalogue *(at that time; now 184 rules — coverage_check floors drift in all docs)*
 (Floor/Reflex/Finish/Info), terminal + JSON + HTML report, CI exit
 codes, fix guidance per finding. Tested: flawed fixture FAIL
 (20 floor, exit 1), clean fixture PASS (exit 0), Sofax recreate FAIL
@@ -528,7 +528,7 @@ Detector 167-rule (historical). Host runs for all four tracks UNVERIFIED
 
 - KIT-076 brief upscale: fixtures 11/11, proof 3 one-liners lite EN/AR launch READY slop 0, detector count then 170. Host thin-brief run UNVERIFIED.
 
-- KIT-077 layout/components/pages/nav/footer: audit text-only skeleton x3 media 0 -> proof homes 6 types, text-only 0, media 6-10, core inner pages EN+AR, distinct nav (split-top/utility-main/side-rail) + footer (giant-wordmark/commerce-service/app-download), axe 0, detector 180 rules. Host run UNVERIFIED.
+- KIT-077 layout/components/pages/nav/footer: audit text-only skeleton x3 media 0 -> proof homes 6 types, text-only 0, media 6-10, core inner pages EN+AR, distinct nav (split-top/utility-main/side-rail) + footer (giant-wordmark/commerce-service/app-download), axe 0, detector 184 rules. Host run UNVERIFIED.
 
 ## 2026-12-22 — dogfood voice-erasure (loss)
 
