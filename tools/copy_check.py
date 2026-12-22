@@ -28,15 +28,29 @@ BANNED = [
 ]
 
 
+def _prose_sentence(s):
+    """True if s looks like short spoken copy, not CSS/code fragments."""
+    words = s.split()
+    if not (1 <= len(words) <= 6):
+        return False
+    if re.search(r"[{}:;#]|/\*|rem\b|px\b|var\(|--|[{}]", s):
+        return False
+    # Need at least one real word (Latin or Arabic letters)
+    return bool(re.search(r"[A-Za-z\u0600-\u06FF]{2,}", s))
+
+
 def _fragment_stack(prose):
     """AI-manifesto short declarative stacks (copywriting-voice ban).
 
     e.g. \"Show options. You pick. Then ship.\" / \"One tool. One job.\"
-    Three or more consecutive sentences of ≤6 words in one paragraph.
-    Dogfood loss 2026-12-22: agent slogan-rewrote kit README.
+    Three or more consecutive prose sentences of ≤6 words in one
+    paragraph. Dogfood loss 2026-12-22: agent slogan-rewrote kit README.
+    Ignores CSS/code (catalog/gallery HTML false positives).
     """
+    # Drop style/script so .75rem / selectors cannot look like sentences
+    prose = re.sub(r"<style\b[^>]*>.*?</style>", " ", prose, flags=re.I | re.S)
+    prose = re.sub(r"<script\b[^>]*>.*?</script>", " ", prose, flags=re.I | re.S)
     for para in re.split(r"\n\s*\n", prose):
-        # strip markdown emphasis / headings markers for word counts
         clean = re.sub(r"[*_`#>\[\]()]", " ", para)
         clean = re.sub(r"\s+", " ", clean).strip()
         if not clean:
@@ -44,8 +58,8 @@ def _fragment_stack(prose):
         sents = [s.strip() for s in re.split(r"[.!?]+", clean) if s.strip()]
         if len(sents) < 3:
             continue
-        short = [s for s in sents if 1 <= len(s.split()) <= 6]
-        if len(short) >= 3 and len(short) >= len(sents) - 0:
+        short = [s for s in sents if _prose_sentence(s)]
+        if len(short) >= 3 and len(short) >= len(sents):
             return True
     return False
 # Nested markup/brackets must not hide a placeholder:
