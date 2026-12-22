@@ -485,8 +485,12 @@ def fixtures():
                             "Verdict")))
         (proj / "MEMLOG.md").write_text("# Memlog\nFixture entry.\n")
         # Census: every stage skill decided pull-missing (fixture
-        # harness has none) so gate census check passes earned.
+        # harness has none) with real canonical hashes so the
+        # census check (stale-hash floor) passes earned.
         import json as _json
+        sys.path.insert(0, str(TOOLS))
+        import skill_census as _census
+        _kit = _census.kit_skills()
         _smap = _json.loads((TOOLS.parent / "stage-map.json").read_text())
         _need = sorted({sk for spec in _smap["marketing-site"].values()
                         if isinstance(spec, dict)
@@ -495,7 +499,8 @@ def fixtures():
             {"stage": "design", "path": "marketing-site", "decisions": [
                 {"skill": sk, "decision": "pull-missing",
                  "reason": "fixture harness has none",
-                 "kit_hash": "k", "existing_hash": None}
+                 "kit_hash": _kit[sk]["hash"],
+                 "existing_hash": None, "existing_path": None}
                 for sk in _need]}))
         (proj / "STATUS.md").write_text(
             "# STATUS — proj\n\nStage: design options gate.\n")

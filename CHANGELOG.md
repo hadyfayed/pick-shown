@@ -11,6 +11,20 @@ saved reported. Gate checks census at every stage; detector
 census.* x4 (184 rules) floors missing/ignored/duplicate/conflict.
 Stage packs now emit the census command first.
 
+Audit follow-up (A1–A11): ROUTING `used` binds to the census
+decision + source hash (backfill floors); every loaded root is
+enumerated per harness and duplicate loaded roots are reported
+(doctor WARN — mirrors are per-harness delivery, never deleted);
+vendor lock entries and the 11 conditional skills get census
+rows (trigger check); install/fetch consult the profile delta
+and skip already-have vendor; stage/lite packs emit pointers
+instead of bodies for use-existing (`--census`), unmapped paths
+census with `--need`; depth router reads the census;
+project_scan signals skills-present roots. Census check also
+floors stale kit_hash and use-existing without source. Fixed en
+route: stage packs silently dropped the AGENTS Selection section
+(heading literal mismatch). Detector stays 184 rules, 0 floor.
+
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
 `gulf.phone-bidi` scanned raw HTML, so SVG path data, inline

@@ -140,7 +140,7 @@ RULES = [
     # copy
     ("copy.placeholder-writing", "copy", "FLOOR", "No placeholder writing (headline/meta/feature)", "Route copy through copywriting-voice before build; labelled fact placeholders (price/quote/rating) stay."),
     ("routing.missing", "routing", "FLOOR", "ROUTING.md present for site/project", "Stamp templates/ROUTING.md (project_init/scaffold do) and route every canonical skill before build — recreate/benchmark builds included."),
-    ("routing.blank", "routing", "FLOOR", "No blank/undecided routing rows", "Each skill: used+evidence, not-applicable+reason, or deferred-human+named decision. Blank = silently skipped."),
+    ("routing.blank", "routing", "FLOOR", "No blank/undecided routing rows", "Each skill: used+evidence, not-applicable+reason, or deferred-human+named decision. Blank = silently skipped. Used must bind to SKILL-CENSUS.json: census decision (use-existing/use-kit/pull-missing) + evidence citing its kit/existing hash — backfilled used floors (KIT-081 A2)."),
     ("stage.skipped", "stage", "FLOOR", "No skipped stage artefacts", "Produce the stage artefact (TONE/COPY, DESIGN, tokens, imagery manifest, MOTION, launch) or waive in STAGES.md with reason. Missing = silently skipped."),
     ("coverage.hole", "coverage", "FLOOR", "Kit coverage complete", "Route/profile/eval every skill, own or GAP-label every stage, document every tool (references/coverage.md)."),
     ("findings.missing", "findings", "FLOOR", "FINDINGS.md register present", "Stamp templates/FINDINGS.md; every gap/finding/research result gets a row with owner + plan."),
@@ -959,6 +959,9 @@ def check_skill_census(ctx):
         if ctx.kit:
             rc, out = run([ctx.py, str(TOOLS / "skill_census.py"),
                            "--fixtures"], cwd=str(ctx.kit))
+            rc2, _ = run([ctx.py, str(TOOLS / "routing_check.py"),
+                          "--fixtures"], cwd=str(ctx.kit))
+            rc = rc or rc2
             fnd = [] if rc == 0 else [finding(
                 "skill-census", "FLOOR", "skill_census fixtures failed",
                 rule_id="census.missing")]

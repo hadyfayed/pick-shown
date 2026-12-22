@@ -7,7 +7,15 @@ row is missing/duplicated/unknown, status blank or not one of
 used/not-applicable/deferred-human, or evidence/reason empty.
 Labelled not-applicable/deferred-human with a reason passes — the
 gate forces a decision, not busywork.
-Usage: routing_check.py <project-or-site-dir|ROUTING.md> [--json]
+
+Census cross-check (KIT-081 A2): a `used` row is forgeable typed
+evidence ("used | see output"), so it must bind to SKILL-CENSUS.json
+beside ROUTING.md (or its parent): a census decision for that skill
+(use-existing/use-kit/pull-missing — never waived/conflict/missing)
+AND the evidence must cite that decision's source hash (kit_hash or
+existing_hash, first 8+ hex chars). Backfilled `used` with no census
+entry, or evidence citing no census hash, floors.
+Usage: routing_check.py <project-or-site-dir|ROUTING.md> [--json|--fixtures]
 Site dirs resolve ROUTING.md in the dir or its parent (project root).
 Exit 1 on Floor findings.
 """
@@ -60,9 +68,94 @@ def check(target):
     for name in rows:
         if name not in canon:
             out.append(("FLOOR", f"routing: unknown skill row {name} (not canonical)", str(f)))
+    # Census cross-check for every `used` row.
+    census_file = next((c for c in (f.parent / "SKILL-CENSUS.json",
+                                    f.parent.parent /
+                                    "SKILL-CENSUS.json")
+                        if c.exists()), None)
+    decisions = {}
+    if census_file is not None:
+        try:
+            decisions = {d["skill"]: d for d in
+                         json.loads(census_file.read_text())
+                         .get("decisions", [])}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            decisions = {}
+    for name, (status, evidence) in rows.items():
+        if status != "used" or name not in canon:
+            continue
+        d = decisions.get(name)
+        if d is None:
+            out.append(("FLOOR",
+                        f"routing: {name} used but no SKILL-CENSUS.json "
+                        "decision — census before use "
+                        "(tools/skill_census.py PROJECT --stage S "
+                        "--write); backfilled used floors", str(f)))
+            continue
+        if d.get("decision") not in ("use-existing", "use-kit",
+                                     "pull-missing"):
+            out.append(("FLOOR",
+                        f"routing: {name} used but census decision is "
+                        f"{d.get('decision')!r} — waived/conflict "
+                        "cannot be used", str(f)))
+            continue
+        hashes = [str(d.get(k) or "") for k in
+                  ("existing_hash", "kit_hash")]
+        if not any(len(h) >= 8 and h[:8] in evidence
+                   for h in hashes):
+            out.append(("FLOOR",
+                        f"routing: {name} used evidence cites no census "
+                        "source hash — cite kit_hash/existing_hash "
+                        f"({(hashes[0] or hashes[1])[:8]}…) from "
+                        "SKILL-CENSUS.json beside the output", str(f)))
     return out
 
+def fixtures():
+    import tempfile
+    ok = True
+    def ck(name, cond):
+        nonlocal ok
+        print(f"  {'ok' if cond else 'FAIL'}: {name}")
+        ok = ok and bool(cond)
+    canon = canonical()
+    target = "copywriting-voice" if "copywriting-voice" in canon \
+        else canon[0]
+    def routing(used_evidence):
+        lines = ["# Routing", "| Skill | Status | Evidence |",
+                 "|---|---|---|"]
+        for sk in canon:
+            if sk == target:
+                lines.append(f"| `{sk}` | used | {used_evidence} |")
+            else:
+                lines.append(f"| `{sk}` | not-applicable | fixture reason |")
+        return "\n".join(lines) + "\n"
+    with tempfile.TemporaryDirectory() as td:
+        proj = Path(td)
+        (proj / "ROUTING.md").write_text(routing("see output"))
+        ck("used without census floors (backfill)",
+           any("no SKILL-CENSUS" in m for _, m, _ in check(proj)))
+        (proj / "SKILL-CENSUS.json").write_text(json.dumps(
+            {"decisions": [{"skill": target,
+                            "decision": "use-existing",
+                            "kit_hash": "abcdef0123456789",
+                            "existing_hash": "abcdef0123456789",
+                            "existing_path": "/x/SKILL.md"}]}))
+        ck("used evidence without census hash floors",
+           any("cites no census" in m for _, m, _ in check(proj)))
+        (proj / "ROUTING.md").write_text(
+            routing("COPY.md via census abcdef01 use-existing"))
+        ck("used bound to census hash passes", check(proj) == [])
+        (proj / "SKILL-CENSUS.json").write_text(json.dumps(
+            {"decisions": [{"skill": target, "decision": "waived",
+                            "kit_hash": "abcdef0123456789"}]}))
+        ck("used with waived census floors",
+           any("waived/conflict" in m for _, m, _ in check(proj)))
+    print(f"routing_check fixtures: {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
 def main():
+    if "--fixtures" in sys.argv:
+        return fixtures()
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__); return 0
     args = [a for a in sys.argv[1:] if a != "--json"]

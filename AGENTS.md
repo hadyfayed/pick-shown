@@ -27,7 +27,7 @@ decides** (e2e.md).
    --path <pick>` (emits install command). Profiles follow path,
    never all-on. **Offer apps:** FigCraft
    0.21.0 default; VectorCraft 0.26.0 + PhotoCraft 0.24.6 opt-in
-   `--artcraft=vectorcraft,photocraft`, human picks. Thin brief: brief_upscale.py; gaps=labelled placeholders. **Census first:** `skill_census.py <proj> --stage S --write` (use-existing/pull-delta). **Stage gates:**
+   `--artcraft=vectorcraft,photocraft`, human picks. Thin brief: brief_upscale.py; gaps=labelled placeholders. **Census first:** `skill_census.py <proj> --stage S --write` (delta only). **Stage gates:**
    stop, evidence+options, human decides; run
    `tools/gate.py projects/<name> --stage <stage>` (intake…launch;
    WAITING-HUMAN ≠ pass).
@@ -58,7 +58,7 @@ decides** (e2e.md).
 
 Load `SKILL.md` first.
 **No silent skips:** every project carries `ROUTING.md` — each skill
-`used`+evidence / `not-applicable`+reason / `deferred-human`+decision
+`used`+evidence+census hash / `not-applicable`+reason / `deferred-human`+decision
 before build; blank/missing = Floor (`tools/routing_check.py`).
 
 | Situation | Skill |
