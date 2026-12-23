@@ -246,7 +246,7 @@
       "installPath": "stack-router/vendor/angular",
       "pin": "f78f1bb33185bb5a76035ce1b45be626d90188fb",
       "computedHash": "75fc27b53d480777f327f72bf13e14deda1885bc8d3af1c448b326deca0dca96",
-      "licence": "NO licence file in repo (angular.dev states MIT-style code / CC BY 4.0 docs) \u2014 opt-in only, human review at fetch",
+      "licence": "NO licence file in repo (angular.dev states MIT-style code / CC BY 4.0 docs) — opt-in only, human review at fetch",
       "optIn": true
     },
     {
@@ -299,7 +299,7 @@
       "installPath": "design-review/vendor/plugin87",
       "pin": "d0ee2fa38edea5eba0b3d3a4a43f6b7e9ab923a6",
       "computedHash": "ae21600e962ed322f5d0140f957a211d9fabca7f3e5f947bc2c551617e926d58",
-      "licence": "MIT (v3.1.1; direct-use subset only \u2014 2,144-system corpus never fetched by default, measured brand systems study-only/trademark fence)",
+      "licence": "MIT (v3.1.1; direct-use subset only — 2,144-system corpus never fetched by default, measured brand systems study-only/trademark fence)",
       "optIn": true
     },
     {
@@ -366,7 +366,7 @@
       "installPath": "quality-gates/vendor/superpowers",
       "pin": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "23e7c3911aa767f4a310e26dd981a6aa722f28a5fbe38cbc7de67f847e637f00",
-      "licence": "MIT (v7.1.0; code-stage subset only \u2014 using-superpowers bootstrap/hook, mandatory brainstorming, TDD default, visual-companion telemetry, auto-update rejected/not fetched)",
+      "licence": "MIT (v7.1.0; code-stage subset only — using-superpowers bootstrap/hook, mandatory brainstorming, TDD default, visual-companion telemetry, auto-update rejected/not fetched)",
       "optIn": true
     },
     {
@@ -378,8 +378,20 @@
       "installPath": "stack-router/vendor/icm-architect",
       "pin": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
       "computedHash": "fe6b7d701f93da6ded06d028ff74a03ca428a012c45c71b033f82e1a59392115",
-      "licence": "MIT (root skill rules-only; upstream scripts/ rejected \u2014 never copied/run, viz.py CDN runtime; own tools/workspace_walk.py)",
+      "licence": "MIT (root skill rules-only; upstream scripts/ rejected — never copied/run, viz.py CDN runtime; own tools/workspace_walk.py)",
       "optIn": true
+    },
+    {
+      "id": "pbakaus-impeccable",
+      "source": "https://github.com/pbakaus/impeccable.git",
+      "path": [
+        "skill/reference"
+      ],
+      "installPath": "design-review/vendor/impeccable",
+      "pin": "bf2be0d5187b1779a2596b2237682f244050baff",
+      "computedHash": "ee257f34ad0755109fa225908fedc9b3f9ff77aa75e14a075a09e7d14ef78053",
+      "licence": "Apache-2.0 (v4.13.20; reference playbooks only — scripts/hooks/live runtime never fetched or run; NOTICE.md attributions travel, ios/android MIT distillation)",
+      "optIn": false
     }
   ],
   "apps": [

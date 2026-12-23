@@ -56,6 +56,8 @@ decides** (e2e.md).
 
 ## Routing
 
+Load `SKILL.md` first. **No silent skips:** `ROUTING.md` per project — each
+`used`+evidence / `not-applicable`+reason / `deferred-human`+decision
 Load `SKILL.md` first.
 **No silent skips:** every project carries `ROUTING.md` — each skill
 `used`+evidence+census hash / `not-applicable`+reason / `deferred-human`+decision
@@ -66,6 +68,8 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Positioning, voice, site/product copy | `copywriting-voice` |
 | Logo/wordmark/type/palette/identity | `brand-identity` |
 | Logo/mark/icon/favicon/SVG | `svg-icon-logo` + `logo-design` (its `LOCAL-OVERRIDES.md`) |
+| New screens/app/design system in FigCraft | `figcraft-design` |
+| Critique/audit/polish of existing design or UI | `design-review` (+Impeccable) |
 | Screens/app/design system in FigCraft | `figcraft-design` |
 | Critique/audit/polish design/UI | `design-review` |
 | Frontend code review | `frontend-code-review` |
@@ -95,12 +99,9 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
   metaphor, voice} vs recent project = Floor. **Concept/kill test:**
   one sentence, try to kill it, record outcome.
 - **Evidence:** observed/inferred/substituted, labelled.
-- **Closure rule (hady, 2026-12-20):** no gaps unclosed, no finding
-  unfixed/unimproved/unoptimized; research ends in adoption/action,
-  never research-only. Every gap/finding/research → `FINDINGS.md`
-  row (kit+project; templates/FINDINGS.md) → fixed/improved/
-  optimized+evidence, waived-human, or waiting-human (≠defect);
-  open floor/high blocks READY.
+- **Closure (hady):** no gap unclosed; research ends in action.
+  Every finding → `FINDINGS.md` row → fixed+evidence,
+  waived/waiting-human; open floor/high blocks READY.
 - **Improvement/PR/CI duties:** continuous-improvement.md;
   `improvement_loop.py rank`; same-day PR review; red CI
   root-caused same cycle, never merge/mask.
@@ -119,8 +120,7 @@ slop cluster (`slop.*`); text-everywhere/default nav+footer (`layout.*`).
 - Never invent metrics/clients/results/status/pricing/dates/team.
   Not in inventory = substituted+labelled, or out.
 - Preserve client voice; unclear=ask or mark substituted.
-- Render/checker output is evidence; description is not.
-
+- 
 ## Languages EN/AR
 
 EN/AR unless brief says else. Arabic authored, never
@@ -144,9 +144,8 @@ RTL mirrors; code/URLs LTR islands.
 
 ## Selection (hady, 2026-12-20)
 
-User's eye decides. Fair-test numbered variants, recommendation
-labelled only, commit after pick. Kill only technical failures.
-Treatments: bare glyphs, then numbered.
+User's eye decides: numbered variants, recommendation labelled
+only, commit after pick; bare glyphs, then treatments.
 **Presentation+consultation (Floor):** consult colors/schemas/
 typography/imagery FIRST inline (swatches+contrast+why, schema,
 type EN+AR+licence, art-direction; pick or labelled
@@ -158,8 +157,7 @@ pick-by-number; `OPTIONS.md` (`tools/options_check.py`).
 
 - Read this + relevant skill; check `projects/<name>/` first.
   **Stage pack:** current stage only:
-  `tools/stage_load.py --path P --stage S --pack` — peak ~7.7k tok;
-  read the pack, not whole skills/refs.
-  Secrets `.env` only.
+  `tools/stage_load.py --path P --stage S --pack` (~7.7k tok peak);
+  read the pack, not whole skills/refs. Secrets `.env` only.
 - Search canonical, never mirrors; one batched
   `detector.py TARGET --summary`; install `--quiet`.

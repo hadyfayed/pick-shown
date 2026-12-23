@@ -6,24 +6,17 @@ description: "Critique/polish screens/UI by discipline, one ranked report. Use w
 # Design Review
 
 
-Polish-by-discipline companion to `figcraft_design`. That skill is the one
-builder for new canvas designs; this skill reviews and refines screens or
-code that already exist. Do not use it to start a design from scratch, and
-do not let it override a project's DESIGN.md tokens — it respects what
-exists and reports where the work breaks its own system.
+Polish-by-discipline companion to `figcraft_design` (the builder for new
+canvas designs). This skill reviews/refines existing screens or code;
+never start from scratch here, never override DESIGN.md tokens — report
+where work breaks its own system.
 
 ## Fetched rules (direct use, fetch-on-install)
 
-The discipline rules are fetched at install time (kit rule: third-party
-skills are fetched, never committed — run `./install.sh` or
-`tools/fetch-third-party-skills.sh` if `vendor/` is missing) intact from
-Jakub Krehel's skills
-collection (MIT, see `vendor/jakubkrehel/LICENSE`), pinned at commit
-`f8457b0f6c786ae1342d20ecd85ef8e332d652a2` of
-https://github.com/jakubkrehel/skills. They are rules-only markdown: no
-scripts were vendored and nothing here phones home. Read the relevant
-vendored file before reviewing; do not paraphrase from memory when the
-file is right there.
+Discipline rules fetch at install (kit rule: fetched, never committed;
+`./install.sh` if `vendor/` missing) from Jakub Krehel's skills (MIT,
+pin `f8457b0`, github.com/jakubkrehel/skills), rules-only, no scripts.
+Read the vendored file before reviewing; never paraphrase from memory.
 
 - Start broad with `vendor/jakubkrehel/better-interface/RULES.md`, which
   routes a screen or flow across disciplines and consolidates one ranked
@@ -37,37 +30,45 @@ file is right there.
   `better-ui` (surfaces, icons, optical polish),
   `better-motion` (what should animate, duration and easing values).
   Each folder's reference files sit beside its SKILL.md.
-- Updating means bumping the pin in `tools/fetch-third-party-skills.sh`
-  and `LICENSES.md` together. Never edit fetched files in place; local
-  adaptations belong in this wrapper (see `vendor/jakubkrehel/LOCAL-OVERRIDES.md`).
+- Pin bumps: fetch script + `LICENSES.md` together. Never edit fetched
+  files; adaptations live in this wrapper.
 
-Gap-depth rules fetched pinned (MIT, `42241ae`) from
-Owl-Listener/designer-skills into `vendor/designer-skills/` — read only
-the one the task needs, never resident: research (jobs-to-be-done,
-journey-map, interview-script, survey-design, usability-test-plan,
-qual-quant-triangulation), strategy (information-architecture,
-service-blueprint, competitive-analysis), interaction (state-machine,
-form-design, search-ux, error-handling-ux, navigation-patterns,
-conversational-ux), evaluation (heuristic-evaluation,
-accessibility-audit, critique-visual-hierarchy,
-critique-information-density, critique-affordance), delivery
-(handoff-spec, design-qa-checklist), data-visualization,
-localization-design. Textbook templates, not evidence: kit evidence
-tags, no-invented-users, human picks, EN/AR gates win. Register:
-references/designer-skills-adoption.md. Gates: own-code
-`tools/interaction_check.py` in detector (KIT-036), run regardless.
+Gap-depth rules (Owl-Listener/designer-skills, MIT `42241ae`,
+`vendor/designer-skills/`): read only the one needed — research,
+strategy, interaction, evaluation, delivery, data-viz, localization
+(register: references/designer-skills-adoption.md). Templates, not
+evidence: kit tags, human picks, EN/AR gates win. Own-code
+`tools/interaction_check.py` runs regardless.
+
+## Impeccable playbooks (fetch-on-install)
+
+pbakaus/impeccable (Apache-2.0 v4.13.20, pin `bf2be0d`) verb
+playbooks fetch rules-only into `vendor/impeccable/reference/`
+(design/marketing-site/all, not core; register:
+references/impeccable-adoption.md). One playbook per verb, never
+the tree: critique(+rubric), audit, polish, bolder, quieter,
+distill, typeset, layout, colorize, shape, extract, document,
+craft-floor (pre-edit). Kit owners win their lane: animate ->
+motion-design, clarify -> copywriting-voice, harden/adapt ->
+quality-gates+i18n-qa (EN/AR RTL; upstream has no Arabic depth),
+new-work -> figcraft-design. Upstream rule ids may label
+findings; kit detector `slop.*` decides readiness. Detector
+engine, hooks, live server, launcher binary, npx route: never
+fetched/run. Live = method only: numbered options shown
+(proof_sheet/kit_ui), user picks, bake via design2code. Census
+first: existing standalone impeccable = use-existing, no vendor
+duplicate (fetch enforces). Selection/consultation-first + EN/AR
+beat every playbook; attribution travels, marks stay upstream's;
+no Pro upsell/usage/update flow.
 
 ## Opt-in plugin87 rules (direct use, `--extras=uxui` only)
 
-plugin87/ux-ui-agent-skills (MIT v3.1.1, pinned `d0ee2fa`) is in
-no default profile. Only on human-picked `--extras=uxui` do
-`critique`, `design-qa`, `a11y-audit`, `design-doctrine` + `taste/`
-fetch sparse rules-only into `vendor/plugin87/` as RULES.md
-(upstream `design-review` not fetched: name collision). Verdicts:
-references/uxui-adoption.md. Jakub Krehel stays primary; plugin87
-is a second adversarial pass, `taste/` reference, doctrine never
-loads first. Deterministic class is own-code
-`tools/design_qa_check.py` in detector — run regardless.
+plugin87 (MIT v3.1.1, `d0ee2fa`), no default profile: only
+human-picked `--extras=uxui` fetches critique/design-qa/a11y-audit/
+design-doctrine + `taste/` rules-only into `vendor/plugin87/`
+(references/uxui-adoption.md). Jakub stays primary; plugin87 is a
+second adversarial pass, doctrine never first. Own-code
+`tools/design_qa_check.py` runs regardless.
 
 Overrides — this wrapper and AGENTS.md win over every fetched rule:
 selection is the user's eye (numbered options, recommendation

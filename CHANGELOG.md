@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-23 — Impeccable adoption: verb playbooks, rules-only (KIT-085)
+
+pbakaus/impeccable (Apache-2.0 v4.13.20, pin `bf2be0d`) adopted
+through the design-review wrapper: 44 verb playbooks
+(critique/audit/polish/bolder/quieter/distill/typeset/layout/…)
+sparse-fetch rules-only into `vendor/impeccable/reference/` on
+design/marketing-site/all profiles (not core), frozen hash in
+skills-lock.json, LICENSE+NOTICE travel. Rejected, never
+fetched/run: launcher binary, live-browser injection, hooks,
+`npx impeccable`, entry SKILL.src.md, Pro/usage/update flows —
+kit detector, proof_sheet/kit_ui numbered options, and
+design2code substitute (Live = method only). Census dedupe:
+existing standalone impeccable = use-existing, fetch skips the
+vendor duplicate. Overrides: user-pick shown options,
+consultation-first, EN/AR RTL, licence/trademark. Gate
+calibration: skill_budget no longer floors rule-marker/SEED
+comments or loopback dev URLs (fixtures added; real hidden
+instructions/raw-IP exfil still CRITICAL). Register:
+references/impeccable-adoption.md. Host fetch + `--frozen`
+verify pending — KIT-085 stays open until then.
 ## 2026-12-23 — Pages owner fix: real proof, plain copy (KIT-083)
 
 Front door and catalog no longer use multi-panel test contact

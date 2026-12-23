@@ -18,8 +18,8 @@ composites are labelled own. Rules that produced this file:
 Kit-original material (the studio's own skills text, tools, plugins, docs)
 is MIT-licensed (LICENSE, human pick 2026-12-21); trademarks reserved in NOTICE.
 Everything below is third-party. Machine-readable pins/hashes:
-`skills-lock.json` (computedHash recorded 2026-12-21 for all 25
-entries after reviewed fetch at each pin; `--frozen` installs verify
+`skills-lock.json` (computedHash recorded for all 26
+entries (Impeccable added 2026-12-23, KIT-085) after reviewed fetch at each pin; `--frozen` installs verify
 non-opt-in entries against it, opt-in hashes recorded for the same
 check). Pin-bump process:
 `references/pin-bump-review.md`.
@@ -83,6 +83,24 @@ kit-original; only their `vendor/` subtrees are third-party.
   commit `42241ae6e1f74a536a731923b4ea3ec24a3a6a43`.
 - Licence: MIT © 2026 MC Dean (LICENSE checked); upstream licence
   travels with fetched material. No upstream scripts run.
+
+### pbakaus/impeccable — Apache-2.0 (design-review wrapper)
+
+- 44 verb playbooks (`skill/reference/*.md`: critique, audit,
+  polish, craft-floor, modes, live/hooks docs, ios/android)
+  fetched rules-only, sparse, into
+  `design-review/vendor/impeccable/reference/`, with upstream
+  `LICENSE` + `NOTICE.md` (third-party attributions; ios/android
+  playbooks distilled from MIT platform-design-skills). Profiles
+  design/marketing-site/all, not core. Census dedupe: an existing
+  standalone impeccable skill = use-existing, vendor fetch skipped.
+- Source: <https://github.com/pbakaus/impeccable>, pinned commit
+  `bf2be0d5187b1779a2596b2237682f244050baff` (v4.13.20).
+- Licence: Apache-2.0 (`LICENSE` checked). **Scripts, launcher
+  binary, hooks, live-browser injection, and `npx impeccable`
+  are never fetched or run** — rules-only; kit detector and
+  proof routes substitute. Impeccable name/marks remain
+  upstream's. Register: references/impeccable-adoption.md.
 
 ### emilkowalski/skills — MIT (motion-design wrapper)
 
