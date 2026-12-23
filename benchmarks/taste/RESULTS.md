@@ -6,8 +6,12 @@ anonymisation removes labels, not authorship bias. Treat rubric scores
 as a labelled self-assessment / regression signal, never proof over a
 real rival. Deterministic rows are machine-measured.
 
-Contact sheet: `contact-sheet.png` (also `gallery/taste-benchmark.html`).
-Re-run: `CHROMIUM_PATH=<chromium> node benchmarks/taste/run.mjs` and
+Contact sheet: `contact-sheet.png` (also `gallery/taste-benchmark.html`),
+labels X/Y/Z + desktop/mobile burned in by `contact_sheet.py`
+(the first sheet spliced the routes unlabelled).
+Re-run: `CHROMIUM_PATH=<chromium> node benchmarks/taste/run.mjs`,
+`python3 benchmarks/taste/contact_sheet.py --shots benchmarks/taste/shots
+--out benchmarks/taste/contact-sheet.png`, and
 `cd tests && CHROMIUM_PATH=<chromium> npx playwright test -c taste.config.ts`.
 
 ## Rubric (judged, /10 each) with reasons

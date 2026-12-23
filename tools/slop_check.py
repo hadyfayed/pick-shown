@@ -53,6 +53,20 @@ def findings_for(path, text):
         add("slop.fake-proof", "FLOOR", "invented-looking proof stat/rating — cite named source or labelled placeholder")
     if re.search(r"class=\"[^\"]*(dash|mockup|browser-frame)|dash-bar|traffic", low):
         add("slop.fake-proof", "REFLEX", "fake dashboard/browser mockup — real product state or explanatory diagram")
+    # unlabelled proof specimen (gallery): a proof image/table with no
+    # caption is decoration, not evidence — the taste contact sheet
+    # shipped with X/Y/Z unlabelled and every gallery table but one
+    # had no caption, while this checker passed them all.
+    if "gallery" in Path(path).parts and str(path).lower().endswith(".html"):
+        for img in re.findall(r"<img\b[^>]*>", low):
+            alt = re.search(r'alt="([^"]*)"', img)
+            if not alt or len(alt.group(1).strip()) < 20:
+                add("slop.fake-proof", "REFLEX", "gallery proof image without descriptive alt — name what it proves")
+                break
+        if "<img" in low and "<figcaption" not in low:
+            add("slop.fake-proof", "REFLEX", "gallery proof image without figcaption — caption the claim, method and limits")
+        if "<table" in low and "<caption" not in low:
+            add("slop.fake-proof", "REFLEX", "gallery proof table without caption — a specimen table states what it measures")
     # copy
     hits = re.findall(HYPE, low)
     if len(hits) >= 2 or (hits and re.search(r"delve|supercharge|seamless|all-in-one", low)):
@@ -84,8 +98,12 @@ def fixtures():
     base = Path(__file__).parent / "fixtures" / "slop"
     slop = check([base / "slop.html"])
     clean = check([base / "clean.html"])
-    ok = any(f["severity"] == "FLOOR" for f in slop) and len(slop) >= 5 and not clean
-    print(f"slop fixtures: slop={len(slop)} findings ({sum(f['severity']=='FLOOR' for f in slop)} floor) clean={len(clean)} -> {'PASS' if ok else 'FAIL'}")
+    # specimen fixture is read as if it lived in gallery/ (path-scoped rule)
+    specimen = findings_for(Path("gallery/specimen.html"),
+                            (base / "specimen.html").read_text(errors="ignore"))
+    ok = (any(f["severity"] == "FLOOR" for f in slop) and len(slop) >= 5
+          and not clean and len(specimen) >= 3)
+    print(f"slop fixtures: slop={len(slop)} findings ({sum(f['severity']=='FLOOR' for f in slop)} floor) clean={len(clean)} specimen={len(specimen)} -> {'PASS' if ok else 'FAIL'}")
     for f in slop: print(" ", f["severity"], f["rule"], f["message"][:110])
     return 0 if ok else 1
 

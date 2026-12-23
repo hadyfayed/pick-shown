@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-23 — Gallery specimens earn the taste claim (KIT-084)
+
+The proof gallery was the weakest design in the kit: the taste
+contact sheet spliced X/Y/Z with no labels, the free-assets board
+repeated one placeholder hexagon for five different studies, the
+skill-budget specimen was a browser-default table truncated
+mid-row in its PNG, and the Gulf specimen shipped navy + rationed
+amber — a banned default — while `slop_check` passed all four.
+Now: labels burned into the contact sheet
+(`benchmarks/taste/contact_sheet.py`), distinct own-diagram tiles
+per aspect studied, both generators restyled to the shipped
+paper/ink/green identity (profile-vs-cap bars as the skill-budget
+hero), claim/method/limits/regenerate on every specimen, a
+curated `gallery/README.md` ordered by proof strength, and
+`slop.fake-proof` flags gallery images without
+figcaption/descriptive alt and tables without captions
+(specimen fixture: 3 findings). No new direction; the shipped
+command-slab identity, applied to proof.
+
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
 `gulf.phone-bidi` scanned raw HTML, so SVG path data, inline

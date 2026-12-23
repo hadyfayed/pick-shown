@@ -267,7 +267,7 @@ RULES = [
     ("slop.centered-hero", "slop", "REFLEX", "Hero not centered by default", "Start from buyer question/evidence; align to reading start."),
     ("slop.card-grid", "slop", "REFLEX", "No identical 3-card grid default", "Sequence/table/asymmetry for unequal content; pricing tiers record slop-allow reason."),
     ("slop.motion", "slop", "REFLEX", "No generic motion (marquee/counter/parallax/fade-up)", "Motion responds to state/input; content visible at rest; reduced-motion honoured."),
-    ("slop.fake-proof", "slop", "FLOOR", "No invented proof / fake dashboard", "Named dated source or labelled placeholder; real product state, not mock dashboard/logo wall."),
+    ("slop.fake-proof", "slop", "FLOOR", "No invented proof / fake dashboard", "Named dated source or labelled placeholder; real product state, not mock dashboard/logo wall; gallery specimens carry figcaption/table caption + descriptive alt."),
     ("slop.copy", "slop", "REFLEX", "No AI copy cluster EN+AR", "Plain verb + fact; competitor-swap test; Arabic written, not hype-translated."),
     ("slop.arabic", "slop", "REFLEX", "No fake-italic Arabic", "Weight/size/colour emphasis; Arabic type tuned independently."),
     ("slop.cluster", "slop", "FLOOR", "Slop cluster: >=5 unchosen defaults together", "Re-derive from subject/audience/language/content, or slop-allow with client-tied reason per file."),
