@@ -2,11 +2,11 @@
 (function(){
 "use strict";
 document.documentElement.classList.add("js");
-setTimeout(()=>document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in")),1600);
+setTimeout(()=>document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in")),2500);
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-$$('.reveal').forEach(el=>io.observe(el));
+$$('.reveal').forEach((el,i)=>{el.style.setProperty('--d',(i%3)*70+'ms');io.observe(el)});
 /* picker demo */
 const opts=$$('.opt'), none=$('.none-btn'), confirm=$('#confirm-pick'), status=$('#pick-status'), log=$('#gate-log');
 let picked=null;
@@ -15,7 +15,7 @@ function setPick(v,label){
   opts.forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.pick===v)));
   if(none)none.setAttribute('aria-pressed',String(v==='none'));
   if(confirm)confirm.disabled=!v;
-  if(status)status.textContent=v?('Selected: '+label+' — not committed until you confirm.'):'Nothing selected yet. The agent waits.';
+  if(status){status.textContent=v?('Selected: '+label+' — not committed until you confirm.'):'Nothing selected yet. The agent waits.';status.classList.remove('pop');void status.offsetWidth;status.classList.add('pop');}
   if(log&&v)log.innerHTML='gate: WAITING-HUMAN\npick received: <span class="a">'+label+'</span>\ncommit: <span class="r">blocked</span> until Confirm\nrecommendation: labelled only, never pre-picked';
 }
 opts.forEach(o=>o.addEventListener('click',()=>setPick(o.dataset.pick,'Option '+o.dataset.pick+' · '+o.dataset.name)));

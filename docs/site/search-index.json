@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 264,
+  "count": 265,
   "entries": [
     {
       "kind": "skill",
@@ -2485,6 +2485,18 @@
       "path": "tools/placeholder_services.py",
       "extra": "",
       "next": "python3 tools/placeholder_services.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "present_check",
+      "title": "present_check.py",
+      "desc": "Before-present completeness gate.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#present_check",
+      "path": "tools/present_check.py",
+      "extra": "",
+      "next": "python3 tools/present_check.py --help"
     },
     {
       "kind": "tool",

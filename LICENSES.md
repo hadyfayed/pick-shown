@@ -154,7 +154,7 @@ Tier 1, fetched by default (chosen stack Tailwind v4 + shadcn/ui):
 
 - **shadcn-ui/ui — MIT, official.** `shadcn` + `migrate-radix-to-base`
   into `css-frameworks/vendor/shadcn/`, sparse fetch of `skills/`,
-  pinned `b37b8de86abf8da35698ac8a0249118959330ed6`. Upstream SKILL.md
+  pinned `b37b8de86abf8da35698ac8a0249119459330ed6`. Upstream SKILL.md
   contains a dynamic `npx shadcn@latest` directive — never executed
   on load (wrapper override); CLI use needs user go-ahead + pinned
   version.

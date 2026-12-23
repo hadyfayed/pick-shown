@@ -6,7 +6,7 @@ Public root: `https://hadyfayed.github.io/pick-shown/`
 
 | Path | Role |
 |---|---|
-| `docs/index.html` + `catalog/skills/tools/search/proof/gallery.html` | EN front door: exact mix design as shown (verbatim; counts/version only) |
+| `docs/index.html` + `catalog/skills/tools/search/proof/gallery.html` | EN front door: exact mix look; home story-first (grievance/method/lineage/join), other pages exact mix |
 | `docs/ar/index.html` + `ar/catalog.html`, `ar/proof.html` | AR front door: exact mix design (structural draft) |
 | `docs/site/` | Generated branded catalog (EN) |
 | `docs/site/ar/` | Generated branded catalog (AR) |

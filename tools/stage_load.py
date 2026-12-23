@@ -23,13 +23,13 @@ Usage:
   stage_load.py --lite-pack [FILE] # lite depth (tools/depth_router.py): ONE pack for a small static job, minimal launch-essential artefacts, detector --edit
   stage_load.py --write-summaries | --check  (budgets + drift gate)
 Budgets: stage peak <=8000 tok, cumulative unique <=24000, summaries
-file <=2400 tok, stage pack <=4000 tok every marketing stage
+file <=2450 tok, stage pack <=4000 tok every marketing stage
 (2-4k target; tiny stages run under). ~4 chars/token.
 """
 import argparse, json, math, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-PEAK_BUDGET, CUM_BUDGET, SUM_BUDGET = 8000, 24000, 2400  # cum +1500: CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF gate templates (KIT-044); peak/pack unchanged, packs carry summaries only
+PEAK_BUDGET, CUM_BUDGET, SUM_BUDGET = 8000, 24000, 2450  # sum +50: present-gate reference (KIT-086); cum +1500: CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF gate templates (KIT-044); peak/pack unchanged, packs carry summaries only
 PACK_BUDGET = 4000  # tok, every marketing stage pack (target 2-4k)
 # Stage-map stage -> tools/gate.py --stage. Every stage-map stage
 # (0-intake..8-launch, on-demand) maps to a real gate stage, so a
