@@ -33,9 +33,16 @@ and the limits; it does not replace the contract.
 ## Install
 
 Today: git clone https://github.com/hadyfayed/pick-shown.git, then
-./install.sh --profile=core. No v0.1.0 release/tag exists yet and
-get.sh still carries its placeholder owner/repo + empty archive SHA,
-so the one-line front door refuses to run; do not claim it works.
+./install.sh --profile=core. No v0.1.0 release/tag exists yet.
+get.sh carries the real pinned release URL (hadyfayed/pick-shown);
+its archive SHA pin is filled into the tagged copy by
+tools/publish.sh at release time (the archive contains get.sh, so
+the repo copy cannot carry its own archive hash) and remote mode
+fails closed until then, so the one-line front door does not work
+yet; do not claim it works. It goes live only when the v0.1.0 tag
+and release assets exist. Versioning owned by Sidra
+(references/versioning.md): VERSION is single source of truth,
+drift floors via tools/version_check.py in the detector.
 Local archive form: sh get.sh --archive <kit.zip> --sha256 <from
 SHA256SUMS> --dir ./pick-shown --path=marketing-site [--dry-run].
 get.sh: no sudo, never overwrites, pinned SHA-256 required for
@@ -175,7 +182,7 @@ provider accounts for payments/stores).
 - skills/ — 37 canonical skills (mirrors generated, never edited);
   catalog/ — generated browsable catalog (html/md/json).
 - templates/ + tools/project_init.py — intake-first project stamp.
-- tools/detector.py — unified detector CLI over all gates (184 rules,
+- tools/detector.py — unified detector CLI over all gates (189 rules,
   terminal/JSON/HTML report, CI exit codes; --rules lists catalogue).
 - tools/gate.py — one quiet stage verdict per human checkpoint
   (axes/design/mark/copy/launch; WAITING-HUMAN is not a pass);

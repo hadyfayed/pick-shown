@@ -5,7 +5,7 @@ each gate; a blank row is a detector Floor (`tools/routing_check.py`,
 in `tools/detector.py`). Recreate/clone/benchmark builds included —
 "just a test" is not a reason to skip a skill silently.
 
-Status: `used` (evidence = file/output/checker run) ·
+Status: `used` (evidence = file/output/checker run + census hash from SKILL-CENSUS.json; no census decision = Floor) ·
 `not-applicable` (reason in one line) · `deferred-human` (decision
 only the human can make; name it). No other values.
 
