@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23 — Continuous improvement loop (KIT-082)
+
+Sense→Decide→Build→Prove→Learn→Release with cadence (daily
+small fix, weekly audit theme, per-release host proof), audit
+rotation, scored backlog seeded from FINDINGS
+(`tools/improvement_loop.py`, IMPROVEMENT-BACKLOG.md), PR-review
+duty for both agents (same-day, checklist incl. exec bits/no
+masked CI) and CI-fixing duty (red root-caused same cycle,
+never merge red, never mask broken user path — exec-bit
+lesson). Detector improvement.* x4 (184 rules): unowned,
+research-undecided, stale, unproven-cycle floors.
+
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
 `gulf.phone-bidi` scanned raw HTML, so SVG path data, inline

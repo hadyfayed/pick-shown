@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 260,
+  "count": 261,
   "entries": [
     {
       "kind": "skill",
@@ -2221,6 +2221,18 @@
       "path": "tools/host_proof.py",
       "extra": "",
       "next": "python3 tools/host_proof.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "improvement_loop",
+      "title": "improvement_loop.py",
+      "desc": "Continuous-improvement loop: backlog scoring, ranking, cycle reports.",
+      "stage": "",
+      "job": "Other",
+      "url": "tools.html#improvement_loop",
+      "path": "tools/improvement_loop.py",
+      "extra": "",
+      "next": "python3 tools/improvement_loop.py --help"
     },
     {
       "kind": "tool",
