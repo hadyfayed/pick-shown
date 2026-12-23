@@ -14,4 +14,4 @@ not taken: text, design assets, imagery, protest identity.
 - [x] screenshots: workspace/proactivity/story-motion-shots/
 - [x] axe: UNVERIFIED (harness not installed in worktree)
 - [x] crawl: pages_crawl 26 visited, 0 errors
-- [x] detector: 0 floor, 194 rules
+- [x] detector: 0 floor, 206 rules

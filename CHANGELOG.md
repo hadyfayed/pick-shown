@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- Completeness manifest gate (KIT-086): 206 detector rules total; gate --stage present.
+
 - Before-present gate (KIT-086): tools/present_check.py + detector
-  present.* x5 (194 rules) — story-first home, motion-or-waiver
+  present.* x5 (206 rules) — story-first home, motion-or-waiver
   (declared-but-dead keyframes floor), exact fidelity to picked
   design, reference comparison, PRESENT.md completeness checklist.
   Owner reminders become floors, not memory.
@@ -23,7 +25,7 @@
 - Pages front door restored to the exact mix design shown to hady
   (nav/hero scale/buttons/picker boards/ticker/copy verbatim from
   pick-shown-mix; PR #10 adaptation reverted). Only true counts
-  updated: v0.2.0, 104 pulled-in, 194 detector rules. Mix pages
+  updated: v0.2.0, 104 pulled-in, 206 detector rules. Mix pages
   (catalog/skills/tools/search/proof/gallery + AR) served at docs
   root; generated catalog remains under docs/site/.
 
@@ -88,7 +90,7 @@ command-slab identity, applied to proof.
   jobs) and no v0.1.0 tag/release ever existed, so nothing breaks.
   Mix design applied to Pages (coal/paper/red/amber, Archivo, dark
   blueprint hero, ticker, detector table) EN+AR + generated catalog;
-  count truth fixed (104 pulled-in, 194 detector rules) and floored
+  count truth fixed (104 pulled-in, 206 detector rules) and floored
   in version_check. Release notes: docs/releases/v0.2.0.md.
 
 - Versioning ownership: Sidra owns Pick Shown versioning —
@@ -154,7 +156,7 @@ rotation, scored backlog seeded from FINDINGS
 duty for both agents (same-day, checklist incl. exec bits/no
 masked CI) and CI-fixing duty (red root-caused same cycle,
 never merge red, never mask broken user path — exec-bit
-lesson). Detector improvement.* x4 (194 rules): unowned,
+lesson). Detector improvement.* x4 (206 rules): unowned,
 research-undecided, stale, unproven-cycle floors.
 
 ## 2026-12-22 — Skill census: inventory + dedupe + use-existing (KIT-081)

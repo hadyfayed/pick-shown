@@ -37,7 +37,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 STAGES = ("intake", "inventory", "strategy", "axes", "copy",
           "identity", "mark", "design", "code", "assets",
-          "launch", "on-demand")
+          "launch", "on-demand", "present")
 AXES = ("colors", "schemas", "typography", "imagery")
 PICK_ALIASES = {"colors": ("colors-pick", "color-pick"),
                 "schemas": ("schemas-pick", "schema-pick"),
@@ -49,8 +49,9 @@ REQUIRED_PICKS = {"intake": (), "inventory": (), "strategy": (),
                   "identity": AXES + ("mark",), "mark": ("mark",),
                   "design": ("design",), "code": (), "assets": (),
                   "launch": AXES + ("design", "mark"),
+                  "present": AXES + ("design", "mark"),
                   "on-demand": ()}
-COPY_REQUIRED = {"design", "copy", "code", "launch"}
+COPY_REQUIRED = {"design", "copy", "code", "launch", "present"}
 INFER = [("launch", r"launch|deploy|go-live|ship"),
          ("intake", r"\bintake\b"),
          ("inventory", r"\binventory\b"),
@@ -281,7 +282,7 @@ def checker_plan(project, stage):
         add("options", "options_check.py", p,
             when=(project / "OPTIONS.md").exists())
     if stage in ("axes", "design", "mark", "identity", "code",
-                 "assets", "launch", "on-demand"):
+                 "assets", "launch", "on-demand", "present"):
         add("detector", "detector.py", p, "--summary")
     if stage == "code":
         # Explicit frontend detail in checks/code.txt; detector
@@ -296,7 +297,10 @@ def checker_plan(project, stage):
     add("findings", "findings_check.py", "--summary", p)
     add("stage", "stage_check.py", p)
     add("routing", "routing_check.py", p)
-    add("skill-census", "skill_census.py", p, "--check", "--stage", stage)
+    add("completeness", "completeness_check.py", p,
+        when=stage == "present" or (project / "COMPLETENESS.md").exists())
+    add("skill-census", "skill_census.py", p, "--check", "--stage",
+        "launch" if stage == "present" else stage)
     return plan
 
 def run_checkers(project, stage):

@@ -300,6 +300,18 @@ RULES = [
     ("present.fidelity", "present", "FLOOR", "Exact fidelity to picked design", "Picked design declared => FIDELITY.md side-by-side vs picked source; adaptation presented as picked floors."),
     ("present.reference", "present", "FLOOR", "Reference comparison recorded", "PRESENT.md names reference(s), taken=structure, not taken=text/assets, or none+reason."),
     ("present.completeness", "present", "FLOOR", "Before-present completeness checklist", "PRESENT.md story/motion/fidelity/reference/screenshots/axe/crawl/detector each [x]+evidence, waived+reason, or UNVERIFIED."),
+    ("complete.manifest", "completeness", "FLOOR", "Completeness manifest before present", "COMPLETENESS.md every axis pass+evidence / human-waived / UNVERIFIED-labelled; no present/merge-ready incomplete (tools/completeness_check.py; references/completeness.md)."),
+    ("story.arc", "completeness", "FLOOR", "Story arc grievance-method-proof-join", "Home story-first, not counts/catalog: enemy/grievance, method, runnable proof, join/CTA."),
+    ("motion.inventory", "completeness", "FLOOR", "Motion/transitions present or human-waived", "Reveal/hover/page/picker motion in shipped CSS/JS; static screenshot is not motion proof."),
+    ("motion.reduced", "completeness", "FLOOR", "Reduced-motion honoured", "prefers-reduced-motion in shipped CSS/JS; transform/opacity only, no layout shift."),
+    ("fidelity.picked", "completeness", "FLOOR", "Exact fidelity to picked design", "Picked-source hash + side-by-side; only counts/links/version may change, adaptation floors."),
+    ("reference.bar", "completeness", "FLOOR", "Reference comparison before present", "Named references side-by-side, gaps listed; studied is not compared."),
+    ("states.matrix", "completeness", "FLOOR", "Interactive states matrix", "Empty/loading/error/success/disabled evidence for interactive surfaces."),
+    ("surface.matrix", "completeness", "FLOOR", "Surface matrix responsive/dark/print", "360/768/1440 evidence, dark if claimed, print stylesheet."),
+    ("truth.derived", "completeness", "FLOOR", "Counts derived, not hardcoded drift", "Skill/rule/version counts generated from source; hardcoded disagreeing count floors."),
+    ("proof.interactive", "completeness", "FLOOR", "Interactive proof, not screenshot only", "Video/GIF/scripted-click evidence for picker/interaction claims."),
+    ("quality.budgets", "completeness", "FLOOR", "A11y/perf budgets measured", "Axe 0 critical, LCP/CLS/JS budget, keyboard path; UNVERIFIED never silent pass."),
+    ("launch.smoke", "completeness", "FLOOR", "Launch smoke forms/legal/deploy", "Form endpoint or labelled placeholder, privacy/terms, analytics consent, deploy health+rollback."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -544,6 +556,28 @@ def check_present(ctx):
             ctx.record("present", fnd, f"{len(ctx.dirs)} site target(s)")
         else:
             ctx.skipped("present", "no site dir")
+
+def check_completeness(ctx):
+    if ctx.wanted("completeness"):
+        if ctx.kit:
+            rc, out = run([ctx.py, str(TOOLS / "completeness_check.py"), "--fixtures"], cwd=str(ctx.kit))
+            fnd = [] if rc == 0 else [finding("completeness", "FLOOR", "completeness fixtures failed", rule_id="complete.manifest")]
+            ctx.record("completeness", fnd, "fixtures (kit target)")
+        elif ctx.dirs:
+            fnd = []
+            for site in ctx.dirs:
+                if not (site / "COMPLETENESS.md").exists() and not (site / "index.html").exists():
+                    continue
+                _, out = run([ctx.py, str(TOOLS / "completeness_check.py"), "--json", str(site)])
+                try:
+                    for e in json.loads(out):
+                        fnd.append(finding("completeness", e["severity"], e["message"], site, rule_id=e["rule"]))
+                except (json.JSONDecodeError, KeyError):
+                    fnd.append(finding("completeness", "FLOOR", "completeness output unparseable", site, rule_id="complete.manifest"))
+            ctx.record("completeness", fnd, f"{len(ctx.dirs)} project target(s)")
+        else:
+            ctx.skipped("completeness", "no project dir")
+
 
 def check_design_code(ctx):
     # design-lint
