@@ -42,6 +42,13 @@ jobs:
           python3 tools/rtl_check.py --fixtures
           python3 tools/evals_check.py
           python3 tools/evals_check.py --fixtures
+      - name: Docs site generate + fixtures
+        run: |
+          python3 tools/docs_site.py
+          python3 tools/docs_site.py --fixtures
+          git diff --exit-code -- docs/site
+      - name: Pages crawl under /pick-shown/ subpath
+        run: python3 tools/pages_crawl.py --root docs --base-path /pick-shown/
       - name: Detector (unified gates, kit target + fixtures)
         run: |
           python3 tools/detector.py . --json=detector-report.json --html=detector-report.html
