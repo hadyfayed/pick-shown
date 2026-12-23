@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Pages front door restored to the exact mix design shown to hady
+  (nav/hero scale/buttons/picker boards/ticker/copy verbatim from
+  pick-shown-mix; PR #10 adaptation reverted). Only true counts
+  updated: v0.2.0, 104 pulled-in, 189 detector rules. Mix pages
+  (catalog/skills/tools/search/proof/gallery + AR) served at docs
+  root; generated catalog remains under docs/site/.
+
 ## 2026-12-23 — Impeccable adoption: verb playbooks, rules-only (KIT-085)
 
 pbakaus/impeccable (Apache-2.0 v4.13.20, pin `bf2be0d`) adopted
