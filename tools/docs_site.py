@@ -124,7 +124,7 @@ PROOFS = [
         "date": "2026-12-21",
         "numbers": [
             "26-component library + category recipes",
-            "Detector layout.* suite (10 rules in the 184-rule catalogue)",
+            "Detector layout.* suite (10 rules in the 189-rule catalogue)",
             "Proof rebuilds: 6 component types, axe 0 on EN/AR samples",
         ],
         "method": (

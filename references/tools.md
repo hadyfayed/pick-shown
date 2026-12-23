@@ -27,7 +27,7 @@ install/fetch `--quiet`; checker `--summary` where offered.
   destructive-intent hue Floor (delete/cancel-subscription filled
   saturated non-danger, EN+AR), static target size <24px Floor
   (WCAG 2.5.8), display scale h1<2x body Reflex, loading-borrows-
-  disabled-dimming Reflex. In detector (184 rules); rendered truth
+  disabled-dimming Reflex. In detector (189 rules); rendered truth
   stays axe/Playwright harness.
 - `tools/interaction_check.py TARGET... [--json] | --fixtures` —
   static interaction gate, own code (Owl-Listener class,
@@ -42,7 +42,7 @@ install/fetch `--quiet`; checker `--summary` where offered.
   spec gate, own code (spec-layer fold, references/spec-layer.md):
   specs/<cap>/spec.md SHALL + GIVEN/WHEN/THEN + REQ/SCN IDs, delta
   changes, clarify/checklist/traceability/AR-parity Floors when approved.
-  In detector (184 rules).
+  In detector (189 rules).
 - `tools/factory_lane.py init|check|attempt|verdict | --fixtures` —
   lights-on factory lane (references/factory-lane.md): human entry/exit,
   allowlisted mechanical categories, holdout hashes only + leak Floor,
@@ -54,7 +54,7 @@ install/fetch `--quiet`; checker `--summary` where offered.
   CONTEXT.md contracts, links/inputs resolve, case-fold
   collisions, check.md verdicts, ~8k step load, sequence gaps,
   duplicate facts. `--exclude NAME` (repeatable) skips a subtree.
-  In detector (184 rules) when contracts exist; kit target also
+  In detector (189 rules) when contracts exist; kit target also
   walks the kit root excl projects/examples (factory contracts,
   references/workspace-audit.md), as does agent_doctor's
   workspace-walk row.
@@ -216,7 +216,7 @@ select fetches + catalog accounting; canonical skills always ship.
   from FINDINGS open rows, score impact×evidence/cost), cycle
   reports (daily-fix/weekly-audit/pr-review/ci-fix/release),
   stale/research-undecided/unproven-cycle floors; in detector
-  improvement.* (184 rules). Reference:
+  improvement.* (189 rules). Reference:
   references/continuous-improvement.md.
 - `tools/coverage_check.py` — kit self-check: every skill routed/
   profiled/eval'd, every stage owned or GAP-labelled, every tool
@@ -257,8 +257,9 @@ select fetches + catalog accounting; canonical skills always ship.
   summary 0 MB; tier 1 agent-browser CLI snapshot/click/shot opt-in;
   tier 2 Playwright axe/perf gates; references/browser-harness.md).
   `tools/placeholder_image.py` — labelled placeholder SVG (pre-direction
-  only; VC/PC cover real imagery). `tools/make_release.py` — archives
-  + SHA256SUMS. `tools/fetch-artcraft-apps.sh` — pinned VectorCraft/
+  only; VC/PC cover real imagery). `tools/make_release.py` — reproducible archives
+  (tracked files only, deterministic zip/tar) + SHA256SUMS +
+  pinned asset `get.sh` copy. `tools/fetch-artcraft-apps.sh` — pinned VectorCraft/
   PhotoCraft opt-in fetch, checksum-verified.
 
 - `tools/kit_ui.py PROJECT` — thin localhost viewer + options
@@ -306,30 +307,31 @@ select fetches + catalog accounting; canonical skills always ship.
 - `tools/event_media_check.py PATH` — attendee/studio manifest
   gate (code/QR join, phone auth, account-gated selfie matching,
   surfaces, studio uploads/roles; references/event-media.md).
-  In detector (184 rules) when EVENT-MEDIA.md exists.
+  In detector (189 rules) when EVENT-MEDIA.md exists.
 - `tools/cost_ledger.py benchmark|route|record|report|cache-key`
   — cost benchmark vs load-all baseline, deterministic/small/
   frontier routing, cache keys, ledger ratio (references/
-  cost-model.md). In detector (184 rules).
+  cost-model.md). In detector (189 rules).
 
 - `tools/placeholder_services.py list|search|show|plan CAT` —
   placeholder-services registry router (35 entries, local-first
   tiers, licence/privacy/swap; references/placeholder-services.md
   + .json). `tools/placeholder_check.py PATH` — undeclared
   placeholder hotlink / privacy-reject gate. In detector
-  (184 rules); kit target runs fixtures.
+  (189 rules); kit target runs fixtures.
 
-- `tools/p1_ops.py retention|sunset|appsec|compliance|data-profile|data-plan|delivery|cost-ab` — P1 ops deterministic: cohort D1/D7/D30 + sunset plan, secrets/dangerous/SBOM scan + compliance evidence expiry, data profile/migration rollback, SOW/sign-off/invoice VAT math, paired cost A/B (`--kit` measured stage packs). OSS opt-in routes in references/p1-ops-adoption.md. In detector (184 rules); kit target runs fixtures.
-- `tools/finance_gtm.py unit|runway|tam|experiment|interview` — deterministic unit economics (LTV:CAC/payback/max-CAC), runway downside, bottom-up TAM/SOM, Wilson experiment sizing/verdict, interview synthesis counts. In detector (184 rules); kit target runs fixtures.
-- `tools/gulf_format.py hijri|gregorian|iban|phone|bidi|vat|zatca-qr|zatca-check|gallery|check` — Gulf format pack deterministic: tabular Hijri EN/AR, GCC IBAN mod-97/mask, GCC phone E.164, bidi isolation, integer-halala VAT split, ZATCA simplified QR TLV + field gate, gallery proof (references/gulf-format.md, gallery/gulf-format.html). In detector (184 rules); kit target runs fixtures.
-- `tools/proof_dist.py compare|distribution|claims|host-proof|check` — rival matrix evidence-backed (references/rivals.json), distribution blockers human-listed, doc claim-drift floor, one-command host proof HOST-PENDING exit3 without in-session MCP attestation (references/proof-distribution.md). In detector (184 rules); kit target fixtures+claims.
+- `tools/p1_ops.py retention|sunset|appsec|compliance|data-profile|data-plan|delivery|cost-ab` — P1 ops deterministic: cohort D1/D7/D30 + sunset plan, secrets/dangerous/SBOM scan + compliance evidence expiry, data profile/migration rollback, SOW/sign-off/invoice VAT math, paired cost A/B (`--kit` measured stage packs). OSS opt-in routes in references/p1-ops-adoption.md. In detector (189 rules); kit target runs fixtures.
+- `tools/finance_gtm.py unit|runway|tam|experiment|interview` — deterministic unit economics (LTV:CAC/payback/max-CAC), runway downside, bottom-up TAM/SOM, Wilson experiment sizing/verdict, interview synthesis counts. In detector (189 rules); kit target runs fixtures.
+- `tools/gulf_format.py hijri|gregorian|iban|phone|bidi|vat|zatca-qr|zatca-check|gallery|check` — Gulf format pack deterministic: tabular Hijri EN/AR, GCC IBAN mod-97/mask, GCC phone E.164, bidi isolation, integer-halala VAT split, ZATCA simplified QR TLV + field gate, gallery proof (references/gulf-format.md, gallery/gulf-format.html). In detector (189 rules); kit target runs fixtures.
+- `tools/proof_dist.py compare|distribution|claims|host-proof|check` — rival matrix evidence-backed (references/rivals.json), distribution blockers human-listed, doc claim-drift floor, one-command host proof HOST-PENDING exit3 without in-session MCP attestation (references/proof-distribution.md). In detector (189 rules); kit target fixtures+claims.
 
 | `tools/arabic_qa.py` | Deterministic Arabic machine-QA (not native review): placeholder/bidi/letter-spacing/glossary/numeral/date/phone/IBAN floors, render fail-closed | `python3 tools/arabic_qa.py [paths] [--render] [--fixtures]` |
 | `tools/provider_check.py` | Provider defaults gate: sandbox/mock vs live, env-only secrets, launch floors mock/UNVERIFIED | `python3 tools/provider_check.py templates/PROVIDERS.md [--launch] [--fixtures]` |
 | `tools/release_sign.py` | Release checksum manifest + verify, signer ladder minisign>cosign>HMAC, no key in repo | `python3 tools/release_sign.py manifest|verify|check-tools [--fixtures]` |
 | `tools/free_assets.py` | Free-assets registry router: licence-safe recommend, per-asset manifest, reference-board mode, similarity gate | `python3 tools/free_assets.py list|search|recommend|manifest|check [--fixtures]` |
 | `tools/host_proof.py` | Automated cold-path host proof: unzip/sums/upgrade/install/MCP/UI/harness parse, HOST-PENDING exit 3 without in-session attestation | `python3 tools/host_proof.py --cold|--root . [--fixtures]` |
-| `tools/publish.sh` | One-command publish (name/MIT/version decided); sole external step `gh auth login` | `sh tools/publish.sh` |
+| `tools/version_check.py` | VERSION single-source drift floor: get.sh/manifests/README/llms/CHANGELOG Unreleased (references/versioning.md; in detector proof checker) | `python3 tools/version_check.py [--fixtures]` |
+| `tools/publish.sh` | Release: `--prepare` (default, builds assets, prints exact step) / `--publish` (hady's go: pin get.sh, tag, push, gh release) / `--dry-run`; exec-bit + detector + dirty-tree guards | `sh tools/publish.sh --prepare` |
 | `tools/vc_ops.py` | VectorCraft cost ops: census/palette/trace preset matrix/export+favicon/mark ladder/IoU diff/commands cheatsheet, cache+manifest | `python3 tools/vc_ops.py <cmd> [--fixtures]` |
 | `tools/pc_ops.py` | PhotoCraft cost ops: census/exact recolour/composite OG/fit/export/pixel-diff/contact sheet, cache+manifest | `python3 tools/pc_ops.py <cmd> [--fixtures]` |
 | `plugins-vcpc/` | VC WASM trace-QA/mark-ladder/exporter + PC WASM exact-recolour, headless-tested 10/10, GUI UNVERIFIED | `plugins-vcpc/README.md` |
@@ -340,9 +342,10 @@ select fetches + catalog accounting; canonical skills always ship.
 | `tools/docs_site.py` | Branded catalog under `docs/site/` (+ `ar/`); copies `gallery/` into `docs/site/assets/gallery/` for Pages; `--check`/`--fixtures` | `python3 tools/docs_site.py [--check] [--fixtures]` |
 | `tools/pages_crawl.py` | Serve `docs/` under simulated `/pick-shown/` subpath; crawl every internal href/src; assert 200 + no escape + PNG/SVG headers | `python3 tools/pages_crawl.py` |
 | `tools/onboarding_measure.py` | Steps/tokens/time to first value before vs after (references/onboarding-measurement.md) | `python3 tools/onboarding_measure.py [--write references/onboarding-measurement.md]` |
-| `tools/skill_budget.py` | L1/L2/L3 skill budget per skill/profile/vendor, trigger collisions, CRITICAL-blocks pre-install security gate (references/skill-budget.md); detector skill.budget (184 rules) | `python3 tools/skill_budget.py [--check|--prune|--gate DIR|--scan DIR|--fixtures]` |
-| `tools/slop_check.py` | AI-slop cluster checker shipped HTML/CSS/copy EN+AR; fake-proof/cluster Floor, rest Reflex, slop-allow reason (references/ai-slop.md); detector slop.* (184 rules) | `python3 tools/slop_check.py [--json] FILE... \| --fixtures` |
+| `tools/skill_census.py` | Skill census before pulling: all loaded roots (project/kit mirrors/global/`--have`, per-harness) vs stage pack, name/capability/hash match, decision use-existing/use-kit/pull-missing/conflict/waived, duplicate-root + vendor (pin/hash) + conditional rows, profile delta, pull=delta, tokens saved; ROUTING used binds to census hash; detector census.* (189 rules) | `python3 tools/skill_census.py PROJECT --stage S [--harness H] [--trigger X] [--profile=P] [--have DIR] [--write\|--check] \| --fixtures` |
+| `tools/skill_budget.py` | L1/L2/L3 skill budget per skill/profile/vendor, trigger collisions, CRITICAL-blocks pre-install security gate (references/skill-budget.md); detector skill.budget (189 rules) | `python3 tools/skill_budget.py [--check|--prune|--gate DIR|--scan DIR|--fixtures]` |
+| `tools/slop_check.py` | AI-slop cluster checker shipped HTML/CSS/copy EN+AR; fake-proof/cluster Floor, rest Reflex, slop-allow reason (references/ai-slop.md); detector slop.* (189 rules) | `python3 tools/slop_check.py [--json] FILE... \| --fixtures` |
 
-| `tools/brief_upscale.py` | 1-line brief -> rich labelled brief (GIVEN/INFERRED/PLACEHOLDER/OPTION), category playbooks, max-3 questions/just-do-it, proof sites (references/brief-upscale.md); detector brief.* (184 rules) | `python3 tools/brief_upscale.py upscale "<brief>" [--just-do-it] \| check PROJECT \| proof OUT \| --fixtures` |
+| `tools/brief_upscale.py` | 1-line brief -> rich labelled brief (GIVEN/INFERRED/PLACEHOLDER/OPTION), category playbooks, max-3 questions/just-do-it, proof sites (references/brief-upscale.md); detector brief.* (189 rules) | `python3 tools/brief_upscale.py upscale "<brief>" [--just-do-it] \| check PROJECT \| proof OUT \| --fixtures` |
 
-- `tools/layout_plan.py components|plan|pages|nav|footer|audit|check` — layout/component planner + checker: 26-component registry (when/shape/copy-budget/slop-risk), category recipes, standard page inventory per category/depth EN+AR, nav + footer pattern planners (consultation axes, anti-convergence), shipped-HTML audit. In detector (184 rules) layout.*; kit target fixtures.
+- `tools/layout_plan.py components|plan|pages|nav|footer|audit|check` — layout/component planner + checker: 26-component registry (when/shape/copy-budget/slop-risk), category recipes, standard page inventory per category/depth EN+AR, nav + footer pattern planners (consultation axes, anti-convergence), shipped-HTML audit. In detector (189 rules) layout.*; kit target fixtures.

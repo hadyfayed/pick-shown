@@ -71,6 +71,30 @@ Consultation artefacts are not product surface. Keep them under
 - The moment an option is picked and built, the built artefact
   lives outside these folders and every product gate applies.
 
+## Gallery specimens: proof that survives being copied
+
+Committed proof (`gallery/`) is held to the same bar as an
+options sheet, because it gets copied into READMEs and chats
+without its surrounding page:
+
+- **Labels burned into the image.** Contact sheets name every
+  cell in the PNG (route, viewport, number). The taste sheet
+  shipped X/Y/Z spliced unlabelled — unreadable as evidence.
+- **Caption on the artefact:** claim, method, limits, and the
+  regenerate command, plus a dated index (`gallery/README.md`)
+  ordered by proof strength. `slop.fake-proof` flags gallery
+  images without figcaption/descriptive alt and gallery tables
+  without a caption.
+- **Whole specimen or labelled crop**, legible at the width it
+  will be read: no table cut mid-row, no half-empty frame.
+- **Distinct tiles** on a reference board — one diagram per
+  aspect studied, never the same placeholder repeated.
+- **One identity:** specimens reuse the shipped front-door
+  tokens; proof in a second brand (navy+amber Gulf panel) reads
+  as a template, and banned defaults apply to proof too.
+- **Data is the hero:** profile-vs-cap bars, the invoice stack,
+  the format table — the measured thing large, chrome quiet.
+
 ## Superseded artefacts and brief resets
 
 When the brief changes materially, old artefacts stop being
