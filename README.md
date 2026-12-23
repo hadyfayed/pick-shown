@@ -104,7 +104,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 180-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 184-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,
@@ -170,6 +170,14 @@ was excluded because its licence file is BSL 1.1 despite a permissive
 claim elsewhere, and Qwen-Image 2.1 is non-commercial/research —
 exploration only, nothing it generates ships commercially. Full
 inventory: [LICENSES.md](LICENSES.md).
+
+## Maintainer loop
+
+Continuous improvement: Sense→Decide→Build→Prove→Learn→Release,
+backlog scored impact×evidence/cost, PR-review + CI-fixing duties
+— [references/continuous-improvement.md](references/continuous-improvement.md),
+queue in [IMPROVEMENT-BACKLOG.md](IMPROVEMENT-BACKLOG.md)
+(`python3 tools/improvement_loop.py rank`).
 
 ## Repo fields (maintainer)
 
