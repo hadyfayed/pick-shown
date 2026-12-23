@@ -295,6 +295,11 @@ RULES = [
     ("census.duplicate", "skill-census", "FLOOR", "No duplicate skill pull", "Identical skill already available: decision is use-existing, never pull-missing. Pull is the delta only; tokens saved reported."),
     ("census.conflict", "skill-census", "FLOOR", "Skill conflict resolved, not duplicated", "Same name, different content, no version order: record the decision (use-existing/use-kit/waived) in SKILL-CENSUS.json; never silent duplicate."),
     ("entry-state.scan", "entry-state", "FLOOR", "Existing assets scanned before intake routes", "Intake is scan-first, never restart/overwrite: tools/project_scan.py PATH --write emits ENTRY-STATE.md (state/tags, reuse-vs-redo, entry stage, skipped-stage evidence, licence/provenance; references/entry-states.md). Existing design/code/content/brand/backend/assets without it floor."),
+    ("present.story", "present", "FLOOR", "Home story-first, not counts/catalog", "Grievance/problem, method/how, proof, join/CTA, FAQ/limits on home before counts (tools/present_check.py; references/present-gate.md)."),
+    ("present.motion", "present", "FLOOR", "Motion/transitions present or waived", "Transition/animation applied (declared-but-dead keyframes floor) + prefers-reduced-motion, or PRESENT-WAIVERS.md motion: <human reason>."),
+    ("present.fidelity", "present", "FLOOR", "Exact fidelity to picked design", "Picked design declared => FIDELITY.md side-by-side vs picked source; adaptation presented as picked floors."),
+    ("present.reference", "present", "FLOOR", "Reference comparison recorded", "PRESENT.md names reference(s), taken=structure, not taken=text/assets, or none+reason."),
+    ("present.completeness", "present", "FLOOR", "Before-present completeness checklist", "PRESENT.md story/motion/fidelity/reference/screenshots/axe/crawl/detector each [x]+evidence, waived+reason, or UNVERIFIED."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -341,7 +346,7 @@ PROOF_DIRS = {"option-proof", "consultation-boards", "proofs", "axes", "checks"}
 SUPERSEDED_DIRS = {"superseded"}
 PRODUCT_CHECKERS = {"frontend-lint", "rtl", "copy", "nav", "launch",
                     "stack-lint", "engineering", "design-qa",
-                    "interaction", "slop", "layout"}
+                    "interaction", "slop", "layout", "present"}
 
 
 # Every checker name --only/--skip may name. An unknown name is a
@@ -355,7 +360,7 @@ CHECKERS = {
     "factory", "gulf", "launch", "lightning", "lock", "logo-audit", "nav",
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
-    "slop", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit",
+    "slop", "present", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -432,7 +437,7 @@ def finding(checker, severity, message, path=None, rule_id=None):
                    "evals": "evals.scaffold", "lock": "lock.pins", "routing": "routing.blank",
                    "stage": "stage.skipped", "coverage": "coverage.hole",
                    "nav": "nav.dead-link", "recreate": "recreate.loop", "stack": "stack.layers",
-                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "improvement": "improvement.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density"}.get(checker, "design.finish")
+                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "improvement": "improvement.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density", "present": "present.completeness"}.get(checker, "design.finish")
     rule = RULE_BY_ID[rule_id]
     return {"checker": checker, "rule": rule_id, "severity": severity,
             "title": rule[3], "message": message.strip(),
@@ -520,6 +525,25 @@ def check_layout(ctx):
         else:
             ctx.skipped("layout", "no project dir")
 
+
+def check_present(ctx):
+    if ctx.wanted("present"):
+        if ctx.kit:
+            rc, out = run([ctx.py, str(TOOLS / "present_check.py"), "--fixtures"], cwd=str(ctx.kit))
+            fnd = [] if rc == 0 else [finding("present", "FLOOR", "present_check fixtures failed", rule_id="present.completeness")]
+            ctx.record("present", fnd, "fixtures (kit target)")
+        elif ctx.dirs:
+            fnd = []
+            for site in ctx.dirs:
+                _, out = run([ctx.py, str(TOOLS / "present_check.py"), "--json", str(site)])
+                try:
+                    for e in json.loads(out):
+                        fnd.append(finding("present", e["severity"], e["message"], e.get("file"), rule_id=e["rule"]))
+                except (json.JSONDecodeError, KeyError):
+                    fnd.append(finding("present", "FLOOR", "present_check output unparseable", site, rule_id="present.completeness"))
+            ctx.record("present", fnd, f"{len(ctx.dirs)} site target(s)")
+        else:
+            ctx.skipped("present", "no site dir")
 
 def check_design_code(ctx):
     # design-lint
@@ -685,8 +709,7 @@ def check_design_code(ctx):
             ctx.skipped("design-qa", "no code files in target")
 
 
-    check_slop(ctx)
-    check_layout(ctx)
+    check_slop(ctx); check_layout(ctx); check_present(ctx)
 
     # interaction gate; kit runs fixtures.
     if ctx.wanted("interaction"):

@@ -2,10 +2,28 @@
 
 ## Unreleased
 
+- Before-present gate (KIT-086): tools/present_check.py + detector
+  present.* x5 (194 rules) — story-first home, motion-or-waiver
+  (declared-but-dead keyframes floor), exact fidelity to picked
+  design, reference comparison, PRESENT.md completeness checklist.
+  Owner reminders become floors, not memory.
+
+- Home rebuilt story-first (structure only, exact mix look kept):
+  grievance (agent assumes/invents/skips) → Exhibit A slop test →
+  method deal/pick/build/prove with allowed/never lists → deal
+  three → detector → lineage → join → proof with runnable
+  commands → install → limits → FAQ. Catalog-preview counts
+  section removed from home. EN+AR home; other pages unchanged
+  except motion. Motion system site-wide: reveal-on-scroll with
+  stagger, hero/picker entrance, ticker actually animates,
+  hover/active on options/buttons/cards, palette entrance,
+  view-transition page fades with nav/footer named; transform/
+  opacity only, prefers-reduced-motion disables all.
+
 - Pages front door restored to the exact mix design shown to hady
   (nav/hero scale/buttons/picker boards/ticker/copy verbatim from
   pick-shown-mix; PR #10 adaptation reverted). Only true counts
-  updated: v0.2.0, 104 pulled-in, 189 detector rules. Mix pages
+  updated: v0.2.0, 104 pulled-in, 194 detector rules. Mix pages
   (catalog/skills/tools/search/proof/gallery + AR) served at docs
   root; generated catalog remains under docs/site/.
 
@@ -70,7 +88,7 @@ command-slab identity, applied to proof.
   jobs) and no v0.1.0 tag/release ever existed, so nothing breaks.
   Mix design applied to Pages (coal/paper/red/amber, Archivo, dark
   blueprint hero, ticker, detector table) EN+AR + generated catalog;
-  count truth fixed (104 pulled-in, 189 detector rules) and floored
+  count truth fixed (104 pulled-in, 194 detector rules) and floored
   in version_check. Release notes: docs/releases/v0.2.0.md.
 
 - Versioning ownership: Sidra owns Pick Shown versioning —
@@ -110,7 +128,7 @@ works, one-liner goes live only with the release.
 ## 2026-12-23 — Merge: skill census + continuous improvement
 
 Union of KIT-081 (census.* x4) and KIT-082 (improvement.* x4)
-with the kit.exec-bit guard: detector 189 rules, counts updated
+with the kit.exec-bit guard: detector 194 rules, counts updated
 in all docs, docs/site regenerated (108 tools), tracked .sh
 modes restored to 100755 (install.sh, fetch-third-party-skills.sh)
 — push via real git, snapshot pushes strip modes. KIT-081 added
@@ -136,7 +154,7 @@ rotation, scored backlog seeded from FINDINGS
 duty for both agents (same-day, checklist incl. exec bits/no
 masked CI) and CI-fixing duty (red root-caused same cycle,
 never merge red, never mask broken user path — exec-bit
-lesson). Detector improvement.* x4 (189 rules): unowned,
+lesson). Detector improvement.* x4 (194 rules): unowned,
 research-undecided, stale, unproven-cycle floors.
 
 ## 2026-12-22 — Skill census: inventory + dedupe + use-existing (KIT-081)
@@ -147,7 +165,7 @@ harness skills vs the stage pack (name/capability/hash match),
 records use-existing / use-kit / pull-missing / conflict / waived
 per needed skill in SKILL-CENSUS.json, pull = delta only, tokens
 saved reported. Gate checks census at every stage; detector
-census.* x4 (189 rules after merge) floors missing/ignored/duplicate/conflict.
+census.* x4 (194 rules after merge) floors missing/ignored/duplicate/conflict.
 Stage packs now emit the census command first.
 
 Audit follow-up (A1–A11): ROUTING `used` binds to the census
@@ -162,7 +180,7 @@ census with `--need`; depth router reads the census;
 project_scan signals skills-present roots. Census check also
 floors stale kit_hash and use-existing without source. Fixed en
 route: stage packs silently dropped the AGENTS Selection section
-(heading literal mismatch). Detector 189 rules after merge with KIT-082.
+(heading literal mismatch). Detector 194 rules after merge with KIT-082.
 
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 

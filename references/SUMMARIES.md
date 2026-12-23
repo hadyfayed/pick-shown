@@ -127,6 +127,11 @@ Third-party skills are this kit's main attack surface: instruction
 files an agent will obey, fetched from other people's repos. The
 Headings: Pin-bump security gate (N5); Standing rules; Checking for updates (read-only); Bumping a pin (human process)
 
+## present-gate.md drill: references/present-gate.md
+Floors, not reminders:
+1. **Story-first home** — grievance/problem, method/how, proof,
+Headings: Present gate
+
 ## proof-presentation.md drill: references/proof-presentation.md
 Unseen options are not a gate: names/paths don't count (Grok v5;
 `options_check.py` floors it). Numbered sheet inline, pick by
