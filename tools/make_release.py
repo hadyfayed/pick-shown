@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
 """Build release archives: full zip/tar.gz + lite zip + SHA256SUMS.
 
-Prepare-only tooling (Phase C): builds local archives beside the kit
-folder; never publishes, pushes, or tags. Excludes .git, vendor/,
-fetched skill trees, figcraft/ + apps/ installs, .env, caches.
-No client/example/project data in any archive (decontamination).
-Lite = no figcraft-plugins binaries; skills,
+Prepare-only tooling: builds local archives beside the kit folder
+(or --out-dir); never publishes, pushes, or tags. Excludes .git,
+vendor/, fetched skill trees, figcraft/ + apps/ installs, .env,
+caches. No client/example/project data in any archive
+(decontamination). Lite = no figcraft-plugins binaries; skills,
 tools, tokens, tests, evals, references, docs, install scripts.
+
+Reproducible: tracked files only (git ls-files; untracked strays
+never leak in), sorted entries, normalized modes (755 if any exec
+bit, else 644), fixed zip timestamps, gzip mtime 0, tar uid/gid 0.
+Building the same tree twice yields byte-identical archives, so
+the SHA-256 pinned into the tagged get.sh by tools/publish.sh is
+verifiable by rebuilding from the pre-pin commit. The get.sh copy
+written beside the archives is the release-asset copy: its
+DEFAULT_ARCHIVE_SHA256 is filled with the full zip's hash (the
+repo copy stays empty — the archive contains get.sh, so an
+in-repo pin could never match an archive built from that tree).
 """
-import argparse, hashlib, os, sys, tarfile, zipfile
+import argparse, gzip, hashlib, io, os, re, subprocess, sys, tarfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,11 +31,23 @@ LITE_EXCLUDE_DIRS = EXCLUDE_DIRS
 LITE_EXCLUDE_SUFFIXES = {".figcraft", ".png", ".wasm"}
 
 
+def tracked_files():
+    """Tracked paths only, so untracked strays cannot leak into a
+    release archive or break reproducibility. Falls back to a tree
+    walk outside a git checkout (extracted archive rebuild)."""
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"],
+                       capture_output=True)
+    if r.returncode == 0 and r.stdout:
+        return [Path(x.decode()) for x in r.stdout.split(b"\0") if x]
+    return [p.relative_to(ROOT) for p in sorted(ROOT.rglob("*"))
+            if p.is_file()]
+
+
 def collect(lite=False):
-    for p in sorted(ROOT.rglob("*")):
+    for rel in sorted(tracked_files()):
+        p = ROOT / rel
         if not p.is_file():
             continue
-        rel = p.relative_to(ROOT)
         parts = set(rel.parts)
         if parts & (LITE_EXCLUDE_DIRS if lite else EXCLUDE_DIRS):
             continue
@@ -92,7 +115,8 @@ def entries(lite, name):
     """(rel, bytes, mode) for every archive member, incl. generated
     self-contained bootstrap files. SHA256SUMS.txt hashes every other
     member so the extracted folder verifies without any sidecar."""
-    out = [(str(rel), p.read_bytes(), p.stat().st_mode & 0o777)
+    out = [(str(rel), p.read_bytes(),
+            0o755 if p.stat().st_mode & 0o111 else 0o644)
            for rel, p in collect(lite)]
     out.append(("COMMITS.txt", commits_txt().encode(), 0o644))
     out.append(("RELEASE.txt", release_txt(name).encode(), 0o644))
@@ -108,37 +132,48 @@ def entries(lite, name):
 def write_zip(zpath, name, ents):
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for rel, data, mode in ents:
-            info = zipfile.ZipInfo(f"{name}/{rel}")
+            info = zipfile.ZipInfo(f"{name}/{rel}",
+                                   date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.external_attr = (mode & 0xFFFF) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, data)
 
 
 def write_tar(tpath, name, ents, mode="w:gz"):
-    import io
-    with tarfile.open(tpath, mode) as t:
+    raw = open(tpath, "wb")
+    sink = (gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0)
+            if mode == "w:gz" else raw)
+    with tarfile.open(fileobj=sink, mode="w") as t:
         for rel, data, m in ents:
             info = tarfile.TarInfo(f"{name}/{rel}")
             info.size = len(data); info.mode = m
+            info.mtime = 0; info.uid = info.gid = 0
+            info.uname = info.gname = ""
             t.addfile(info, io.BytesIO(data))
+    if sink is not raw:
+        sink.close()
+    raw.close()
 
 
-def build(version):
+def build(version, out_dir=None):
+    out = Path(out_dir).resolve() if out_dir else OUT
+    out.mkdir(parents=True, exist_ok=True)
     name = f"pick-shown-{version}"
     targets = []
     for lite, suffix in [(False, ""), (True, "-lite")]:
-        zpath = OUT / f"{name}{suffix}.zip"
+        zpath = out / f"{name}{suffix}.zip"
         write_zip(zpath, name, entries(lite, name))
         targets.append(zpath)
-    tpath = OUT / f"{name}.tar.gz"
+    tpath = out / f"{name}.tar.gz"
     write_tar(tpath, name, entries(False, name))
     targets.append(tpath)
     # Optional tar.zst (measured -39% vs zip; macOS has no zstd binary,
     # so zip/tar.gz stay the compatibility floor; skip if CLI absent)
     import shutil as _sh, subprocess as _sp
     if _sh.which("zstd"):
-        zst = OUT / f"{name}.tar.zst"
-        raw = OUT / f"{name}.tar"
+        zst = out / f"{name}.tar.zst"
+        raw = out / f"{name}.tar"
         write_tar(raw, name, entries(False, name), mode="w")
         _sp.run(["zstd", "-10", "-f", "-q", str(raw), "-o", str(zst)], check=True)
         raw.unlink(); targets.append(zst)
@@ -147,20 +182,35 @@ def build(version):
     # Unversioned convenience copies (full) + front-door script beside
     # the archives so its hash lands in SHA256SUMS (inspect/verify get.sh).
     import shutil
-    shutil.copy(targets[0], OUT / "pick-shown.zip")
-    shutil.copy(tpath, OUT / "pick-shown.tar.gz")
-    getsh = OUT / "get.sh"
-    shutil.copy(ROOT / "get.sh", getsh)
+    shutil.copy(targets[0], out / "pick-shown.zip")
+    shutil.copy(tpath, out / "pick-shown.tar.gz")
+    # Release-asset get.sh: pin filled with the full zip's hash.
+    # The repo copy stays empty (archive contains get.sh; see header).
+    zip_sha = hashlib.sha256(targets[0].read_bytes()).hexdigest()
+    getsh = out / "get.sh"
+    src = (ROOT / "get.sh").read_text()
+    pinned, n = re.subn(r'DEFAULT_ARCHIVE_SHA256="[^"]*"',
+                        f'DEFAULT_ARCHIVE_SHA256="{zip_sha}"', src, count=1)
+    if n != 1:
+        print("error: get.sh has no DEFAULT_ARCHIVE_SHA256 line to pin",
+              file=sys.stderr)
+        return 1
+    getsh.write_text(pinned)
+    getsh.chmod(0o755)
     targets.append(getsh)
     # Standalone upgrade bootstrap beside archives: a live kit older
     # than kit_upgrade.py can run this copy with --target <live>.
-    upg = OUT / "kit-upgrade.py"
+    upg = out / "kit-upgrade.py"
     shutil.copy(ROOT / "tools/kit_upgrade.py", upg)
     targets.append(upg)
-    targets += [OUT / "pick-shown.zip",
-                OUT / "pick-shown.tar.gz"]
+    targets += [out / "pick-shown.zip",
+                out / "pick-shown.tar.gz"]
     lines = []
+    seen = set()
     for t in targets:
+        if t.name in seen:
+            continue
+        seen.add(t.name)
         h = hashlib.sha256(t.read_bytes()).hexdigest()
         lines.append(f"{h}  {t.name}")
         print(f"{t.name}: {t.stat().st_size/1e6:.1f}MB sha256={h[:12]}…")
@@ -168,7 +218,7 @@ def build(version):
     # the archive files themselves. The zip is ALSO self-contained:
     # in-zip SHA256SUMS.txt hashes extracted contents and in-zip
     # kit-upgrade.py bootstraps with no sidecar download.
-    for sums in (OUT / f"{name}-SHA256SUMS.txt", OUT / "SHA256SUMS.txt"):
+    for sums in (out / f"{name}-SHA256SUMS.txt", out / "SHA256SUMS.txt"):
         sums.write_text("\n".join(lines) + "\n")
         print(f"{sums.name} written")
     return 0
@@ -177,5 +227,7 @@ def build(version):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--version", default="0.1.0")
+    ap.add_argument("--out-dir", default=None,
+                    help="output directory (default: beside the kit folder)")
     a = ap.parse_args()
-    sys.exit(build(a.version))
+    sys.exit(build(a.version, a.out_dir))

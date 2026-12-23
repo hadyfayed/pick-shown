@@ -257,8 +257,9 @@ select fetches + catalog accounting; canonical skills always ship.
   summary 0 MB; tier 1 agent-browser CLI snapshot/click/shot opt-in;
   tier 2 Playwright axe/perf gates; references/browser-harness.md).
   `tools/placeholder_image.py` — labelled placeholder SVG (pre-direction
-  only; VC/PC cover real imagery). `tools/make_release.py` — archives
-  + SHA256SUMS. `tools/fetch-artcraft-apps.sh` — pinned VectorCraft/
+  only; VC/PC cover real imagery). `tools/make_release.py` — reproducible archives
+  (tracked files only, deterministic zip/tar) + SHA256SUMS +
+  pinned asset `get.sh` copy. `tools/fetch-artcraft-apps.sh` — pinned VectorCraft/
   PhotoCraft opt-in fetch, checksum-verified.
 
 - `tools/kit_ui.py PROJECT` — thin localhost viewer + options
@@ -329,7 +330,8 @@ select fetches + catalog accounting; canonical skills always ship.
 | `tools/release_sign.py` | Release checksum manifest + verify, signer ladder minisign>cosign>HMAC, no key in repo | `python3 tools/release_sign.py manifest|verify|check-tools [--fixtures]` |
 | `tools/free_assets.py` | Free-assets registry router: licence-safe recommend, per-asset manifest, reference-board mode, similarity gate | `python3 tools/free_assets.py list|search|recommend|manifest|check [--fixtures]` |
 | `tools/host_proof.py` | Automated cold-path host proof: unzip/sums/upgrade/install/MCP/UI/harness parse, HOST-PENDING exit 3 without in-session attestation | `python3 tools/host_proof.py --cold|--root . [--fixtures]` |
-| `tools/publish.sh` | One-command publish (name/MIT/version decided); sole external step `gh auth login` | `sh tools/publish.sh` |
+| `tools/version_check.py` | VERSION single-source drift floor: get.sh/manifests/README/llms/CHANGELOG Unreleased (references/versioning.md; in detector proof checker) | `python3 tools/version_check.py [--fixtures]` |
+| `tools/publish.sh` | Release: `--prepare` (default, builds assets, prints exact step) / `--publish` (hady's go: pin get.sh, tag, push, gh release) / `--dry-run`; exec-bit + detector + dirty-tree guards | `sh tools/publish.sh --prepare` |
 | `tools/vc_ops.py` | VectorCraft cost ops: census/palette/trace preset matrix/export+favicon/mark ladder/IoU diff/commands cheatsheet, cache+manifest | `python3 tools/vc_ops.py <cmd> [--fixtures]` |
 | `tools/pc_ops.py` | PhotoCraft cost ops: census/exact recolour/composite OG/fit/export/pixel-diff/contact sheet, cache+manifest | `python3 tools/pc_ops.py <cmd> [--fixtures]` |
 | `plugins-vcpc/` | VC WASM trace-QA/mark-ladder/exporter + PC WASM exact-recolour, headless-tested 10/10, GUI UNVERIFIED | `plugins-vcpc/README.md` |

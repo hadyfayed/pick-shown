@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+- Versioning ownership: Sidra owns Pick Shown versioning —
+  semver policy with pre-1.0 bump rules (breaking contract /
+  detector floor / skill removal = MINOR pre-1.0, features =
+  MINOR/PATCH, fixes = PATCH), per-PR entries under Unreleased,
+  tag/release cadence, deprecation window, per-version get.sh
+  pinning (`--version=X.Y.Z`, non-default requires `--sha256`).
+  `VERSION` is the single source of truth;
+  `tools/version_check.py` floors drift across get.sh, plugin
+  manifests, README, llms.txt, and the Unreleased section, wired
+  into the detector proof checker (CI). Policy:
+  `references/versioning.md`.
+
+## 2026-12-23 — v0.1.0 release preparation (not yet published)
+
+`get.sh` placeholder retired: real pinned release URL
+(`hadyfayed/pick-shown`), remote mode still fails closed until the
+v0.1.0 tag + release assets exist. The archive SHA pin is filled
+into the tagged `get.sh` by `tools/publish.sh` after the archive
+is built — the archive contains `get.sh`, so the repo copy cannot
+carry its own archive hash. `tools/make_release.py` is now
+reproducible (tracked files only, sorted entries, normalized
+modes, fixed zip timestamps, gzip mtime 0; double-build
+byte-identical) and writes a pinned asset copy of `get.sh` beside
+the archives. `tools/publish.sh` split into `--prepare` (default;
+builds assets, prints the exact release step, publishes nothing),
+`--dry-run`, and `--publish` (hady's go only: pin commit, tag,
+push, GitHub release with `docs/releases/v0.1.0.md`); it refuses
+dirty trees, detector floors, existing tags/releases, and tracked
+`.sh` entry scripts not mode 100755 (snapshot pushes strip exec
+bits — restore via real git push, never mask in CI). `get.sh`
+gains a loopback-only http test hook (`KIT_ALLOW_LOOPBACK_HTTP=1`,
+off by default) so the release flow is simulated locally before
+publishing. README/llms.txt updated to the honest state: clone
+works, one-liner goes live only with the release.
 ## 2026-12-23 — Merge: skill census + continuous improvement
 
 Union of KIT-081 (census.* x4) and KIT-082 (improvement.* x4)

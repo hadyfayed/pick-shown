@@ -43,10 +43,18 @@ start a new session — skills and MCP register at session start.
 project, and writes the exact next prompt.
 
 Honest status: the one-line `get.sh` front door is **not live yet** —
-there is no v0.1.0 release/tag, and `get.sh` still carries the
-`<OWNER>/<REPO>` placeholder with an empty archive SHA, so it refuses
-to run. Clone is the working install until the release is cut. Do not
-run a `curl … | sh` line for this repo yet; none is published.
+there is no v0.1.0 tag/release. `get.sh` now carries the real pinned
+release URL (`hadyfayed/pick-shown`); its archive SHA pin is filled
+into the tagged copy by `tools/publish.sh` when the release is cut
+(the archive contains `get.sh`, so the repo copy cannot carry its
+own archive hash), and remote mode fails closed until then. Clone
+is the working install until the release exists. Do not run a
+`curl … | sh` line for this repo yet; none is published. Release
+preparation: `sh tools/publish.sh --prepare` (notes:
+`docs/releases/v0.1.0.md`). Versioning is owned by Sidra:
+semver + bump rules, changelog discipline, deprecation window in
+`references/versioning.md`; `VERSION` is the single source of
+truth and drift floors in CI (`tools/version_check.py`).
 
 Prerequisites: macOS or Linux, `python3`, `git`, `curl` or `wget`.
 No sudo, nothing system-wide, install never deletes.

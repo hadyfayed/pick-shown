@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 262,
+  "count": 263,
   "entries": [
     {
       "kind": "skill",
@@ -2941,6 +2941,18 @@
       "path": "tools/vc_ops.py",
       "extra": "",
       "next": "python3 tools/vc_ops.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "version_check",
+      "title": "version_check.py",
+      "desc": "Version drift check: VERSION is the single source of truth.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#version_check",
+      "path": "tools/version_check.py",
+      "extra": "",
+      "next": "python3 tools/version_check.py --help"
     },
     {
       "kind": "tool",

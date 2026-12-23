@@ -248,7 +248,7 @@ RULES = [
     ("placeholder.registry", "placeholder", "FLOOR", "Placeholder registry valid", "references/placeholder-services.json entries carry licence/privacy/swap_out; router plan local-first (tools/placeholder_services.py)."),
     ("proof.host", "proof", "FLOOR", "Host proof artefact honest", "HOST-PROOF.md via tools/proof_dist.py host-proof: verdict/platform/steps/unverified; MCP only with in-session agent_folders/inspect_ui evidence."),
     ("proof.rival-claims", "proof", "FLOOR", "Rival comparison evidence-backed", "references/rivals.json scores carry evidence + as_of; stars are attention not quality (tools/proof_dist.py compare)."),
-    ("proof.distribution", "proof", "FLOOR", "Distribution blockers + claim drift", "tools/proof_dist.py distribution/claims: licence/publish/frozen blockers listed human, doc skill/rule counts match tree."),
+    ("proof.distribution", "proof", "FLOOR", "Distribution blockers + claim/version drift", "tools/proof_dist.py distribution/claims + tools/version_check.py: licence/publish/frozen blockers listed human, doc skill/rule counts and VERSION (get.sh/manifests/README/llms) match tree; references/versioning.md."),
     ("gulf.hijri", "gulf", "FLOOR", "Hijri/Gregorian calendar decision + conversion", "tools/gulf_format.py hijri/gregorian (tabular; official Umm al-Qura verify legal/religious dates); record calendar in GULF-FORMAT.md (references/gulf-format.md)."),
     ("gulf.iban", "gulf", "FLOOR", "GCC IBAN mod-97 + length, masked display", "tools/gulf_format.py iban: SA/AE/KW/QA/BH/OM lengths + mod-97; mask in display/logs, full IBAN only where needed."),
     ("gulf.phone-bidi", "gulf", "FLOOR", "GCC phone normalised + bidi-isolated in RTL", "tools/gulf_format.py phone/bidi: E.164 + display + tel:; LTR tokens isolated (<bdi>/dir=ltr/U+2066) in Arabic text."),
@@ -1528,6 +1528,8 @@ def check_proof(ctx):
         fnd=[] if rc==0 else [finding("proof","FLOOR","proof_dist fixtures failed",rule_id="proof.host")]
         rc2,out2=run([ctx.py,str(TOOLS/"proof_dist.py"),"claims"],cwd=str(ctx.kit))
         if rc2: fnd.append(finding("proof","FLOOR","claim drift: "+out2[:160],rule_id="proof.distribution"))
+        rc3,out3=run([ctx.py,str(TOOLS/"version_check.py")],cwd=str(ctx.kit))
+        if rc3: fnd.append(finding("proof","FLOOR","version drift: "+out3[:160],rule_id="proof.distribution"))
         ctx.record("proof",fnd,"fixtures+claims (kit target)"); return
     arts=[d for d in ctx.dirs if (d/"HOST-PROOF.md").exists()]
     if not arts: ctx.skipped("proof","no HOST-PROOF.md artefact")
