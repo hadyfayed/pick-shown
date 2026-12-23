@@ -1,283 +1,144 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pick Shown — idea to product for AI agents</title>
-  <meta name="description" content="Open-source kit that walks AI agents from idea to shipped product — design included, human decides.">
-  <link rel="canonical" href="https://hadyfayed.github.io/pick-shown/">
-  <link rel="alternate" hreflang="en" href="https://hadyfayed.github.io/pick-shown/">
-  <link rel="alternate" hreflang="ar" href="https://hadyfayed.github.io/pick-shown/ar/">
-  <link rel="alternate" hreflang="x-default" href="https://hadyfayed.github.io/pick-shown/">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <meta property="og:title" content="Pick Shown">
-  <meta property="og:description" content="Open-source kit for AI agents — design included, human decides.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:url" content="https://hadyfayed.github.io/pick-shown/">
-  <meta property="og:image" content="https://hadyfayed.github.io/pick-shown/front-door/assets/logo-512.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/front-door.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div>
-  <div class="shell">
-    <header class="top" data-nav="split-top">
-      <a class="brand" href="./" aria-current="page">
-        <img src="assets/logo.svg" width="34" height="34" alt="">
-        Pick Shown
-      </a>
-      <div class="top-end">
-        <nav class="top-nav" aria-label="Main">
-          <a href="site/">Catalog</a>
-          <a href="site/vendors.html">Pulled-in</a>
-          <a href="site/proof.html">Proof</a>
-          <a href="https://github.com/hadyfayed/pick-shown">GitHub</a>
-          <a href="ar/" lang="ar" hreflang="ar">العربية</a>
-        </nav>
-        <button class="cmdk" type="button" data-open-palette aria-haspopup="dialog">Jump <kbd>Ctrl K</kbd></button>
-      </div>
-    </header>
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Options picked, not assumed — Pick Shown</title><meta name="description" content="Pick Shown: 37 skills, 189 detector rules, human picks at every gate. MIT.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/site.css"><link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="ar" href="ar/index.html"><link rel="alternate" hreflang="x-default" href="index.html"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="util"><div class="wrap"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div></div>
+<header class="nav"><div class="nav-in">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#e63b2e"/><path d="M9 21.5 14 10l3.2 7L20 11l3 10.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="8.5" r="2.4" fill="#e8a33d"/></svg> Pick&nbsp;Shown</a>
+<nav class="links" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="catalog.html">Catalog</a><a href="skills.html">Skills</a><a href="tools.html">Tools</a><a href="search.html">Search</a><a href="proof.html">Proof</a><a href="gallery.html">Gallery</a><a href="ar/index.html">Arabic (draft)</a></nav>
+<button class="cmdk" data-open-palette aria-haspopup="dialog">Search pages <kbd>Ctrl K</kbd></button>
+</div></header>
+<main id="main">
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Idea → product · human-in-the-loop</p>
+<h1>Options <span class="pick">picked</span>, not <span class="shown">assumed</span>.</h1>
+<p class="lede">Pick Shown is a portable kit for coding agents: 37 skills, a 189-rule detector, and a hard rule — at every design decision the agent deals you real options, shows them, and waits. You pick. Then it builds.</p>
+<div class="cta-row"><a class="btn btn-red" href="#install">Clone the kit</a><a class="btn btn-ghost" href="proof.html">See the proof</a><a class="btn btn-ghost" href="#picker">Try the picker ↓</a></div>
 
-    <main id="main">
-      <section data-component="hero-media" class="hero" aria-labelledby="hero-title">
-        <div>
-          <p class="kicker">Idea → product · human-in-the-loop</p>
-          <h1 id="hero-title">Options <span class="pick">picked</span>, not <span class="shown">assumed</span>.</h1>
-          <p class="support">Pick Shown is an open-source kit for AI agents: idea, copy, design, code, launch — with real options shown and your pick recorded before work commits.</p>
-          <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/hadyfayed/pick-shown">Clone on GitHub</a>
-            <a class="btn-primary btn-ghost" href="#picker">Try the picker</a>
-            <a class="btn-primary btn-ghost" href="site/">Browse the catalog</a>
-          </div>
-        </div>
+<div class="pane" id="picker" aria-label="Live picker demo">
+<div class="pane-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span>
+<span>kit-ui · localhost · options gate</span><span class="verdict">● detector: 0 floor</span></div>
+<div class="pane-body"><div class="pane-main">
+<h2>Which direction?</h2><p class="sub">Three dealt directions, shown as rendered boards — not described, not pre-picked. Press 1, 2 or 3, or choose none.</p>
+<div class="opts">
+<button class="opt" data-pick="1" data-name="The Edit" aria-pressed="false"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/direction-1.png" alt="Direction 1 board: The Edit"><span class="cap"><b>The Edit</b><br>Editorial poster energy, ballot stamp.</span></button>
+<button class="opt" data-pick="2" data-name="The Instrument" aria-pressed="false"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/direction-2.png" alt="Direction 2 board: The Instrument"><span class="cap"><b>The Instrument</b><br>Dark console panes, telemetry.</span></button>
+<button class="opt" data-pick="3" data-name="The Atelier" aria-pressed="false"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/direction-3.png" alt="Direction 3 board: The Atelier"><span class="cap"><b>The Atelier</b><br>Arabic-first editorial grid.</span></button>
+</div>
+<div class="pick-row"><button class="none-btn" aria-pressed="false">None of these — deal again</button>
+<button class="confirm" id="confirm-pick" disabled>Confirm pick</button>
+<span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span></div>
+</div>
+<aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">gate: <span class="a">WAITING-HUMAN</span>
+options shown: 3 rendered boards
+recommendation: labelled only
+commit: <span class="r">blocked</span> until you pick
 
-        <div class="pane" id="picker" aria-label="Picker demo">
-          <div class="pane-bar">
-            <span>The pick, live</span>
-            <span class="verdict">3 real examples · nothing pre-picked</span>
-          </div>
-          <div class="pane-body">
-            <div class="pane-main">
-              <h2>Which direction?</h2>
-              <p class="sub">Three real pages the kit produced, numbered and equal. Pick 1, 2 or 3 — or none. This demo writes nothing; in a project, your pick is recorded and the agent continues from it.</p>
-              <div class="opts">
-                <button class="opt" type="button" data-pick="1" data-name="Layout and components" aria-pressed="false">
-                  <span class="num">1</span>
-                  <span class="stamp">Picked</span>
-                  <span class="panel" role="img" aria-label="Example 1: a studio page with planned layout and components" style="background-image:url('assets/proof/layout-components.png');background-size:192% auto;background-position:98% 1.5%"></span>
-                  <span class="cap"><b>Layout &amp; components</b><br>Different pages, not one skeleton.</span>
-                </button>
-                <button class="opt" type="button" data-pick="2" data-name="Slop audit" aria-pressed="false">
-                  <span class="num">2</span>
-                  <span class="stamp">Picked</span>
-                  <span class="panel" role="img" aria-label="Example 2: an invoice page after the anti-slop pass" style="background-image:url('assets/proof/slop-audit.png');background-size:300% auto;background-position:50% 8%"></span>
-                  <span class="cap"><b>Anti-slop pass</b><br>Default AI look removed, claims checked.</span>
-                </button>
-                <button class="opt" type="button" data-pick="3" data-name="Brief upscale" aria-pressed="false">
-                  <span class="num">3</span>
-                  <span class="stamp">Picked</span>
-                  <span class="panel" role="img" aria-label="Example 3: a one-line brief turned into a real page" style="background-image:url('assets/proof/brief-upscale.png');background-size:294% auto;background-position:50% 3%"></span>
-                  <span class="cap"><b>One-line brief</b><br>Thin brief in, concrete page out.</span>
-                </button>
-              </div>
-              <div class="pick-row">
-                <button class="none-btn" type="button" aria-pressed="false">None of these — deal again</button>
-                <button class="confirm" id="confirm-pick" type="button" data-label="Confirm pick" disabled>Confirm pick</button>
-                <span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span>
-              </div>
-            </div>
-            <aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">waiting for your pick
-examples shown: 3, numbered, equal
-recommendation: labelled, never silent
-building: blocked until you choose
+<span class="a">Floor</span> = blocks readiness
+<span class="a">Reflex</span> = AI-default, justify it
+<span class="a">Finish</span> = polish, never buys a pass</p></aside>
+</div></div>
+</div></div>
 
-hard failures stop the work
-AI-default look must be justified
-polish never buys a pass</p></aside>
-          </div>
-        </div>
-      </section>
+<div class="ticker" aria-hidden="true"><div class="ticker-in"><span>37 skills <i>✦</i></span><span>189 detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span><span>37 skills <i>✦</i></span><span>189 detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span></div></div>
 
-      <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>37 skills <i>✦</i></span><span>104 pulled-in <i>✦</i></span><span>189 detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>37 skills <i>✦</i></span><span>104 pulled-in <i>✦</i></span><span>189 detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span></div></div>
-      <section data-component="comparison-table" class="section" aria-labelledby="compare-title">
-        <h2 id="compare-title">One prompt vs. shown options</h2>
-        <p class="lede">Left: the generic page an agent ships when nobody makes it show options. Right: what is actually in this repository.</p>
-        <div class="compare" style="--split:50%">
-          <div class="cmp-layer slop">
-            <p class="kicker">One-prompt default</p>
-            <h3>Your next product page</h3>
-            <p>Same skeleton every time. Claims sit above the work. No inventory, no numbered boards, no pick.</p>
-            <div class="chips"><span>Fast</span><span>Safe</span><span>Scale</span></div>
-          </div>
-          <div class="cmp-layer cmp-after real">
-            <p class="kicker">Pick Shown · kit facts</p>
-            <h3>Options shown, then you pick.</h3>
-            <div class="rows">
-              <div><span>Kit skills</span><b>37</b></div>
-              <div><span>Pulled-in skills</span><b>104</b></div>
-              <div><span>Licence</span><b>MIT</b></div>
-              <div><span>Invented testimonials</span><b>0</b></div>
-            </div>
-          </div>
-          <span class="cmp-tag tag-b">Before · default</span>
-          <span class="cmp-tag tag-a">After · shown</span>
-          <div class="cmp-handle" aria-hidden="true"></div>
-          <input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Compare the one-prompt page with the kit">
-        </div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="At a glance" style="margin-top:1.25rem">
-          <table>
-            <thead><tr><th>Surface</th><th>Job</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">This page</th><td>Front door, picker demo, install</td></tr>
-              <tr><th scope="row">Catalog</th><td>Kit skills, pulled-in pins, tools, proof, search</td></tr>
-              <tr><th scope="row">GitHub</th><td>Source of truth</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+<section><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">The slop test</p><h2>Drag. Left is the reflex.<br>Right is the work.</h2></div>
+<p>Every agent can produce the left side in one prompt. The kit's detector names why it fails — then the process replaces it with inventory, copy, and options you actually chose.</p></div>
+<div class="compare reveal" style="--split:50%">
+<div class="cmp-layer slop"><span class="pill">✨ AI-powered platform</span><h3>Elevate your workflow</h3><p>Seamlessly unlock next-level synergy with our cutting-edge, game-changing solution designed for modern teams.</p>
+<div class="cards"><div>🚀<br><b>Fast</b><br>Blazing performance</div><div>🔒<br><b>Secure</b><br>Enterprise-grade</div><div>📈<br><b>Scale</b><br>Grow without limits</div></div></div>
+<div class="cmp-layer cmp-after real"><p class="kicker">Pick Shown · detector 0 floor</p><h3>Options picked, not assumed.</h3>
+<div class="rows"><div><span>Skills in the kit</span><b>37</b></div><div><span>Detector rules</span><b>189</b></div><div><span>Licence</span><b>MIT</b></div><div><span>Invented testimonials</span><b>0</b></div></div></div>
+<span class="cmp-tag tag-b">BEFORE · SLOP</span><span class="cmp-tag tag-a">AFTER · SHOWN</span>
+<div class="cmp-handle" aria-hidden="true"></div>
+<input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Compare slop before and shown after">
+</div></div></section>
 
-      <section data-component="comparison-table" class="section" aria-labelledby="detector-title">
-        <p class="kicker">The detector</p>
-        <h2 id="detector-title">189 rules. Three verdicts.</h2>
-        <p class="lede">Mechanical checks an agent cannot talk its way past. Floor blocks. Reflex demands a written reason. Finish is polish — and polish never compensates for a Floor.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Detector verdicts"><table class="det">
-          <thead><tr><th>Verdict</th><th>What it means</th><th>What happens</th></tr></thead>
-          <tbody>
-            <tr><td><span class="chip chip-floor">FLOOR</span></td><td>Broken, invented, or unshown.</td><td>Fix it, or stop. No agent self-waiver.</td></tr>
-            <tr><td><span class="chip chip-reflex">REFLEX</span></td><td>The AI default, reached for without thinking.</td><td>Keep only with a written, client-tied reason.</td></tr>
-            <tr><td><span class="chip chip-finish">FINISH</span></td><td>Polish: spacing, motion, microcopy.</td><td>Improve after every Floor is closed.</td></tr>
-          </tbody></table></div>
-      </section>
+<section class="dark"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Deal three</p><h2>One brief.<br>Three directions.</h2></div>
+<p>The kit deals directions the way a dealer deals cards: distinct skeletons, equal treatment, numbered. These three boards are real artefacts from this site's own design round — the gallery passes its own gate.</p></div>
+<div class="deal">
+<figure class="reveal"><img src="assets/direction-1.png" alt="Direction 1: The Edit board"><figcaption><span class="no">DIRECTION 01</span><h3>The Edit</h3><p>Poster wall, ballot, HUMAN PICKS stamp. Print energy for a decision product.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/direction-2.png" alt="Direction 2: The Instrument board"><figcaption><span class="no">DIRECTION 02</span><h3>The Instrument</h3><p>Dark panes and telemetry. The kit as a precision tool you operate.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/direction-3.png" alt="Direction 3: The Atelier board"><figcaption><span class="no">DIRECTION 03</span><h3>The Atelier</h3><p>Arabic-first editorial. RTL is a starting point, not a translation pass.</p></figcaption></figure>
+</div></div></section>
 
-      <section data-component="gallery-grid" class="section section-dark" aria-labelledby="deal-title">
-        <h2 id="deal-title">Real pages, not test sheets</h2>
-        <p class="lede">Each image is one real page the kit produced, shown large enough to read. Full evidence, method and limits are on each proof page.</p>
-        <div class="deal">
-          <figure>
-            <a href="site/proof/layout-components.html">
-              <span class="panel" role="img" aria-label="Studio home page produced by the kit" style="background-image:url('assets/proof/layout-components.png');background-size:192% auto;background-position:98% 1.5%"></span>
-            </a>
-            <figcaption>
-              <span class="no">Example 01</span>
-              <h3>Layout &amp; components</h3>
-              <p>A studio home with its own navigation, diagram and footer — not the default skeleton.</p>
-            </figcaption>
-          </figure>
-          <figure>
-            <a href="site/proof/slop-audit.html">
-              <span class="panel" role="img" aria-label="Invoice page after the anti-slop pass" style="background-image:url('assets/proof/slop-audit.png');background-size:300% auto;background-position:50% 8%"></span>
-            </a>
-            <figcaption>
-              <span class="no">Example 02</span>
-              <h3>Slop audit</h3>
-              <p>The same invoice page after default styling and invented claims were removed.</p>
-            </figcaption>
-          </figure>
-          <figure>
-            <a href="site/proof/brief-upscale.html">
-              <span class="panel" role="img" aria-label="Studio page produced from a one-line brief" style="background-image:url('assets/proof/brief-upscale.png');background-size:294% auto;background-position:50% 3%"></span>
-            </a>
-            <figcaption>
-              <span class="no">Example 03</span>
-              <h3>One-line brief</h3>
-              <p>“Website for my studio” became pages, copy and an Arabic version — assumptions labelled.</p>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+<section><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">The detector</p><h2>189 rules.<br>Three verdicts.</h2></div>
+<p>Mechanical checks an agent cannot talk its way past. Floor blocks. Reflex demands a written, client-tied reason. Finish is polish — and polish never compensates for a Floor.</p></div>
+<table class="det reveal"><thead><tr><th>Verdict</th><th>What it means</th><th>Example finding</th><th>What happens</th></tr></thead><tbody>
+<tr><td><span class="chip chip-floor">FLOOR</span></td><td>Broken, invented, or unshown. Blocks readiness.</td><td class="mono">copy.placeholder-headline</td><td>Fix it, or stop. No waiver by the agent itself.</td></tr>
+<tr><td><span class="chip chip-reflex">REFLEX</span></td><td>The AI default reached for without thinking.</td><td class="mono">slop.gradient-text</td><td>Keep it only with a written reason tied to this client.</td></tr>
+<tr><td><span class="chip chip-finish">FINISH</span></td><td>Polish: spacing, motion, microcopy.</td><td class="mono">finish.focus-ring</td><td>Improve it — after every Floor is closed.</td></tr>
+<tr><td>Gate</td><td>Stage checkpoints: intake, direction, stack, design, scope, launch.</td><td class="mono">WAITING-HUMAN</td><td>Not a pass. The agent stops until you decide.</td></tr>
+</tbody></table>
+</div></section>
 
-      <section data-component="feature-rows" class="section" aria-labelledby="paths-title">
-        <h2 id="paths-title">Start where you are</h2>
-        <p class="lede">Install it, browse what is inside, or read the contract your agent will follow.</p>
-        <ul class="pick-grid">
-          <li>
-            <a data-pick="1" href="https://github.com/hadyfayed/pick-shown">
-              <strong>Clone &amp; install</strong>
-              <span>./install.sh → quickstart.py</span>
-            </a>
-          </li>
-          <li>
-            <a href="site/">
-              <strong>Catalog</strong>
-              <span>Kit skills, pulled-in, tools, proof</span>
-            </a>
-          </li>
-          <li>
-            <a href="site/vendors.html">
-              <strong>Pulled-in</strong>
-              <span>104 third-party skills, each pinned to its source</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/hadyfayed/pick-shown/blob/main/AGENTS.md">
-              <strong>AGENTS.md</strong>
-              <span>The rules your agent follows</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/hadyfayed/pick-shown/blob/main/README.md">
-              <strong>README</strong>
-              <span>What it is, in the founder’s words</span>
-            </a>
-          </li>
-        </ul>
-        <aside class="term" id="install" aria-label="Install commands" style="margin-top:1.25rem">
-          <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">git clone https://github.com/hadyfayed/pick-shown.git</span></span><button type="button" data-copy="git clone https://github.com/hadyfayed/pick-shown.git" data-label="Copy">Copy</button></div>
-          <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">cd pick-shown &amp;&amp; ./install.sh</span></span><button type="button" data-copy="cd pick-shown && ./install.sh" data-label="Copy">Copy</button></div>
-          <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">python3 tools/quickstart.py</span></span><button type="button" data-copy="python3 tools/quickstart.py" data-label="Copy">Copy</button></div>
-          <span class="hint">Then open the folder in your agent (Cursor, Claude Code, Grok, Codex…) and point it at AGENTS.md.</span>
-        </aside>
-      </section>
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Catalog preview</p><h2>37 skills,<br>grouped by job.</h2></div>
+<p>Copy before canvas. Identity before screens. Gates before launch. <a href="catalog.html"><b>Open the full catalog →</b></a></p></div>
+<div class="cat-grid reveal"><div class="cat-cell"><span class="n">8 skills</span><h3>Strategy &amp; copy</h3><p>Use when problem/users unvalidated. Use copywriting-voice for words.…</p><ul><li><a href="skills.html#product-discovery">product-discovery</a></li><li><a href="skills.html#pricing-packaging">pricing-packaging</a></li><li><a href="skills.html#naming-clearance">naming-clearance</a></li><li><a href="skills.html#copywriting-voice">copywriting-voice</a></li><li><a href="skills.html#brand-identity">brand-identity</a></li></ul></div><div class="cat-cell"><span class="n">6 skills</span><h3>Design &amp; canvas</h3><p>Design web/mobile screens in FigCraft: DESIGN.md to PNG proof. Use when asked for design/m…</p><ul><li><a href="skills.html#figcraft-design">figcraft-design</a></li><li><a href="skills.html#design-review">design-review</a></li><li><a href="skills.html#motion-design">motion-design</a></li><li><a href="skills.html#artcraft-production">artcraft-production</a></li><li><a href="skills.html#recreate-loop">recreate-loop</a></li></ul></div><div class="cat-cell"><span class="n">6 skills</span><h3>Build</h3><p>Use when choosing/adapting any stack. Use deploy for hosting.…</p><ul><li><a href="skills.html#stack-router">stack-router</a></li><li><a href="skills.html#css-frameworks">css-frameworks</a></li><li><a href="skills.html#frontend-code-review">frontend-code-review</a></li><li><a href="skills.html#api-data">api-data</a></li><li><a href="skills.html#admin-backoffice">admin-backoffice</a></li></ul></div><div class="cat-cell"><span class="n">6 skills</span><h3>Quality &amp; research</h3><p>Pre-launch gates: a11y, RTL, perf, security, SEO, harness evidence. Use before launch. Use…</p><ul><li><a href="skills.html#quality-gates">quality-gates</a></li><li><a href="skills.html#exa-search">exa-search</a></li><li><a href="skills.html#ai-evals">ai-evals</a></li><li><a href="skills.html#i18n-qa">i18n-qa</a></li><li><a href="skills.html#gulf-commerce">gulf-commerce</a></li></ul></div><div class="cat-cell"><span class="n">11 skills</span><h3>Launch &amp; grow</h3><p>Deploy/hosting: host, env, preview-to-prod, DNS/TLS, rollback, smoke. Use when shipping. U…</p><ul><li><a href="skills.html#deploy">deploy</a></li><li><a href="skills.html#launch">launch</a></li><li><a href="skills.html#analytics">analytics</a></li><li><a href="skills.html#seo-content-ops">seo-content-ops</a></li><li><a href="skills.html#aso">aso</a></li></ul></div></div>
+</div></section>
 
-      <section data-component="faq" class="section">
-        <h2>Questions</h2>
-        <details><summary>Is this a hosted product?</summary><p>No. Clone the repo and run tools locally.</p></details>
-        <details><summary>Which agents does it work with?</summary><p>The one you already use — Cursor, Claude Code, Grok, Codex, Gemini and similar. The kit is files and tools in your repo, not a hosted service.</p></details>
-        <details><summary>Does Confirm here change anything?</summary><p>No — this page is a demo. In a real project the kit records your pick, then the agent builds from it.</p></details>
-      </section>
-    </main>
+<section class="dark" style="padding-top:76px"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Proof, not promises</p><h2>Rendered artefacts<br>from the kit itself.</h2></div>
+<p>Layout components, slop audit, taste benchmark — generated by the kit's own tools, shown as they came out. <a href="proof.html"><b>All proof →</b></a></p></div>
+<div class="proof-grid">
+<figure class="reveal"><img src="assets/layout-components.png" alt="Layout components proof sheet"><figcaption><span>Layout component library</span><b>PROOF</b></figcaption></figure>
+<figure class="reveal"><img src="assets/slop-audit.png" alt="Slop audit proof"><figcaption><span>Slop audit</span><b>PROOF</b></figcaption></figure>
+<figure class="reveal"><img src="assets/taste-benchmark.png" alt="Taste benchmark proof"><figcaption><span>Taste benchmark</span><b>PROOF</b></figcaption></figure>
+</div></div></section>
 
-    <footer class="site-foot" data-footer="giant-wordmark">
-      <p style="font-family:var(--display);font-size:clamp(2rem,7vw,4rem);letter-spacing:-.05em;font-weight:700;margin:1.5rem 0 .75rem;line-height:.95">Pick Shown</p> <!-- rtl-allow: latin wordmark tracking -->
-      <p class="limits">Not a hosted product and not a Figma library. FigCraft and third-party skill trees fetch at install time (they are not in the git tree). Name and domain clearance are not verified yet. A full Arabic README is waiting on a native reviewer — this site’s Arabic page is structural only until then.</p>
-      <span>
-        <a href="https://github.com/hadyfayed/pick-shown">GitHub</a>
-        ·
-        <a href="site/">Catalog</a>
-        ·
-        <a href="site/vendors.html">Pulled-in</a>
-        ·
-        <a href="site/proof.html">Proof</a>
-        ·
-        <a href="ar/" lang="ar" hreflang="ar">العربية</a>
-        · MIT
-      </span>
-    </footer>
-  </div>
-  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Page search" hidden>
-    <div class="pal-box">
-      <input id="pal-input" type="search" placeholder="Jump to a page… (Esc to close)" aria-label="Jump to a page">
-      <ul id="pal-list"></ul>
-    </div>
-  </div>
-  <script>
-    window.PS_PAGES = [
-      {"t":"Home","h":"./"},
-      {"t":"Catalog","h":"site/"},
-      {"t":"Kit skills","h":"site/skills.html"},
-      {"t":"Pulled-in","h":"site/vendors.html"},
-      {"t":"Tools","h":"site/tools.html"},
-      {"t":"Proof","h":"site/proof.html"},
-      {"t":"Gallery","h":"site/gallery.html"},
-      {"t":"Search","h":"site/search.html"},
-      {"t":"العربية","h":"ar/"}
-    ];
-    window.PS_PICK = {};
-  </script>
-  <script src="assets/site.js"></script>
-</body>
-</html>
+<section id="install"><div class="wrap"><div class="install">
+<div class="reveal"><p class="kicker">Install</p><h2 style="font-size:clamp(32px,4.6vw,52px);line-height:1.02;margin:8px 0 22px">Clone it.<br>Open it in your agent.</h2>
+<ol class="steps">
+<li><div><b>Clone the repo</b><span>MIT. No account, no hosted service, nothing phones home.</span></div></li>
+<li><div><b>Run the installer</b><span>Fetches pinned third-party skills with licences preserved; offers FigCraft, VectorCraft, PhotoCraft.</span></div></li>
+<li><div><b>Restart your agent in the kit folder</b><span>Skills and MCP tools register at session start. The doctor verifies before intake.</span></div></li>
+<li><div><b>Answer the intake</b><span>Product, platform, stack, language, budget. You pick the path; the kit follows it.</span></div></li>
+</ol></div>
+<div class="term reveal"><div class="term-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span><span>terminal — the only install route</span></div>
+<div class="cmd"><code>git clone https://github.com/hadyfayed/pick-shown.git</code><button class="copy" data-copy="git clone https://github.com/hadyfayed/pick-shown.git">Copy</button></div>
+<div class="cmd"><code>cd pick-shown &amp;&amp; ./install.sh</code><button class="copy" data-copy="cd pick-shown && ./install.sh">Copy</button></div>
+<div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" data-copy="python3 tools/agent_doctor.py">Copy</button></div>
+<div class="cmd"><code>python3 tools/quickstart.py</code><button class="copy" data-copy="python3 tools/quickstart.py">Copy</button></div>
+</div></div></div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Honest limits</p><h2>What it does<br>not claim.</h2></div>
+<p>A kit that invents its own proof would fail its own detector. These limits are stated plainly, here and in the repo.</p></div>
+<div class="limits">
+<div class="limit reveal"><span class="tag">UNVERIFIED</span><h3>Arabic native review</h3><p>EN/AR structure, RTL and machine QA ship in the kit. A native reviewer's verdict is still pending — Arabic copy is labelled draft.</p></div>
+<div class="limit reveal"><span class="tag">HOST-DEPENDENT</span><h3>Your machine, your harness</h3><p>Proven on the author's Mac with Grok Build. Other harnesses are documented and wired, not all host-proven yet.</p></div>
+<div class="limit reveal"><span class="tag">BY DESIGN</span><h3>It stops and asks</h3><p>If you want an agent that never interrupts, this is the wrong kit. The interruptions are the product.</p></div>
+</div></div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">FAQ</p><h2>Asked plainly,<br>answered plainly.</h2></div><p>No invented users, no borrowed logos. If a claim is not in the repo, it is not on this page.</p></div>
+<div class="faq reveal">
+<details><summary>What exactly do I get?</summary><p>37 skills covering intake, strategy, copy EN/AR, identity, design, code, backend, auth, payments, deploy, mobile and launch; a 189-rule detector; FigCraft plugins; and stage gates that stop for your decision. MIT licensed.</p></details>
+<details><summary>Which agents does it work with?</summary><p>Any agent that can read AGENTS.md, load skill folders and run Python checkers: Grok Build, Claude Code, Cursor, Codex, Gemini CLI, OpenCode, Muse. Canonical skills feed generated mirrors per harness.</p></details>
+<details><summary>Why does it keep stopping to ask?</summary><p>Because design selection is the user's eye, not the agent's gates. Options are shown as numbered rendered images; the recommendation is labelled as a recommendation only; nothing commits until you pick.</p></details>
+<details><summary>Is the Arabic finished?</summary><p>Structure, RTL layout and machine QA are in. Native-speaker review is pending, so Arabic pages here are labelled draft. That label stays until a reviewer removes it.</p></details>
+<details><summary>How do I install it?</summary><p>Clone the repo and run ./install.sh, then restart your agent inside the kit folder so skills register. There is no package-manager or one-line install claim beyond that.</p></details>
+</div></div></section>
+</main>
+
+<footer><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#e63b2e"/><path d="M9 21.5 14 10l3.2 7L20 11l3 10.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="8.5" r="2.4" fill="#e8a33d"/></svg> Pick&nbsp;Shown</a>
+<p style="color:#a7a49b;max-width:34ch">A human-in-the-loop kit that takes an agent from idea to product — and stops at every decision that is yours.</p>
+<p class="mono" style="color:#a7a49b">MIT · v0.2.0 · 37 skills · 104 pulled-in · 189 detector rules</p></div>
+<div><h3>Explore</h3><ul><li><a href="catalog.html">Catalog</a></li><li><a href="skills.html">Skills</a></li><li><a href="tools.html">Tools</a></li><li><a href="search.html">Search</a></li></ul></div>
+<div><h3>Proof</h3><ul><li><a href="proof.html">Proof index</a></li><li><a href="proof-layout.html">Layout</a></li><li><a href="proof-slop.html">Slop audit</a></li><li><a href="proof-taste.html">Taste</a></li><li><a href="gallery.html">Gallery</a></li></ul></div>
+<div><h3>Get it</h3><ul><li><a href="https://github.com/hadyfayed/pick-shown">GitHub repo</a></li><li><a href="ar/index.html">العربية (مسودة)</a></li><li><a href="index.html#install">Install</a></li><li><a href="index.html#faq">FAQ</a></li></ul></div>
+</div><div class="giant" aria-hidden="true">PICK <b>SHOWN</b></div></div></footer>
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Page search">
+<div class="pal-box"><input id="pal-input" type="search" placeholder="Jump to a page… (Esc to close)" aria-label="Jump to a page">
+<ul id="pal-list"></ul></div></div>
+<script>window.PS_PAGES=[{"t": "Home", "h": "index.html"}, {"t": "Catalog", "h": "catalog.html"}, {"t": "Skills", "h": "skills.html"}, {"t": "Tools", "h": "tools.html"}, {"t": "Search", "h": "search.html"}, {"t": "Proof", "h": "proof.html"}, {"t": "Gallery", "h": "gallery.html"}, {"t": "Arabic (draft)", "h": "ar/index.html"}, {"t": "Proof \u00b7 Layout", "h": "proof-layout.html"}, {"t": "Proof \u00b7 Slop audit", "h": "proof-slop.html"}, {"t": "Proof \u00b7 Taste", "h": "proof-taste.html"}];</script>
+<script src="assets/site.js"></script>
+</body></html>
