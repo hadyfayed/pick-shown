@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 261,
+  "count": 262,
   "entries": [
     {
       "kind": "skill",
@@ -1525,6 +1525,18 @@
       "path": "skills/panda-css-theming",
       "extra": "MIT 3738876",
       "next": "open upstream @ 3738876"
+    },
+    {
+      "kind": "vendor",
+      "name": "pbakaus-impeccable--reference",
+      "title": "Reference",
+      "desc": "Fetched at install into skills/design-review/vendor/impeccable (default fetch). Licence: Apache-2.0 (v4.13.20; reference playbooks only — scripts/hooks/live runtime never fetched or run; NOTICE.md attributions travel, ios/android MIT distillation). Wrapper skill: design-review.",
+      "stage": "pbakaus-impeccable",
+      "job": "",
+      "url": "https://github.com/pbakaus/impeccable/tree/bf2be0d5187b1779a2596b2237682f244050baff/skill/reference",
+      "path": "skill/reference",
+      "extra": "Apache-2.0 (v4.13.20; reference playbooks only — scripts/hooks/live runtime never fetched or run; NOTICE.md attributions travel, ios/android MIT distillation) bf2be0d",
+      "next": "open upstream @ bf2be0d"
     },
     {
       "kind": "vendor",
