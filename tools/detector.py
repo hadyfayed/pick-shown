@@ -146,6 +146,10 @@ RULES = [
     ("findings.research-undecided", "findings", "FLOOR", "Research ends in adoption/action", "Plan cell: adopt:/reject:/defer-human:/action: — research-only is not closure."),
     ("findings.waived-unjustified", "findings", "FLOOR", "Waivers human, reasoned, revisitable", "Waived by <human> YYYY-MM-DD: <reason>; revisit <trigger>. Agents never waive own findings."),
     ("findings.unproven-closure", "findings", "FLOOR", "Closures carry evidence", "Link fix/checker/commit; improved/optimized need measured before-after number."),
+    ("improvement.unowned", "improvement", "FLOOR", "Backlog item owned + scored", "IMPROVEMENT-BACKLOG.md row: source/owner/status/next action + impact/evidence/cost 1-5 (references/continuous-improvement.md)."),
+    ("improvement.research-undecided", "improvement", "FLOOR", "Improvement research ends in decision", "Next action adopt:/reject:/defer-human:/action: — research-only is not closure."),
+    ("improvement.stale", "improvement", "FLOOR", "Backlog item not stale", "Open >45d without update: re-score, do, or kill with reason."),
+    ("improvement.unproven-cycle", "improvement", "FLOOR", "Cycle closes only with proof", "Closed cycle report needs Tests + CI + Host-or-UNVERIFIED; red CI never closes, never masked."),
     ("bundle.spec", "bundle", "FLOOR", "Bundle composition + spec kernel", "bundles.json valid; project SPEC-KERNEL.md sections + MEMLOG.md present (references/bundles.md)."),
     ("frontend.agent-tooling", "agent-tooling", "FLOOR", "Official agent tooling pinned/licensed", "Fetch/wire official skills/MCP per stackProfiles; licence fence recorded (references/frontend-landscape.md)."),
     ("frontend.component-a11y", "component-a11y", "FLOOR", "Component library a11y/RTL contract", "Registry + keyboard/axe/RTL fixtures per adopted library; live render labelled UNVERIFIED until browser run."),
@@ -340,7 +344,7 @@ CHECKERS = {
     "adapter", "agent-config", "agent-tooling", "bundle",
     "catalog", "commerce", "component-a11y", "copy", "coverage",
     "design-lint", "design-qa", "engineering", "evals",
-    "findings", "frontend-lint", "harness", "interaction",
+    "findings", "improvement", "frontend-lint", "harness", "interaction",
     "factory", "gulf", "launch", "lightning", "lock", "logo-audit", "nav",
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
@@ -421,7 +425,7 @@ def finding(checker, severity, message, path=None, rule_id=None):
                    "evals": "evals.scaffold", "lock": "lock.pins", "routing": "routing.blank",
                    "stage": "stage.skipped", "coverage": "coverage.hole",
                    "nav": "nav.dead-link", "recreate": "recreate.loop", "stack": "stack.layers",
-                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density"}.get(checker, "design.finish")
+                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "improvement": "improvement.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density"}.get(checker, "design.finish")
     rule = RULE_BY_ID[rule_id]
     return {"checker": checker, "rule": rule_id, "severity": severity,
             "title": rule[3], "message": message.strip(),
@@ -948,6 +952,28 @@ def check_brief(ctx):
             ctx.skipped("brief", "no project dir")
 
 
+
+def _improvement_gate(ctx):
+    """Continuous-improvement backlog + cycle proof gate."""
+    if not ctx.wanted("improvement"):
+        return
+    targets = [ctx.kit] if ctx.kit else [
+        d for d in ctx.dirs if (d / "IMPROVEMENT-BACKLOG.md").exists()]
+    if not targets:
+        ctx.skipped("improvement", "no backlog in target"); return
+    fnd = []
+    for site in targets:
+        _, out = run([ctx.py, str(TOOLS / "improvement_loop.py"),
+                      "check", "--json", str(site)])
+        try:
+            for e in json.loads(out):
+                fnd.append(finding("improvement", e["severity"],
+                                   e["message"], site, rule_id=e["rule"]))
+        except (json.JSONDecodeError, KeyError):
+            fnd.append(finding("improvement", "FLOOR",
+                               "improvement_loop output unparseable", site))
+    ctx.record("improvement", fnd, f"{len(targets)} backlog(s)")
+
 def check_project_gates(ctx):
     check_entry_state(ctx)
     check_brief(ctx)
@@ -1064,6 +1090,7 @@ def check_project_gates(ctx):
                 except (json.JSONDecodeError,KeyError): fnd.append(finding("findings","FLOOR","findings_check output unparseable",site))
             ctx.record("findings",fnd,f"{len(targets_f)} register(s)")
         else: ctx.skipped("findings","no kit/project/site dir")
+    _improvement_gate(ctx)
     # bundle: composition kit / kernel+memlog project
     if ctx.wanted("bundle"):
         if ctx.kit:

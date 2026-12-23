@@ -101,16 +101,18 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
   row (kit+project; templates/FINDINGS.md) → fixed/improved/
   optimized+evidence, waived-human, or waiting-human (≠defect);
   open floor/high blocks READY.
+- **Improvement/PR/CI duties:** continuous-improvement.md;
+  `improvement_loop.py rank`; same-day PR review; red CI
+  root-caused same cycle, never merge/mask.
 - Project verdict ≠ checker (open high/unpicked=NOT READY).
   **Verdicts:** `READY` · `READY WITH SUBSTITUTIONS` (named) ·
   `NOT READY` · `UNVERIFIED` (not run; never upgraded by optimism).
 
 ## Banned defaults
 
-Ledger skeleton · numbered sections · rationed amber · specimen/
-terminal archetypes · slogan copy · purple-blue fintech · default
-face · generated logo/text/Arabic · literal predators ·
-slop cluster (`slop.*`) · text-everywhere/default nav+footer (`layout.*`).
+Ledger/numbered/amber/specimen/terminal/slogan/purple-blue/
+default-face/generated-logo-text-Arabic/literal-predators;
+slop cluster; text-everywhere/default nav+footer.
 
 ## Truthfulness
 - Placeholders marked **in the artefact**, not a side note.
@@ -159,5 +161,4 @@ pick-by-number; `OPTIONS.md` (`tools/options_check.py`).
   `tools/stage_load.py --path P --stage S --pack` — peak ~7.7k tok;
   read the pack, not whole skills/refs.
   Secrets `.env` only.
-- Search canonical `skills/`+`references/`, never mirrors. One
-  batched `detector.py TARGET --summary`; install `--quiet`.
+- Search canonical, never mirrors; one batched detector run.
