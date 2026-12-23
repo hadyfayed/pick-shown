@@ -515,6 +515,14 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
   .proof-row:hover,
   .thumb:hover { transform: none; }
 }
+
+.visual { margin:0; }
+.visual img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; border:1px solid var(--line); background:#fff; }
+.visual figcaption { color:var(--mute); font-size:.9rem; margin-top:.5rem; }
+.thumb img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; background:#fff; }
+
+.panel{display:block;width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#fff;background-size:cover;background-position:top center}
+.panel-wide{border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -526,17 +534,18 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
     Pick Shown
   </a>
   <div class="top-end">
-  <nav class="top-nav" aria-label="Main"><a href="../index.html">Home</a><a href="../skills.html">Skills</a><a href="../vendors.html">Pulled-in</a><a href="../tools.html">Tools</a><a href="../proof.html" aria-current="page">Proof</a><a href="../gallery.html">Gallery</a><a href="../search.html">Search</a><a href="https://github.com/hadyfayed/pick-shown">GitHub</a><a href="../ar/index.html" lang="ar" hreflang="ar">العربية</a></nav>
+  <nav class="top-nav" aria-label="Main"><a href="../index.html">Home</a><a href="../skills.html">Skills</a><a href="../vendors.html">Pulled-in</a><a href="../tools.html">Tools</a><a href="../proof.html">Proof</a><a href="../gallery.html">Gallery</a><a href="../search.html">Search</a><a href="https://github.com/hadyfayed/pick-shown">GitHub</a><a href="../ar/index.html" lang="ar" hreflang="ar">العربية</a></nav>
   <button class="cmdk" type="button" data-open-palette aria-haspopup="dialog">Jump <kbd>Ctrl K</kbd></button>
   </div>
 </header>
 <main id="main">
+<nav aria-label="Breadcrumb"><a href="../proof.html">Proof</a> / <span aria-current="page">Free assets</span></nav>
 <p class="tag pass">PASS</p>
 <p class="meta">2026-12-21</p>
 <h1>Free assets</h1>
 <p class="lede">Licence-checked free assets ship with a manifest — unlicensed files floor.</p>
 <figure class="proof-hero">
-  <img src="../assets/gallery/free-assets.png" alt="Free assets" width="1200" height="750" loading="lazy">
+  <span class="panel panel-wide" role="img" aria-label="Free assets" style="background-image:url('../assets/gallery/free-assets.png');"></span>
 </figure>
 <section data-component="feature-rows" class="section">
   <h2>Real numbers</h2>

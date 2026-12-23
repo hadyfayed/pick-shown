@@ -124,7 +124,7 @@ PROOFS = [
         "date": "2026-12-21",
         "numbers": [
             "26-component library + category recipes",
-            "Detector layout.* suite (10 rules in the 184-rule catalogue)",
+            "Detector layout.* suite (10 rules in the 189-rule catalogue)",
             "Proof rebuilds: 6 component types, axe 0 on EN/AR samples",
         ],
         "method": (
@@ -289,6 +289,8 @@ PROOFS = [
     },
 ]
 
+PANEL_CSS = {'layout-components': 'background-size:192% auto;background-position:98% 1.5%', 'slop-audit': 'background-size:300% auto;background-position:50% 8%', 'taste-benchmark': 'background-size:300% auto;background-position:50% 1%', 'brief-upscale': 'background-size:294% auto;background-position:50% 3%'}
+
 
 def esc(s):
     return html.escape(str(s or ""), quote=True)
@@ -426,7 +428,9 @@ def copy_gallery_assets(root: Path, out: Path) -> list[str]:
     if not src.is_dir():
         return names
     for p in sorted(src.iterdir()):
-        if p.is_file():
+        # PNG proof panels only: gallery .html companions link repo-relative
+        # .md files that escape the served tree (dead links on Pages).
+        if p.is_file() and p.suffix == ".png":
             shutil.copy2(p, dest / p.name)
             names.append(p.name)
     # Brand mark + shared system CSS for catalog chrome
@@ -588,8 +592,8 @@ def build_index(lang, skills, tools, proofs, gallery_pngs, paths,
     else:
         title = "Catalog"
         lede = ("An open-source kit for AI agents — design included, human decides. "
-                "Search first, or open a group. Pulled-in third-party skills are listed "
-                "with backlinks to their upstream pins.")
+                "Search by need, or open a group. Third-party skills link back "
+                "to the exact upstream version they were pinned from.")
         search_ph = "logo, deploy, arabic, pricing…"
         groups = [
             ("skills.html", "Kit skills by stage", f"{n_s}"),
@@ -606,7 +610,7 @@ def build_index(lang, skills, tools, proofs, gallery_pngs, paths,
         f'<a class="row-item" href="{esc(paths["base"] + href)}">'
         f"<strong>{esc(lab)}</strong>"
         f'<p class="desc">{esc(count)}</p>'
-        f'<span class="meta">{esc(href)}</span></a>'
+        f'<span class="meta">{"افتح" if is_ar else "Open"} →</span></a>'
         for href, lab, count in groups)
 
     body = f"""
@@ -617,14 +621,11 @@ def build_index(lang, skills, tools, proofs, gallery_pngs, paths,
     <p class="lede">{esc(lede)}</p>
     <p class="meta">{esc(counts)}</p>
   </div>
-  <figure class="visual" aria-hidden="true">
-    <svg viewBox="0 0 360 200" role="img"><title>stage map</title>
-      <rect x="12" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <rect x="100" y="70" width="70" height="44" fill="#111418"/>
-      <rect x="188" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <rect x="276" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <path d="M82 92h18M170 92h18M258 92h18" stroke="#111418" stroke-width="2"/>
-    </svg>
+  <figure class="visual">
+    <a href="{esc(paths["base"] + "proof/layout-components.html")}">
+      <span class="panel" role="img" aria-label="{'صفحة استوديو حقيقية أنتجتها العدّة' if is_ar else 'A real studio page produced by the kit'}" style="background-image:url('{esc(paths["base"] + "assets/gallery/layout-components.png")}');{PANEL_CSS["layout-components"]}"></span>
+    </a>
+    <figcaption>{'صفحة حقيقية من العدّة — انقر للدليل وحدوده.' if is_ar else 'A real page from the kit — click for the evidence and its limits.'}</figcaption>
   </figure>
 </section>
 <section data-component="search-panel" class="search-panel" aria-label="{'بحث' if is_ar else 'Search'}">
@@ -868,12 +869,13 @@ def build_proof_page(lang, proof, paths):
         f'<li><a href="{esc(url)}">{esc(lab)}</a></li>'
         for lab, url in proof["sources"])
     body = f"""
+<nav aria-label="Breadcrumb"><a href="{esc(paths['base'] + 'proof.html')}">{'الأدلة' if is_ar else 'Proof'}</a> / <span aria-current="page">{esc(title)}</span></nav>
 <p class="tag pass">{esc(proof["verdict"])}</p>
 <p class="meta">{esc(proof["date"])}</p>
 <h1>{esc(title)}</h1>
 <p class="lede">{esc(claim)}</p>
 <figure class="proof-hero">
-  <img src="{esc(img)}" alt="{esc(title)}" width="1200" height="750" loading="lazy">
+  <span class="panel panel-wide" role="img" aria-label="{esc(title)}" style="background-image:url('{esc(img)}');{PANEL_CSS.get(proof['slug'], '')}"></span>
 </figure>
 <section data-component="feature-rows" class="section">
   <h2>{'أرقام حقيقية' if is_ar else 'Real numbers'}</h2>
@@ -893,7 +895,7 @@ def build_proof_page(lang, proof, paths):
 </section>
 """
     # proof pages live in proof/ so bump asset base handling via paths
-    return chrome(lang, "proof", title, body, **paths)
+    return chrome(lang, "proof-detail", title, body, **paths)
 
 
 def build_gallery(lang, paths):
@@ -907,10 +909,10 @@ def build_gallery(lang, paths):
         src = f"{paths['base']}assets/gallery/{img_name}"
         items.append(
             f'<li><a class="thumb" href="{esc(href)}">'
-            f'<img src="{esc(src)}" alt="{esc(title)}" width="640" height="400" loading="lazy">'
+            f'<span class="panel" role="img" aria-label="{esc(title)}" style="background-image:url(\'{esc(src)}\');{PANEL_CSS.get(slug, "")}"></span>'
             f"<strong>{esc(title)}</strong><span>{esc(claim)}</span></a></li>")
     body = (f"<h1>{'المعرض' if is_ar else 'Gallery'}</h1>"
-            f"<p class=\"lede\">{'صور من العدّة — انقر لصفحة الدليل.' if is_ar else 'Kit artefacts — click through to the proof page.'}</p>"
+            f"<p class=\"lede\">{'صور من العدّة — انقر لصفحة الدليل.' if is_ar else 'Real pages the kit produced, shown large enough to read — click any one for its evidence and limits.'}</p>"
             f'<ul class="gallery-grid">{"".join(items)}</ul>')
     return chrome(lang, "gallery", "Gallery" if not is_ar else "المعرض",
                   body, **paths)
@@ -1137,7 +1139,7 @@ def build(root: Path, out: Path) -> dict:
         "vendors": len(vendors),
         "tools": len(tools),
         "proof": len(PROOFS),
-        "gallery": len([g for g in gallery_names if g.endswith(".png")]),
+        "gallery": len([p for p in PROOFS if p["image"] in set(gallery_names)]),
         "index": index_n,
     }
 

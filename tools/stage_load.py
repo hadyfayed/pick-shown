@@ -65,6 +65,9 @@ def summaries_text():
         # Survey/adoption/audit records are evidence, not stage
         # drill-downs; CONTEXT.md is the folder contract.
         if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "impeccable-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","ai-slop.md","brief-upscale.md","layout-components.md","continuous-improvement.md"): continue
+        if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","versioning.md","ai-slop.md","brief-upscale.md","layout-components.md","continuous-improvement.md"): continue
+        if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","ai-slop.md","brief-upscale.md","layout-components.md","skill-census.md","continuous-improvement.md"): continue
+        if p.name in ("SUMMARIES.md", "CONTEXT.md", "workspace-audit.md", "ecc-adoption.md", "data-formats.md", "tweaks.md", "uxui-adoption.md", "designer-skills-adoption.md", "figcraft-snapshot-adoption.md", "artcraft-repos-adoption.md", "setproduct-adoption.md", "process-articles-adoption.md", "superpowers-adoption.md", "icm-architect-adoption.md","placeholder-services.md","p1-ops-adoption.md","prune-audit.md","proof-distribution.md","goal-loop-report.md","vc-commands.md","pc-commands.md","cold-path-proof.md","paired-ab.md","depth-router.md","entry-states.md","onboarding-lite.md","onboarding-measurement.md","skill-budget.md","artcraft-plugin-api-proposal.md","artcraft-plugins.md","providers-defaults.md","release-signing.md","ai-slop.md","brief-upscale.md","layout-components.md","continuous-improvement.md","ci.md"): continue
         lines = p.read_text(errors="ignore").splitlines()
         heads = [l.lstrip("# ") for l in lines if l.startswith("#")]
         first = [l[:70] for l in lines if l.strip() and not l.startswith("#")][:2]
@@ -86,8 +89,11 @@ def load_sets(path):
         raise SystemExit(
             f"error: no stage map for path {path!r} (known: {known}). "
             "Only marketing-site has a stage map/pack today; for other "
-            "paths load AGENTS.md + the routed skill(s) for the current "
-            "stage only (references/e2e.md), never the whole kit.")
+            "paths census first (tools/skill_census.py <project> "
+            "--need <routed-skills> --trigger <conditional> --write), "
+            "then load AGENTS.md + the routed skill(s) for the current "
+            "stage only (references/e2e.md), never the whole kit. "
+            "No pack never means no census.")
     data = stage_map[path]
     secs = section_tokens(); stages = {}
     for stage, spec in data.items():
@@ -234,6 +240,16 @@ def _cap(text, chars, note):
         text[:chars].rsplit("\n", 1)[0] + f"\n{note}"
 
 
+def selection_section(text):
+    """AGENTS Selection section (heading is '## Selection (hady,
+    …)', not '## Selection rule' — the old literal search silently
+    dropped the selection rule from every pack)."""
+    m = re.search(r"(?m)^## Selection.*$", text)
+    if not m:
+        return ""
+    return text[m.start():].split("\n## ", 1)[0].strip()
+
+
 def agents_excerpt(stage, selection=True):
     """AGENTS.md excerpt for a stage: its Process item(s) + the
     Selection rule. Not the full file (full AGENTS is ~2.1k tok
@@ -249,10 +265,7 @@ def agents_excerpt(stage, selection=True):
     for i in range(1, len(chunks) - 1, 2):
         if int(chunks[i]) in items.get(gate_stage(stage), ()):
             picked.append(f"{chunks[i]}. " + chunks[i + 1].strip())
-    sel = ""
-    if selection and "## Selection rule" in text:
-        sel = "## Selection rule" + text.split(
-            "## Selection rule", 1)[-1].split("\n## ", 1)[0]
+    sel = selection_section(text) if selection else ""
     body = "\n\n".join(picked + ([sel.strip()] if sel else []))
     return _cap(body, 1900,
                 "[excerpt truncated — full AGENTS.md on disk]")
@@ -312,7 +325,8 @@ def skill_pack(rel, budget_chars):
 
 def pack_commands(stage):
     g = gate_stage(stage)
-    cmds = [f"python3 tools/gate.py <project> --stage {g}"]
+    cmds = [f"python3 tools/skill_census.py <project> --stage {g} --write",
+            f"python3 tools/gate.py <project> --stage {g}"]
     if g in ("intake", "inventory", "strategy"):
         cmds += ["python3 tools/stage_check.py <project>",
                  "python3 tools/routing_check.py <project>",
@@ -329,7 +343,37 @@ def pack_commands(stage):
     return cmds
 
 
-def pack_text(path, stage, shared=True):
+def census_decisions(census):
+    """{skill: decision-row} from a census dict / decisions list /
+    SKILL-CENSUS.json path, else {}."""
+    if not census:
+        return {}
+    if isinstance(census, (str, Path)):
+        try:
+            census = json.loads(Path(census).read_text())
+        except (OSError, ValueError):
+            return {}
+    rows = census.get("decisions", []) if isinstance(census, dict) \
+        else census
+    return {d["skill"]: d for d in rows
+            if isinstance(d, dict) and "skill" in d}
+
+
+def skill_pointer(rel, d):
+    """Pointer instead of body for a census use-existing/waived
+    skill (A7): the agent already has it; re-carrying the body is
+    the duplicate pull. Hash binds the pointer to the census."""
+    name = rel.split("/")[1] if rel.startswith("skills/") else rel
+    src = d.get("existing_path") or rel
+    h = str(d.get("existing_hash") or d.get("kit_hash") or "")[:8]
+    return (f"===== {rel} =====\n[{d.get('decision')} (census) — "
+            f"body not re-carried; use the copy already available "
+            f"at {src} (hash {h}…); kit canonical {rel} is the "
+            f"fallback only if that copy is absent. ROUTING used "
+            f"evidence cites hash {h}.]")
+
+
+def pack_text(path, stage, shared=True, census=None):
     """One-read stage pack, <=PACK_BUDGET tok: exact commands,
     stage contract, AGENTS excerpt, stripped skills (on-demand:
     index only — those load when routed, never resident),
@@ -378,8 +422,19 @@ def pack_text(path, stage, shared=True):
             index.append(f"- {rel} — {desc}")
         skill_parts = ["\n".join(index)]
     elif skills:
-        share = max(1200, (PACK_BUDGET * 4 - fixed) // len(skills))
-        skill_parts = [skill_pack(rel, share) for rel in skills]
+        decisions = census_decisions(census)
+        carried = [rel for rel in skills
+                   if decisions.get(rel.split("/")[1], {})
+                   .get("decision") not in ("use-existing", "waived")]
+        share = max(1200, (PACK_BUDGET * 4 - fixed)
+                    // max(1, len(carried)))
+        skill_parts = []
+        for rel in skills:
+            d = decisions.get(rel.split("/")[1], {})
+            if d.get("decision") in ("use-existing", "waived"):
+                skill_parts.append(skill_pointer(rel, d))
+            else:
+                skill_parts.append(skill_pack(rel, share))
     else:
         skill_parts = []
     parts = [header, contract, excerpt, *skill_parts,
@@ -394,10 +449,7 @@ def cache_prefix_text():
     selection rule verbatim from AGENTS.md + shared commands/rules
     every stage pack used to re-carry. Delta packs omit all of it."""
     text = (ROOT / "AGENTS.md").read_text(errors="ignore")
-    sel = ""
-    if "## Selection rule" in text:
-        sel = "## Selection rule" + text.split(
-            "## Selection rule", 1)[-1].split("\n## ", 1)[0]
+    sel = selection_section(text)
     return ("# Cache prefix — shared kit rules (read once per job)\n"
             "Load only the current stage's delta after this file; "
             "drill to full files on need and log it. Decisions in "
@@ -423,14 +475,25 @@ def cache_prefix_text():
 LITE_BUDGET = 2200  # tok, one pack for the whole lite job
 
 
-def lite_pack_text():
+def lite_pack_text(census=None):
     """ONE pack for a lite job (depth_router.py): copy+identity+
     design+code+launch essentials distilled, minimal artefacts,
     detector --edit. Replaces five stage packs on a small static
     brief — the paired A/B showed those lose cumulative context
     there. Floors do not shrink: selection, truthfulness and
     launch essentials below are the full rules, stated once."""
-    return """# Lite pack — small static job (one pack, read once)
+    decisions = census_decisions(census)
+    pointers = [skill_pointer(f"skills/{name}/SKILL.md", d)
+                for name, d in sorted(decisions.items())
+                if d.get("decision") in ("use-existing", "waived")]
+    census_block = ("\n## Skill census (before pulling anything)\n"
+                    "`python3 tools/skill_census.py <project> "
+                    "--stage copy --write` — use-existing skills are "
+                    "pointers below, bodies not re-carried; pull "
+                    "delta only.\n"
+                    + ("\n".join(pointers) + "\n" if pointers
+                       else ""))
+    return census_block + """# Lite pack — small static job (one pack, read once)
 Route: tools/depth_router.py. Escalate to standard/full if scope
 grows, payments/auth/regulated data appear, a new logo/identity
 system or options are requested, the form needs a real backend,
@@ -485,13 +548,13 @@ paired-actual); never quote the simulated paired ratio as saving.
 """
 
 
-def emit_delta(path, stages, outdir):
+def emit_delta(path, stages, outdir, census=None):
     """Write cache-prefix once + one delta per stage. Returns
     {filename: text} so callers/fixtures can measure without IO."""
     out = Path(outdir); out.mkdir(parents=True, exist_ok=True)
     texts = {"00-cache-prefix.md": cache_prefix_text()}
     for s in stages:
-        texts[f"{s}.delta.md"] = pack_text(path, s, shared=False)
+        texts[f"{s}.delta.md"] = pack_text(path, s, shared=False, census=census)
     for name, text in texts.items():
         (out / name).write_text(text)
         print(f"wrote {out / name} (~{round(len(text)/4)} tok)")
@@ -585,8 +648,8 @@ def fixtures():
                   delta_cum < old_cum))
     cases.append(("AGENTS selection rule once: prefix, no delta "
                   "(skill-internal mentions stay)",
-                  "## Selection rule (hady, 2026-12-20)\n" in prefix
-                  and all("## Selection rule (hady, 2026-12-20)\n"
+                  "## Selection (hady, 2026-12-20)\n" in prefix
+                  and all("## Selection (hady, 2026-12-20)\n"
                           not in t for t in deltas.values())))
     cases.append(("deltas keep contract + gate command",
                   all("## Stage contract" in t
@@ -604,6 +667,20 @@ def fixtures():
                       "launch_check.py", "READY"))))
     cases.append(("lite pack cheaper than the five-pack route",
                   len(lite) < old_cum // 2))
+    census = {"decisions": [{
+        "skill": "copywriting-voice", "decision": "use-existing",
+        "existing_hash": "abcdef0123456789",
+        "existing_path": "/home/agent/.claude/skills/"
+                         "copywriting-voice/SKILL.md"}]}
+    pointed = pack_text("marketing-site", "3-copy", census=census)
+    cases.append(("census use-existing = pointer, body not "
+                  "re-carried (A7)",
+                  "use-existing (census)" in pointed
+                  and "abcdef01" in pointed
+                  and len(pointed) < len(packs["3-copy"])))
+    cases.append(("lite pack carries census pointers (A7/A10)",
+                  "use-existing (census)" in lite_pack_text(census)
+                  and "skill_census.py" in lite_pack_text()))
     ok = True
     for name, passed in cases:
         print(f"{'ok  ' if passed else 'FAIL'} {name}"); ok = ok and passed
@@ -661,6 +738,10 @@ def main():
                     metavar="FILE", help="write the one lite-depth pack")
     ap.add_argument("--cache-prefix", nargs="?", const="checks/00-cache-prefix.md",
                     metavar="FILE", help="write only the shared cache-prefix")
+    ap.add_argument("--census", metavar="FILE",
+                    help="SKILL-CENSUS.json: use-existing/waived "
+                         "skills become pointers, bodies not "
+                         "re-carried")
     ap.add_argument("--fixtures", action="store_true"); a = ap.parse_args()
     if a.write_summaries:
         (ROOT / "references/SUMMARIES.md").write_text(summaries_text())
@@ -673,7 +754,7 @@ def main():
         return fixtures()
     if a.lite_pack:
         dest = Path(a.lite_pack); dest.parent.mkdir(parents=True, exist_ok=True)
-        text = lite_pack_text(); dest.write_text(text)
+        text = lite_pack_text(census=a.census); dest.write_text(text)
         print(f"wrote {dest} (~{round(len(text)/4)} tok — ONE pack "
               "for the whole lite job; read once)")
         return 0
@@ -691,7 +772,7 @@ def main():
         if bad:
             print(f"unknown stage(s) {bad}: " + ", ".join(stages),
                   file=sys.stderr); return 2
-        emit_delta(a.path, todo, a.pack_delta); return 0
+        emit_delta(a.path, todo, a.pack_delta, census=a.census); return 0
     if a.stage and a.stage not in stages:
         print(f"unknown stage {a.stage!r} for {a.path}: "
               + ", ".join(stages), file=sys.stderr); return 2
@@ -699,7 +780,7 @@ def main():
         if not a.stage:
             print("--pack needs --stage", file=sys.stderr); return 2
         dest = Path(a.pack); dest.parent.mkdir(parents=True, exist_ok=True)
-        text = pack_text(a.path, a.stage); dest.write_text(text)
+        text = pack_text(a.path, a.stage, census=a.census); dest.write_text(text)
         print(f"wrote {dest} (~{round(len(text)/4)} tok — one Read for stage {a.stage})")
         return 0
     if a.emit:

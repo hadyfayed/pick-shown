@@ -515,6 +515,14 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
   .proof-row:hover,
   .thumb:hover { transform: none; }
 }
+
+.visual { margin:0; }
+.visual img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; border:1px solid var(--line); background:#fff; }
+.visual figcaption { color:var(--mute); font-size:.9rem; margin-top:.5rem; }
+.thumb img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; background:#fff; }
+
+.panel{display:block;width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#fff;background-size:cover;background-position:top center}
+.panel-wide{border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -535,17 +543,14 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
   <div>
     <p class="tag">What this is</p>
     <h1>Catalog</h1>
-    <p class="lede">An open-source kit for AI agents — design included, human decides. Search first, or open a group. Pulled-in third-party skills are listed with backlinks to their upstream pins.</p>
-    <p class="meta">37 kit skills · 104 pulled-in · 107 tools · 7 proofs · 7 images</p>
+    <p class="lede">An open-source kit for AI agents — design included, human decides. Search by need, or open a group. Third-party skills link back to the exact upstream version they were pinned from.</p>
+    <p class="meta">37 kit skills · 104 pulled-in · 109 tools · 7 proofs · 7 images</p>
   </div>
-  <figure class="visual" aria-hidden="true">
-    <svg viewBox="0 0 360 200" role="img"><title>stage map</title>
-      <rect x="12" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <rect x="100" y="70" width="70" height="44" fill="#111418"/>
-      <rect x="188" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <rect x="276" y="70" width="70" height="44" fill="none" stroke="#111418" stroke-width="2"/>
-      <path d="M82 92h18M170 92h18M258 92h18" stroke="#111418" stroke-width="2"/>
-    </svg>
+  <figure class="visual">
+    <a href="proof/layout-components.html">
+      <span class="panel" role="img" aria-label="A real studio page produced by the kit" style="background-image:url('assets/gallery/layout-components.png');background-size:192% auto;background-position:98% 1.5%"></span>
+    </a>
+    <figcaption>A real page from the kit — click for the evidence and its limits.</figcaption>
   </figure>
 </section>
 <section data-component="search-panel" class="search-panel" aria-label="Search">
@@ -556,7 +561,7 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
 </section>
 <section data-component="feature-rows" class="section">
   <h2>Grouped entry points</h2>
-  <div class="rows-list"><a class="row-item" href="skills.html"><strong>Kit skills by stage</strong><p class="desc">37</p><span class="meta">skills.html</span></a><a class="row-item" href="vendors.html"><strong>Pulled-in (third-party)</strong><p class="desc">104</p><span class="meta">vendors.html</span></a><a class="row-item" href="tools.html"><strong>Tools by job</strong><p class="desc">107</p><span class="meta">tools.html</span></a><a class="row-item" href="proof.html"><strong>Proof from the kit</strong><p class="desc">7</p><span class="meta">proof.html</span></a><a class="row-item" href="gallery.html"><strong>Gallery</strong><p class="desc">7</p><span class="meta">gallery.html</span></a></div>
+  <div class="rows-list"><a class="row-item" href="skills.html"><strong>Kit skills by stage</strong><p class="desc">37</p><span class="meta">Open →</span></a><a class="row-item" href="vendors.html"><strong>Pulled-in (third-party)</strong><p class="desc">104</p><span class="meta">Open →</span></a><a class="row-item" href="tools.html"><strong>Tools by job</strong><p class="desc">109</p><span class="meta">Open →</span></a><a class="row-item" href="proof.html"><strong>Proof from the kit</strong><p class="desc">7</p><span class="meta">Open →</span></a><a class="row-item" href="gallery.html"><strong>Gallery</strong><p class="desc">7</p><span class="meta">Open →</span></a></div>
 </section>
 <section data-component="comparison-table" class="section comparison-table">
   <h2>What you will find</h2>

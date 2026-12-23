@@ -26,7 +26,12 @@
 # and vendor rules must only load through their kit wrapper.
 #
 # Profiles (profiles.json): --profile=core|design|marketing|motion|all
-# (default all) selects which sources fetch. --frozen verifies installed
+# (default all) selects which sources fetch. Census first (KIT-081
+# A5/A6): tools/skill_census.py --profile emits the delta; a vendor
+# entry whose upstream skill the agent already has (global/project
+# root) is skipped with reason — wrapper LOCAL-OVERRIDES applies —
+# instead of fetching a second copy. --frozen disables the skip
+# (frozen verifies installed trees). --frozen verifies installed
 # trees against skills-lock.json computedHash after fetching (fails
 # closed while a hash is unrecorded; see references/pin-bump-review.md).
 #
@@ -83,10 +88,32 @@ command -v git >/dev/null 2>&1 || die "git not found — install it first."
 # entry <lock-id> — sets SKIP for the following fetch/install pair when
 # the source is outside the selected install profile.
 SKIP=0
+CENSUS_SKIP=""
 entry() {
-  if in_profile "$1"; then SKIP=0;
-  else SKIP=1; log "$1: not in profile '$PROFILE', skipped."; fi
+  if ! in_profile "$1"; then
+    SKIP=1; log "$1: not in profile '$PROFILE', skipped."
+  elif [ "$FROZEN" -eq 0 ]; then
+    case ",$CENSUS_SKIP," in
+      *",$1,"*) SKIP=1
+        log "$1: census use-existing (upstream already available) — fetch skipped, wrapper LOCAL-OVERRIDES applies." ;;
+      *) SKIP=0 ;;
+    esac
+  else SKIP=0; fi
 }
+# Census delta for this profile (offline, read-only): vendor ids
+# whose upstream skill already exists outside the kit mirrors.
+if [ "$FROZEN" -eq 0 ] && [ -f "$ROOT/tools/skill_census.py" ]; then
+  CENSUS_SKIP="$(python3 "$ROOT/tools/skill_census.py" "$ROOT" \
+      --profile="$PROFILE" --json 2>/dev/null | python3 -c '
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: d={}
+print(",".join(v["id"] for v in d.get("vendor",[])
+      if v.get("decision")=="use-existing"
+      and str(v.get("reason","")).startswith("upstream")))' \
+    || true)"
+  [ -n "$CENSUS_SKIP" ] && log "census: skipping already-have vendor: $CENSUS_SKIP"
+fi
 
 # gate_vendor <vendor-name> [skill-folder...] — pre-install security
 # gate (tools/skill_budget.py --gate --rules-only). CRITICAL blocks

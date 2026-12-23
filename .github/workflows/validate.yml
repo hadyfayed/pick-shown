@@ -1,24 +1,32 @@
-# Validate: catalog checker, mirror drift, lockfile, shell syntax,
-# detector on kit root + clean/flawed fixtures.
+# Validate: catalog, mirrors, lockfile, shell, detector (incl. census/
+# improvement/exec-bit rules as they land). Runs once per PR (push only
+# on main — branch push + PR previously double-ran every workflow: 14 checks).
 name: validate
 on:
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Exec-bit guard (tracked .sh must be 100755)
+        run: |
+          bad=$(git ls-files -s '*.sh' | awk '$1 != "100755" {print}')
+          if [ -n "$bad" ]; then echo "$bad"; exit 1; fi
       - name: Skill catalog + checker fixtures
         run: python3 tools/skill_catalog_check.py --fixtures
-      - name: Mirror drift gate
-        run: python3 tools/generate_mirrors.py --check
-      - name: Mirror generation idempotent
+      - name: Mirror generation idempotent (subsumes --check)
         run: |
           python3 tools/generate_mirrors.py
           git diff --exit-code
@@ -26,12 +34,11 @@ jobs:
         run: python3 tools/skills_lock.py verify
       - name: Shell syntax (install + fetch scripts)
         run: bash -n install.sh get.sh tools/fetch-third-party-skills.sh tools/fetch-logo-design-skill.sh && sh -n get.sh && sh get.sh --help >/dev/null
-      - name: Python syntax (tools)
-        run: python3 -m compileall -q tools
-      - name: Tool help smoke test
+      - name: Python syntax + tool help smoke
         run: |
+          python3 -m compileall -q tools
           for t in tools/*.py; do python3 "$t" --help >/dev/null || exit 1; done
-      - name: Pin-bump scan (report-only; no fetched trees in CI)
+      - name: Pin-bump scan (report-only)
         run: python3 tools/pin_bump_scan.py
       - name: Phase B deterministic gates (tokens/harness/rtl/evals)
         run: |
@@ -42,13 +49,12 @@ jobs:
           python3 tools/rtl_check.py --fixtures
           python3 tools/evals_check.py
           python3 tools/evals_check.py --fixtures
-      - name: Docs site generate + fixtures
+      - name: Docs site generate + fixtures + Pages crawl
         run: |
           python3 tools/docs_site.py
           python3 tools/docs_site.py --fixtures
           git diff --exit-code -- docs/site
-      - name: Pages crawl under /pick-shown/ subpath
-        run: python3 tools/pages_crawl.py --root docs --base-path /pick-shown/
+          python3 tools/pages_crawl.py --root docs --base-path /pick-shown/
       - name: Detector (unified gates, kit target + fixtures)
         run: |
           python3 tools/detector.py . --json=detector-report.json --html=detector-report.html
