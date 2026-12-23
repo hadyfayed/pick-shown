@@ -505,3 +505,8 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
   .proof-row:hover,
   .thumb:hover { transform: none; }
 }
+
+.visual { margin:0; }
+.visual img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; border:1px solid var(--line); background:#fff; }
+.visual figcaption { color:var(--mute); font-size:.9rem; margin-top:.5rem; }
+.thumb img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; background:#fff; }

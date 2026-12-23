@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-23 — Pages owner fix: real proof, plain copy (KIT-083)
+
+Front door and catalog no longer use multi-panel test contact
+sheets as proof images: single legible panels cropped from the
+real kit-produced pages (`gallery/*-panel.png`), picker/deal/
+gallery/proof/catalog hero all use them. Headline and gate copy
+in plain words (no harness/boards/Floor jargon first screen),
+catalog hero meaningless box diagram replaced with a real page,
+group rows no longer show raw `.html` filenames, gallery
+companions with repo-relative dead links no longer copied into
+the served tree, proof pages get breadcrumbs and correct
+aria-current, og:image is the social preview. Crawl 55 pages
+0 errors; kit detector 0 floor; axe UNVERIFIED (harness not
+installed in this worktree).
+
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
 `gulf.phone-bidi` scanned raw HTML, so SVG path data, inline

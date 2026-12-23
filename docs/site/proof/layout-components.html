@@ -515,6 +515,11 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
   .proof-row:hover,
   .thumb:hover { transform: none; }
 }
+
+.visual { margin:0; }
+.visual img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; border:1px solid var(--line); background:#fff; }
+.visual figcaption { color:var(--mute); font-size:.9rem; margin-top:.5rem; }
+.thumb img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; object-position:top center; background:#fff; }
 </style>
 </head>
 <body>
@@ -526,17 +531,18 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
     Pick Shown
   </a>
   <div class="top-end">
-  <nav class="top-nav" aria-label="Main"><a href="../index.html">Home</a><a href="../skills.html">Skills</a><a href="../vendors.html">Pulled-in</a><a href="../tools.html">Tools</a><a href="../proof.html" aria-current="page">Proof</a><a href="../gallery.html">Gallery</a><a href="../search.html">Search</a><a href="https://github.com/hadyfayed/pick-shown">GitHub</a><a href="../ar/index.html" lang="ar" hreflang="ar">العربية</a></nav>
+  <nav class="top-nav" aria-label="Main"><a href="../index.html">Home</a><a href="../skills.html">Skills</a><a href="../vendors.html">Pulled-in</a><a href="../tools.html">Tools</a><a href="../proof.html">Proof</a><a href="../gallery.html">Gallery</a><a href="../search.html">Search</a><a href="https://github.com/hadyfayed/pick-shown">GitHub</a><a href="../ar/index.html" lang="ar" hreflang="ar">العربية</a></nav>
   <button class="cmdk" type="button" data-open-palette aria-haspopup="dialog">Jump <kbd>Ctrl K</kbd></button>
   </div>
 </header>
 <main id="main">
+<nav aria-label="Breadcrumb"><a href="../proof.html">Proof</a> / <span aria-current="page">Layout &amp; components</span></nav>
 <p class="tag pass">PASS</p>
 <p class="meta">2026-12-21</p>
 <h1>Layout &amp; components</h1>
 <p class="lede">Marketing pages get a planned component mix, not one repeated text skeleton.</p>
 <figure class="proof-hero">
-  <img src="../assets/gallery/layout-components.png" alt="Layout &amp; components" width="1200" height="750" loading="lazy">
+  <img src="../assets/gallery/layout-components-panel.svg" alt="Layout &amp; components" width="1200" height="750" loading="lazy">
 </figure>
 <section data-component="feature-rows" class="section">
   <h2>Real numbers</h2>
