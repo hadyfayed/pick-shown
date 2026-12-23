@@ -1,24 +1,27 @@
-# Visual/a11y/RTL harness (N8): Playwright + axe in the pinned Docker
-# image so snapshot baselines are stable. Deterministic gates always
-# run. Playwright compare runs only when tests/snapshots/ is present
-# (or workflow_dispatch update-snapshots=true). Generate baselines via
-# workflow_dispatch, eyeball PNGs, commit tests/snapshots/, then this
-# becomes a compare gate (tests/README.md).
+# Visual/a11y/RTL: Playwright+axe pinned container. Deterministic
+# harness/rtl/tokens gates live in validate only (were duplicated here).
 name: visual
 on:
   push:
+    branches: [main]
+    paths: ["docs/**", "tests/**", "tokens/**", ".github/workflows/visual.yml"]
   pull_request:
+    paths: ["docs/**", "tests/**", "tokens/**", ".github/workflows/visual.yml"]
   workflow_dispatch:
     inputs:
       update-snapshots:
         description: "Generate/update snapshot baselines (review PNGs before committing)"
         type: boolean
         default: false
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
   visual:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
     steps:
@@ -26,15 +29,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Deterministic gates (no install needed)
-        run: |
-          python3 tools/harness_check.py
-          python3 tools/rtl_check.py
-          python3 tools/tokens_compile.py --check
-      - name: Install harness deps (exact pins; npm ci once lockfile lands)
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Install harness deps
         working-directory: tests
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --ignore-scripts; fi
+        run: npm ci
       - name: Playwright visual + axe a11y + RTL (12-project matrix)
         working-directory: tests
         run: |
@@ -43,8 +42,7 @@ jobs:
           elif [ -d snapshots ] && [ -n "$(find snapshots -type f -name '*.png' 2>/dev/null | head -1)" ]; then
             npx playwright test
           else
-            echo "No tests/snapshots PNG baselines committed yet — skipping Playwright compare."
-            echo "Generate via workflow_dispatch (update-snapshots=true), review PNGs, commit tests/snapshots/."
+            echo "No snapshot baselines yet — skipping compare (see tests/README.md)."
           fi
       - name: Upload report + snapshots on failure/update
         if: failure() || inputs.update-snapshots
