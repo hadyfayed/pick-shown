@@ -31,6 +31,10 @@
 #        [--artcraft=vectorcraft,photocraft]  (OPTIONAL apps, not in any
 #        default profile; pinned+checksum via tools/fetch-artcraft-apps.sh)
 # Profiles select third-party fetches (profiles.json; default core — never all-on; 'all' explicit only).
+# Census first (KIT-081 A6): install reports the profile delta
+# (profile minus already-have, skipped-with-reason, tokens saved)
+# via tools/skill_census.py --profile; fetch skips vendor entries
+# whose upstream skill is already available.
 # --frozen verifies fetched trees against skills-lock.json hashes.
 set -euo pipefail
 
@@ -436,6 +440,14 @@ fi
 # Kit rule: no third-party skill is committed to this repo. Fetches warn
 # on failure instead of killing the install; affected skills are then
 # UNVERIFIED until their fetch succeeds.
+# Census delta report (read-only): what this profile would pull vs
+# what the agent already has. Conflict = warn, never silent pull.
+if [ "$DRY_RUN" -eq 1 ]; then
+  plan "run: python3 tools/skill_census.py . --profile=$PROFILE (delta: pull vs already-have, tokens saved)"
+elif [ "$QUIET" -eq 0 ]; then
+  python3 "$ROOT/tools/skill_census.py" "$ROOT" --profile="$PROFILE" \
+    || warn "skill census reported a conflict for profile $PROFILE — resolve the recorded decision before relying on fetched skills"
+fi
 FETCH_ARGS=(--profile="$PROFILE")
 [ "$FROZEN" -eq 1 ] && FETCH_ARGS+=(--frozen)
 [ -n "$FRAMEWORKS" ] && FETCH_ARGS+=(--frameworks="$FRAMEWORKS")

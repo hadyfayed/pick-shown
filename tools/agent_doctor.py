@@ -19,7 +19,10 @@ matching .kit-session.json stamp). Any fail: ONLY next step is
 restart in the kit root; do not continue intake. A CLI stdio
 handshake proves the binary starts, never that this live session
 loaded FigCraft; CLI fallback is terminal-only, UNVERIFIED.
-Checks: kit root, session workspace, skill mirrors, MCP config
+Checks: kit root, session workspace, skill mirrors, duplicate
+loaded skill roots (census: identical skill in >1 root the named
+harness loads = WARN row, load one root; mirrors are per-harness
+delivery by design, never delete a mirror to silence it), MCP config
 files per harness
 (Grok .grok/config.toml, Claude/Grok-compat .mcp.json, Cursor
 .cursor/mcp.json, Codex .codex/config.toml, Gemini
@@ -292,8 +295,55 @@ def verdict_next(floors, mcp_ok, root):
     return verdict, nxt
 
 
+def duplicate_loaded_roots(root, harness=None, home=None):
+    """Census duplicate-root detection for this kit root (A3/A11):
+    identical skill+hash in >1 root the harness loads. Returns
+    (duplicates, roots_summary). Import failure = ([], error str)
+    so doctor reports it instead of silently passing."""
+    root = Path(root)
+    sys.path.insert(0, str(root / "tools"))
+    try:
+        import skill_census
+        existing = skill_census.existing_skills(
+            root, harness=harness or None, home=home, kit_root=root)
+        dup = skill_census.duplicate_roots(existing)
+        roots = skill_census.skill_roots(root, harness=harness or None,
+                                         home=home, kit_root=root)
+        summary = ", ".join(f"{label}={'present' if r.is_dir() else 'absent'}"
+                            for label, r, _ in roots)
+        return dup, summary
+    except Exception as e:
+        return None, f"skill_census unavailable: {e}"
+
+
+def census_row(root, harness):
+    """(name, ok, detail) duplicate-loaded-root WARN row."""
+    dup, roots_summary = duplicate_loaded_roots(root, harness)
+    if dup is None:
+        return ("skill-census-roots", False,
+                f"WARN {roots_summary} — duplicate loaded roots "
+                "UNVERIFIED, run tools/skill_census.py --fixtures")
+    if dup:
+        shown = "; ".join(f"{x['skill']} in {', '.join(x['roots'])}"
+                          for x in dup[:3])
+        return ("duplicate-loaded-roots", False,
+                f"WARN {len(dup)} identical skill(s) in >1 loaded "
+                f"root{' for harness ' + harness if harness else ' (no --harness named: all mirrors counted)'}"
+                f": {shown}{' …' if len(dup) > 3 else ''} — listing/"
+                "trigger paid per root; load one root where the "
+                "harness allows. Mirrors are per-harness delivery "
+                "by design: do not delete a mirror. Census: "
+                "tools/skill_census.py <project> --stage S "
+                f"--harness {harness or '<name>'} --write")
+    return ("duplicate-loaded-roots", True,
+            f"no identical skill in >1 loaded root"
+            f"{' for harness ' + harness if harness else ''} "
+            f"({roots_summary})")
+
+
 def check(root, do_handshake=True, workspace=None,
-          session_mcp_roots=None, session_fingerprint=None):
+          session_mcp_roots=None, session_fingerprint=None,
+          harness=None):
     root = Path(root).resolve()
     workspace = Path(workspace).resolve() if workspace else \
         Path(os.environ.get("KIT_WORKSPACE") or Path.cwd()).resolve()
@@ -383,6 +433,7 @@ def check(root, do_handshake=True, workspace=None,
         d = root / m
         n = len([x for x in d.iterdir() if (x / "SKILL.md").is_file()]) if d.is_dir() else 0
         row(f"mirror {m}", n >= canonical, f"{n} skills (canonical {canonical})")
+    row(*census_row(root, harness))
     for c in CONFIGS:
         f = root / c
         ok, detail = f.is_file(), "present" if f.is_file() else "MISSING"
@@ -557,6 +608,24 @@ def fixtures():
         walk_ok, walk_detail = workspace_walk_check(root)
         cases.append(("workspace walk: broken contract floors",
                       not walk_ok and "FLOOR" in walk_detail))
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "tools").mkdir()
+        import shutil
+        shutil.copy(Path(__file__).resolve().parent /
+                    "skill_census.py", root / "tools/skill_census.py")
+        for mirror in (".agents/skills", ".claude/skills"):
+            d = root / mirror / "demo-skill"
+            d.mkdir(parents=True)
+            (d / "SKILL.md").write_text(
+                "---\nname: demo-skill\ndescription: demo\n---\nbody\n")
+        dup_cursor, _ = duplicate_loaded_roots(
+            root, "cursor", home=root / "nohome")
+        dup_claude, _ = duplicate_loaded_roots(
+            root, "claude", home=root / "nohome")
+        cases.append(("duplicate loaded roots: cursor cross-load "
+                      "warned, claude single root clean",
+                      bool(dup_cursor) and dup_claude == []))
     for name, passed in cases:
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
     print(f"agent_doctor fixtures: "
@@ -580,7 +649,7 @@ def main(argv):
         os.environ.get("KIT_WORKSPACE") or str(Path.cwd())
     harness = arg_value("--harness") or ""
     result = check(root, do_handshake="--no-handshake" not in argv,
-                   workspace=workspace,
+                   workspace=workspace, harness=harness or None,
                    session_mcp_roots=arg_value("--session-mcp-roots"),
                    session_fingerprint=arg_value(
                        "--session-fingerprint"))
