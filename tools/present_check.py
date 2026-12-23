@@ -110,7 +110,7 @@ def check_site(site):
             add("present.completeness", "FLOOR",
                 f"PRESENT.md checklist unchecked: {unchecked} — "
                 "[x] with evidence, waived + reason, or UNVERIFIED")
-        if re.search(r"picked\s*(design|source)\s*[:—-]\s*\S", plow):
+        if re.search(r"picked[ \t]*(design|source)[ \t]*[:—-][ \t]*\S", plow):
             fid = read(site / "FIDELITY.md") or read(site.parent / "FIDELITY.md")
             if not fid or "side-by-side" not in fid.lower():
                 add("present.fidelity", "FLOOR",
