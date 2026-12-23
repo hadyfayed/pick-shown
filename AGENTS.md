@@ -105,7 +105,8 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 - **Improvement/PR/CI duties:** continuous-improvement.md;
   `improvement_loop.py rank`; same-day PR review; red CI
   root-caused same cycle, never merge/mask.
-- **Present:** no incomplete `COMPLETENESS.md` (`gate.py --stage present`).
+- **Present gate:** no incomplete `COMPLETENESS.md`;
+  `gate.py --stage present` .
 - Project verdict ≠ checker.
   **Verdicts:** READY / READY WITH SUBSTITUTIONS / NOT READY / UNVERIFIED.
 
