@@ -54,6 +54,16 @@ figcaption/descriptive alt and tables without captions
 command-slab identity, applied to proof.
 ## Unreleased
 
+- **v0.2.0 (first published release; planned v0.1.0 bumped pre-publish):**
+  pre-1.0 MINOR, not PATCH — features landed since the v0.1.0 plan
+  (skill census KIT-081, continuous improvement KIT-082, Pages owner
+  fix KIT-083, taste gallery KIT-084, Impeccable KIT-085, CI 14→3
+  jobs) and no v0.1.0 tag/release ever existed, so nothing breaks.
+  Mix design applied to Pages (coal/paper/red/amber, Archivo, dark
+  blueprint hero, ticker, detector table) EN+AR + generated catalog;
+  count truth fixed (104 pulled-in, 189 detector rules) and floored
+  in version_check. Release notes: docs/releases/v0.2.0.md.
+
 - Versioning ownership: Sidra owns Pick Shown versioning —
   semver policy with pre-1.0 bump rules (breaking contract /
   detector floor / skill removal = MINOR pre-1.0, features =

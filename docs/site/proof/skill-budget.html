@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap" rel="stylesheet">
 <style>/* Pick Shown site system — shared by front door + generated catalog.
    Solid paper, ink accent, no glass/gradient defaults. Motion is state-led. */
 :root {
@@ -523,10 +523,65 @@ html[dir="rtl"] .row-item strong { letter-spacing: 0; }
 
 .panel{display:block;width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#fff;background-size:cover;background-position:top center}
 .panel-wide{border:1px solid var(--line)}
+
+/* Mix design (hady pick 2026-12-23): coal stage, warm paper, red = the pick. */
+:root{--ink:#17181c;--paper:#f2ede1;--mute:#5c594f;--line:#d8cfba;--accent:#b92418;--term:#101114;--coal:#101114;--red:#e63b2e;--amber:#e8a33d;--teal:#1f7a6d;--display:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;--body:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.util{background:var(--red);color:#fff;font-family:var(--mono);font-size:.75rem;display:flex;gap:1.2rem;justify-content:space-between;flex-wrap:wrap;padding:.45rem clamp(1rem,3vw,1.75rem);margin:0 calc(50% - 50vw)}
+header.top{background:rgba(16,17,20,.96);color:#f5f1e6;margin:0 calc(50% - 50vw);padding:.85rem calc(50vw - 50% + clamp(1rem,3vw,1.75rem));border-bottom:1px solid #33343b}
+header.top a{color:#d9d5c9}header.top .brand{color:#f5f1e6;font-weight:900}
+nav.top-nav a:hover,nav.top-nav a[aria-current="page"]{background:#26272e;color:#fff;border-bottom-color:var(--red)}
+.cmdk{background:#26272e;color:#d9d5c9;border:1px solid #33343b;border-radius:12px}
+.hero{background:var(--coal);color:#f5f1e6;position:relative;margin:0 calc(50% - 50vw);padding:clamp(2.5rem,5vw,4rem) calc(50vw - 50% + clamp(1rem,3vw,1.75rem)) 0;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:56px 56px;pointer-events:none}
+.hero>*{position:relative}
+.hero .kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)} /* rtl-allow: latin tracking, Arabic reset below */
+html[dir="rtl"] .hero .kicker{letter-spacing:0}
+h1{font-size:clamp(2.6rem,6.5vw,5.2rem);line-height:.98;font-weight:900;max-width:14ch}
+h1 .pick{color:var(--red)}h1 .shown{box-shadow:inset 0 -.18em 0 #e8a33d66}
+.support{color:#cfcabd;font-size:1.15rem;max-width:52ch}
+.btn-primary{background:var(--red);border-color:var(--red);border-radius:12px;font-weight:800}
+.btn-primary:hover{background:#b92418;border-color:#b92418}
+.btn-primary.btn-ghost{background:transparent;color:#f5f1e6;border-color:#4a4b55}
+.btn-primary.btn-ghost:hover{background:#26272e;color:#fff;border-color:#8a8b95}
+.pane{border-radius:16px 16px 0 0;border-color:#33343b;box-shadow:0 -12px 32px #0009}
+.opt[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.opt .stamp{border-color:var(--red);color:var(--red)}
+.confirm{background:var(--red)}
+.ticker{background:var(--amber);color:#241a05;overflow:hidden;border-block:2px solid var(--ink);margin:0 calc(50% - 50vw)}
+.ticker-in{display:flex;white-space:nowrap;font-weight:900;text-transform:uppercase;font-size:.85rem;padding:.6rem 0;width:max-content}
+.ticker span{padding:0 1.1rem}.ticker i{font-style:normal;color:#b92418}
+.section{border-top:0;padding-top:3.5rem}
+.section h2{font-size:clamp(1.9rem,4vw,3.2rem);font-weight:900;line-height:1.02}
+.section .kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:#b92418;font-weight:700} /* rtl-allow: latin tracking, Arabic reset below */
+html[dir="rtl"] .section .kicker{letter-spacing:0}
+.compare{border:2px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--ink)}
+.cmp-handle{background:var(--red)}.tag-a{background:var(--red)}
+.real .rows b{color:#b92418}
+.section-dark{background:var(--coal);color:#f5f1e6;margin:2rem calc(50% - 50vw) 0;padding:3.5rem calc(50vw - 50% + clamp(1rem,3vw,1.75rem))}
+.section-dark .lede{color:#a7a49b}
+.deal figure{background:#1c1d22;border-color:#33343b;border-radius:16px;overflow:hidden}
+.deal .no{color:var(--amber)}.deal p{color:#a7a49b}
+.det{background:#fff;border:2px solid var(--ink);box-shadow:10px 10px 0 #e9e1cf}
+.det th{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:.75rem;text-transform:uppercase}
+.chip{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:999px}
+.chip-floor{background:#fbe3e0;color:#8f1a10}.chip-reflex{background:#fdf0d7;color:#7a5205}.chip-finish{background:#dff2ec;color:#14584c}
+.pick-grid a{border:2px solid var(--ink);background:#fff}
+.term{border-radius:16px}.term .prompt{color:var(--amber)}
+footer.site-foot{background:var(--coal);color:#cfcabd;margin:3rem calc(50% - 50vw) 0;padding:2.5rem calc(50vw - 50% + clamp(1rem,3vw,1.75rem))}
+footer.site-foot a{color:#cfcabd}footer.site-foot a:hover{color:#fff}
+.palette{background:rgba(16,17,20,.72)}
+.pal-box{background:#1c1d22;color:#f5f1e6;border-color:#33343b;border-radius:16px}
+.pal-box input{background:transparent;color:#fff;border-bottom-color:#33343b}
+.pal-box li a:hover,.pal-box li a:focus{background:#26272e}
+
+body{overflow-x:clip}.shell{padding-top:0}header.top .brand img{filter:invert(1)}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div>
 <div class="shell">
 <header class="top" data-nav="split-top">
   <a class="brand" href="../../">

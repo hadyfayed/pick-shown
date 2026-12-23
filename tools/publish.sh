@@ -1,5 +1,5 @@
 #!/bin/sh
-# publish.sh — v0.1.0 release for hadyfayed/pick-shown.
+# publish.sh — v0.2.0 release for hadyfayed/pick-shown.
 #
 # Two modes, nothing publishes by accident:
 #   sh tools/publish.sh --prepare   build reproducible archives +
@@ -18,7 +18,7 @@
 # cannot carry the archive's own SHA-256. The archive is built from
 # the pre-pin tree; --publish then fills DEFAULT_ARCHIVE_SHA256 in
 # get.sh, commits only that, and tags it, so the tagged one-liner
-#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.1.0/get.sh | sh -s -- --profile=core
+#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.2.0/get.sh | sh -s -- --profile=core
 # downloads and verifies the exact uploaded archive. Rebuilding the
 # archive from the pre-pin commit (tag^) reproduces it byte-for-byte
 # (tools/make_release.py is deterministic; tracked files only).

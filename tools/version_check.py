@@ -65,6 +65,21 @@ def errors(root):
         for m in re.finditer(r"\bv(\d+\.\d+\.\d+)\b", p.read_text(errors="ignore")):
             if m.group(1) != ver:
                 errs.append(f"{rel} references v{m.group(1)} != VERSION {ver}")
+    # Count truth: home pulled-in count must match skills-lock sum.
+    lock = root / "skills-lock.json"
+    if lock.exists():
+        try:
+            data = json.loads(lock.read_text())
+            entries = data.get("skills", data) if isinstance(data, dict) else data
+            total = sum(len(e.get("path", [])) if isinstance(e, dict) else 0
+                        for e in (entries.values() if isinstance(entries, dict) else entries))
+            for rel in ("docs/index.html", "docs/ar/index.html"):
+                hp = root / rel
+                if hp.exists() and total:
+                    if f"<b>{total}</b>" not in hp.read_text(errors="ignore"):
+                        errs.append(f"{rel} pulled-in count != skills-lock total {total}")
+        except Exception as e:
+            errs.append(f"skills-lock.json unreadable: {e}")
     ch = root / "CHANGELOG.md"
     if not ch.exists() or not re.search(r"^## Unreleased\s*$", ch.read_text(errors="ignore"), re.M):
         errs.append("CHANGELOG.md has no ## Unreleased section (per-PR entries land there)")

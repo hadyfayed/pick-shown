@@ -509,10 +509,10 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
     pal_aria = "بحث الصفحات" if is_ar else "Page search"
     fonts = (
         "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@450;600;700"
-        "&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500"
+        "&family=Archivo:wght@500;700;900&family=JetBrains+Mono:wght@400;500"
         "&family=Source+Sans+3:wght@450;600;700&display=swap"
         if is_ar else
-        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700"
+        "https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900"
         "&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap"
     )
     dir_attr = ' dir="rtl"' if is_ar else ""
@@ -531,6 +531,7 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
 </head>
 <body>
 <a class="skip" href="#main">{esc(labels["skip"])}</a>
+<div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div>
 <div class="shell">
 <header class="top" data-nav="split-top">
   <a class="brand" href="{esc(root_href)}">
