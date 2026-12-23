@@ -531,7 +531,7 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
 </head>
 <body>
 <a class="skip" href="#main">{esc(labels["skip"])}</a>
-<div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div>
+<div class="util" aria-hidden="true"><span>MIT · v{__import__("site_data").facts()["version"]}</span><span>{__import__("site_data").facts()["core"]} core routers · {len(__import__("site_data").facts()["pulled"])} pulled-in · {__import__("site_data").facts()["rules"]} detector rules</span><span>Human picks. Agent builds.</span></div>
 <div class="shell">
 <header class="top" data-nav="split-top">
   <a class="brand" href="{esc(root_href)}">

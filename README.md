@@ -42,14 +42,7 @@ start a new session — skills and MCP register at session start.
 `quickstart.py` runs the doctor, asks the intake questions, stamps your
 project, and writes the exact next prompt.
 
-Honest status: the one-line `get.sh` front door is **not live yet** —
-there is no v0.2.0 tag/release. `get.sh` now carries the real pinned
-release URL (`hadyfayed/pick-shown`); its archive SHA pin is filled
-into the tagged copy by `tools/publish.sh` when the release is cut
-(the archive contains `get.sh`, so the repo copy cannot carry its
-own archive hash), and remote mode fails closed until then. Clone
-is the working install until the release exists. Do not run a
-`curl … | sh` line for this repo yet; none is published. Release
+The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.2.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
 preparation: `sh tools/publish.sh --prepare` (notes:
 `docs/releases/v0.2.0.md`). Versioning is owned by Sidra:
 semver + bump rules, changelog discipline, deprecation window in
@@ -117,7 +110,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 194-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 206-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,
@@ -143,7 +136,8 @@ PIL/code fallbacks when absent.
 
 ## What is inside
 
-- **37 skills** (`skills/`, canonical; mirrors generated per harness):
+- **104 pulled-in skills** from 26 pinned sources (`skills-lock.json`, fetched at install, [catalogue](https://hadyfayed.github.io/pick-shown/pulled.html)) — they do most of the work.
+- **37 core routers/wrappers** (`skills/`, canonical; mirrors generated per harness) — mostly routing to the pulled-in skills, plus overrides and gates:
   copywriting, brand identity, logo/SVG, FigCraft design, design review,
   frontend review, motion, stack router, deploy, launch, legal/pricing/
   Gulf/security, onboarding, lifecycle, experimentation, and conditional
