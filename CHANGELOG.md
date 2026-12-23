@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-23 — CI optimization: 14 checks → 3 jobs per PR
+
+Workflows triggered on both push and pull_request, double-running
+7 jobs per PR update. Push now main-only, concurrency cancels stale
+runs, install loops 5 profiles on one runner, visual is
+path-filtered with npm cache, duplicated mirror/lockfile/harness
+gates run once in validate. No gate removed; detector step still
+runs census/improvement/exec-bit rules as they land. Audit +
+minutes estimate: references/ci.md. Needs real git push — GitHub
+App lacks workflows permission (403 on snapshot push).
+
 ## 2026-12-23 — Continuous improvement loop (KIT-082)
 
 Sense→Decide→Build→Prove→Learn→Release with cadence (daily

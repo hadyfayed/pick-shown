@@ -1,42 +1,39 @@
-# Install matrix: Ubuntu dry-run idempotency across profiles.
-# Dry-run only: CI must not download FigCraft or fetch third-party
-# skills on every push (supply-chain + flake). --frozen is NOT run here:
-# frozen verify needs fetched vendor trees + recorded hashes (KIT-003 /
-# human decision). Until then, lockfile schema verify is the CI gate.
-# macOS is not in CI — GitHub macOS runners are slow/queued and this
-# dry-run path is shell+python; Darwin install stays a local check.
+# Install: one runner loops all 5 profiles (was 5 runners for ~4s of
+# dry-runs; setup/checkout dominated). Every profile still dry-run twice
+# + fetch dry-runs; failures aggregate so all profiles report.
+# Mirror/lockfile checks live in validate only (were duplicated x5).
 name: install-matrix
 on:
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
   install-dry-run:
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [core, design, marketing, motion, all]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dry-run (temp HOME), twice for idempotency
+      - name: Install + fetch dry-runs, all profiles, twice for idempotency
         env:
           HOME: ${{ runner.temp }}/kit-home
         run: |
           mkdir -p "$HOME"
-          ./install.sh --dry-run --profile=${{ matrix.profile }}
-          ./install.sh --dry-run --profile=${{ matrix.profile }}
-      - name: Fetch dry-runs (no --frozen; trees are not fetched in CI)
-        run: |
-          tools/fetch-third-party-skills.sh --dry-run --profile=${{ matrix.profile }}
-          tools/fetch-logo-design-skill.sh --dry-run --profile=${{ matrix.profile }}
-      - name: Lockfile schema verify (not --frozen)
-        run: python3 tools/skills_lock.py verify
-      - name: Mirrors unchanged after dry-runs
-        run: |
-          python3 tools/generate_mirrors.py --check
+          fail=0
+          for p in core design marketing motion all; do
+            echo "::group::profile $p"
+            ./install.sh --dry-run --profile=$p || fail=1
+            ./install.sh --dry-run --profile=$p || fail=1
+            tools/fetch-third-party-skills.sh --dry-run --profile=$p || fail=1
+            tools/fetch-logo-design-skill.sh --dry-run --profile=$p || fail=1
+            echo "::endgroup::"
+          done
           git diff --exit-code
+          exit $fail
