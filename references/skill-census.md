@@ -56,7 +56,7 @@ older/newer ordering.
   profile choice.
 
 Gate runs `--check --stage` at every stage; detector `census.*`
-(184 rules) floors missing census, ignored stage skill, duplicate
+(185 rules) floors missing census, ignored stage skill, duplicate
 pull, unresolved conflict — plus stale kit_hash, use-existing
 without source, vendor conflict, triggered conditional without
 decision. Tokens saved by use-existing vs pull-all are reported.

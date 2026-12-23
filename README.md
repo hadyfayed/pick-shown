@@ -104,7 +104,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 184-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 185-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,

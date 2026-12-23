@@ -291,6 +291,7 @@ RULES = [
     ("census.duplicate", "skill-census", "FLOOR", "No duplicate skill pull", "Identical skill already available: decision is use-existing, never pull-missing. Pull is the delta only; tokens saved reported."),
     ("census.conflict", "skill-census", "FLOOR", "Skill conflict resolved, not duplicated", "Same name, different content, no version order: record the decision (use-existing/use-kit/waived) in SKILL-CENSUS.json; never silent duplicate."),
     ("entry-state.scan", "entry-state", "FLOOR", "Existing assets scanned before intake routes", "Intake is scan-first, never restart/overwrite: tools/project_scan.py PATH --write emits ENTRY-STATE.md (state/tags, reuse-vs-redo, entry stage, skipped-stage evidence, licence/provenance; references/entry-states.md). Existing design/code/content/brand/backend/assets without it floor."),
+    ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
 
@@ -350,7 +351,7 @@ CHECKERS = {
     "factory", "gulf", "launch", "lightning", "lock", "logo-audit", "nav",
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
-    "slop", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout",
+    "slop", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -1231,6 +1232,28 @@ def check_kit(ctx):
                 ctx.record(name, fnd, "kit target")
             else:
                 ctx.skipped(name, "kit-only checker (target is not the kit)")
+
+    if ctx.wanted("exec-bit"):
+        if ctx.kit:
+            rc, out = run(["git", "ls-files", "-s", "*.sh"],
+                          cwd=str(ctx.kit))
+            fnd = []
+            if rc != 0:
+                fnd.append(finding("exec-bit", "FLOOR",
+                                   f"git ls-files failed ({rc}); exec bits UNVERIFIED",
+                                   rule_id="kit.exec-bit"))
+            else:
+                for line in out.splitlines():
+                    mode, _, path = line.partition(" ")
+                    if mode != "100755":
+                        fnd.append(finding(
+                            "exec-bit", "FLOOR",
+                            f"tracked script not executable ({mode}): "
+                            f"{path.split(chr(9))[-1]}",
+                            rule_id="kit.exec-bit"))
+            ctx.record("exec-bit", fnd, "kit target")
+        else:
+            ctx.skipped("exec-bit", "kit-only checker")
 
     if ctx.wanted("lightning"):
         if ctx.kit:

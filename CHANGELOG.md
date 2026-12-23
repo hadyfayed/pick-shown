@@ -8,7 +8,7 @@ harness skills vs the stage pack (name/capability/hash match),
 records use-existing / use-kit / pull-missing / conflict / waived
 per needed skill in SKILL-CENSUS.json, pull = delta only, tokens
 saved reported. Gate checks census at every stage; detector
-census.* x4 (184 rules) floors missing/ignored/duplicate/conflict.
+census.* x4 (185 rules) floors missing/ignored/duplicate/conflict.
 Stage packs now emit the census command first.
 
 Audit follow-up (A1–A11): ROUTING `used` binds to the census
@@ -23,7 +23,7 @@ census with `--need`; depth router reads the census;
 project_scan signals skills-present roots. Census check also
 floors stale kit_hash and use-existing without source. Fixed en
 route: stage packs silently dropped the AGENTS Selection section
-(heading literal mismatch). Detector stays 184 rules, 0 floor.
+(heading literal mismatch). Detector stays 185 rules, 0 floor.
 
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 
