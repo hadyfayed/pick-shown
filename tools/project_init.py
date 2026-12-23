@@ -291,6 +291,8 @@ def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=Fa
  files=[f for f in sorted((ROOT/"templates").glob("*.md")) if f.name in sel]
  deferred=sorted({f.name for f in (ROOT/"templates").glob("*.md")}-sel-{"README.md"})
  print(f"project: {display}/  path: {path_label} ({note})")
+ _prof=cmd.split("--profile=")[-1].split()[0] if "--profile=" in cmd else "core"
+ print(f"census first (delta, not blind pull): python3 tools/skill_census.py {display} --profile={_prof} (delta report; then --stage S --write per stage); install consults the same delta")
  print(f"install command (exact, from intake): {cmd}")
  print("apps offer (human picks, record in INTAKE.md): FigCraft 0.21.0 "
        "fetched by default; VectorCraft 0.26.0 (vector live-trace) + "

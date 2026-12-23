@@ -36,6 +36,25 @@ gains a loopback-only http test hook (`KIT_ALLOW_LOOPBACK_HTTP=1`,
 off by default) so the release flow is simulated locally before
 publishing. README/llms.txt updated to the honest state: clone
 works, one-liner goes live only with the release.
+## 2026-12-23 — Merge: skill census + continuous improvement
+
+Union of KIT-081 (census.* x4) and KIT-082 (improvement.* x4)
+with the kit.exec-bit guard: detector 189 rules, counts updated
+in all docs, docs/site regenerated (108 tools), tracked .sh
+modes restored to 100755 (install.sh, fetch-third-party-skills.sh)
+— push via real git, snapshot pushes strip modes. KIT-081 added
+to IMPROVEMENT-BACKLOG.md; routing gate extracted from
+check_project_gates (union crossed the 200-line floor).
+## 2026-12-23 — CI optimization: 14 checks → 3 jobs per PR
+
+Workflows triggered on both push and pull_request, double-running
+7 jobs per PR update. Push now main-only, concurrency cancels stale
+runs, install loops 5 profiles on one runner, visual is
+path-filtered with npm cache, duplicated mirror/lockfile/harness
+gates run once in validate. No gate removed; detector step still
+runs census/improvement/exec-bit rules as they land. Audit +
+minutes estimate: references/ci.md. Needs real git push — GitHub
+App lacks workflows permission (403 on snapshot push).
 
 ## 2026-12-23 — Continuous improvement loop (KIT-082)
 
@@ -46,8 +65,33 @@ rotation, scored backlog seeded from FINDINGS
 duty for both agents (same-day, checklist incl. exec bits/no
 masked CI) and CI-fixing duty (red root-caused same cycle,
 never merge red, never mask broken user path — exec-bit
-lesson). Detector improvement.* x4 (184 rules): unowned,
+lesson). Detector improvement.* x4 (189 rules): unowned,
 research-undecided, stale, unproven-cycle floors.
+
+## 2026-12-22 — Skill census: inventory + dedupe + use-existing (KIT-081)
+
+Receiving agents ignored kit skills, or forced pulls duplicated a
+skill already available. `tools/skill_census.py` inventories
+harness skills vs the stage pack (name/capability/hash match),
+records use-existing / use-kit / pull-missing / conflict / waived
+per needed skill in SKILL-CENSUS.json, pull = delta only, tokens
+saved reported. Gate checks census at every stage; detector
+census.* x4 (189 rules after merge) floors missing/ignored/duplicate/conflict.
+Stage packs now emit the census command first.
+
+Audit follow-up (A1–A11): ROUTING `used` binds to the census
+decision + source hash (backfill floors); every loaded root is
+enumerated per harness and duplicate loaded roots are reported
+(doctor WARN — mirrors are per-harness delivery, never deleted);
+vendor lock entries and the 11 conditional skills get census
+rows (trigger check); install/fetch consult the profile delta
+and skip already-have vendor; stage/lite packs emit pointers
+instead of bodies for use-existing (`--census`), unmapped paths
+census with `--need`; depth router reads the census;
+project_scan signals skills-present roots. Census check also
+floors stale kit_hash and use-existing without source. Fixed en
+route: stage packs silently dropped the AGENTS Selection section
+(heading literal mismatch). Detector 189 rules after merge with KIT-082.
 
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 

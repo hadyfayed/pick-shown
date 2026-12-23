@@ -32,10 +32,16 @@ Usage:
   depth_router.py route --pages 2 --languages 2 [--surfaces 1]
       [--risk payments,auth] [--new-identity] [--backend]
       [--brief "EN+AR landing, booking form"] [--json]
+      [--census PROJECT/SKILL-CENSUS.json]
+Census (KIT-081 A10): with --census the plan reads the skill census
+— use-existing skills are pointers in packs (stage_load --census),
+lite pack is delta-only, tokens saved reported. Depth never
+re-carries a skill the agent already has.
   depth_router.py --fixtures
 Exit 0 ok, 1 fixture fail, 2 usage.
 """
 import json, re, sys
+from pathlib import Path
 
 HIGH_RISK = {"payments", "payment", "checkout", "ecommerce",
              "auth", "accounts", "login", "regulated", "health-data",
@@ -95,8 +101,30 @@ ESCALATE = ["scope grows past the routed size (pages/surfaces)",
             "human asks for options/treatments (selection rule)"]
 
 
+def census_summary(census):
+    """{use_existing, pull_delta, tokens_saved} from a census dict
+    or SKILL-CENSUS.json path; None when absent/unreadable."""
+    if not census:
+        return None
+    if isinstance(census, (str, Path)):
+        try:
+            census = json.loads(Path(census).read_text())
+        except (OSError, ValueError):
+            return None
+    decisions = census.get("decisions", []) if isinstance(census, dict) \
+        else []
+    return {
+        "use_existing": [d["skill"] for d in decisions
+                         if d.get("decision") == "use-existing"],
+        "pull_delta": [d["skill"] for d in decisions
+                       if d.get("decision") in ("pull-missing",
+                                                "use-kit")],
+        "tokens_saved": (census.get("tokens") or {})
+        .get("saved_by_use_existing", 0)}
+
+
 def route(pages=1, languages=2, surfaces=1, risks=(), new_identity=False,
-          backend=False, brief=""):
+          backend=False, brief="", census=None):
     risks = {r.strip().lower() for r in risks if r.strip()}
     low = brief.lower()
     for pat, flag in BRIEF_RISK:
@@ -130,11 +158,28 @@ def route(pages=1, languages=2, surfaces=1, risks=(), new_identity=False,
         if backend: why.append("backend")
         if new_identity: why.append("new identity/logo")
         reasons.append("mid-size job: " + (", ".join(why) or "default"))
-    return {"depth": depth, "reasons": reasons,
+    plan = {k: (list(v) if isinstance(v, list) else v)
+            for k, v in PLANS[depth].items()}
+    summary = census_summary(census)
+    if summary is not None:
+        plan["packs"] = [p + " --census <project>/SKILL-CENSUS.json"
+                         " (use-existing = pointer, delta only)"
+                         if "stage_load.py" in p else p
+                         for p in plan["packs"]]
+        reasons.append(
+            f"census: {len(summary['use_existing'])} use-existing "
+            f"(pointer, ~{summary['tokens_saved']} tok saved), "
+            f"pull delta {summary['pull_delta'] or '[]'}")
+    else:
+        plan["packs"] = plan["packs"] + [
+            "census first: tools/skill_census.py <project> "
+            "--stage <stage> --write, then packs with --census "
+            "(use-existing bodies are never re-carried)"]
+    return {"depth": depth, "reasons": reasons, "census": summary,
             "inputs": {"pages": pages, "languages": languages,
                        "surfaces": surfaces, "risks": sorted(risks),
                        "new_identity": new_identity, "backend": backend},
-            "plan": PLANS[depth], "escalate_if": ESCALATE}
+            "plan": plan, "escalate_if": ESCALATE}
 
 
 def fixtures():
@@ -163,6 +208,19 @@ def fixtures():
          any("pack-delta" in p for p in route(pages=8)["plan"]["packs"])),
         ("every depth keeps escalation triggers",
          all(route(pages=p)["escalate_if"] for p in (1, 8, 25))),
+        ("census read: lite pack delta-only + tokens saved (A10)",
+         route(pages=2, census={"decisions": [
+             {"skill": "copywriting-voice",
+              "decision": "use-existing"},
+             {"skill": "figcraft-design",
+              "decision": "pull-missing"}],
+             "tokens": {"saved_by_use_existing": 900}})
+         ["census"]["tokens_saved"] == 900
+         and "--census" in route(pages=2, census={"decisions": []})
+         ["plan"]["packs"][0]),
+        ("no census: plan still orders census first",
+         any("census first" in p
+             for p in route(pages=2)["plan"]["packs"])),
     ]
     ok = True
     for name, passed in cases:
@@ -182,7 +240,8 @@ def main(a):
               surfaces=int(v("--surfaces", 1)),
               risks=v("--risk", "").split(","),
               new_identity="--new-identity" in a,
-              backend="--backend" in a, brief=v("--brief", ""))
+              backend="--backend" in a, brief=v("--brief", ""),
+              census=v("--census", None))
     if "--json" in a:
         print(json.dumps(r, indent=1))
     else:

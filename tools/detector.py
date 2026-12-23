@@ -43,6 +43,8 @@ Checkers orchestrated (each stays runnable on its own):
                    references/spec-layer.md)
   entry-state      existing assets need ENTRY-STATE.md scan first
                    (tools/project_scan.py; references/entry-states.md)
+  skill-census     census before pulling kit skills: missing/ignored/
+                   duplicate-pull/conflict floor (tools/skill_census.py)
   factory          lights-on factory lane: human entry/exit,
                    holdout leak, caps (own code;
                    references/factory-lane.md)
@@ -138,7 +140,7 @@ RULES = [
     # copy
     ("copy.placeholder-writing", "copy", "FLOOR", "No placeholder writing (headline/meta/feature)", "Route copy through copywriting-voice before build; labelled fact placeholders (price/quote/rating) stay."),
     ("routing.missing", "routing", "FLOOR", "ROUTING.md present for site/project", "Stamp templates/ROUTING.md (project_init/scaffold do) and route every canonical skill before build — recreate/benchmark builds included."),
-    ("routing.blank", "routing", "FLOOR", "No blank/undecided routing rows", "Each skill: used+evidence, not-applicable+reason, or deferred-human+named decision. Blank = silently skipped."),
+    ("routing.blank", "routing", "FLOOR", "No blank/undecided routing rows", "Each skill: used+evidence, not-applicable+reason, or deferred-human+named decision. Blank = silently skipped. Used must bind to SKILL-CENSUS.json: census decision (use-existing/use-kit/pull-missing) + evidence citing its kit/existing hash — backfilled used floors (KIT-081 A2)."),
     ("stage.skipped", "stage", "FLOOR", "No skipped stage artefacts", "Produce the stage artefact (TONE/COPY, DESIGN, tokens, imagery manifest, MOTION, launch) or waive in STAGES.md with reason. Missing = silently skipped."),
     ("coverage.hole", "coverage", "FLOOR", "Kit coverage complete", "Route/profile/eval every skill, own or GAP-label every stage, document every tool (references/coverage.md)."),
     ("findings.missing", "findings", "FLOOR", "FINDINGS.md register present", "Stamp templates/FINDINGS.md; every gap/finding/research result gets a row with owner + plan."),
@@ -288,7 +290,12 @@ RULES = [
     ("layout.nav-default", "layout", "REFLEX", "Navigation is a designed axis, not default header", "layout_plan.py nav --category X: numbered nav options shown as images, recommendation labelled, user picks; data-nav=PATTERN recorded DESIGN.md/OPTIONS.md/LAYOUT-PLAN.md."),
     ("layout.nav-lang", "layout", "FLOOR", "Language switcher EN/AR present", "Visible lang switch + hreflang parity, RTL mirrored placement."),
     ("layout.footer-default", "layout", "REFLEX", "Footer is a designed axis, not generic links+copyright", "layout_plan.py footer --category X: numbered footer options shown as images, recommendation labelled, user picks, anti-convergence vs last project; data-footer=PATTERN recorded."),
+    ("census.missing", "skill-census", "FLOOR", "Skill census before stage", "tools/skill_census.py PROJECT --stage <stage> --write: inventory harness skills vs stage pack, decision per skill (use-existing/use-kit/pull-missing/conflict/waived). No census = agent ignores kit skills or duplicate-pulls."),
+    ("census.ignored", "skill-census", "FLOOR", "Stage skill not ignored", "Every stage-pack skill needs a census decision: use-existing, use-kit, pull-missing, or waived+reason. Silent skip floors."),
+    ("census.duplicate", "skill-census", "FLOOR", "No duplicate skill pull", "Identical skill already available: decision is use-existing, never pull-missing. Pull is the delta only; tokens saved reported."),
+    ("census.conflict", "skill-census", "FLOOR", "Skill conflict resolved, not duplicated", "Same name, different content, no version order: record the decision (use-existing/use-kit/waived) in SKILL-CENSUS.json; never silent duplicate."),
     ("entry-state.scan", "entry-state", "FLOOR", "Existing assets scanned before intake routes", "Intake is scan-first, never restart/overwrite: tools/project_scan.py PATH --write emits ENTRY-STATE.md (state/tags, reuse-vs-redo, entry stage, skipped-stage evidence, licence/provenance; references/entry-states.md). Existing design/code/content/brand/backend/assets without it floor."),
+    ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
 
@@ -348,7 +355,7 @@ CHECKERS = {
     "factory", "gulf", "launch", "lightning", "lock", "logo-audit", "nav",
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
-    "slop", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "brief", "layout",
+    "slop", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -952,6 +959,40 @@ def check_brief(ctx):
             ctx.skipped("brief", "no project dir")
 
 
+def check_skill_census(ctx):
+    if ctx.wanted("skill-census"):
+        if ctx.kit:
+            rc, out = run([ctx.py, str(TOOLS / "skill_census.py"),
+                           "--fixtures"], cwd=str(ctx.kit))
+            rc2, _ = run([ctx.py, str(TOOLS / "routing_check.py"),
+                          "--fixtures"], cwd=str(ctx.kit))
+            rc = rc or rc2
+            fnd = [] if rc == 0 else [finding(
+                "skill-census", "FLOOR", "skill_census fixtures failed",
+                rule_id="census.missing")]
+            ctx.record("skill-census", fnd, "fixtures (kit target)")
+        else:
+            targets_c = [d for d in ctx.dirs
+                         if (d / "ROUTING.md").exists()
+                         or (d / "STAGES.md").exists()]
+            if targets_c:
+                fnd = []
+                for site in targets_c:
+                    _, out = run([ctx.py, str(TOOLS / "skill_census.py"),
+                                  "--check", "--json", str(site)])
+                    try:
+                        for e in json.loads(out):
+                            fnd.append(finding("skill-census", e["severity"],
+                                               e["message"], e.get("file"),
+                                               rule_id=e["rule"]))
+                    except (json.JSONDecodeError, KeyError):
+                        fnd.append(finding("skill-census", "FLOOR",
+                                           "skill_census output unparseable",
+                                           site, rule_id="census.missing"))
+                ctx.record("skill-census", fnd,
+                           f"{len(targets_c)} project target(s)")
+            else:
+                ctx.skipped("skill-census", "no project dir in target")
 
 def _improvement_gate(ctx):
     """Continuous-improvement backlog + cycle proof gate."""
@@ -974,9 +1015,7 @@ def _improvement_gate(ctx):
                                "improvement_loop output unparseable", site))
     ctx.record("improvement", fnd, f"{len(targets)} backlog(s)")
 
-def check_project_gates(ctx):
-    check_entry_state(ctx)
-    check_brief(ctx)
+def check_routing(ctx):
     # routing: site/project targets must route every canonical skill.
     # Kit itself exempt; lone ctx.files (SVG/DESIGN.md) exempt — low false positives.
     if ctx.wanted("routing"):
@@ -994,6 +1033,13 @@ def check_project_gates(ctx):
             ctx.record("routing", fnd, f"{len(targets_routing)} project/site target(s)")
         else:
             ctx.skipped("routing", "kit target" if ctx.kit else "no site/project dir in target")
+
+
+def check_project_gates(ctx):
+    check_entry_state(ctx)
+    check_skill_census(ctx)
+    check_brief(ctx)
+    check_routing(ctx)
 
     # stage: ctx.skipped-stage artefacts (unknown-unknowns gate)
     if ctx.wanted("stage"):
@@ -1216,6 +1262,28 @@ def check_kit(ctx):
                 ctx.record(name, fnd, "kit target")
             else:
                 ctx.skipped(name, "kit-only checker (target is not the kit)")
+
+    if ctx.wanted("exec-bit"):
+        if ctx.kit:
+            rc, out = run(["git", "ls-files", "-s", "*.sh"],
+                          cwd=str(ctx.kit))
+            fnd = []
+            if rc != 0:
+                fnd.append(finding("exec-bit", "FLOOR",
+                                   f"git ls-files failed ({rc}); exec bits UNVERIFIED",
+                                   rule_id="kit.exec-bit"))
+            else:
+                for line in out.splitlines():
+                    mode, _, path = line.partition(" ")
+                    if mode != "100755":
+                        fnd.append(finding(
+                            "exec-bit", "FLOOR",
+                            f"tracked script not executable ({mode}): "
+                            f"{path.split(chr(9))[-1]}",
+                            rule_id="kit.exec-bit"))
+            ctx.record("exec-bit", fnd, "kit target")
+        else:
+            ctx.skipped("exec-bit", "kit-only checker")
 
     if ctx.wanted("lightning"):
         if ctx.kit:
@@ -1551,7 +1619,7 @@ ARTEFACT_CHECKERS = {
     "DATA-OPS.md": {"p1"}, "HOST-PROOF.md": {"proof"},
     "GULF-FORMAT.md": {"gulf"}, "CONTEXT.md": {"workspace"},
     "PROVIDERS.md": {"nohuman"}, "ASSET-LICENCES.md": {"nohuman"},
-    "RECREATE.md": {"recreate"}, "ENTRY-STATE.md": {"entry-state"}, "BRIEF-UPSCALED.md": {"brief", "layout"}, "BRIEF.md": {"brief"}, "INTAKE.md": {"brief"}, "LAYOUT-PLAN.md": {"layout"}, "PAGE-WAIVERS.md": {"layout"}, "skills-lock.json": {"lock", "catalog"},
+    "RECREATE.md": {"recreate"}, "ENTRY-STATE.md": {"entry-state"}, "SKILL-CENSUS.json": {"skill-census"}, "SKILL-CENSUS.md": {"skill-census"}, "BRIEF-UPSCALED.md": {"brief", "layout"}, "BRIEF.md": {"brief"}, "INTAKE.md": {"brief"}, "LAYOUT-PLAN.md": {"layout"}, "PAGE-WAIVERS.md": {"layout"}, "skills-lock.json": {"lock", "catalog"},
     "bundles.json": {"bundle"},
 }
 def checkers_for(paths):

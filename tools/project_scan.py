@@ -9,6 +9,10 @@ for partial-state signals and routes it: primary state + tags,
 reuse-vs-redo per dimension, entry stage, skipped-stage candidates
 (each needs evidence + human confirm; nothing auto-skips), gap
 artefacts, depth default, gates, and the first artefact to make.
+Skill roots already in the tree (.agents/.claude/.cursor/.grok/
+.codex/.opencode/.muse skills/*/SKILL.md, skills/*/SKILL.md) are a
+skills-present signal: census (tools/skill_census.py) before any
+install/profile choice, never a second duplicate root (KIT-081 A9).
 It never restarts, deletes, or overwrites: --write refuses to
 replace an existing ENTRY-STATE.md, and scanning is read-only
 (.env and secret files are noted by name only, never read).
@@ -340,6 +344,12 @@ def scan_folder(root, reference=False):
                             and "{{" in text):
             continue  # stamped template, not an existing asset
         # --- dimensions ---
+        if re.search(r"(^|/)(\.(agents|claude|cursor|grok|codex|"
+                     r"opencode|muse)/skills|skills)/[^/]+/SKILL\.md$",
+                     rel):
+            add("skills_present", rel)
+        if name == "skill-census.json":
+            add("skill_census", rel)
         if ext in (".fig", ".figcraft", ".sketch", ".xd"):
             add("design_source", rel)
         if ext in (".psd", ".ai", ".indd"):
@@ -504,6 +514,8 @@ def route(scan):
     content = has("copy") or has("brief")
     own = design or has("frontend") or has("backend") or content
     tags = []
+    if has("skills_present"):
+        tags.append("skills-present")
     if has("reference"):
         tags.append("competitor-reference")
     if len(scan["messy"]) >= 2:
@@ -569,6 +581,11 @@ def route(scan):
         tags.insert(0, primary)
     entry, depth, first, gaps, gates, plan, never = STATES[primary]
     gaps = list(gaps)
+    if has("skills_present") and not has("skill_census"):
+        gaps.insert(0, "SKILL-CENSUS.json via tools/skill_census.py "
+                       "<project> --stage <stage> --write (existing "
+                       "skill roots found — census before install/"
+                       "profile choice; use-existing, pull delta only)")
     if not content or primary in ("idea-only", "code-no-content"):
         # Thin/no content: upscale, never empty-facts (brief-upscale.md)
         gaps.insert(0, "BRIEF-UPSCALED.md via tools/brief_upscale.py "
@@ -588,6 +605,10 @@ def route(scan):
         if has(dim):
             reuse[dim] = {"verdict": v, "why": why,
                           "evidence": s[dim][:5]}
+    verdict("skills_present", "reuse-with-audit",
+            "existing skill roots: census first (use-existing/"
+            "pull-delta, duplicate-root check) before install or "
+            "profile choice; never add a second copy blind")
     verdict("reference", "reference-only",
             "study patterns; never reuse copy/assets/trade dress")
     verdict("design_source", "reuse-with-audit",
@@ -869,6 +890,24 @@ def fixtures():
                     render(scan, r))
                 cases.append((f"{name} check clean after scan write",
                               check(root) == []))
+        # skills-present: own skill roots -> census before install
+        root = Path(td) / "skills-present"
+        _mk(root, {".claude/skills/copywriting-voice/SKILL.md":
+                   "---\nname: copywriting-voice\n---\nbody\n",
+                   ".agents/skills/copywriting-voice/SKILL.md":
+                   "---\nname: copywriting-voice\n---\nbody\n",
+                   "idea.md": "# Idea\nA tool."})
+        scan = scan_folder(root)
+        r = route(scan)
+        cases.append(("skills-present roots signalled + tagged",
+                      len(scan["signals"].get("skills_present", [])) == 2
+                      and "skills-present" in r["tags"]))
+        cases.append(("skills-present -> census gap + reuse verdict",
+                      any("SKILL-CENSUS" in g
+                          for g in r["gap_artefacts"])
+                      and r["reuse"].get("skills_present", {})
+                      .get("verdict") == "reuse-with-audit"
+                      and "skills_present" in render(scan, r)))
         # competitor never reuse
         root = Path(td) / "competitor"
         r = route(scan_folder(root))
