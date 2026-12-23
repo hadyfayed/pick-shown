@@ -37,7 +37,8 @@
         "shadcn",
         "lombiq-tailwind",
         "gokalpgecekusu-artcraft",
-        "owl-designer-skills"
+        "owl-designer-skills",
+        "pbakaus-impeccable"
       ]
     },
     "marketing": {
@@ -131,7 +132,8 @@
         "owl-designer-skills",
         "gokalp-animotion",
         "obra-superpowers",
-        "rindig-icm-architect"
+        "rindig-icm-architect",
+        "pbakaus-impeccable"
       ]
     },
     "launch": {
@@ -207,7 +209,8 @@
         "lombiq-tailwind",
         "marketingskills",
         "samber-tone-of-voice",
-        "gokalpgecekusu-artcraft"
+        "gokalpgecekusu-artcraft",
+        "pbakaus-impeccable"
       ]
     }
   },
@@ -263,7 +266,7 @@
     "$comment": "Official agent tooling per picked stack (frontend-landscape item 7). Wire, never reimplement. Skills fetch pinned+opt-in via tools/fetch-third-party-skills.sh --stacks=<stack>; MCP/llms recorded here + snippets in scaffolds/adapters/agent-tooling/. Verified 2026-12-20 against official docs/repos.",
     "next": {
       "skills": [],
-      "fetch": "none \u2014 version-matched docs ship in node_modules/next/dist/docs (Next 16.2+); AGENTS.md managed block by create-next-app/next dev, merge never clobber",
+      "fetch": "none — version-matched docs ship in node_modules/next/dist/docs (Next 16.2+); AGENTS.md managed block by create-next-app/next dev, merge never clobber",
       "mcp": {
         "name": "next-devtools",
         "endpoint": "dev server /_next/mcp (Next 16+), connector vercel/next-devtools-mcp"
@@ -314,7 +317,7 @@
     },
     "astro": {
       "skills": [],
-      "fetch": "none \u2014 no official skills folder (verified); AGENTS.md from create-astro, merge never clobber",
+      "fetch": "none — no official skills folder (verified); AGENTS.md from create-astro, merge never clobber",
       "mcp": {
         "name": "astro-docs",
         "url": "https://mcp.docs.astro.build/mcp"
@@ -325,7 +328,7 @@
       "skills": [
         "panda-official"
       ],
-      "fetch": "--stacks=panda-ark (Ark/Park ship no skills \u2014 verified)",
+      "fetch": "--stacks=panda-ark (Ark/Park ship no skills — verified)",
       "mcp": {
         "name": "panda + ark",
         "command": "@pandacss/mcp and @ark-ui/mcp (pin versions in project, no npx -y latest)"

@@ -55,7 +55,12 @@ Optional extras are opt-in and pinned, never in a default profile:
 `./install.sh --extras=iconflow,deck,seamproof,uxui,snapshot,animotion,superpowers,icm`
 — `snapshot` is the FigCraft Snapshot 0.8.1 capture extension
 (`references/figcraft-snapshot-adoption.md`); each extra stays
-UNVERIFIED until host QA.
+UNVERIFIED until host QA. Impeccable verb playbooks (pbakaus,
+Apache-2.0, pinned) fetch rules-only into the design-review
+wrapper on design/marketing-site/all profiles — scripts, hooks,
+and its live runtime are never fetched or run, and an existing
+standalone install is used instead of duplicated
+(`references/impeccable-adoption.md`).
 
 ## How a run looks
 

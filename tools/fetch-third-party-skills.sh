@@ -365,6 +365,74 @@ install_rules owl-designer-skills 42241ae6e1f74a536a731923b4ea3ec24a3a6a43 \
   critique-information-density critique-affordance \
   localization-design accessibility-audit
 
+# --- pbakaus/impeccable -> design-review wrapper (KIT-085) ----------------
+# Apache-2.0 v4.13.20. Sparse fetch of skill/reference playbooks ONLY,
+# rules-only. Never fetched/run: skill/scripts launcher binary,
+# live-browser injection, hooks, npx impeccable, SKILL.src.md entry
+# (would register a second design trigger + instruct binary exec).
+# Census dedupe (KIT-081 concept): a standalone impeccable skill the
+# user already has = use-existing; skip the vendor duplicate.
+# Register: references/impeccable-adoption.md.
+entry pbakaus-impeccable
+IMPECCABLE_PIN=bf2be0d5187b1779a2596b2237682f244050baff
+impeccable_existing=""
+if [ "${KIT_IMPECCABLE_FORCE:-0}" != 1 ]; then
+  for cand in "$ROOT/.agents/skills/impeccable" \
+      "$ROOT/.claude/skills/impeccable" "$ROOT/.grok/skills/impeccable" \
+      "$HOME/.claude/skills/impeccable" "$HOME/.agents/skills/impeccable" \
+      "$HOME/.codex/skills/impeccable" "$HOME/.grok/skills/impeccable"; do
+    if [ -f "$cand/SKILL.md" ]; then impeccable_existing="$cand"; break; fi
+  done
+fi
+if [ "$SKIP" -eq 0 ] && [ -n "$impeccable_existing" ]; then
+  log "pbakaus-impeccable: use-existing standalone skill at $impeccable_existing — vendor fetch skipped (census dedupe; KIT_IMPECCABLE_FORCE=1 to fetch anyway). Wrapper overrides still govern."
+  SKIP=1
+fi
+fetch_repo_sparse pbakaus-impeccable https://github.com/pbakaus/impeccable.git \
+  "$IMPECCABLE_PIN" skill/reference LICENSE NOTICE.md
+if [ "$SKIP" -eq 0 ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    plan "skill_budget.py --rules-only --gate vendor/pbakaus-impeccable/skill/reference (CRITICAL blocks)"
+    plan "install rules-only reference/*.md + LICENSE + NOTICE.md -> .agents|.claude|.grok/skills/design-review/vendor/impeccable/ (scripts/hooks/live never fetched)"
+  else
+    gate_out="$(python3 "$ROOT/tools/skill_budget.py" --rules-only \
+      --gate="$ROOT/vendor/pbakaus-impeccable/skill/reference" 2>&1)" \
+      && gate_rc=0 || gate_rc=$?
+    log "$gate_out"
+    [ "$gate_rc" -eq 2 ] && die "skill_budget CRITICAL in impeccable reference — install blocked; review file:line above, pin bump is human diff review (references/pin-bump-review.md)."
+    [ "$gate_rc" -eq 0 ] || die "skill_budget gate failed rc=$gate_rc for impeccable reference"
+    for mirror in .agents .claude .grok; do
+      dest="$ROOT/$mirror/skills/design-review/vendor/impeccable"
+      if [ -f "$dest/.pinned-commit" ] && grep -qx "$IMPECCABLE_PIN" "$dest/.pinned-commit"; then
+        log "  ok: $mirror/skills/design-review/vendor/impeccable already installed at pin."
+        continue
+      fi
+      case "$dest" in */skills/*/vendor/*) rm -rf "$dest" ;; *) die "refusing clean of unexpected dest $dest" ;; esac
+      mkdir -p "$dest"
+      copy_rules "$ROOT/vendor/pbakaus-impeccable/skill/reference" "$dest/reference"
+      cp "$ROOT/vendor/pbakaus-impeccable/LICENSE" "$dest/LICENSE"
+      cp "$ROOT/vendor/pbakaus-impeccable/NOTICE.md" "$dest/NOTICE.md"
+      hide_vendor_skills "$dest"
+      printf '%s\n' "$IMPECCABLE_PIN" > "$dest/.pinned-commit"
+      cat > "$dest/LOCAL-OVERRIDES.md" <<EOF
+# Fetched third-party rules — read the kit wrapper first
+
+Fetched at install time from vendor/pbakaus-impeccable at pinned
+commit $IMPECCABLE_PIN (Apache-2.0; see LICENSE + NOTICE.md
+alongside; kit rule: third-party skills are fetched, never
+committed). Playbooks only: upstream scripts, launcher binary,
+hooks, and live runtime were never copied or run, and must not be
+run from these files. Read one playbook per verb through the kit
+wrapper: ../../SKILL.md — where they conflict, the wrapper and
+AGENTS.md win (selection rule, EN/AR RTL, licence fences).
+Register: references/impeccable-adoption.md. Updating = bump the
+pin in tools/fetch-third-party-skills.sh and LICENSES.md together.
+EOF
+      log "  ok: installed $mirror/skills/design-review/vendor/impeccable"
+    done
+  fi
+fi
+
 entry marketingskills
 fetch_repo marketingskills https://github.com/coreyhaines31/marketingskills.git \
   90606af73c0848bc7d86e011a2e305c83961e0b3

@@ -56,8 +56,7 @@ decides path** (e2e.md).
 
 ## Routing
 
-Load `SKILL.md` first.
-**No silent skips:** every project carries `ROUTING.md` — each skill
+Load `SKILL.md` first. **No silent skips:** `ROUTING.md` per project — each
 `used`+evidence / `not-applicable`+reason / `deferred-human`+decision
 before build; blank/missing = Floor (`tools/routing_check.py`).
 
@@ -67,7 +66,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Logo/mark, wordmark, type/palette, identity | `brand-identity` |
 | Logo/mark/icon/favicon/SVG | `svg-icon-logo` + `logo-design` (its `LOCAL-OVERRIDES.md`) |
 | New screens/app/design system in FigCraft | `figcraft-design` |
-| Critique/audit/polish of existing design or UI | `design-review` |
+| Critique/audit/polish of existing design or UI | `design-review` (+Impeccable) |
 | Frontend code review | `frontend-code-review` |
 | CSS framework choice/theming, tokens | `css-frameworks` |
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
@@ -158,7 +157,6 @@ pick-by-number; `OPTIONS.md` (`tools/options_check.py`).
 
 - Read this + relevant skill; check `projects/<name>/` first.
   **Stage pack:** current stage only:
-  `tools/stage_load.py --path P --stage S --pack` — peak ~7.7k tok;
-  read the pack, not whole skills/refs.
-  Secrets `.env` only.
+  `tools/stage_load.py --path P --stage S --pack` (~7.7k tok peak);
+  read the pack, not whole skills/refs. Secrets `.env` only.
 - Search canonical, never mirrors; one batched detector run.

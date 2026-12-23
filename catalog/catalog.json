@@ -251,7 +251,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1196,
+      "body_tokens_est": 1185,
       "source": "skill.yaml",
       "path": "skills/copywriting-voice/SKILL.md"
     },
@@ -355,7 +355,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1545,
+      "body_tokens_est": 1506,
       "source": "skill.yaml",
       "path": "skills/design-review/SKILL.md"
     },

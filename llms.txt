@@ -60,7 +60,12 @@ FigCraft Snapshot 0.8.1 pinned chrome/firefox extension zips into
 apps/figcraft-snapshot, capture-first recreate inventory, host
 load/agent steps, third-party captures study-only;
 references/figcraft-snapshot-adoption.md; uxui =
-plugin87 subset into design-review vendor, corpus never fetched). install.sh
+plugin87 subset into design-review vendor, corpus never fetched).
+Impeccable (pbakaus, Apache-2.0) verb playbooks fetch rules-only
+into design-review vendor on design/marketing-site/all profiles;
+its scripts/hooks/live runtime are never fetched or run, census
+use-existing dedupes a standalone install
+(references/impeccable-adoption.md). install.sh
 --dry-run prints the plan;
 --frozen verifies fetched skills against skills-lock.json hashes.
 
