@@ -60,7 +60,10 @@ checker `slop`: gradient, glass, radius, glow, badge-eyebrow,
 centered-hero, card-grid, motion, copy (EN+AR), arabic = REFLEX
 (override only `slop-allow: <client-tied reason>` in file);
 fake-proof + cluster (≥5 tells together) = FLOOR. Fixtures:
-slop sample 12 findings/2 floor, clean 0.
+slop sample 12 findings/2 floor, clean 0. Gallery specimens:
+`slop.fake-proof` also flags proof images without
+figcaption/descriptive alt and proof tables without a caption
+(specimen fixture 3 findings) — unlabelled proof is decoration.
 
 Judgement tells no checker can settle — competitor-swap headline,
 skeleton inherited vs decision-ordered, icon repeating heading,
