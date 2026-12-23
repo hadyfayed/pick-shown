@@ -13,8 +13,9 @@
   <meta property="og:title" content="Pick Shown">
   <meta property="og:description" content="Open-source kit for AI agents — design included, human decides.">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://hadyfayed.github.io/pick-shown/">
-  <meta property="og:image" content="https://hadyfayed.github.io/pick-shown/assets/logo.svg">
+  <meta property="og:image" content="https://hadyfayed.github.io/pick-shown/front-door/assets/logo-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap" rel="stylesheet">
@@ -44,8 +45,8 @@
       <section data-component="hero-media" class="hero" aria-labelledby="hero-title">
         <div>
           <p class="kicker">Open source · MIT</p>
-          <h1 id="hero-title">Aid users from idea to product — agents run the path, humans decide.</h1>
-          <p class="support">Operating kit for AI agents from intake through launch: the agent shows real boards and waits for your pick before it builds.</p>
+          <h1 id="hero-title">Your agent shows options. You pick. Then it builds.</h1>
+          <p class="support">Pick Shown is an open-source kit for AI agents: idea, copy, design, code, launch — with real options shown and your pick recorded before work commits.</p>
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/hadyfayed/pick-shown">Clone on GitHub</a>
             <a class="btn-primary btn-ghost" href="#picker">Try the picker</a>
@@ -55,31 +56,31 @@
 
         <div class="pane" id="picker" aria-label="Picker demo">
           <div class="pane-bar">
-            <span>Options gate · demo</span>
-            <span class="verdict">3 boards shown · none pre-picked</span>
+            <span>The pick, live</span>
+            <span class="verdict">3 real examples · nothing pre-picked</span>
           </div>
           <div class="pane-body">
             <div class="pane-main">
-              <h2>Which board?</h2>
-              <p class="sub">Three kit artefacts, numbered, equal. Press 1, 2 or 3 — or none. Confirm commits the demo, not a live project.</p>
+              <h2>Which direction?</h2>
+              <p class="sub">Three real pages the kit produced, numbered and equal. Pick 1, 2 or 3 — or none. This demo writes nothing; in a project, your pick is recorded and the agent continues from it.</p>
               <div class="opts">
                 <button class="opt" type="button" data-pick="1" data-name="Layout and components" aria-pressed="false">
                   <span class="num">1</span>
                   <span class="stamp">Picked</span>
-                  <img src="assets/proof/layout-components.png" alt="Board 1: layout and components proof" width="640" height="400">
-                  <span class="cap"><b>Layout &amp; components</b><br>Detector-gated page variety.</span>
+                  <span class="panel" role="img" aria-label="Example 1: a studio page with planned layout and components" style="background-image:url('assets/proof/layout-components.png');background-size:192% auto;background-position:98% 1.5%"></span>
+                  <span class="cap"><b>Layout &amp; components</b><br>Different pages, not one skeleton.</span>
                 </button>
                 <button class="opt" type="button" data-pick="2" data-name="Slop audit" aria-pressed="false">
                   <span class="num">2</span>
                   <span class="stamp">Picked</span>
-                  <img src="assets/proof/slop-audit.png" alt="Board 2: slop audit proof" width="640" height="400">
-                  <span class="cap"><b>Slop audit</b><br>Mechanical floors on default design.</span>
+                  <span class="panel" role="img" aria-label="Example 2: an invoice page after the anti-slop pass" style="background-image:url('assets/proof/slop-audit.png');background-size:300% auto;background-position:50% 8%"></span>
+                  <span class="cap"><b>Anti-slop pass</b><br>Default AI look removed, claims checked.</span>
                 </button>
-                <button class="opt" type="button" data-pick="3" data-name="Taste benchmark" aria-pressed="false">
+                <button class="opt" type="button" data-pick="3" data-name="Brief upscale" aria-pressed="false">
                   <span class="num">3</span>
                   <span class="stamp">Picked</span>
-                  <img src="assets/proof/taste-benchmark.png" alt="Board 3: taste benchmark proof" width="640" height="400">
-                  <span class="cap"><b>Taste benchmark</b><br>Scored against the kit rubric.</span>
+                  <span class="panel" role="img" aria-label="Example 3: a one-line brief turned into a real page" style="background-image:url('assets/proof/brief-upscale.png');background-size:294% auto;background-position:50% 3%"></span>
+                  <span class="cap"><b>One-line brief</b><br>Thin brief in, concrete page out.</span>
                 </button>
               </div>
               <div class="pick-row">
@@ -88,21 +89,21 @@
                 <span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span>
               </div>
             </div>
-            <aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">gate: waiting for you
-boards shown: 3 kit proofs
-recommendation: labelled only
-commit: blocked until you pick
+            <aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">waiting for your pick
+examples shown: 3, numbered, equal
+recommendation: labelled, never silent
+building: blocked until you choose
 
-Floor = blocks readiness
-Reflex = default, justify it
-Finish = polish, never buys a pass</p></aside>
+hard failures stop the work
+AI-default look must be justified
+polish never buys a pass</p></aside>
           </div>
         </div>
       </section>
 
       <section data-component="comparison-table" class="section" aria-labelledby="compare-title">
-        <h2 id="compare-title">Drag to compare the one-prompt page with the kit</h2>
-        <p class="lede">The left side is a labelled parody of a generic agent page. The right side lists facts taken from this repository.</p>
+        <h2 id="compare-title">One prompt vs. shown options</h2>
+        <p class="lede">Left: the generic page an agent ships when nobody makes it show options. Right: what is actually in this repository.</p>
         <div class="compare" style="--split:50%">
           <div class="cmp-layer slop">
             <p class="kicker">One-prompt default</p>
@@ -138,45 +139,45 @@ Finish = polish, never buys a pass</p></aside>
       </section>
 
       <section data-component="gallery-grid" class="section" aria-labelledby="deal-title">
-        <h2 id="deal-title">Deal three</h2>
-        <p class="lede">One brief, three boards, equal treatment. These are kit artefacts from the gallery — full set in the <a href="site/gallery.html">catalog gallery</a>.</p>
+        <h2 id="deal-title">Real pages, not test sheets</h2>
+        <p class="lede">Each image is one real page the kit produced, shown large enough to read. Full evidence, method and limits are on each proof page.</p>
         <div class="deal">
           <figure>
             <a href="site/proof/layout-components.html">
-              <img src="assets/proof/layout-components.png" alt="Layout and components proof screenshot" width="800" height="500" loading="lazy">
+              <span class="panel" role="img" aria-label="Studio home page produced by the kit" style="background-image:url('assets/proof/layout-components.png');background-size:192% auto;background-position:98% 1.5%"></span>
             </a>
             <figcaption>
-              <span class="no">Board 01</span>
+              <span class="no">Example 01</span>
               <h3>Layout &amp; components</h3>
-              <p>Detector-gated page variety, not one skeleton repeated.</p>
+              <p>A studio home with its own navigation, diagram and footer — not the default skeleton.</p>
             </figcaption>
           </figure>
           <figure>
             <a href="site/proof/slop-audit.html">
-              <img src="assets/proof/slop-audit.png" alt="AI slop audit proof screenshot" width="800" height="500" loading="lazy">
+              <span class="panel" role="img" aria-label="Invoice page after the anti-slop pass" style="background-image:url('assets/proof/slop-audit.png');background-size:300% auto;background-position:50% 8%"></span>
             </a>
             <figcaption>
-              <span class="no">Board 02</span>
+              <span class="no">Example 02</span>
               <h3>Slop audit</h3>
-              <p>Mechanical floors on AI-default design and invented claims.</p>
+              <p>The same invoice page after default styling and invented claims were removed.</p>
             </figcaption>
           </figure>
           <figure>
-            <a href="site/proof/taste-benchmark.html">
-              <img src="assets/proof/taste-benchmark.png" alt="Taste benchmark proof screenshot" width="800" height="500" loading="lazy">
+            <a href="site/proof/brief-upscale.html">
+              <span class="panel" role="img" aria-label="Studio page produced from a one-line brief" style="background-image:url('assets/proof/brief-upscale.png');background-size:294% auto;background-position:50% 3%"></span>
             </a>
             <figcaption>
-              <span class="no">Board 03</span>
-              <h3>Taste benchmark</h3>
-              <p>Scored against the kit’s own rubric, not vibes.</p>
+              <span class="no">Example 03</span>
+              <h3>One-line brief</h3>
+              <p>“Website for my studio” became pages, copy and an Arabic version — assumptions labelled.</p>
             </figcaption>
           </figure>
         </div>
       </section>
 
       <section data-component="feature-rows" class="section" aria-labelledby="paths-title">
-        <h2 id="paths-title">Paths shown — you pick</h2>
-        <p class="lede">Same idea as the mark: options on the table, one filled when you choose. Every cell is a real link.</p>
+        <h2 id="paths-title">Start where you are</h2>
+        <p class="lede">Install it, browse what is inside, or read the contract your agent will follow.</p>
         <ul class="pick-grid">
           <li>
             <a data-pick="1" href="https://github.com/hadyfayed/pick-shown">
@@ -193,19 +194,19 @@ Finish = polish, never buys a pass</p></aside>
           <li>
             <a href="site/vendors.html">
               <strong>Pulled-in</strong>
-              <span>103 third-party skills → upstream pins</span>
+              <span>103 third-party skills, each pinned to its source</span>
             </a>
           </li>
           <li>
             <a href="https://github.com/hadyfayed/pick-shown/blob/main/AGENTS.md">
               <strong>AGENTS.md</strong>
-              <span>Contract for the harness</span>
+              <span>The rules your agent follows</span>
             </a>
           </li>
           <li>
             <a href="https://github.com/hadyfayed/pick-shown/blob/main/README.md">
               <strong>README</strong>
-              <span>Founder-voice source of truth</span>
+              <span>What it is, in the founder’s words</span>
             </a>
           </li>
         </ul>
@@ -213,15 +214,15 @@ Finish = polish, never buys a pass</p></aside>
           <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">git clone https://github.com/hadyfayed/pick-shown.git</span></span><button type="button" data-copy="git clone https://github.com/hadyfayed/pick-shown.git" data-label="Copy">Copy</button></div>
           <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">cd pick-shown &amp;&amp; ./install.sh</span></span><button type="button" data-copy="cd pick-shown && ./install.sh" data-label="Copy">Copy</button></div>
           <div class="cmd-row"><span><span class="prompt">$</span> <span class="cmd">python3 tools/quickstart.py</span></span><button type="button" data-copy="python3 tools/quickstart.py" data-label="Copy">Copy</button></div>
-          <span class="hint">Open AGENTS.md in your agent harness after install.</span>
+          <span class="hint">Then open the folder in your agent (Cursor, Claude Code, Grok, Codex…) and point it at AGENTS.md.</span>
         </aside>
       </section>
 
       <section data-component="faq" class="section">
         <h2>Questions</h2>
         <details><summary>Is this a hosted product?</summary><p>No. Clone the repo and run tools locally.</p></details>
-        <details><summary>What is a harness?</summary><p>The agent host you already use — Cursor, Claude Code, Grok, Codex, and similar.</p></details>
-        <details><summary>Does Confirm write a pick file?</summary><p>Not on this page. The picker is a demo. After install, the kit records the human pick and then continues.</p></details>
+        <details><summary>Which agents does it work with?</summary><p>The one you already use — Cursor, Claude Code, Grok, Codex, Gemini and similar. The kit is files and tools in your repo, not a hosted service.</p></details>
+        <details><summary>Does Confirm here change anything?</summary><p>No — this page is a demo. In a real project the kit records your pick, then the agent builds from it.</p></details>
       </section>
     </main>
 

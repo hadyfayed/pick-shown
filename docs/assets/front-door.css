@@ -358,9 +358,9 @@ h1 {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: top left;
+  object-position: top center;
   background: #dde2dd;
 }
 .proof-grid figcaption {
@@ -502,9 +502,10 @@ html[dir="rtl"] .deal h3 { letter-spacing: 0; }
 .opt img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: top left;
+  object-position: top center;
   background: #222;
 }
 .opt .cap { display: block; padding: .65rem .7rem .75rem; font-size: .86rem; line-height: 1.4; }
@@ -650,9 +651,10 @@ input.cmp-range {
 .deal img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: top left;
+  object-position: top center;
   background: #dde2dd;
 }
 .deal figcaption { padding: .8rem .9rem 1rem; }
@@ -718,3 +720,6 @@ input.cmp-range {
   .pick-grid a:hover,
   .pick-grid a:focus-visible { transform: none; }
 }
+
+.panel{display:block;width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#fff;background-size:cover;background-position:top center}
+.panel-wide{border:1px solid var(--line)}
