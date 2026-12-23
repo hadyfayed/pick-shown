@@ -1,21 +1,29 @@
 #!/bin/sh
-# get.sh — one-line front door for the Pick Shown.
+# get.sh — one-line front door for Pick Shown.
 #
-# STATUS: NOT PUBLISHED YET. The default download URL below is a
-# placeholder (<OWNER>/<REPO>) and this script refuses to run against
-# it. When the kit is pushed, the release process fills in the real
-# pinned URL + archive SHA-256 here, and the front-door command is:
+# STATUS: NOT LIVE until the v0.1.0 tag + GitHub release assets exist.
+# The download URL below is the real pinned release URL
+# (hadyfayed/pick-shown), but DEFAULT_ARCHIVE_SHA256 is intentionally
+# empty in the repo copy: the release archive contains this file, so
+# a hash embedded here cannot match an archive built from this same
+# tree (self-reference). tools/publish.sh builds the archive first,
+# then fills the SHA pin into the tagged copy of get.sh (and
+# tools/make_release.py fills the release-asset copy), so the tagged
+# one-liner verifies the exact uploaded archive. Until that release
+# step runs, remote mode fails closed; clone or a local archive work.
 #
-#   curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh | sh -s -- --profile=core
+# After the v0.1.0 release exists, the front-door command is:
+#
+#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.1.0/get.sh | sh -s -- --profile=core
 #
 # Safer inspect-first alternative (recommended):
 #
-#   curl -fsSLO https://raw.githubusercontent.com/<OWNER>/<REPO>/v0.1.0/get.sh
+#   curl -fsSLO https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.1.0/get.sh
 #   less get.sh            # read it before running anything
 #   sh get.sh --dry-run    # prints the full plan, writes nothing
 #   sh get.sh --profile=core
 #
-# Local archive (works today, before any publish):
+# Local archive (works today, before any release):
 #
 #   sh get.sh --archive ./pick-shown-0.1.0.zip \
 #             --sha256 <hash from pick-shown-0.1.0-SHA256SUMS.txt> \
@@ -38,11 +46,18 @@
 #     FigCraft's pinned checksum. Default profile is core — never
 #     all-on. --profile/--path are the human's stated pick; intake
 #     (AGENTS.md step 0) still runs first after install.
+#   - Test hook only: KIT_ALLOW_LOOPBACK_HTTP=1 additionally allows
+#     http://127.0.0.1 / http://localhost archive URLs so the release
+#     flow can be simulated against a local server before publishing.
+#     Off by default; never enables non-loopback http.
 set -eu
 
 KIT_VERSION="0.1.0"
-# PLACEHOLDERS — filled in at first publish; script fails closed until then.
-DEFAULT_ARCHIVE_URL="https://github.com/<OWNER>/<REPO>/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
+# Real pinned release URL. SHA pin is filled by tools/publish.sh into
+# the tagged copy after the archive is built (see header: embedding
+# it in the repo copy would invalidate the archive that contains
+# this file). Empty pin = remote mode fails closed, by design.
+DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
 DEFAULT_ARCHIVE_SHA256=""
 
 DRY_RUN=0
@@ -360,10 +375,16 @@ else
   [ -n "$SHA256" ] || SHA256="$DEFAULT_ARCHIVE_SHA256"
   case "$URL" in
     *"<"*|*">"*|"")
-      die "kit is not published yet: default URL is a placeholder ($URL). Use --archive FILE --sha256 HEX with a local release archive, or --url https://... --sha256 HEX once published." ;;
+      die "refusing placeholder/empty archive URL ($URL). Use --archive FILE --sha256 HEX with a local release archive." ;;
     https://*) ;;
+    http://127.0.0.1:*|http://127.0.0.1/*|http://localhost:*|http://localhost/*)
+      [ "${KIT_ALLOW_LOOPBACK_HTTP:-}" = "1" ] || die "loopback http archive URL refused (test hook: set KIT_ALLOW_LOOPBACK_HTTP=1 to simulate the release locally)"
+      warn "loopback http test hook active (KIT_ALLOW_LOOPBACK_HTTP=1): $URL" ;;
     *) die "remote archive URL must be https:// (got: $URL)" ;;
   esac
+  if [ -z "$SHA256" ]; then
+    die "no pinned archive SHA-256: the v$KIT_VERSION release pin is filled into the tagged get.sh by tools/publish.sh and does not exist until that release is cut. Use --archive FILE --sha256 HEX locally, or pass --sha256 HEX from the release SHA256SUMS."
+  fi
   valid_sha "$SHA256" || die "remote archive requires a pinned --sha256 (64 hex chars); refusing unverified download"
 fi
 if [ -n "$SHA256" ]; then
