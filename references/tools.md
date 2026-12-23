@@ -320,6 +320,7 @@ select fetches + catalog accounting; canonical skills always ship.
   placeholder hotlink / privacy-reject gate. In detector
   (206 rules); kit target runs fixtures.
 
+- `tools/site_data.py [--check|--fixtures]` — derived site data: pulled-in skills first-class EN/AR from skills-lock.json, counts/version refreshed, stale floors via detector truth.derived.
 - `tools/present_check.py SITE|--fixtures` — before-present gate: story-first home, motion-or-waiver (dead keyframes floor), picked-design fidelity, reference comparison, PRESENT.md completeness checklist. Detector present.* x5 (206 rules); references/present-gate.md.
 - `tools/p1_ops.py retention|sunset|appsec|compliance|data-profile|data-plan|delivery|cost-ab` — P1 ops deterministic: cohort D1/D7/D30 + sunset plan, secrets/dangerous/SBOM scan + compliance evidence expiry, data profile/migration rollback, SOW/sign-off/invoice VAT math, paired cost A/B (`--kit` measured stage packs). OSS opt-in routes in references/p1-ops-adoption.md. In detector (206 rules); kit target runs fixtures.
 - `tools/finance_gtm.py unit|runway|tam|experiment|interview` — deterministic unit economics (LTV:CAC/payback/max-CAC), runway downside, bottom-up TAM/SOM, Wilson experiment sizing/verdict, interview synthesis counts. In detector (206 rules); kit target runs fixtures.

@@ -1587,6 +1587,8 @@ def check_proof(ctx):
         if rc2: fnd.append(finding("proof","FLOOR","claim drift: "+out2[:160],rule_id="proof.distribution"))
         rc3,out3=run([ctx.py,str(TOOLS/"version_check.py")],cwd=str(ctx.kit))
         if rc3: fnd.append(finding("proof","FLOOR","version drift: "+out3[:160],rule_id="proof.distribution"))
+        rc4,out4=run([ctx.py,str(TOOLS/"site_data.py"),"--check"],cwd=str(ctx.kit))
+        if rc4: fnd.append(finding("proof","FLOOR","stale site data: "+out4[:200],rule_id="truth.derived"))
         ctx.record("proof",fnd,"fixtures+claims (kit target)"); return
     arts=[d for d in ctx.dirs if (d/"HOST-PROOF.md").exists()]
     if not arts: ctx.skipped("proof","no HOST-PROOF.md artefact")

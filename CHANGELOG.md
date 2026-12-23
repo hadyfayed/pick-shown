@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Pulled-in skills first-class (KIT-087): docs/pulled.html + AR generated
+  from skills-lock.json (104 skills, 26 sources, licence/pin/wrapper);
+  core 37 labelled routers/wrappers honestly; tools/site_data.py derives
+  counts/version and floors stale data via detector truth.derived;
+  README/llms release status corrected (v0.2.0 published, one-liner live).
+
 - Completeness manifest gate (KIT-086): 206 detector rules total; gate --stage present.
 
 - Before-present gate (KIT-086): tools/present_check.py + detector

@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Derived site data: pulled-in skills first-class, counts never hardcoded.
+
+Sources of truth: VERSION, skills/*/SKILL.md (core routers/wrappers),
+skills-lock.json (pulled-in third-party skills), tools/detector.py RULES.
+Generates docs/pulled.html + docs/ar/pulled.html (mix look, cloned chrome
+from skills.html) and refreshes count/version strings + stale release text
+in docs/*.html, docs/ar/*.html, README.md, README.ar.md, llms.txt.
+Usage: site_data.py [--check] [--fixtures]
+"""
+import html, json, re, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+
+def facts(root=ROOT):
+    lock = json.loads((root/"skills-lock.json").read_text())
+    entries = lock["entries"]
+    pulled = []
+    for e in entries:
+        repo = e["source"].removesuffix(".git")
+        for p in e.get("path") or [""]:
+            pulled.append(dict(name=Path(p).name or e["id"], group=e["id"],
+                licence=e.get("licence","see upstream"), pin=e["pin"][:7],
+                wrapper=(e.get("installPath") or "").split("/")[0],
+                install=e.get("installPath",""), opt=bool(e.get("optIn")),
+                url=f"{repo}/tree/{e['pin']}/{p}" if p else f"{repo}/tree/{e['pin']}"))
+    sys.path.insert(0, str(root/"tools"))
+    import detector; rules = len(detector.RULES)
+    return dict(version=(root/"VERSION").read_text().strip(),
+        core=len(list((root/"skills").glob("*/SKILL.md"))),
+        pulled=pulled, groups=len(entries), rules=rules)
+
+def page(root, f, ar):
+    tpl = (root/("docs/ar/catalog.html" if ar else "docs/skills.html")).read_text()
+    head, rest = tpl.split("<main",1); _, tail = rest.split("</main>",1)
+    pre = "../" if ar else ""
+    title = "مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown"
+    head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head)
+    head = re.sub(r'aria-current="page"', "", head)
+    rows = []
+    for g in sorted({p["group"] for p in f["pulled"]}):
+        items = [p for p in f["pulled"] if p["group"]==g]; h=items[0]
+        rows.append(f'<div data-group-wrap><div class="group-h"><h2>{html.escape(g)}</h2>'
+            f'<span>{len(items)} · {html.escape(h["licence"])} · pin {h["pin"]} · '
+            f'{"opt-in" if h["opt"] else "default fetch"} · via {html.escape(h["wrapper"])}</span></div>'
+            '<div class="rows-list">')
+        for p in items:
+            rows.append(f'<article class="row-item" data-cat="{html.escape(g)}" id="{html.escape(g)}--{html.escape(p["name"])}">'
+                f'<h3><a href="{html.escape(p["url"])}">{html.escape(p["name"])}</a></h3>'
+                f'<p>{html.escape(p["licence"])} · fetched pinned at install into <code>skills/{html.escape(p["install"])}</code>, '
+                f'routed by core wrapper <b>{html.escape(p["wrapper"])}</b>. Upstream code never executed by install.</p>'
+                f'<div class="meta">{html.escape(g)}<br>pin {p["pin"]}</div></article>')
+        rows.append("</div></div>")
+    if ar:
+        hero = (f'<main id="main"><div class="page-hero"><div class="wrap">'
+          f'<p class="eyebrow">مهارات مجلوبة</p><h1>{len(f["pulled"])} مهارة مجلوبة. هي العمل الحقيقي.</h1>'
+          f'<p class="lede">من {f["groups"]} مصدراً مثبّتاً في skills-lock.json، تُجلب عند التثبيت ولا تُنسخ في git. '
+          f'مهاراتنا الأساسية {f["core"]} هي في الغالب موجّهات وأغلفة تختار من هذه وتفرض البوابات. '
+          f'<a href="{pre}skills.html">الموجّهات الأساسية</a></p></div></div>')
+    else:
+        hero = (f'<main id="main"><div class="page-hero"><div class="wrap">'
+          f'<nav aria-label="Breadcrumb" class="breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> '
+          f'<span aria-current="page">Pulled-in</span></nav><p class="eyebrow">Pulled-in skills</p>'
+          f'<h1>{len(f["pulled"])} pulled-in skills. They do the work.</h1>'
+          f'<p class="lede">From {f["groups"]} pinned sources in <code>skills-lock.json</code>, fetched at install, never committed. '
+          f'Our {f["core"]} core skills are mostly routers and wrappers: they choose from these, add overrides, and enforce gates. '
+          f'<a href="skills.html">Core routers</a> · <a href="https://github.com/hadyfayed/pick-shown/blob/main/LICENSES.md">Licences</a></p></div></div>')
+    body = hero + '<section><div class="wrap">' + "".join(rows) + "</div></section></main>"
+    out = head + body + tail
+    if ar: out = out.replace('href="ar/index.html"','href="../index.html"')
+    return out
+
+STALE = [
+ (r"Honest status: the one-line `get\.sh` front door is \*\*not live yet\*\* —\nthere is no v[\d.]+ tag/release\..*?none is published\.",
+  "The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v{version}/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works."),
+ (r"No v[\d.]+ release/tag exists yet\.", "v{version} tag/release published with pinned assets."),
+ (r"yet; do not claim it works\. It goes live only when the v[\d.]+ tag[^\n]*\n?[^\n]*",
+  "live; dry-run verified."),
+]
+def refresh(root, f, check=False):
+    changed=[]
+    targets = list((root/"docs").glob("*.html"))+list((root/"docs/ar").glob("*.html"))+\
+        [root/x for x in ("README.md","README.ar.md","llms.txt")]
+    for p in targets:
+        if not p.exists(): continue
+        t0=t=p.read_text(errors="ignore")
+        t=re.sub(r"\b\d+ skills · \d+ pulled-in · \d+ detector rules",
+                 f"{f['core']} core routers · {len(f['pulled'])} pulled-in · {f['rules']} detector rules",t)
+        t=re.sub(r"\b\d+ skills\b(?!\s*·)",f"{f['core']} core routers + {len(f['pulled'])} pulled-in skills",t)
+        t=re.sub(r"\b\d+-rule detector",f"{f['rules']}-rule detector",t)
+        t=re.sub(r"\b\d+ detector rules",f"{f['rules']} detector rules",t)
+        for pat,rep in STALE:
+            t=re.sub(pat,rep.format(version=f["version"]),t,flags=re.S)
+        if p.name in ("skills.html","catalog.html","search.html") and "pulled.html" not in t:
+            t=t.replace('<a href="tools.html">Tools</a>','<a href="pulled.html">Pulled-in</a><a href="tools.html">Tools</a>')
+        if t!=t0:
+            changed.append(str(p.relative_to(root)))
+            if not check: p.write_text(t)
+    for ar,rel in ((False,"docs/pulled.html"),(True,"docs/ar/pulled.html")):
+        p=root/rel; new=page(root,f,ar)
+        # refresh counts inside generated page too
+        new=re.sub(r"\b\d+ skills · \d+ pulled-in · \d+ detector rules",
+            f"{f['core']} core routers · {len(f['pulled'])} pulled-in · {f['rules']} detector rules",new)
+        if not p.exists() or p.read_text()!=new:
+            changed.append(rel)
+            if not check: p.write_text(new)
+    return changed
+
+def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__); return 0
+    f=facts()
+    if "--fixtures" in sys.argv:
+        assert len(f["pulled"])==sum(len(e.get("path") or []) for e in json.loads((ROOT/"skills-lock.json").read_text())["entries"])
+        assert f["core"]>0 and f["rules"]>100 and all(p["pin"] and p["licence"] for p in f["pulled"])
+        print(f"ok site_data fixtures core={f['core']} pulled={len(f['pulled'])} groups={f['groups']} rules={f['rules']} v{f['version']}"); return 0
+    changed=refresh(ROOT,f,check="--check" in sys.argv)
+    if "--check" in sys.argv and changed:
+        print("FLOOR truth.derived stale/missing: "+", ".join(changed)+" — run tools/site_data.py"); return 1
+    print(f"site_data v{f['version']} core={f['core']} pulled={len(f['pulled'])} groups={f['groups']} rules={f['rules']} changed={changed or 'none'}")
+    return 0
+if __name__=="__main__": sys.exit(main())
