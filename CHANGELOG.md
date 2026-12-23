@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Versioning ownership: Sidra owns Pick Shown versioning —
+  semver policy with pre-1.0 bump rules (breaking contract /
+  detector floor / skill removal = MINOR pre-1.0, features =
+  MINOR/PATCH, fixes = PATCH), per-PR entries under Unreleased,
+  tag/release cadence, deprecation window, per-version get.sh
+  pinning (`--version=X.Y.Z`, non-default requires `--sha256`).
+  `VERSION` is the single source of truth;
+  `tools/version_check.py` floors drift across get.sh, plugin
+  manifests, README, llms.txt, and the Unreleased section, wired
+  into the detector proof checker (CI). Policy:
+  `references/versioning.md`.
+
 ## 2026-12-23 — v0.1.0 release preparation (not yet published)
 
 `get.sh` placeholder retired: real pinned release URL

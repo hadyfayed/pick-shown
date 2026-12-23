@@ -46,6 +46,12 @@
 #     FigCraft's pinned checksum. Default profile is core — never
 #     all-on. --profile/--path are the human's stated pick; intake
 #     (AGENTS.md step 0) still runs first after install.
+#   - Versioning (references/versioning.md, Sidra owns it): this
+#     script defaults to its own tagged version (KIT_VERSION =
+#     latest release when fetched from the latest tag) with the
+#     archive SHA pinned. --version=X.Y.Z pins another release and
+#     then requires --sha256 from that release's SHA256SUMS, since
+#     the embedded pin only covers the default version.
 #   - Test hook only: KIT_ALLOW_LOOPBACK_HTTP=1 additionally allows
 #     http://127.0.0.1 / http://localhost archive URLs so the release
 #     flow can be simulated against a local server before publishing.
@@ -66,6 +72,7 @@ ALLOW_UNVERIFIED_LOCAL=0
 FROZEN=0
 PROFILE=""
 PROFILE_SET=0
+VERSION_PICK=""
 PATH_PICK=""
 DEST="./pick-shown"
 ARCHIVE="${KIT_ARCHIVE:-}"
@@ -82,6 +89,9 @@ Usage: sh get.sh [options]
   --dry-run                 verify + print plan, write nothing
   --dir DIR                 install dir (default ./pick-shown;
                             must not exist or be empty; never overwritten)
+  --version X.Y.Z           pin a specific release (default: this script's
+                            tagged version = latest when fetched from the
+                            latest tag; non-default requires --sha256)
   --profile NAME            core|design|marketing|marketing-site|motion|launch|all
                             (default core; 'all' explicit opt-in only)
   --path NAME               marketing-site|mobile-app|saas-rust|saas-typescript|
@@ -113,6 +123,7 @@ while [ $# -gt 0 ]; do
     --no-install) NO_INSTALL=1 ;;
     --allow-unverified-local) ALLOW_UNVERIFIED_LOCAL=1 ;;
     --frozen) FROZEN=1 ;;
+    --version=*) VERSION_PICK="${1#--version=}" ;;
     --profile=*) PROFILE="${1#--profile=}"; PROFILE_SET=1 ;;
     --path=*) PATH_PICK="${1#--path=}" ;;
     --dir=*) DEST="${1#--dir=}" ;;
@@ -123,9 +134,10 @@ while [ $# -gt 0 ]; do
     --extras=*) EXTRAS="${1#--extras=}" ;;
     --frameworks=*) FRAMEWORKS="${1#--frameworks=}" ;;
     --stack=*) STACK="${1#--stack=}" ;;
-    --profile|--path|--dir|--archive|--url|--sha256|--artcraft|--extras|--frameworks|--stack)
+    --version|--profile|--path|--dir|--archive|--url|--sha256|--artcraft|--extras|--frameworks|--stack)
       [ $# -ge 2 ] || die "$1 needs a value"
       case "$1" in
+        --version) VERSION_PICK="$2" ;;
         --profile) PROFILE="$2"; PROFILE_SET=1 ;;
         --path) PATH_PICK="$2" ;;
         --dir) DEST="$2" ;;
@@ -354,6 +366,21 @@ for parts, data, emode in entries:
 print(f"ok: extracted {count} files into {dest}")
 PYEOF
 }
+
+# --- Version pin ---------------------------------------------------------------
+if [ -n "$VERSION_PICK" ] && [ "$VERSION_PICK" != "$KIT_VERSION" ]; then
+  case "$VERSION_PICK" in
+    *[!0-9.]*|.*|*.|*..*) die "--version must be X.Y.Z (got: $VERSION_PICK)" ;;
+  esac
+  [ "$(printf '%s' "$VERSION_PICK" | tr -cd '.' | wc -c | tr -d ' ')" = "2" ] || die "--version must be X.Y.Z (got: $VERSION_PICK)"
+  if [ -z "$URL" ]; then
+    DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${VERSION_PICK}/pick-shown-${VERSION_PICK}.zip"
+  fi
+  # Embedded pin covers only the default version; never reuse it.
+  DEFAULT_ARCHIVE_SHA256=""
+  KIT_VERSION="$VERSION_PICK"
+  log "Version pin: v$KIT_VERSION (non-default; --sha256 from that release's SHA256SUMS required)"
+fi
 
 # --- Source selection ---------------------------------------------------------
 SOURCE_KIND=""

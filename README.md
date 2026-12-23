@@ -51,7 +51,10 @@ own archive hash), and remote mode fails closed until then. Clone
 is the working install until the release exists. Do not run a
 `curl … | sh` line for this repo yet; none is published. Release
 preparation: `sh tools/publish.sh --prepare` (notes:
-`docs/releases/v0.1.0.md`).
+`docs/releases/v0.1.0.md`). Versioning is owned by Sidra:
+semver + bump rules, changelog discipline, deprecation window in
+`references/versioning.md`; `VERSION` is the single source of
+truth and drift floors in CI (`tools/version_check.py`).
 
 Prerequisites: macOS or Linux, `python3`, `git`, `curl` or `wget`.
 No sudo, nothing system-wide, install never deletes.

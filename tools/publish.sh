@@ -70,6 +70,8 @@ if [ "$MODE" = "dry-run" ]; then
   exit 0
 fi
 
+python3 tools/version_check.py >/dev/null || {
+  echo "publish: version drift (references/versioning.md), refusing" >&2; exit 1; }
 python3 tools/detector.py . --summary >/dev/null || {
   echo "publish: detector floor, refusing" >&2; exit 1; }
 python3 tools/make_release.py --version "$VERSION"

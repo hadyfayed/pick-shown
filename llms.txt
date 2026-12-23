@@ -40,7 +40,9 @@ tools/publish.sh at release time (the archive contains get.sh, so
 the repo copy cannot carry its own archive hash) and remote mode
 fails closed until then, so the one-line front door does not work
 yet; do not claim it works. It goes live only when the v0.1.0 tag
-and release assets exist.
+and release assets exist. Versioning owned by Sidra
+(references/versioning.md): VERSION is single source of truth,
+drift floors via tools/version_check.py in the detector.
 Local archive form: sh get.sh --archive <kit.zip> --sha256 <from
 SHA256SUMS> --dir ./pick-shown --path=marketing-site [--dry-run].
 get.sh: no sudo, never overwrites, pinned SHA-256 required for

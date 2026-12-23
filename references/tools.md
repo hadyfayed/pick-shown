@@ -323,6 +323,7 @@ select fetches + catalog accounting; canonical skills always ship.
 | `tools/release_sign.py` | Release checksum manifest + verify, signer ladder minisign>cosign>HMAC, no key in repo | `python3 tools/release_sign.py manifest|verify|check-tools [--fixtures]` |
 | `tools/free_assets.py` | Free-assets registry router: licence-safe recommend, per-asset manifest, reference-board mode, similarity gate | `python3 tools/free_assets.py list|search|recommend|manifest|check [--fixtures]` |
 | `tools/host_proof.py` | Automated cold-path host proof: unzip/sums/upgrade/install/MCP/UI/harness parse, HOST-PENDING exit 3 without in-session attestation | `python3 tools/host_proof.py --cold|--root . [--fixtures]` |
+| `tools/version_check.py` | VERSION single-source drift floor: get.sh/manifests/README/llms/CHANGELOG Unreleased (references/versioning.md; in detector proof checker) | `python3 tools/version_check.py [--fixtures]` |
 | `tools/publish.sh` | Release: `--prepare` (default, builds assets, prints exact step) / `--publish` (hady's go: pin get.sh, tag, push, gh release) / `--dry-run`; exec-bit + detector + dirty-tree guards | `sh tools/publish.sh --prepare` |
 | `tools/vc_ops.py` | VectorCraft cost ops: census/palette/trace preset matrix/export+favicon/mark ladder/IoU diff/commands cheatsheet, cache+manifest | `python3 tools/vc_ops.py <cmd> [--fixtures]` |
 | `tools/pc_ops.py` | PhotoCraft cost ops: census/exact recolour/composite OG/fit/export/pixel-diff/contact sheet, cache+manifest | `python3 tools/pc_ops.py <cmd> [--fixtures]` |
