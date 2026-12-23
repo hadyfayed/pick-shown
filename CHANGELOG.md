@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Completeness/present gate (KIT-086): COMPLETENESS.md manifest,
+  completeness_check.py, 12 detector rules (201 total), gate
+  --stage present; story/motion/fidelity/reference/states/surface/
+  truth/interactive-proof/quality/launch pass+evidence or
+  human-waived only, agent waiver floors.
+
 - Pages front door restored to the exact mix design shown to hady
   (nav/hero scale/buttons/picker boards/ticker/copy verbatim from
   pick-shown-mix; PR #10 adaptation reverted). Only true counts

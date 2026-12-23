@@ -187,7 +187,7 @@ provider accounts for payments/stores).
 - skills/ — 37 canonical skills (mirrors generated, never edited);
   catalog/ — generated browsable catalog (html/md/json).
 - templates/ + tools/project_init.py — intake-first project stamp.
-- tools/detector.py — unified detector CLI over all gates (189 rules,
+- tools/detector.py — unified detector CLI over all gates (201 rules,
   terminal/JSON/HTML report, CI exit codes; --rules lists catalogue).
 - tools/gate.py — one quiet stage verdict per human checkpoint
   (axes/design/mark/copy/launch; WAITING-HUMAN is not a pass);

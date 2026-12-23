@@ -124,7 +124,7 @@ PROOFS = [
         "date": "2026-12-21",
         "numbers": [
             "26-component library + category recipes",
-            "Detector layout.* suite (10 rules in the 189-rule catalogue)",
+            "Detector layout.* suite (10 rules in the 201-rule catalogue)",
             "Proof rebuilds: 6 component types, axe 0 on EN/AR samples",
         ],
         "method": (
@@ -531,7 +531,7 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
 </head>
 <body>
 <a class="skip" href="#main">{esc(labels["skip"])}</a>
-<div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 189 detector rules</span><span>Human picks. Agent builds.</span></div>
+<div class="util" aria-hidden="true"><span>MIT · v0.2.0</span><span>37 skills · 104 pulled-in · 201 detector rules</span><span>Human picks. Agent builds.</span></div>
 <div class="shell">
 <header class="top" data-nav="split-top">
   <a class="brand" href="{esc(root_href)}">
