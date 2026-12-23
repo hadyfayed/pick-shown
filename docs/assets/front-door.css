@@ -720,3 +720,6 @@ input.cmp-range {
   .pick-grid a:hover,
   .pick-grid a:focus-visible { transform: none; }
 }
+
+.panel{display:block;width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#fff;background-size:cover;background-position:top center}
+.panel-wide{border:1px solid var(--line)}

@@ -117,7 +117,7 @@ PROOFS = [
         "slug": "layout-components",
         "title": "Layout & components",
         "title_ar": "التخطيط والمكوّنات",
-        "image": "layout-components-panel.svg",
+        "image": "layout-components.png",
         "claim": "Marketing pages get a planned component mix, not one repeated text skeleton.",
         "claim_ar": "صفحات التسويق تحصل على مزيج مكوّنات مخطط، لا هيكل نصّي متكرر.",
         "verdict": "PASS",
@@ -146,7 +146,7 @@ PROOFS = [
         "slug": "slop-audit",
         "title": "Slop audit",
         "title_ar": "تدقيق الأنماط الآلية",
-        "image": "slop-audit-panel.svg",
+        "image": "slop-audit.png",
         "claim": "AI-default design clusters and invented claims are floored mechanically, not by taste alone.",
         "claim_ar": "عناقيد التصميم الآلي الافتراضي والادعاءات المخترعة تُرفض ميكانيكياً، لا بالذوق وحده.",
         "verdict": "PASS",
@@ -173,7 +173,7 @@ PROOFS = [
         "slug": "taste-benchmark",
         "title": "Taste benchmark",
         "title_ar": "معيار الذوق",
-        "image": "taste-benchmark-panel.svg",
+        "image": "taste-benchmark.png",
         "html": "taste-benchmark.html",
         "claim": "Same brief, three anonymised routes scored against a sealed rubric — not vibes.",
         "claim_ar": "نفس الموجز، ثلاثة مسارات مجهولة تُقيَّم بمعيار مغلق — لا انطباعات.",
@@ -202,7 +202,7 @@ PROOFS = [
         "slug": "brief-upscale",
         "title": "Brief upscale",
         "title_ar": "توسيع الموجز",
-        "image": "brief-upscale-panel.svg",
+        "image": "brief-upscale.png",
         "claim": "A thin brief becomes a concrete page and copy inventory before pixels.",
         "claim_ar": "الموجز الرقيق يصبح جرد صفحات ونصوص قبل البكسلات.",
         "verdict": "PASS",
@@ -288,6 +288,8 @@ PROOFS = [
         ],
     },
 ]
+
+PANEL_CSS = {'layout-components': 'background-size:192% auto;background-position:98% 1.5%', 'slop-audit': 'background-size:300% auto;background-position:50% 8%', 'taste-benchmark': 'background-size:300% auto;background-position:50% 1%', 'brief-upscale': 'background-size:294% auto;background-position:50% 3%'}
 
 
 def esc(s):
@@ -428,7 +430,7 @@ def copy_gallery_assets(root: Path, out: Path) -> list[str]:
     for p in sorted(src.iterdir()):
         # PNG proof panels only: gallery .html companions link repo-relative
         # .md files that escape the served tree (dead links on Pages).
-        if p.is_file() and p.suffix in {".png", ".svg"}:
+        if p.is_file() and p.suffix == ".png":
             shutil.copy2(p, dest / p.name)
             names.append(p.name)
     # Brand mark + shared system CSS for catalog chrome
@@ -621,7 +623,7 @@ def build_index(lang, skills, tools, proofs, gallery_pngs, paths,
   </div>
   <figure class="visual">
     <a href="{esc(paths["base"] + "proof/layout-components.html")}">
-      <img src="{esc(paths["base"] + "assets/gallery/layout-components-panel.svg")}" alt="{'صفحة استوديو حقيقية أنتجتها العدّة' if is_ar else 'A real studio page produced by the kit'}" width="800" height="600">
+      <span class="panel" role="img" aria-label="{'صفحة استوديو حقيقية أنتجتها العدّة' if is_ar else 'A real studio page produced by the kit'}" style="background-image:url('{esc(paths["base"] + "assets/gallery/layout-components.png")}');{PANEL_CSS["layout-components"]}"></span>
     </a>
     <figcaption>{'صفحة حقيقية من العدّة — انقر للدليل وحدوده.' if is_ar else 'A real page from the kit — click for the evidence and its limits.'}</figcaption>
   </figure>
@@ -873,7 +875,7 @@ def build_proof_page(lang, proof, paths):
 <h1>{esc(title)}</h1>
 <p class="lede">{esc(claim)}</p>
 <figure class="proof-hero">
-  <img src="{esc(img)}" alt="{esc(title)}" width="1200" height="750" loading="lazy">
+  <span class="panel panel-wide" role="img" aria-label="{esc(title)}" style="background-image:url('{esc(img)}');{PANEL_CSS.get(proof['slug'], '')}"></span>
 </figure>
 <section data-component="feature-rows" class="section">
   <h2>{'أرقام حقيقية' if is_ar else 'Real numbers'}</h2>
@@ -907,7 +909,7 @@ def build_gallery(lang, paths):
         src = f"{paths['base']}assets/gallery/{img_name}"
         items.append(
             f'<li><a class="thumb" href="{esc(href)}">'
-            f'<img src="{esc(src)}" alt="{esc(title)}" width="800" height="600" loading="lazy">'
+            f'<span class="panel" role="img" aria-label="{esc(title)}" style="background-image:url(\'{esc(src)}\');{PANEL_CSS.get(slug, "")}"></span>'
             f"<strong>{esc(title)}</strong><span>{esc(claim)}</span></a></li>")
     body = (f"<h1>{'المعرض' if is_ar else 'Gallery'}</h1>"
             f"<p class=\"lede\">{'صور من العدّة — انقر لصفحة الدليل.' if is_ar else 'Real pages the kit produced, shown large enough to read — click any one for its evidence and limits.'}</p>"
