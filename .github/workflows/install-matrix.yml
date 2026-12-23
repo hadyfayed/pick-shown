@@ -23,6 +23,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Exec-bit guard (tracked .sh must be 100755)
+        run: |
+          bad=$(git ls-files -s '*.sh' | awk '$1 != "100755" {print}')
+          if [ -n "$bad" ]; then
+            echo "Non-executable tracked scripts (snapshot push strips modes; restore via real git push):"
+            echo "$bad"
+            exit 1
+          fi
       - name: Install dry-run (temp HOME), twice for idempotency
         env:
           HOME: ${{ runner.temp }}/kit-home

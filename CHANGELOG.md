@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-23 — Merge: skill census + continuous improvement
+
+Union of KIT-081 (census.* x4) and KIT-082 (improvement.* x4)
+with the kit.exec-bit guard: detector 189 rules, counts updated
+in all docs, docs/site regenerated (108 tools), tracked .sh
+modes restored to 100755 (install.sh, fetch-third-party-skills.sh)
+— push via real git, snapshot pushes strip modes. KIT-081 added
+to IMPROVEMENT-BACKLOG.md; routing gate extracted from
+check_project_gates (union crossed the 200-line floor).
+
+## 2026-12-23 — Continuous improvement loop (KIT-082)
+
+Sense→Decide→Build→Prove→Learn→Release with cadence (daily
+small fix, weekly audit theme, per-release host proof), audit
+rotation, scored backlog seeded from FINDINGS
+(`tools/improvement_loop.py`, IMPROVEMENT-BACKLOG.md), PR-review
+duty for both agents (same-day, checklist incl. exec bits/no
+masked CI) and CI-fixing duty (red root-caused same cycle,
+never merge red, never mask broken user path — exec-bit
+lesson). Detector improvement.* x4 (189 rules): unowned,
+research-undecided, stale, unproven-cycle floors.
+
 ## 2026-12-22 — Skill census: inventory + dedupe + use-existing (KIT-081)
 
 Receiving agents ignored kit skills, or forced pulls duplicated a
@@ -8,7 +30,7 @@ harness skills vs the stage pack (name/capability/hash match),
 records use-existing / use-kit / pull-missing / conflict / waived
 per needed skill in SKILL-CENSUS.json, pull = delta only, tokens
 saved reported. Gate checks census at every stage; detector
-census.* x4 (185 rules) floors missing/ignored/duplicate/conflict.
+census.* x4 (189 rules after merge) floors missing/ignored/duplicate/conflict.
 Stage packs now emit the census command first.
 
 Audit follow-up (A1–A11): ROUTING `used` binds to the census
@@ -23,7 +45,7 @@ census with `--need`; depth router reads the census;
 project_scan signals skills-present roots. Census check also
 floors stale kit_hash and use-existing without source. Fixed en
 route: stage packs silently dropped the AGENTS Selection section
-(heading literal mismatch). Detector stays 185 rules, 0 floor.
+(heading literal mismatch). Detector 189 rules after merge with KIT-082.
 
 ## 2026-12-22 — Gulf phone-bidi visible-text scan (KIT-080)
 

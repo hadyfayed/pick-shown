@@ -15,7 +15,7 @@ decides** (e2e.md).
   **Doctor FLOOR = restart in kit root only, no intake;** CLI
   fallback `UNVERIFIED`. Options inline; paths≠shown.
 
-## Process (in order; backwards on gate failure)
+## Process (backwards on gate failure)
 
 0. **Intake (human decides)** — **scan-first if anything exists**:
    `tools/project_scan.py PATH --write` → `ENTRY-STATE.md`
@@ -64,17 +64,17 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Situation | Skill |
 |---|---|
 | Positioning, voice, site/product copy | `copywriting-voice` |
-| Logo/mark, wordmark, type/palette, identity | `brand-identity` |
+| Logo/wordmark/type/palette/identity | `brand-identity` |
 | Logo/mark/icon/favicon/SVG | `svg-icon-logo` + `logo-design` (its `LOCAL-OVERRIDES.md`) |
-| New screens/app/design system in FigCraft | `figcraft-design` |
-| Critique/audit/polish of existing design or UI | `design-review` |
+| Screens/app/design system in FigCraft | `figcraft-design` |
+| Critique/audit/polish design/UI | `design-review` |
 | Frontend code review | `frontend-code-review` |
 | CSS framework choice/theming, tokens | `css-frameworks` |
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
 | Vector/raster (VectorCraft/PhotoCraft) | `artcraft-production` (wrapper wins) |
 | Banner/social/OG/favicon/asset sets | `brand-assets` |
 | Decks/slides/editable PPTX | `deck-production` (trial, opt-in fetch) |
-| Web research, semantic search, clean page text | `exa-search` |
+| Web research/semantic search/page text | `exa-search` |
 | Deploy/hosting/DNS/rollback | `deploy` |
 | Pre-launch a11y/RTL/perf/security gates | `quality-gates` |
 | Analytics/events/consent | `analytics` |
@@ -83,7 +83,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Privacy · pricing · Gulf/ZATCA · threat | `legal-privacy` · `pricing-packaging` · `gulf-commerce` · `security-threat-model` |
 | Onboarding/activation · lifecycle email · A/B tests/flags | `onboarding` · `lifecycle-email` · `experimentation` |
 | Conditional routers (explicit-only: ROUTING/`/name`, not auto-listed) | `observability`·`seo-content-ops`·`docs-help`·`ai-evals`·`i18n-qa`·`admin-backoffice`·`api-data`·`aso`·`product-discovery`·`naming-clearance`·`support-iteration` |
-| Any stack; workspace/folder architecture | `stack-router` |
+| Any stack; workspace architecture | `stack-router` |
 | Engineering principles | references/engineering-principles.md |
 
 ## Gates
@@ -101,16 +101,18 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
   row (kit+project; templates/FINDINGS.md) → fixed/improved/
   optimized+evidence, waived-human, or waiting-human (≠defect);
   open floor/high blocks READY.
+- **Improvement/PR/CI duties:** continuous-improvement.md;
+  `improvement_loop.py rank`; same-day PR review; red CI
+  root-caused same cycle, never merge/mask.
 - Project verdict ≠ checker (open high/unpicked=NOT READY).
   **Verdicts:** `READY` · `READY WITH SUBSTITUTIONS` (named) ·
   `NOT READY` · `UNVERIFIED` (not run; never upgraded by optimism).
 
 ## Banned
 
-Ledger skeleton · numbered sections · rationed amber · specimen/
-terminal archetypes · slogan copy · purple-blue fintech · default
-face · generated logo/text/Arabic · literal predators · slop
-cluster (`slop.*`) · text-everywhere/default nav+footer (`layout.*`).
+Ledger/numbered/amber/specimen/terminal/slogan/purple-blue/
+default-face/generated-logo-text-Arabic/literal-predators;
+slop cluster (`slop.*`); text-everywhere/default nav+footer (`layout.*`).
 
 ## Truth
 - Placeholders marked **in the artefact**, not a side note.
@@ -119,13 +121,13 @@ cluster (`slop.*`) · text-everywhere/default nav+footer (`layout.*`).
 - Preserve client voice; unclear=ask or mark substituted.
 - Render/checker output is evidence; description is not.
 
-## Languages: EN / AR
+## Languages EN/AR
 
 EN/AR unless brief says else. Arabic authored, never
 generated image text; no reviewer=`UNVERIFIED` (references/arabic.md).
 RTL mirrors; code/URLs LTR islands.
 
-## Licences and supply chain (fences)
+## Licences/supply chain (fences)
 
 - **Third-party fetched at install, never committed** — pinned,
   licence/attribution preserved, rules-only, `LOCAL-OVERRIDES.md`
@@ -159,5 +161,5 @@ pick-by-number; `OPTIONS.md` (`tools/options_check.py`).
   `tools/stage_load.py --path P --stage S --pack` — peak ~7.7k tok;
   read the pack, not whole skills/refs.
   Secrets `.env` only.
-- Search canonical `skills/`+`references/`, never mirrors; one
-  batched `detector.py TARGET --summary`; install `--quiet`.
+- Search canonical, never mirrors; one batched
+  `detector.py TARGET --summary`; install `--quiet`.
