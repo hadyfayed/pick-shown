@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v0.7.0 — 2026-12-24
+
+- Page archetypes KIT-094: flows/catalog/skills/tools/search/
+  gallery/proof/plugins/pulled each own layout in mix identity;
+  detector layout.page-variety (224 rules), page_design_check.
+- Overflow fix KIT-093: long slash/URL/code strings wrap in-column
+  (overflow-wrap:anywhere, minmax(0,..) grids, min-width:0 children,
+  pre scrolls) across site/system/front-door CSS + generated catalog;
+  detector layout.overflow (223, then 224 rules), tools/overflow_check.py.
+
 ## v0.6.0 — 2026-12-24
 
 - VC/PC optional agent-decided (artcraft_decide.py) + entry

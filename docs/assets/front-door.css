@@ -777,3 +777,12 @@ footer.site-foot a{color:#cfcabd}footer.site-foot a:hover{color:#fff}
 .pal-box li a:hover,.pal-box li a:focus{background:#26272e}
 
 body{overflow-x:clip}.shell{padding-top:0}header.top .brand img{filter:invert(1)}
+
+/* overflow guard (KIT-093): see site.css */
+img,svg,video,canvas{max-width:100%}
+h1,h2,h3,h4,p,li,td,th,figcaption,blockquote{overflow-wrap:break-word}
+code,kbd{overflow-wrap:anywhere}
+pre{max-width:100%;overflow-x:auto}
+pre code{overflow-wrap:normal}
+.pick-grid>*,.proof-grid>*,.cta-rail>*{min-width:0}
+figure{max-width:100%}

@@ -47,13 +47,13 @@ def page(root, f, ar):
                 f'<div class="meta">{html.escape(g)}<br>pin {p["pin"]}</div></article>')
         rows.append("</div></div>")
     if ar:
-        hero = (f'<main id="main"><div class="page-hero"><div class="wrap">'
+        hero = (f'<main id="main" data-layout="library-shelves"><div class="page-hero"><div class="wrap">'
           f'<p class="eyebrow">مهارات مجلوبة</p><h1>{len(f["pulled"])} مهارة مجلوبة. هي العمل الحقيقي.</h1>'
           f'<p class="lede">من {f["groups"]} مصدراً مثبّتاً في skills-lock.json، تُجلب عند التثبيت ولا تُنسخ في git. '
           f'مهاراتنا الأساسية {f["core"]} هي في الغالب موجّهات وأغلفة تختار من هذه وتفرض البوابات. '
           f'<a href="{pre}skills.html">الموجّهات الأساسية</a></p></div></div>')
     else:
-        hero = (f'<main id="main"><div class="page-hero"><div class="wrap">'
+        hero = (f'<main id="main" data-layout="library-shelves"><div class="page-hero"><div class="wrap">'
           f'<nav aria-label="Breadcrumb" class="breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> '
           f'<span aria-current="page">Pulled-in</span></nav><p class="eyebrow">Pulled-in skills</p>'
           f'<h1>{len(f["pulled"])} pulled-in skills. They do the work.</h1>'
