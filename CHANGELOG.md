@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- i18n single source: locale dictionaries + one nav/footer/scripts template render EN/AR; Arabic-Indic derived counts; cross-locale parity gate (AR home was ٣٧/١٩٤ vs EN 38/229).
 
 ## v0.11.0 — 2026-12-24
 

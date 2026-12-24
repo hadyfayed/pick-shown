@@ -1158,7 +1158,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/nav-en.html",
+    "partial": "docs/_partials/nav.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },
@@ -1193,7 +1193,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/nav-ar.html",
+    "partial": "docs/_partials/nav.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },
@@ -1228,7 +1228,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/footer-en.html",
+    "partial": "docs/_partials/footer.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },
@@ -1263,7 +1263,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/footer-ar.html",
+    "partial": "docs/_partials/footer.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },
@@ -1298,7 +1298,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/scripts-en.html",
+    "partial": "docs/_partials/scripts.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },
@@ -1333,7 +1333,7 @@
     ]
    },
    "code": {
-    "partial": "docs/_partials/scripts-ar.html",
+    "partial": "docs/_partials/scripts.html",
     "css": "docs/assets/site.css",
     "selector": ""
    },

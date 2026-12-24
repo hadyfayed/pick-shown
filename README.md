@@ -2,7 +2,7 @@
 
 # Pick Shown
 
-![Options picked, not assumed — 37 core routers, 104 pulled-in skills, 229 detector rules](docs/assets/social-preview.png)
+![Options picked, not assumed — 38 core routers, 104 pulled-in skills, 229 detector rules](docs/assets/social-preview.png)
 
 **Idea to product for AI agents. Design included, human decides.**
 
@@ -145,7 +145,7 @@ budget/licence — tool choice for a defined job is the agent's.
 ## What is inside
 
 - **104 pulled-in skills** from 26 pinned sources (`skills-lock.json`, fetched at install, [catalogue](https://hadyfayed.github.io/pick-shown/pulled.html)) — they do most of the work.
-- **37 core routers/wrappers** (`skills/`, canonical; mirrors generated per harness) — mostly routing to the pulled-in skills, plus overrides and gates:
+- **38 core routers/wrappers** (`skills/`, canonical; mirrors generated per harness) — mostly routing to the pulled-in skills, plus overrides and gates:
   copywriting, brand identity, logo/SVG, FigCraft design, design review,
   frontend review, motion, stack router, deploy, launch, legal/pricing/
   Gulf/security, onboarding, lifecycle, experimentation, and conditional
