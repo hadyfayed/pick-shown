@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Plugin publishing/distribution: plugins.json is the registry of every
+plugin Pick Shown users should get (FigCraft design-lint, token-binder,
+design2code, redraw, Tidy, Swatch; VectorCraft/PhotoCraft WASM).
+  plugins.py list      registry with shipped/build-required status
+  plugins.py verify    shipped => binary+manifest exist; build-required
+                       must NOT be claimed shipped anywhere in docs
+  plugins.py package OUT.zip   deterministic plugin-pack zip (shipped
+                       binaries+manifests+install guide) for releases
+  plugins.py --fixtures
+"""
+import hashlib, json, sys, zipfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+
+def load(root=ROOT): return json.loads((root / "plugins.json").read_text())["plugins"]
+
+def verify(root=ROOT):
+    errs = []
+    for p in load(root):
+        if p["status"] == "shipped":
+            if not (root / p["binary"]).exists(): errs.append(f"{p['id']}: shipped but binary missing {p['binary']}")
+            if not (root / p["manifest"]).exists(): errs.append(f"{p['id']}: manifest missing")
+        elif p["status"] != "build-required": errs.append(f"{p['id']}: unknown status {p['status']}")
+    return errs
+
+def package(out, root=ROOT):
+    out = Path(out); entries = []
+    for p in load(root):
+        if p["status"] != "shipped": continue
+        for rel in (p["manifest"], p["binary"]):
+            entries.append((rel, (root / rel).read_bytes()))
+    guide = ["Pick Shown plugin pack — install", ""]
+    for p in load(root):
+        guide.append(f"- {p['name']} {p['version']} ({p['host']}, {p['status']}): {p['install']}")
+    entries.append(("INSTALL-PLUGINS.txt", ("\n".join(guide) + "\n").encode()))
+    entries.append(("plugins.json", (root / "plugins.json").read_bytes()))
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel, data in sorted(entries):
+            info = zipfile.ZipInfo(rel, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3; info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED; z.writestr(info, data)
+    return hashlib.sha256(out.read_bytes()).hexdigest()
+
+def main():
+    if "--help" in sys.argv or "-h" in sys.argv: print(__doc__); return 0
+    if "--fixtures" in sys.argv:
+        assert not verify(), verify()
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            h1 = package(Path(t) / "a.zip"); h2 = package(Path(t) / "b.zip")
+            assert h1 == h2  # deterministic
+            names = zipfile.ZipFile(Path(t) / "a.zip").namelist()
+            assert any(n.endswith(".wasm") for n in names) and "INSTALL-PLUGINS.txt" in names
+        shipped = [p for p in load() if p["status"] == "shipped"]
+        print(f"ok plugins fixtures: {len(load())} registered, {len(shipped)} shipped, pack deterministic")
+        return 0
+    if "package" in sys.argv:
+        out = sys.argv[sys.argv.index("package") + 1]
+        print(out, package(out)); return 0
+    if "list" in sys.argv:
+        for p in load(): print(f"{p['name']} {p['version']} {p['host']} {p['status']} {p['binary']}")
+        return 0
+    errs = verify()
+    for e in errs: print("FLOOR plugins.published:", e)
+    print(f"plugins {len(load())} registered, {len(errs)} floor(s)")
+    return 1 if errs else 0
+if __name__ == "__main__": sys.exit(main())

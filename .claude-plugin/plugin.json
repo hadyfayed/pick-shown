@@ -1,6 +1,6 @@
 {
   "name": "pick-shown",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Pick Shown \u2014 idea to product, design included, human decides. Thin front door: canonical skills in skills/, contract in AGENTS.md, third-party skills fetched pinned at install. Install the kit folder as workspace root; this plugin never replaces it.",
   "author": {
     "name": "Pick Shown"

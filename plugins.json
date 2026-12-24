@@ -1,0 +1,105 @@
+{
+ "version": 1,
+ "note": "Every plugin users should get. status shipped = binary in repo+release; build-required = source only, never claim shipped.",
+ "plugins": [
+  {
+   "id": "dev.hady.design-lint",
+   "name": "Design lint",
+   "version": "1.0.1",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/design-lint/figcraft-plugin.json",
+   "binary": "figcraft-plugins/design-lint/design_lint.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT"
+  },
+  {
+   "id": "dev.hady.design2code",
+   "name": "Design to code",
+   "version": "3.2.0",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/design2code/figcraft-plugin.json",
+   "binary": "figcraft-plugins/design2code/design2code.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT"
+  },
+  {
+   "id": "dev.hady.redraw",
+   "name": "Redraw",
+   "version": "1.0.0",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/redraw/figcraft-plugin.json",
+   "binary": "figcraft-plugins/redraw/redraw.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT"
+  },
+  {
+   "id": "org.figcraft.examples.swatch-grid",
+   "name": "Swatch grid",
+   "version": "1.2.0",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/swatch-grid/figcraft-plugin.json",
+   "binary": "figcraft-plugins/swatch-grid/swatch_grid.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT OR Apache-2.0"
+  },
+  {
+   "id": "org.figcraft.examples.tidy-names",
+   "name": "Tidy names",
+   "version": "1.0.0",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/tidy-names/figcraft-plugin.json",
+   "binary": "figcraft-plugins/tidy-names/tidy_names.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT OR Apache-2.0"
+  },
+  {
+   "id": "dev.hady.token-binder",
+   "name": "Token binder",
+   "version": "1.1.0",
+   "host": "FigCraft",
+   "manifest": "figcraft-plugins/token-binder/figcraft-plugin.json",
+   "binary": "figcraft-plugins/token-binder/token_binder.wasm",
+   "status": "shipped",
+   "install": "FigCraft Plugins > Development > Import plugin from manifest",
+   "licence": "MIT"
+  },
+  {
+   "id": "dev.esegments.mark-tools",
+   "name": "vc-mark-tools",
+   "version": "0.1.0",
+   "host": "VectorCraft",
+   "manifest": "plugins-vcpc/README.md",
+   "binary": "plugins-vcpc/dist/vc-mark-tools.wasm",
+   "status": "build-required",
+   "install": "plugins-vcpc/build.sh (Rust wasm32) then host plugin install; GUI UNVERIFIED",
+   "licence": "MIT"
+  },
+  {
+   "id": "dev.esegments.mark-report",
+   "name": "vc-mark-report",
+   "version": "0.1.0",
+   "host": "VectorCraft",
+   "manifest": "plugins-vcpc/README.md",
+   "binary": "plugins-vcpc/dist/vc-mark-report.wasm",
+   "status": "build-required",
+   "install": "plugins-vcpc/build.sh (Rust wasm32) then host plugin install; GUI UNVERIFIED",
+   "licence": "MIT"
+  },
+  {
+   "id": "dev.esegments.exact-recolour",
+   "name": "pc-exact-recolour",
+   "version": "0.1.0",
+   "host": "PhotoCraft",
+   "manifest": "plugins-vcpc/README.md",
+   "binary": "plugins-vcpc/dist/pc-exact-recolour.wasm",
+   "status": "build-required",
+   "install": "plugins-vcpc/build.sh (Rust wasm32) then host plugin install; GUI UNVERIFIED",
+   "licence": "MIT"
+  }
+ ]
+}

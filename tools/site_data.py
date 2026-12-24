@@ -31,12 +31,7 @@ def facts(root=ROOT):
         pulled=pulled, groups=len(entries), rules=rules)
 
 def page(root, f, ar):
-    tpl = (root/("docs/ar/catalog.html" if ar else "docs/skills.html")).read_text()
-    head, rest = tpl.split("<main",1); _, tail = rest.split("</main>",1)
     pre = "../" if ar else ""
-    title = "مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown"
-    head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head)
-    head = re.sub(r'aria-current="page"', "", head)
     rows = []
     for g in sorted({p["group"] for p in f["pulled"]}):
         items = [p for p in f["pulled"] if p["group"]==g]; h=items[0]
@@ -65,10 +60,7 @@ def page(root, f, ar):
           f'<p class="lede">From {f["groups"]} pinned sources in <code>skills-lock.json</code>, fetched at install, never committed. '
           f'Our {f["core"]} core skills are mostly routers and wrappers: they choose from these, add overrides, and enforce gates. '
           f'<a href="skills.html">Core routers</a> · <a href="https://github.com/hadyfayed/pick-shown/blob/main/LICENSES.md">Licences</a></p></div></div>')
-    body = hero + '<section><div class="wrap">' + "".join(rows) + "</div></section></main>"
-    out = head + body + tail
-    if ar: out = out.replace('href="ar/index.html"','href="../index.html"')
-    return out
+    return hero + '<section><div class="wrap">' + "".join(rows) + "</div></section></main>\n"
 
 STALE = [
  (r"Honest status: the one-line `get\.sh` front door is \*\*not live yet\*\* —\nthere is no v[\d.]+ tag/release\..*?none is published\.",
@@ -99,14 +91,22 @@ def refresh(root, f, check=False):
         if t!=t0:
             changed.append(str(p.relative_to(root)))
             if not check: p.write_text(t)
-    for ar,rel in ((False,"docs/pulled.html"),(True,"docs/ar/pulled.html")):
-        p=root/rel; new=page(root,f,ar)
-        # refresh counts inside generated page too
-        new=re.sub(r"\b\d+ skills · \d+ pulled-in · \d+ detector rules",
-            f"{f['core']} core routers · {len(f['pulled'])} pulled-in · {f['rules']} detector rules",new)
+    for ar,rel in ((False,"docs/_src/pulled.page.html"),(True,"docs/_src/ar/pulled.page.html")):
+        p=root/rel
+        meta={"title":"مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown",
+              "description":("المهارات المجلوبة في Pick Shown من مصادر مثبّتة مع التراخيص والموجّهات — مسودة عربية بانتظار مراجعة ناطق أصلي." if ar else
+                             "104 pulled-in third-party skills from 26 pinned sources — they do the work; core routers choose and gate them."),
+              "lang":"ar" if ar else "en","current":"pulled",
+              "alternate":"pulled.html" if ar else "ar/pulled.html"}
+        body=page(root,f,ar)
+        body=body.replace(f"{len(f['pulled'])} pulled-in","{{pulled}} pulled-in").replace(f"{len(f['pulled'])} مهارة","{{pulled}} مهارة")
+        body=body.replace(f"core skills are","core skills are")
+        new="<!--meta "+json.dumps(meta,ensure_ascii=False)+"-->\n"+body
         if not p.exists() or p.read_text()!=new:
             changed.append(rel)
             if not check: p.write_text(new)
+    if not check:
+        sys.path.insert(0,str(root/"tools")); import build_site; build_site.build(root)
     return changed
 
 def main():
