@@ -61,6 +61,68 @@
       "language": "en",
       "neighbor_skill": "frontend-code-review",
       "rationale": "Near miss: frontend-code-review."
+    },
+    {
+      "query": "Flowchart for onboarding",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "Architecture diagram EN AR",
+      "should_trigger": true,
+      "language": "en"
+    },
+    {
+      "query": "مخطط معماري",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "رسم تسلسلي",
+      "should_trigger": true,
+      "language": "ar"
+    },
+    {
+      "query": "Journey map diagram",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "docs-help",
+      "rationale": "Near miss: docs-help."
+    },
+    {
+      "query": "Animate hover",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "motion-design",
+      "rationale": "Near miss: motion-design."
+    },
+    {
+      "query": "Choose CSS framework",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "css-frameworks",
+      "rationale": "Near miss: css-frameworks."
+    },
+    {
+      "query": "Deploy to production",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "deploy",
+      "rationale": "Near miss: deploy."
+    },
+    {
+      "query": "Pricing tiers",
+      "should_trigger": false,
+      "language": "en",
+      "neighbor_skill": "pricing-packaging",
+      "rationale": "Near miss: pricing-packaging."
+    },
+    {
+      "query": "اكتب نصا",
+      "should_trigger": false,
+      "language": "ar",
+      "neighbor_skill": "copywriting-voice",
+      "rationale": "Near miss: copywriting-voice."
     }
   ],
   "evals": [
@@ -74,6 +136,28 @@
         "title/desc present"
       ],
       "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 2,
+      "prompt": "Architecture diagram D2 export",
+      "expected_output": "Spec + D2 emit renders",
+      "files": [],
+      "expectations": [
+        "d2 emit valid"
+      ],
+      "suite": "capability",
+      "grading": "binary"
+    },
+    {
+      "id": 3,
+      "prompt": "Orphan node diagram",
+      "expected_output": "Check floors orphan",
+      "files": [],
+      "expectations": [
+        "exit 1"
+      ],
+      "suite": "regression",
       "grading": "binary"
     }
   ],
