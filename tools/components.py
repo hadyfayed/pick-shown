@@ -11,7 +11,7 @@ and its code partial (path/selector/CSS). Commands:
                             frames to create in canvas, one per entry)
   components.py --fixtures
 """
-import json, re, sys
+import hashlib, json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -21,10 +21,24 @@ def check(root=ROOT):
     errs = []; comps = load(root); ids = [c["id"] for c in comps]
     if len(ids) != len(set(ids)): errs.append("duplicate component id")
     for c in comps:
-        for k in ("id", "kind", "when", "content", "figcraft", "code", "tokens", "a11y", "rtl"):
+        for k in ("id", "kind", "when", "content", "figcraft", "code", "tokens", "a11y", "rtl", "status", "provenance", "motion", "seo"):
             if not c.get(k): errs.append(f"{c.get('id')}: missing {k}")
-        if c["kind"] == "site-partial" and not (root / c["code"]["partial"]).exists():
-            errs.append(f"{c['id']}: code partial missing {c['code']['partial']}")
+        # Truth gate (2026-12-24 audit): registry claimed 34 partials,
+        # 26 did not exist and check passed. Shipped = file exists +
+        # provenance (canvas+design2code+output hash) or explicit waiver.
+        # Planned = spec only, must say so via waiver, never counted shipped.
+        prov = c.get("provenance") or {}
+        if c.get("status") == "shipped":
+            part = root / c["code"]["partial"]
+            if not part.exists(): errs.append(f"{c['id']}: shipped partial missing {c['code']['partial']}")
+            elif prov.get("output_sha256"):
+                if hashlib.sha256(part.read_bytes()).hexdigest() != prov["output_sha256"]:
+                    errs.append(f"{c['id']}: partial drifted from design2code output hash — regenerate or re-record provenance")
+                if not (root / prov.get("canvas", "")).exists(): errs.append(f"{c['id']}: provenance canvas missing")
+            elif not prov.get("waiver"): errs.append(f"{c['id']}: shipped without canvas/design2code provenance or waiver (hand-HTML bypass)")
+        elif c.get("status") == "planned":
+            if not prov.get("waiver"): errs.append(f"{c['id']}: planned without waiver stating it is not shipped")
+        else: errs.append(f"{c.get('id')}: status must be shipped|planned")
         if not c["figcraft"].get("component") or not c["figcraft"].get("variants"):
             errs.append(f"{c['id']}: figcraft component/variants missing")
     table = set(re.findall(r"^\| `([\w-]+)` \|", (root / "references/layout-components.md").read_text(), re.M))
@@ -49,6 +63,6 @@ def main():
     if "figcraft" in sys.argv: print(json.dumps(figcraft_script(), indent=1)); return 0
     errs = check()
     for e in errs: print("FLOOR components.registry:", e)
-    print(f"components {len(load())} registered, {len(errs)} floor(s)")
+    cs=load(); sh=sum(1 for c in cs if c.get("status")=="shipped"); pl=len(cs)-sh; print(f"components {len(cs)} registered ({sh} shipped, {pl} planned), {len(errs)} floor(s)")
     return 1 if errs else 0
 if __name__ == "__main__": sys.exit(main())

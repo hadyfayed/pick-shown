@@ -1,6 +1,6 @@
 {
  "version": 1,
- "source": "components/registry.json — single source: design-system spec -> FigCraft component -> code partial. Edit here, regenerate with tools/components.py.",
+ "source": "components/registry.json \u2014 status shipped|planned; shipped needs existing partial + provenance (canvas+design2code+sha) or dated waiver",
  "components": [
   {
    "id": "hero-split",
@@ -35,7 +35,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "hero-media",
@@ -70,7 +76,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "hero-diagram",
@@ -105,7 +117,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "hero-type",
@@ -140,7 +158,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "nav",
@@ -164,7 +188,7 @@
     ]
    },
    "code": {
-    "partial": "scaffolds/marketing-site/partials/nav.html",
+    "partial": "components/proof/nav/nav.partial.html",
     "css": "scaffolds/marketing-site/assets/layout-components.css",
     "selector": "[data-component=\"nav\"]"
    },
@@ -175,7 +199,16 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none in codegen \u2014 hand layer required (see PROOF.md)",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "canvas": "components/proof/nav/nav.figcraft",
+    "design2code": "plugin.run export HTML + CSS",
+    "output_sha256": "76112a3a2eeab1d1c1d6009f006a5a9047e0be865545ace3f52d1606f1f80205",
+    "proof": "components/proof/nav/PROOF.md"
+   }
   },
   {
    "id": "feature-rows",
@@ -210,7 +243,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "process-timeline",
@@ -245,7 +284,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "comparison-table",
@@ -280,7 +325,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "pricing",
@@ -315,7 +366,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "faq",
@@ -350,7 +407,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "stats-band",
@@ -385,7 +448,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "proof-strip",
@@ -420,7 +489,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "gallery-grid",
@@ -455,7 +530,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "product-cards",
@@ -490,7 +571,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "menu-list",
@@ -525,7 +612,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "booking-form",
@@ -560,7 +653,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "dashboard-preview",
@@ -595,7 +694,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "map-contact",
@@ -630,7 +735,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "testimonial",
@@ -665,7 +776,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "cta-band",
@@ -700,7 +817,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "footer",
@@ -735,7 +858,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "table",
@@ -770,7 +899,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "form",
@@ -805,7 +940,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "diagram",
@@ -840,7 +981,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "media",
@@ -875,7 +1022,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "text",
@@ -910,7 +1063,13 @@
     "typography"
    ],
    "a11y": "44px targets, focus-visible, semantic landmarks",
-   "rtl": "logical properties, authored AR copy"
+   "rtl": "logical properties, authored AR copy",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "planned",
+   "provenance": {
+    "waiver": "planned, no canvas/code yet \u2014 registry entry is a spec, not a shipped partial (audit 2026-12-24)"
+   }
   },
   {
    "id": "site-head",
@@ -939,7 +1098,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-logo",
@@ -968,7 +1133,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-nav-en",
@@ -997,7 +1168,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-nav-ar",
@@ -1026,7 +1203,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-footer-en",
@@ -1055,7 +1238,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-footer-ar",
@@ -1084,7 +1273,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-scripts-en",
@@ -1113,7 +1308,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   },
   {
    "id": "site-scripts-ar",
@@ -1142,7 +1343,13 @@
     "typography"
    ],
    "a11y": "skip link, aria-current, labelled nav",
-   "rtl": "dir from lang, logical CSS"
+   "rtl": "dir from lang, logical CSS",
+   "motion": "none declared",
+   "seo": "assembled-page check (head partial owns meta)",
+   "status": "shipped",
+   "provenance": {
+    "waiver": "hand-authored HTML pre-cycle (2026-12-24); migration queue: rebuild in FigCraft, design2code, extract partial, replace waiver with provenance"
+   }
   }
  ]
 }

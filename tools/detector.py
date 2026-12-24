@@ -321,6 +321,7 @@ RULES = [
     ("seo.schema", "seo", "FLOOR", "JSON-LD valid, truthful only", "No fake ratings/reviews; structured data only if true."),
     ("seo.structure", "seo", "FLOOR", "One h1, img alt, internal links resolve", "SEO structure basics per page (tools/seo_check.py)."),
     ("components.registry", "components", "FLOOR", "Component registry design->FigCraft->code in sync", "components/registry.json single source; tools/components.py check."),
+    ("components.provenance", "components", "FLOOR", "Shipped partials have canvas+design2code provenance or waiver; planned labelled planned", "Hand HTML bypassing FigCraft/design2code floors; output hash drift floors. See references/component-cycle.md."),
     ("plugins.published", "plugins", "FLOOR", "Plugins shipped or honestly build-required", "plugins.json registry; shipped binary+manifest exist and pack in release (tools/plugins.py)."),
     ("release.freshness", "completeness", "FLOOR", "Release ships what site claims", "docs/releases/v<VERSION>.md exists with derived counts (rules/core/pulled-in); CHANGELOG Unreleased <=8 entries or a release is owed (tools/release_freshness.py). Site ahead of installable release floors."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.5.0 — 2026-12-24
+
+- Component cycle truth gate: registry status shipped|planned +
+  provenance (canvas/design2code/output hash or waiver), motion/seo
+  schema, detector components.provenance (218 rules). Nav proof
+  FigCraft->design2code->partial in components/proof/nav/;
+  references/component-cycle.md audit. KIT-091.
+
 ## v0.4.0 — 2026-12-24
 
 - Partials engine + component registry (design->FigCraft->code),

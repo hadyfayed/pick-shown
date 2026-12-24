@@ -33,7 +33,7 @@ and the limits; it does not replace the contract.
 ## Install
 
 Today: git clone https://github.com/hadyfayed/pick-shown.git, then
-./install.sh --profile=core. v0.4.0 tag/release published with pinned assets.
+./install.sh --profile=core. v0.5.0 tag/release published with pinned assets.
 get.sh carries the real pinned release URL (hadyfayed/pick-shown);
 its archive SHA pin is filled into the tagged copy by
 tools/publish.sh at release time (the archive contains get.sh, so
@@ -186,7 +186,7 @@ provider accounts for payments/stores).
 - skills/ — 37 canonical skills (mirrors generated, never edited);
   catalog/ — generated browsable catalog (html/md/json).
 - templates/ + tools/project_init.py — intake-first project stamp.
-- tools/detector.py — unified detector CLI over all gates (217 rules,
+- tools/detector.py — unified detector CLI over all gates (218 rules,
   terminal/JSON/HTML report, CI exit codes; --rules lists catalogue).
 - tools/gate.py — one quiet stage verdict per human checkpoint
   (axes/design/mark/copy/launch; WAITING-HUMAN is not a pass);
