@@ -15,7 +15,7 @@ Headings: Arabic capability (EN/AR); Glossary; Reviewer checklist; Shaping-safe 
 ## artcraft-ops.md drill: references/artcraft-ops.md
 One quiet call per job, compact stdout, no catalogue dumps.
 and per-size `convert` calls landing in agent context. Tools:
-Headings: ArtCraft ops (VC/PC cost wrappers); Pins/fallbacks; Shared contract; vc_ops.py
+Headings: ArtCraft ops (VC/PC cost wrappers); Decide first: optional = agent-decided (hady); Pins/fallbacks; Shared contract
 
 ## browser-harness.md drill: references/browser-harness.md
 Bake-off 2026-12-20 on Northloop recreate (44-page EN/AR site).

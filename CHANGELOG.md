@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.6.0 — 2026-12-24
+
+- VC/PC optional agent-decided (artcraft_decide.py) + entry
+  points/flows registry/diagrams/Pages EN/AR + detector entry.*
+  x4 (222 rules). Missing nodes ranked; uninstall/WSL/security
+  nodes fixed. KIT-092.
+
 ## v0.5.0 — 2026-12-24
 
 - Component cycle truth gate: registry status shipped|planned +
@@ -135,6 +142,13 @@ figcaption/descriptive alt and tables without captions
 (specimen fixture: 3 findings). No new direction; the shipped
 command-slab identity, applied to proof.
 ## Unreleased
+
+## v0.6.0 — 2026-12-24
+
+- VC/PC optional agent-decided (artcraft_decide.py) + entry
+  points/flows registry/diagrams/Pages EN/AR + detector entry.*
+  x4 (222 rules). Missing nodes ranked; uninstall/WSL/security
+  nodes fixed. KIT-092.
 
 - **v0.2.0 (first published release; planned v0.1.0 bumped pre-publish):**
   pre-1.0 MINOR, not PATCH — features landed since the v0.1.0 plan

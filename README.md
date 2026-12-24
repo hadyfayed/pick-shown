@@ -2,7 +2,7 @@
 
 # Pick Shown
 
-![Options picked, not assumed — 37 core routers, 104 pulled-in skills, 218 detector rules](docs/assets/social-preview.png)
+![Options picked, not assumed — 37 core routers, 104 pulled-in skills, 222 detector rules](docs/assets/social-preview.png)
 
 **Idea to product for AI agents. Design included, human decides.**
 
@@ -44,9 +44,9 @@ start a new session — skills and MCP register at session start.
 `quickstart.py` runs the doctor, asks the intake questions, stamps your
 project, and writes the exact next prompt.
 
-The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.5.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
+The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.6.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
 preparation: `sh tools/publish.sh --prepare` (notes:
-`docs/releases/v0.5.0.md`). Versioning is owned by Sidra:
+`docs/releases/v0.6.0.md`). Versioning is owned by Sidra:
 semver + bump rules, changelog discipline, deprecation window in
 `references/versioning.md`; `VERSION` is the single source of
 truth and drift floors in CI (`tools/version_check.py`).
@@ -112,7 +112,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 218-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 222-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,
@@ -126,15 +126,21 @@ the kit cannot replace.
 | App | Pinned | Job | Get it |
 |---|---|---|---|
 | FigCraft | 0.21.0 | Canvas, screens, design system, editable `.figcraft`, PNG proof, plugins | Default: `./install.sh` fetches it |
-| VectorCraft | 0.26.0 | Live image-trace, Pathfinder, mark cleanup, SVG export | Opt-in: `--artcraft=vectorcraft` |
-| PhotoCraft | 0.24.6 | Layered raster, masks, PSD round-trip, batch OG/favicon | Opt-in: `--artcraft=photocraft` |
+| VectorCraft | 0.26.0 | Live image-trace, Pathfinder, mark cleanup, SVG export | Optional, agent-decided: `--artcraft=vectorcraft` |
+| PhotoCraft | 0.24.6 | Layered raster, masks, PSD round-trip, batch OG/favicon | Optional, agent-decided: `--artcraft=photocraft` |
 
 Binaries are not in this repo: `install.sh` downloads the pinned
 official release asset for your platform, verifies its SHA-256, and
 extracts into gitignored folders. All three are MIT OR Apache-2.0
 ([LICENSES.md](LICENSES.md)). VectorCraft/PhotoCraft are alpha and in
-no default profile — you pick them at intake, with VTracer/redraw and
-PIL/code fallbacks when absent.
+no default profile — "optional" means the kit provides everything
+they need (pinned fetch, skills, `tools/vc_ops.py`/`pc_ops.py`,
+`plugins-vcpc/` source/build, VTracer/redraw and PIL/code fallbacks,
+doctor/census evidence) and the **agent decides per job** whether to
+fetch and use them (`python3 tools/artcraft_decide.py <job>`), without
+asking you at intake; the decision is recorded in the project's
+`ROUTING.md`. You still pick designs from shown options and approve
+budget/licence — tool choice for a defined job is the agent's.
 
 ## What is inside
 

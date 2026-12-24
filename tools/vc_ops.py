@@ -3,7 +3,7 @@
 catalogue dumps (1719 cmds / ~1.4MB JSON), per-file info and per-size
 convert calls an agent would otherwise read. Stdlib census/palette/
 recolour need no app; raster/trace/simplify use the PINNED CLI only
-(kit apps/ opt-in fetch, $VECTORCRAFT_CLI, or PATH) after a --version
+(kit apps/ agent-decided fetch, $VECTORCRAFT_CLI, or PATH) after a --version
 pin check (0.26.0) — never downloads, never runs unpinned upstream.
 Absent app = labelled fallback or fail-closed, never silent.
 
@@ -67,7 +67,7 @@ def find_cli(app, explicit=None):
 def cli_ok(app, cli, allow_unpinned=False):
     """(ok, label). Fail-closed on pin mismatch unless allowed."""
     if not cli:
-        return False, f"{app}-cli absent (opt-in: tools/fetch-artcraft-apps.sh --apps={app})"
+        return False, f"{app}-cli absent (agent may fetch: tools/fetch-artcraft-apps.sh --apps={app}; decide: tools/artcraft_decide.py)"
     try:
         r = subprocess.run([cli, "--version"], capture_output=True,
                            text=True, timeout=30)

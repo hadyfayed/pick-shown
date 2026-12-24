@@ -28,8 +28,10 @@
 #
 # Usage: ./install.sh [--dry-run] [--profile=core|design|marketing|marketing-site|motion|launch|all]
 #        [--with-deps|--no-deps] [--frozen] [--frameworks=unocss,daisyui,bootstrap]
-#        [--artcraft=vectorcraft,photocraft]  (OPTIONAL apps, not in any
-#        default profile; pinned+checksum via tools/fetch-artcraft-apps.sh)
+#        [--artcraft=vectorcraft,photocraft]  (OPTIONAL = agent-decided
+#        apps, not in any default profile; kit provides pinned fetch+
+#        checksum, skills, vc/pc ops, plugins, fallbacks — agent fetches
+#        when job criteria met, tools/artcraft_decide.py; no human pick)
 # Profiles select third-party fetches (profiles.json; default core — never all-on; 'all' explicit only).
 # Census first (KIT-081 A6): install reports the profile delta
 # (profile minus already-have, skipped-with-reason, tokens saved)
@@ -80,13 +82,20 @@ for arg in "$@"; do
       echo "fetches from official GitHub releases; see README 'Apps'):"
       echo "  FigCraft ${VERSION}     canvas/screens/design system — fetched by"
       echo "                        default into ./figcraft/"
-      echo "  VectorCraft 0.26.0    vector live-trace/Pathfinder/SVG — OPT-IN:"
-      echo "                        --artcraft=vectorcraft  -> ./apps/vectorcraft/"
-      echo "  PhotoCraft 0.24.6     layered raster/masks/PSD/batch — OPT-IN:"
-      echo "                        --artcraft=photocraft   -> ./apps/photocraft/"
-      echo "  Plugins: python3 tools/plugins.py list (FigCraft design-lint/token-binder/design2code/redraw/Tidy/Swatch shipped; VC/PC build-required)"
+      echo "  VectorCraft 0.26.0    vector live-trace/Pathfinder/SVG — OPTIONAL"
+      echo "                        (agent-decided): --artcraft=vectorcraft"
+      echo "                        -> ./apps/vectorcraft/"
+      echo "  PhotoCraft 0.24.6     layered raster/masks/PSD/batch — OPTIONAL"
+      echo "                        (agent-decided): --artcraft=photocraft"
+      echo "                        -> ./apps/photocraft/"
+      echo "  Plugins: python3 tools/plugins.py list (FigCraft design-lint/token-binder/design2code/redraw/Tidy/Swatch shipped; VC/PC build-required, source+build in plugins-vcpc/)"
       echo "  Both: --artcraft=vectorcraft,photocraft (in no default profile;"
-      echo "  alpha, human picks at intake; VTracer/redraw + PIL fallbacks)."
+      echo "  alpha; optional = kit provides everything they need — pinned"
+      echo "  fetch, skills, vc_ops/pc_ops, plugins, VTracer/redraw + PIL"
+      echo "  fallbacks, doctor/census evidence — and the AGENT decides per"
+      echo "  job whether to fetch/use them: python3 tools/artcraft_decide.py"
+      echo "  <job>; no human pick at intake, decision recorded in ROUTING.md."
+      echo "  Human decides design picks + budget/licence only.)"
       echo ""
       echo "  --with-deps: proof deps into ./.venv (Pillow, Playwright+Chromium,"
       echo "               fontTools) for render.py/proof_sheet/mark_sheet;"
@@ -475,7 +484,9 @@ for FETCH in fetch-third-party-skills.sh fetch-logo-design-skill.sh; do
   fi
 done
 
-# --- 7b. Optional ArtCraft apps (opt-in only, never default) ----------------
+# --- 7b. Optional ArtCraft apps (agent-decided, never default profile) -----
+# Agent runs this fetch without asking when artcraft_decide.py job
+# criteria are met; human pick is design/budget/licence only.
 if [ -n "$ARTCRAFT" ]; then
   if [ "$DRY_RUN" -eq 1 ]; then
     "$ROOT/tools/fetch-artcraft-apps.sh" --dry-run --apps="$ARTCRAFT" || FAILURES=$((FAILURES + 1))

@@ -215,7 +215,7 @@
     }
   },
   "optionalApps": {
-    "$comment": "OPT-IN only, in NO default profile (hady 2026-12-20): ./install.sh --artcraft=vectorcraft,photocraft. Pinned+checksum in tools/fetch-artcraft-apps.sh, lockfile apps[], LICENSES.md.",
+    "$comment": "Optional = agent-decided, in NO default profile: agent fetches via ./install.sh --artcraft=vectorcraft,photocraft when tools/artcraft_decide.py criteria met, records ROUTING. Pinned+checksum in tools/fetch-artcraft-apps.sh, lockfile apps[], LICENSES.md.",
     "vectorcraft": {
       "version": "0.26.0",
       "role": "svg-icon-logo live-trace helper route"
