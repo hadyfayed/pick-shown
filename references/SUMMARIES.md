@@ -95,7 +95,7 @@ Headings: Product imagery route
 ## kit-ui.md drill: references/kit-ui.md
 Thin localhost viewer+picker+live loop, own stdlib
 (`tools/kit_ui.py`); files+CLI truth. Adopt none of 19 studied;
-Headings: Kit UI; Decision; Provides; Flow
+Headings: Kit UI; Decision; Provides; Flow — choice contract (hady 2026-12-24)
 
 ## launch-recipes.md drill: references/launch-recipes.md
 Human picks providers at intake; recipes are provider-neutral shapes,
@@ -134,7 +134,7 @@ Headings: Present gate
 
 ## proof-presentation.md drill: references/proof-presentation.md
 Unseen options are not a gate: names/paths don't count (Grok v5;
-`options_check.py` floors it). Numbered sheet inline, pick by
+`options_check.py` floors it). Numbered options, pick by
 Headings: Proof presentation; Build the sheet; or a whole folder (numbers from leading filename digits):; Presentation checklist
 
 ## recreate-loop.md drill: references/recreate-loop.md

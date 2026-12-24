@@ -13,7 +13,7 @@ decides** (e2e.md).
   proves nothing): `python3 kit-upgrade.py apply --archive ZIP
   --sha256 <hash> --target <live>`; install+restart after.
   **Doctor FLOOR = restart in kit root only, no intake;** CLI
-  fallback `UNVERIFIED`. Options inline; paths≠shown.
+  fallback `UNVERIFIED`. Kit UI picks; paths≠shown.
 
 ## Process (backwards on gate failure)
 
@@ -43,8 +43,8 @@ decides** (e2e.md).
 5. **Art direction** — banned list + repetition.
 6. **Design** (`figcraft-design`) — `DESIGN.md`+COPY.md →
    `tools/site_frames.py` options → `tools/fc_build.py`
-   → `tools/proof_sheet.py`/`kit_ui.py` numbered options
-   (serve+`--wait`+`--ack`); mark `mark_sheet.py` (32px).
+   → proof sheet + `kit_ui.py` (screenshot+link, `--wait`);
+   mark `mark_sheet.py` (32px).
    Canvas required; code via **design2code**+tokens or
    human waiver (never self-waive).
 7. **Code** (`css-frameworks` → `frontend-code-review`; `motion-design`
@@ -144,14 +144,17 @@ RTL mirrors; code/URLs LTR islands.
 
 ## Selection (hady, 2026-12-20)
 
-User's eye decides: numbered variants, recommendation labelled
-only, commit after pick; bare glyphs, then treatments.
+User's eye decides: numbered variants, labelled recommendation,
+commit after pick; bare glyphs, then treatments.
+**Choice contract (Floor):** Kit UI
+primary for EVERY pick — screenshot+link, session record;
+chat = recorded fallback only.
+Generic: `CHOICE.md`.
 **Presentation+consultation (Floor):** consult colors/schemas/
-typography/imagery FIRST inline (swatches+contrast+why, schema,
-type EN+AR+licence, art-direction; pick or labelled
-recommendation per axis; N/A+reason: imagery text-only,
-typography almost never), then SHOW design/mark numbered,
-pick-by-number; `OPTIONS.md` (`tools/options_check.py`).
+typography/imagery FIRST (swatches+contrast, schema, type
+EN+AR+licence, art-direction; pick/labelled recommendation;
+N/A+reason), then SHOW design/mark numbered, pick-by-number;
+`OPTIONS.md`/`CHOICE.md`.
 
 ## Token economy
 
