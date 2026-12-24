@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 518" width="100%" role="img" aria-label="قرار VectorCraft / PhotoCraft" dir="rtl" style="max-width:412px;height:auto">
+<title>قرار VectorCraft / PhotoCraft</title><desc>مهمة متجهات / صور → الوكيل يقرر بالمعايير; الوكيل يقرر بالمعايير → التطبيق المثبّت موجود؟; الوكيل يقرر بالمعايير → بديل، موسوم; التطبيق المثبّت موجود؟ → vc_ops / pc_ops; التطبيق المثبّت موجود؟ → جلب مثبّت + SHA; جلب مثبّت + SHA → vc_ops / pc_ops; vc_ops / pc_ops → بيان: المحرك موسوم; بديل، موسوم → بيان: المحرك موسوم</desc>
+<rect width="412" height="518" fill="#f6efe3"/>
+<defs><marker id="arr-vcpc-decision" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M206 70 C 206 94, 206 100, 206 124" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M206 182 C 206 206, 304 212, 304 236" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="255" y="205" text-anchor="middle" font-size="11" fill="#171512">التطبيق يفوز</text>
+<path d="M206 182 C 206 206, 108 218, 108 242" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="157" y="208" text-anchor="middle" font-size="11" fill="#171512">الكود يفوز</text>
+<path d="M304 294 C 304 318, 304 424, 304 448" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="304" y="367" text-anchor="middle" font-size="11" fill="#171512">نعم</text>
+<path d="M304 294 C 304 318, 206 324, 206 348" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="255" y="317" text-anchor="middle" font-size="11" fill="#171512">لا</text>
+<path d="M206 394 C 206 418, 304 424, 304 448" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M304 448 C 304 472, 108 470, 108 494" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M108 288 C 108 312, 108 424, 108 448" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<rect x="122" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">مهمة متجهات / صور</text>
+<rect x="122" y="124" width="168" height="58" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الوكيل يقرر</text>
+<text x="206" y="166" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">بالمعايير</text>
+<rect x="220" y="236" width="168" height="58" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="260" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">التطبيق المثبّت</text>
+<text x="304" y="278" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">موجود؟</text>
+<rect x="122" y="348" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="375" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">جلب مثبّت + SHA</text>
+<rect x="220" y="448" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="475" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">vc_ops / pc_ops</text>
+<rect x="24" y="242" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="269" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">بديل، موسوم</text>
+<rect x="24" y="448" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="108" y="475" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">بيان: المحرك موسوم</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 606" width="100%" role="img" aria-label="Design cycle" dir="ltr" style="max-width:412px;height:auto">
+<title>Design cycle</title><desc>Copy approved → Consult axes; Consult axes → Numbered options shown; Numbered options shown → Human pick?; Human pick? → Change method; Change method → Consult axes; Human pick? → FigCraft canvas + proof; FigCraft canvas + proof → Present gate; Present gate → FigCraft canvas + proof; Present gate → design2code + tokens</desc>
+<rect width="412" height="606" fill="#f6efe3"/>
+<defs><marker id="arr-design-cycle" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M206 70 C 206 94, 108 400, 108 424" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M108 424 C 108 448, 206 146, 206 170" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 170 C 206 194, 206 200, 206 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 270 C 206 294, 206 300, 206 324" fill="none" stroke="#171512" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-design-cycle)"/>
+<text x="206" y="293" text-anchor="middle" font-size="11" fill="#171512">none</text>
+<path d="M206 370 C 206 394, 108 400, 108 424" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 270 C 206 294, 108 500, 108 524" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="157" y="393" text-anchor="middle" font-size="11" fill="#171512">pick</text>
+<path d="M108 524 C 108 548, 304 446, 304 470" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M304 470 C 304 494, 108 500, 108 524" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="206" y="493" text-anchor="middle" font-size="11" fill="#171512">floor</text>
+<path d="M304 470 C 304 494, 304 506, 304 530" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="304" y="496" text-anchor="middle" font-size="11" fill="#171512">pass</text>
+<rect x="122" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Copy approved</text>
+<rect x="24" y="424" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="451" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Consult axes</text>
+<rect x="122" y="124" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="151" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Numbered options shown</text>
+<rect x="122" y="224" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Human pick?</text>
+<rect x="122" y="324" width="168" height="46" rx="10" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="206" y="351" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Change method</text>
+<rect x="24" y="524" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="548" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">FigCraft canvas +</text>
+<text x="108" y="566" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">proof</text>
+<rect x="220" y="424" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="451" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Present gate</text>
+<rect x="220" y="530" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="304" y="557" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">design2code + tokens</text>
+</svg>

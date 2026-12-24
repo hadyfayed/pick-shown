@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 718" width="100%" role="img" aria-label="Install to session" dir="ltr" style="max-width:608px;height:auto">
+<title>Install to session</title><desc>Pages / README → Install route?; Install route? → One-liner, SHA verified; Install route? → Clone + profile; Install route? → Release archive; One-liner, SHA verified → install.sh pinned fetch; Clone + profile → install.sh pinned fetch; Release archive → install.sh pinned fetch; install.sh pinned fetch → Quickstart + doctor; Quickstart + doctor → Restart in kit root; Restart in kit root → Ready: intake; Restart in kit root → Stale: restart only; Stale: restart only → Restart in kit root</desc>
+<rect width="608" height="718" fill="#f6efe3"/>
+<defs><marker id="arr-install-session" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M304 70 C 304 94, 304 100, 304 124" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 170 C 304 194, 108 200, 108 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="206" y="193" text-anchor="middle" font-size="11" fill="#171512">one-liner</text>
+<path d="M304 170 C 304 194, 304 206, 304 230" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="304" y="196" text-anchor="middle" font-size="11" fill="#171512">clone</text>
+<path d="M304 170 C 304 194, 500 206, 500 230" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="402" y="196" text-anchor="middle" font-size="11" fill="#171512">archive</text>
+<path d="M108 282 C 108 306, 304 312, 304 336" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 276 C 304 300, 304 312, 304 336" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M500 276 C 500 300, 304 312, 304 336" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 394 C 304 418, 304 424, 304 448" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 494 C 304 518, 304 624, 304 648" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 648 C 304 672, 206 570, 206 594" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="255" y="617" text-anchor="middle" font-size="11" fill="#171512">READY</text>
+<path d="M304 648 C 304 672, 402 570, 402 594" fill="none" stroke="#171512" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-install-session)"/>
+<text x="353" y="617" text-anchor="middle" font-size="11" fill="#171512">STALE</text>
+<path d="M402 594 C 402 618, 304 624, 304 648" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<rect x="220" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="304" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Pages / README</text>
+<rect x="220" y="124" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="151" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Install route?</text>
+<rect x="24" y="224" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="248" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">One-liner, SHA</text>
+<text x="108" y="266" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">verified</text>
+<rect x="220" y="230" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Clone + profile</text>
+<rect x="416" y="230" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="500" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Release archive</text>
+<rect x="220" y="336" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">install.sh pinned</text>
+<text x="304" y="378" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">fetch</text>
+<rect x="220" y="448" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="475" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Quickstart + doctor</text>
+<rect x="220" y="648" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="675" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Restart in kit root</text>
+<rect x="122" y="548" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="575" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Ready: intake</text>
+<rect x="318" y="548" width="168" height="46" rx="10" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="402" y="575" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Stale: restart only</text>
+</svg>

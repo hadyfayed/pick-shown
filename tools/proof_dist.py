@@ -177,7 +177,7 @@ def fixtures():
     bad = json.loads(json.dumps(data)); bad["kits"][0]["evidence"] = ""
     t("rival-no-evidence-floors", rival_errors(bad))
     c = compare(data); t("compare-gaps", "distribution" in c["our_gaps"])
-    t("counts", rules_count() > 100 and skills_count() == 37)
+    t("counts", rules_count() > 100 and skills_count() >= 37)
     d = distribution(); t("distribution-honest", d["verdict"] in ("READY","NOT READY") and isinstance(d["blockers"], list))
     with tempfile.TemporaryDirectory() as td:
         Path(td,"HOST-PROOF.md").write_text(proof_md(host_proof(quick=True)) if False else

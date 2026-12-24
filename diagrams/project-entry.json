@@ -1,0 +1,91 @@
+{
+ "id": "project-entry",
+ "title": "Project entry",
+ "title_ar": "دخول المشروع",
+ "kind": "flow",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "exists",
+   "label": "What exists?",
+   "label_ar": "ما الموجود؟",
+   "kind": "decision"
+  },
+  {
+   "id": "idea",
+   "label": "Idea: assess + options",
+   "label_ar": "فكرة: تقييم وخيارات",
+   "kind": "step"
+  },
+  {
+   "id": "scan",
+   "label": "Scan: ENTRY-STATE",
+   "label_ar": "مسح: حالة الدخول",
+   "kind": "step"
+  },
+  {
+   "id": "recreate",
+   "label": "Recreate: score + licence",
+   "label_ar": "إعادة بناء: تقييم وترخيص",
+   "kind": "step"
+  },
+  {
+   "id": "pick",
+   "label": "Human picks path",
+   "label_ar": "الإنسان يختار المسار",
+   "kind": "step"
+  },
+  {
+   "id": "stamp",
+   "label": "Stamp + install command",
+   "label_ar": "ختم + أمر التثبيت",
+   "kind": "system"
+  },
+  {
+   "id": "census",
+   "label": "Skill census + routing",
+   "label_ar": "جرد المهارات والتوجيه",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "exists",
+   "to": "idea",
+   "label": "nothing",
+   "label_ar": "لا شيء"
+  },
+  {
+   "from": "exists",
+   "to": "scan",
+   "label": "something",
+   "label_ar": "شيء ما"
+  },
+  {
+   "from": "exists",
+   "to": "recreate",
+   "label": "reference",
+   "label_ar": "مرجع"
+  },
+  {
+   "from": "idea",
+   "to": "pick"
+  },
+  {
+   "from": "scan",
+   "to": "stamp"
+  },
+  {
+   "from": "recreate",
+   "to": "stamp"
+  },
+  {
+   "from": "pick",
+   "to": "stamp"
+  },
+  {
+   "from": "stamp",
+   "to": "census"
+  }
+ ]
+}

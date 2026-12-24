@@ -1,0 +1,75 @@
+{
+ "id": "pages-conversion",
+ "title": "Pages to install",
+ "title_ar": "من الموقع إلى التثبيت",
+ "kind": "journey",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "story",
+   "label": "Story home",
+   "label_ar": "الصفحة القصصية",
+   "kind": "start"
+  },
+  {
+   "id": "explore",
+   "label": "Catalog + proof + plugins",
+   "label_ar": "الكتالوج والإثبات والإضافات",
+   "kind": "step"
+  },
+  {
+   "id": "convinced",
+   "label": "Convinced?",
+   "label_ar": "مقتنع؟",
+   "kind": "decision"
+  },
+  {
+   "id": "proof",
+   "label": "Proof / gallery",
+   "label_ar": "الإثبات / المعرض",
+   "kind": "step"
+  },
+  {
+   "id": "cta",
+   "label": "Install CTA",
+   "label_ar": "دعوة التثبيت",
+   "kind": "step"
+  },
+  {
+   "id": "quick",
+   "label": "Quickstart",
+   "label_ar": "البدء السريع",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "story",
+   "to": "explore"
+  },
+  {
+   "from": "explore",
+   "to": "convinced"
+  },
+  {
+   "from": "convinced",
+   "to": "proof",
+   "label": "not yet",
+   "label_ar": "ليس بعد"
+  },
+  {
+   "from": "proof",
+   "to": "explore"
+  },
+  {
+   "from": "convinced",
+   "to": "cta",
+   "label": "yes",
+   "label_ar": "نعم"
+  },
+  {
+   "from": "cta",
+   "to": "quick"
+  }
+ ]
+}

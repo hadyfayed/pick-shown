@@ -1,0 +1,129 @@
+{
+ "id": "install-session",
+ "title": "Install to session",
+ "title_ar": "من التثبيت إلى الجلسة",
+ "kind": "flow",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "pages",
+   "label": "Pages / README",
+   "label_ar": "الموقع / README",
+   "kind": "start"
+  },
+  {
+   "id": "route",
+   "label": "Install route?",
+   "label_ar": "طريقة التثبيت؟",
+   "kind": "decision"
+  },
+  {
+   "id": "oneliner",
+   "label": "One-liner, SHA verified",
+   "label_ar": "أمر واحد، تحقق SHA",
+   "kind": "step"
+  },
+  {
+   "id": "clone",
+   "label": "Clone + profile",
+   "label_ar": "استنساخ + ملف",
+   "kind": "step"
+  },
+  {
+   "id": "archive",
+   "label": "Release archive",
+   "label_ar": "أرشيف الإصدار",
+   "kind": "step"
+  },
+  {
+   "id": "install",
+   "label": "install.sh pinned fetch",
+   "label_ar": "install.sh جلب مثبّت",
+   "kind": "system"
+  },
+  {
+   "id": "quick",
+   "label": "Quickstart + doctor",
+   "label_ar": "بدء سريع + فحص",
+   "kind": "step"
+  },
+  {
+   "id": "session",
+   "label": "Restart in kit root",
+   "label_ar": "أعد التشغيل في الجذر",
+   "kind": "step"
+  },
+  {
+   "id": "ready",
+   "label": "Ready: intake",
+   "label_ar": "جاهز: الاستقبال",
+   "kind": "end"
+  },
+  {
+   "id": "stale",
+   "label": "Stale: restart only",
+   "label_ar": "قديم: إعادة تشغيل فقط",
+   "kind": "gap"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pages",
+   "to": "route"
+  },
+  {
+   "from": "route",
+   "to": "oneliner",
+   "label": "one-liner",
+   "label_ar": "أمر واحد"
+  },
+  {
+   "from": "route",
+   "to": "clone",
+   "label": "clone",
+   "label_ar": "استنساخ"
+  },
+  {
+   "from": "route",
+   "to": "archive",
+   "label": "archive",
+   "label_ar": "أرشيف"
+  },
+  {
+   "from": "oneliner",
+   "to": "install"
+  },
+  {
+   "from": "clone",
+   "to": "install"
+  },
+  {
+   "from": "archive",
+   "to": "install"
+  },
+  {
+   "from": "install",
+   "to": "quick"
+  },
+  {
+   "from": "quick",
+   "to": "session"
+  },
+  {
+   "from": "session",
+   "to": "ready",
+   "label": "READY",
+   "label_ar": "جاهز"
+  },
+  {
+   "from": "session",
+   "to": "stale",
+   "label": "STALE",
+   "label_ar": "قديم"
+  },
+  {
+   "from": "stale",
+   "to": "session"
+  }
+ ]
+}

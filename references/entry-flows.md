@@ -88,92 +88,130 @@ detector/CI wiring is parent integration.
 
 ## Diagrams
 
+Source specs `diagrams/*.json` (tools/diagram.py, skill diagramming); Mermaid below emitted from spec, Pages SVG rendered EN/AR from same spec.
+
 ### 1. Install → session
 ```mermaid
 flowchart TD
-  A[pages-home / readme-llms] --> B{Route}
-  B -->|one-liner| C[get-sh-oneliner: dry-run, verify SHA]
-  B -->|clone| D[clone-install: profile pick]
-  B -->|archive| E[release-zip / release-lite-plugins]
-  C --> F[install.sh: FigCraft + pinned skills]
-  D --> F
-  E --> F
-  F --> G[quickstart: doctor, intake, first artefact]
-  G --> H[harness-session: restart in kit root]
-  H -->|READY| I[intake]
-  H -->|STALE / FLOOR| J[error-recovery: restart only, no intake]
-  J --> H
-  K[upgrade-rollback] --> F
+  pages(["Pages / README"])
+  route{"Install route?"}
+  oneliner["One-liner, SHA verified"]
+  clone["Clone + profile"]
+  archive["Release archive"]
+  install["install.sh pinned fetch"]
+  quick["Quickstart + doctor"]
+  session["Restart in kit root"]
+  ready(["Ready: intake"])
+  stale["Stale: restart only"]
+  pages --> route
+  route -->|one-liner| oneliner
+  route -->|clone| clone
+  route -->|archive| archive
+  oneliner --> install
+  clone --> install
+  archive --> install
+  install --> quick
+  quick --> session
+  session -->|READY| ready
+  session -->|STALE| stale
+  stale --> session
 ```
 
 ### 2. Project entry (idea vs existing vs recreate)
 ```mermaid
 flowchart TD
-  A[What exists?] -->|nothing| B[idea-intake: assess, upscale, path options]
-  A -->|something| C[existing-project-scan: ENTRY-STATE.md]
-  A -->|reference target| D[recreate: score, licence fence]
-  B --> E[human picks path]
-  C --> F[primary state + tags, depth, entry stage]
-  D --> G[rebuild own copy/assets]
-  E --> H[project stamp + install command]
-  F --> H
-  G --> I[measure gaps, fix kit root]
-  H --> J[skill-census-routing]
-  I --> J
+  exists{"What exists?"}
+  idea["Idea: assess + options"]
+  scan["Scan: ENTRY-STATE"]
+  recreate["Recreate: score + licence"]
+  pick["Human picks path"]
+  stamp["Stamp + install command"]
+  census(["Skill census + routing"])
+  exists -->|nothing| idea
+  exists -->|something| scan
+  exists -->|reference| recreate
+  idea --> pick
+  scan --> stamp
+  recreate --> stamp
+  pick --> stamp
+  stamp --> census
 ```
 
 ### 3. Design cycle (consult → pick → canvas → code)
 ```mermaid
 flowchart TD
-  A[copy approved] --> B[axes consult: colours, schema, type, imagery]
-  B --> C[numbered options shown rendered]
-  C --> D{human pick}
-  D -->|none of these| E[change method, not blind round]
-  E --> B
-  D -->|pick| F[kit-ui-picker records pick]
-  F --> G[design-cycle: FigCraft canvas + PNG proof]
-  G --> H[stage-gates-detector: present gate]
-  H -->|pass| I[design2code + tokens]
-  H -->|floor| G
-  I --> J[frontend review + detector]
+  copy(["Copy approved"])
+  axes["Consult axes"]
+  options["Numbered options shown"]
+  pick{"Human pick?"}
+  method["Change method"]
+  canvas["FigCraft canvas + proof"]
+  gate{"Present gate"}
+  code(["design2code + tokens"])
+  copy --> axes
+  axes --> options
+  options --> pick
+  pick -->|none| method
+  method --> axes
+  pick -->|pick| canvas
+  canvas --> gate
+  gate -->|floor| canvas
+  gate -->|pass| code
 ```
 
 ### 4. VectorCraft / PhotoCraft agent decision
 ```mermaid
 flowchart TD
-  A[vector/raster job] --> B{human opted in at intake?}
-  B -->|no| C[fallback: vtracer / PIL / code, labelled]
-  B -->|yes| D{app present and pinned?}
-  D -->|no / mismatch| E[refuse unpinned or degraded fallback, exit 2 writes nothing]
-  D -->|yes| F[vc-pc-decision: vc_ops / pc_ops one quiet call]
-  F --> G[ops-manifest: engine labelled]
-  C --> G
-  E --> C
+  job(["Vector / raster job"])
+  decide{"Agent decides criteria"}
+  app{"Pinned app present?"}
+  fetch["Fetch pinned + SHA"]
+  ops["vc_ops / pc_ops"]
+  fallback["Fallback, labelled"]
+  manifest(["Manifest: engine labelled"])
+  job --> decide
+  decide -->|app wins| app
+  decide -->|code wins| fallback
+  app -->|yes| ops
+  app -->|no| fetch
+  fetch --> ops
+  ops --> manifest
+  fallback --> manifest
 ```
 
 ### 5. Release → host proof
 ```mermaid
 flowchart TD
-  A[github-pr-ci: draft PR, validate, install-matrix, visual] -->|green only| B[merge main, Pages redeploy]
-  B --> C[release-publish: bump, build archives, pin get.sh SHA]
-  C --> D[tag + release assets + SHA256SUMS]
-  D --> E[host-proof: unzip alone, upgrade copy, real install]
-  E -->|real session roots| F[PASS]
-  E -->|stdio only| G[HOST-PENDING, labelled]
-  E -->|step fails| H[FAIL, fix, re-cut]
-  D --> I[upgrade-rollback for live folders]
+  pr(["Draft PR + CI"])
+  merge["Merge green only"]
+  bump["Bump + archives + pin"]
+  release["Tag + assets + sums"]
+  host{"Host proof run"}
+  pass(["Pass recorded"])
+  pending["Pending, labelled"]
+  pr --> merge
+  merge --> bump
+  bump --> release
+  release --> host
+  host -->|real session| pass
+  host -->|stdio only| pending
 ```
 
 ### 6. Pages conversion (explore → install)
 ```mermaid
 flowchart TD
-  A[pages-home story] --> B[pages-explore: catalog, pulled, proof, plugins]
-  B --> C{convinced?}
-  C -->|not yet| D[proof / gallery / llms.txt]
-  D --> B
-  C -->|yes| E[install CTA: one-liner or clone]
-  E --> F[quickstart]
-  B -.->|gap: no CTA on proof/catalog/plugins| G[missing-pages-install-cta]
+  story(["Story home"])
+  explore["Catalog + proof + plugins"]
+  convinced{"Convinced?"}
+  proof["Proof / gallery"]
+  cta["Install CTA"]
+  quick(["Quickstart"])
+  story --> explore
+  explore --> convinced
+  convinced -->|not yet| proof
+  proof --> explore
+  convinced -->|yes| cta
+  cta --> quick
 ```
 
 

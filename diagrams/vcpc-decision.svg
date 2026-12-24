@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 506" width="100%" role="img" aria-label="VectorCraft / PhotoCraft decision" dir="ltr" style="max-width:412px;height:auto">
+<title>VectorCraft / PhotoCraft decision</title><desc>Vector / raster job → Agent decides criteria; Agent decides criteria → Pinned app present?; Agent decides criteria → Fallback, labelled; Pinned app present? → vc_ops / pc_ops; Pinned app present? → Fetch pinned + SHA; Fetch pinned + SHA → vc_ops / pc_ops; vc_ops / pc_ops → Manifest: engine labelled; Fallback, labelled → Manifest: engine labelled</desc>
+<rect width="412" height="506" fill="#f6efe3"/>
+<defs><marker id="arr-vcpc-decision" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M206 70 C 206 94, 206 100, 206 124" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M206 170 C 206 194, 108 200, 108 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="157" y="193" text-anchor="middle" font-size="11" fill="#171512">app wins</text>
+<path d="M206 170 C 206 194, 304 200, 304 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="255" y="193" text-anchor="middle" font-size="11" fill="#171512">code wins</text>
+<path d="M108 270 C 108 294, 108 406, 108 430" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="108" y="346" text-anchor="middle" font-size="11" fill="#171512">yes</text>
+<path d="M108 270 C 108 294, 206 300, 206 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<text x="157" y="293" text-anchor="middle" font-size="11" fill="#171512">no</text>
+<path d="M206 370 C 206 394, 108 406, 108 430" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M108 430 C 108 454, 304 458, 304 482" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<path d="M304 270 C 304 294, 304 400, 304 424" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-vcpc-decision)"/>
+<rect x="122" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Vector / raster job</text>
+<rect x="122" y="124" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="151" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Agent decides criteria</text>
+<rect x="24" y="224" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Pinned app present?</text>
+<rect x="122" y="324" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="351" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Fetch pinned + SHA</text>
+<rect x="24" y="430" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="457" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">vc_ops / pc_ops</text>
+<rect x="220" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Fallback, labelled</text>
+<rect x="220" y="424" width="168" height="58" rx="29" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="304" y="448" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">Manifest: engine</text>
+<text x="304" y="466" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">labelled</text>
+</svg>
