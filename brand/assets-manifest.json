@@ -1,6 +1,16 @@
 {
  "assets": [
   {
+   "file": "brand/favicon.svg",
+   "source": "own-code",
+   "licence": "own/MIT kit",
+   "attribution": "Pick Shown favicon \u2014 kit original",
+   "source_url": "",
+   "licence_url": "",
+   "mode": "shipped",
+   "redistribute_in_kit_or_template": "yes"
+  },
+  {
    "file": "brand/mark.svg",
    "source": "own-code",
    "licence": "own/MIT kit",

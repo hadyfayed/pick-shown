@@ -409,6 +409,9 @@ def copy_gallery_assets(root: Path, out: Path) -> list[str]:
     mark = root / "brand" / "logo.svg"
     if mark.is_file():
         shutil.copy2(mark, brand_dir / "logo.svg")
+    fav = root / "brand" / "favicon.svg"
+    if fav.is_file():
+        shutil.copy2(fav, brand_dir / "favicon.svg")
     system = root / "docs" / "assets" / "system.css"
     if system.is_file():
         shutil.copy2(system, brand_dir / "system.css")
@@ -487,13 +490,14 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
     )
     dir_attr = ' dir="rtl"' if is_ar else ""
     logo = f"{base}assets/logo.svg"
+    favicon = f"{base}assets/favicon.svg"
     return f"""<!DOCTYPE html>
 <html lang="{lang}"{dir_attr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} — Pick Shown</title>
-<link rel="icon" href="{esc(logo)}" type="image/svg+xml">
+<link rel="icon" href="{esc(favicon)}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{fonts}" rel="stylesheet">

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Pick Shown favicon — deal three, red plate</title>
+  <!-- Deal three: three options shown, middle raised and picked (hady pick 2026-12-24) -->
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="#e63b2e"/>
+  <g transform="translate(5.76 5.76) scale(0.82)">
+    <rect x="7" y="18" width="14" height="32" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <rect x="43" y="18" width="14" height="32" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <rect x="24" y="10" width="16" height="44" rx="2" fill="#ffffff"/>
+    <path d="M28 33 L31 37 L37 27" fill="none" stroke="#e63b2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
