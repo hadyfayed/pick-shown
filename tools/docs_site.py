@@ -117,14 +117,14 @@ PROOFS = [
         "slug": "layout-components",
         "title": "Layout & components",
         "title_ar": "التخطيط والمكوّنات",
-        "image": "layout-components.png",
+        "image": "proof-layout.webp",
         "claim": "Marketing pages get a planned component mix, not one repeated text skeleton.",
         "claim_ar": "صفحات التسويق تحصل على مزيج مكوّنات مخطط، لا هيكل نصّي متكرر.",
         "verdict": "PASS",
         "date": "2026-12-21",
         "numbers": [
             "26-component library + category recipes",
-            "Detector layout.* suite (10 rules in the 189-rule catalogue)",
+            "Detector layout.* suite (10 rules in the 206-rule catalogue)",
             "Proof rebuilds: 6 component types, axe 0 on EN/AR samples",
         ],
         "method": (
@@ -146,7 +146,7 @@ PROOFS = [
         "slug": "slop-audit",
         "title": "Slop audit",
         "title_ar": "تدقيق الأنماط الآلية",
-        "image": "slop-audit.png",
+        "image": "proof-slop.webp",
         "claim": "AI-default design clusters and invented claims are floored mechanically, not by taste alone.",
         "claim_ar": "عناقيد التصميم الآلي الافتراضي والادعاءات المخترعة تُرفض ميكانيكياً، لا بالذوق وحده.",
         "verdict": "PASS",
@@ -170,39 +170,10 @@ PROOFS = [
         ],
     },
     {
-        "slug": "taste-benchmark",
-        "title": "Taste benchmark",
-        "title_ar": "معيار الذوق",
-        "image": "taste-benchmark.png",
-        "html": "taste-benchmark.html",
-        "claim": "Same brief, three anonymised routes scored against a sealed rubric — not vibes.",
-        "claim_ar": "نفس الموجز، ثلاثة مسارات مجهولة تُقيَّم بمعيار مغلق — لا انطباعات.",
-        "verdict": "PASS",
-        "date": "2026-12-21",
-        "numbers": [
-            "Desktop + mobile contact sheet for variants X/Y/Z",
-            "Structured self-judge with machine-measured axe/targets rows",
-        ],
-        "method": (
-            "Render three anonymised routes, score with "
-            "benchmarks/taste/RESULTS.md, keep labels sealed."
-        ),
-        "limits": (
-            "n is small; results are kit-internal calibration, "
-            "not a market study."
-        ),
-        "sources": [
-            ("benchmarks/taste/RESULTS.md",
-             f"{GH}/benchmarks/taste/RESULTS.md"),
-            ("gallery/taste-benchmark.html",
-             f"{GH}/gallery/taste-benchmark.html"),
-        ],
-    },
-    {
         "slug": "brief-upscale",
         "title": "Brief upscale",
         "title_ar": "توسيع الموجز",
-        "image": "brief-upscale.png",
+        "image": "proof-brief.webp",
         "claim": "A thin brief becomes a concrete page and copy inventory before pixels.",
         "claim_ar": "الموجز الرقيق يصبح جرد صفحات ونصوص قبل البكسلات.",
         "verdict": "PASS",
@@ -229,7 +200,7 @@ PROOFS = [
         "slug": "gulf-format",
         "title": "Gulf format",
         "title_ar": "صيغة الخليج",
-        "image": "gulf-format.png",
+        "image": "gulf-format.webp",
         "html": "gulf-format.html",
         "claim": "Bilingual Gulf commerce and format expectations are gated, not bolted on as a translation pass.",
         "claim_ar": "متطلبات التجارة والصيغة الخليجية الثنائية تُحاط ببوابات، لا كترجمة لاحقة.",
@@ -249,7 +220,7 @@ PROOFS = [
         "slug": "free-assets",
         "title": "Free assets",
         "title_ar": "أصول حرّة",
-        "image": "free-assets.png",
+        "image": "proof-assets.webp",
         "html": "free-assets.html",
         "claim": "Licence-checked free assets ship with a manifest — unlicensed files floor.",
         "claim_ar": "الأصول الحرّة المرخّصة تُشحن مع بيان — الملفات بلا ترخيص تُرفض.",
@@ -269,7 +240,7 @@ PROOFS = [
         "slug": "skill-budget",
         "title": "Skill budget",
         "title_ar": "ميزانية المهارة",
-        "image": "skill-budget.png",
+        "image": "skill-budget.webp",
         "html": "skill-budget.html",
         "claim": "Skill body size is gated so the catalog stays loadable by agents.",
         "claim_ar": "حجم نص المهارة مضبوط ببوابة حتى يبقى الفهرس قابلاً للتحميل للوكلاء.",
@@ -289,7 +260,7 @@ PROOFS = [
     },
 ]
 
-PANEL_CSS = {'layout-components': 'background-size:192% auto;background-position:98% 1.5%', 'slop-audit': 'background-size:300% auto;background-position:50% 8%', 'taste-benchmark': 'background-size:300% auto;background-position:50% 1%', 'brief-upscale': 'background-size:294% auto;background-position:50% 3%'}
+PANEL_CSS = {}  # single legible panels, shown whole (background-size:cover in CSS)
 
 
 def esc(s):
@@ -421,16 +392,15 @@ def tool_command(entry) -> str:
 
 
 def copy_gallery_assets(root: Path, out: Path) -> list[str]:
-    src = root / "gallery"
+    src = root / "docs" / "assets"
     dest = out / "assets" / "gallery"
     dest.mkdir(parents=True, exist_ok=True)
     names = []
-    if not src.is_dir():
-        return names
-    for p in sorted(src.iterdir()):
-        # PNG proof panels only: gallery .html companions link repo-relative
-        # .md files that escape the served tree (dead links on Pages).
-        if p.is_file() and p.suffix == ".png":
+    # Curated six only (D1): one legible panel / data SVG per claim.
+    # Single source in docs/assets; generated copies are build output.
+    for proof in PROOFS:
+        p = src / proof["image"]
+        if p.is_file():
             shutil.copy2(p, dest / p.name)
             names.append(p.name)
     # Brand mark + shared system CSS for catalog chrome
@@ -624,7 +594,7 @@ def build_index(lang, skills, tools, proofs, gallery_pngs, paths,
   </div>
   <figure class="visual">
     <a href="{esc(paths["base"] + "proof/layout-components.html")}">
-      <span class="panel" role="img" aria-label="{'صفحة استوديو حقيقية أنتجتها العدّة' if is_ar else 'A real studio page produced by the kit'}" style="background-image:url('{esc(paths["base"] + "assets/gallery/layout-components.png")}');{PANEL_CSS["layout-components"]}"></span>
+      <span class="panel" role="img" aria-label="{'صفحة استوديو حقيقية أنتجتها العدّة' if is_ar else 'A real studio page produced by the kit'}" style="background-image:url('{esc(paths["base"] + "assets/gallery/proof-layout.webp")}');{PANEL_CSS.get("layout-components","")}"></span>
     </a>
     <figcaption>{'صفحة حقيقية من العدّة — انقر للدليل وحدوده.' if is_ar else 'A real page from the kit — click for the evidence and its limits.'}</figcaption>
   </figure>

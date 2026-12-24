@@ -2,6 +2,8 @@
 
 # Pick Shown
 
+![Options picked, not assumed — 37 core routers, 104 pulled-in skills, 206 detector rules](docs/assets/social-preview.png)
+
 **Idea to product for AI agents. Design included, human decides.**
 
 Pick Shown is a kit your coding agent loads — skills, checkers, templates
@@ -84,13 +86,13 @@ recommendation only.
 
 ## Proof, not claims
 
-![Gulf format pack gallery proof](gallery/gulf-format.png)
+![Gulf format pack data panel](docs/assets/gulf-format.webp)
 
 Deterministic EN/AR output of `tools/gulf_format.py` — Hijri, IBAN,
 phone-bidi, VAT, ZATCA QR, with limits labelled in
 [gallery/gulf-format.html](gallery/gulf-format.html).
 
-![Taste benchmark contact sheet](gallery/taste-benchmark.png)
+![Brief upscale panel](docs/assets/proof-brief.webp)
 
 Same brief, anonymised: kit 61/70, rival-style 40, baseline 33
 (structured self-judge, labelled as such — `benchmarks/taste/`).
