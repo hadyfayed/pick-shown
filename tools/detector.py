@@ -609,7 +609,7 @@ def check_partials_seo(ctx):
                             ("entry", ["entry_flows_check.py"], "entry.registry"),
                             ("overflow", ["overflow_check.py", "docs"], "layout.overflow"),
                             ("page-design", ["page_design_check.py", "docs"], "layout.page-variety"),
-                            ("diagram", ["diagram.py", "check"] + [str(x) for x in sorted((ctx.kit/"diagrams").glob("*.json"))], "diagram.spec")]:
+                            ("diagram", ["diagram.py", "check"] + ([str(x) for x in sorted((ctx.kit/"diagrams").glob("*.json"))] if ctx.kit else []), "diagram.spec")]:
         if ctx.wanted(name):
             if ctx.kit:
                 rc, out = run([ctx.py, str(TOOLS / cmd[0])] + cmd[1:], cwd=str(ctx.kit))
