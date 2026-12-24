@@ -328,6 +328,8 @@ RULES = [
     ("entry.diagram", "entry", "FLOOR", "Entry flows diagrammed GitHub+Pages", "references/entry-flows.md Mermaid >=5 + docs flows EN/AR name every entry/missing id."),
     ("entry.vcpc-decision", "entry", "FLOOR", "VC/PC optional = agent decides, everything provided", "tools/artcraft_decide.py criteria/fetch/fallback/ROUTING; human-pick opt-in wording floors."),
     ("entry.missing-nodes", "entry", "FLOOR", "Missing entry/flow nodes tracked", "missing[] severity/status/evidence/proposed node; silent gaps floor."),
+    ("layout.overflow", "layout", "FLOOR", "Long strings wrap in-column, never overlap", "Slash/URL/code tokens overflow-wrap:anywhere, grid minmax(0,..)+min-width:0 children, pre scrolls; tools/overflow_check.py + browser audit desktop/mobile/AR."),
+    ("layout.page-variety", "layout", "FLOOR", "Inner pages distinct archetypes, not one template", "data-layout per page, distinct archetypes EN/AR pair max, >=3 components, archetype CSS; tools/page_design_check.py. Kit Pages may not bypass layout gates."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -370,7 +372,7 @@ SKIP_DIRS = {".git", "node_modules", "vendor", "__pycache__", ".agents", ".claud
 # surface when scanning a parent tree, but scanning one directly works.
 NESTED_SKIP = {"examples", "templates", "fixtures", "projects", "figcraft-plugins", "tests", "scaffolds", "benchmarks"}  # scaffolds: starting state, gates apply to stamped projects; benchmarks: anonymised rival/baseline artefacts are evidence, not product (scan benchmarks/ directly to gate them)
 # Consultation proof is not product surface; superseded is history.
-PROOF_DIRS = {"option-proof", "consultation-boards", "proofs", "axes", "checks"}
+PROOF_DIRS = {"option-proof", "consultation-boards", "proofs", "proof", "axes", "checks"}
 SUPERSEDED_DIRS = {"superseded"}
 PRODUCT_CHECKERS = {"frontend-lint", "rtl", "copy", "nav", "launch",
                     "stack-lint", "engineering", "design-qa",
@@ -601,7 +603,9 @@ def check_partials_seo(ctx):
                             ("seo", ["seo_check.py", "docs"], "seo.meta"),
                             ("components", ["components.py", "check"], "components.registry"),
                             ("plugins", ["plugins.py", "verify"], "plugins.published"),
-                            ("entry", ["entry_flows_check.py"], "entry.registry")]:
+                            ("entry", ["entry_flows_check.py"], "entry.registry"),
+                            ("overflow", ["overflow_check.py", "docs"], "layout.overflow"),
+                            ("page-design", ["page_design_check.py", "docs"], "layout.page-variety")]:
         if ctx.wanted(name):
             if ctx.kit:
                 rc, out = run([ctx.py, str(TOOLS / cmd[0])] + cmd[1:], cwd=str(ctx.kit))

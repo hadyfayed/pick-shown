@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 272,
+  "count": 274,
   "entries": [
     {
       "kind": "skill",
@@ -2464,6 +2464,18 @@
     },
     {
       "kind": "tool",
+      "name": "overflow_check",
+      "title": "overflow_check.py",
+      "desc": "Overflow gate (): long unbreakable strings (slash paths, URLs.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#overflow_check",
+      "path": "tools/overflow_check.py",
+      "extra": "",
+      "next": "python3 tools/overflow_check.py --help"
+    },
+    {
+      "kind": "tool",
       "name": "p1_ops",
       "title": "p1_ops.py",
       "desc": "P1 ops execution, deterministic (0 LLM tokens): retention/sunset.",
@@ -2473,6 +2485,18 @@
       "path": "tools/p1_ops.py",
       "extra": "",
       "next": "python3 tools/p1_ops.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "page_design_check",
+      "title": "page_design_check.py",
+      "desc": "Page-design gate (): inner pages are not one template repeated.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#page_design_check",
+      "path": "tools/page_design_check.py",
+      "extra": "",
+      "next": "python3 tools/page_design_check.py --help"
     },
     {
       "kind": "tool",

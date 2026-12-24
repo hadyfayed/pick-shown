@@ -567,3 +567,15 @@ footer.site-foot a{color:#cfcabd}footer.site-foot a:hover{color:#fff}
 .pal-box li a:hover,.pal-box li a:focus{background:#26272e}
 
 body{overflow-x:clip}.shell{padding-top:0}header.top .brand img{filter:invert(1)}
+
+/* overflow guard (KIT-093): see site.css */
+img,svg,video,canvas{max-width:100%}
+h1,h2,h3,h4,p,li,td,th,figcaption,blockquote{overflow-wrap:break-word}
+code,kbd,.meta{overflow-wrap:anywhere}
+pre{max-width:100%;overflow-x:auto}
+pre code{overflow-wrap:normal}
+.row-item{grid-template-columns:minmax(0,14rem) minmax(0,1fr) minmax(0,auto)}
+.row-item>*,.entry-grid>*,.group-grid>*,.gallery-grid>*,.hero-diagram>*{min-width:0}
+.row-item h3,.row-item strong{overflow-wrap:anywhere}
+.row-item .meta{max-width:30ch}
+@media(max-width:720px){.row-item{grid-template-columns:minmax(0,1fr)}.row-item .meta{max-width:none}}
