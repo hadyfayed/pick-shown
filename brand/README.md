@@ -1,25 +1,26 @@
 # Brand — Pick Shown mark
 
-Three SVG options in this folder. **Picked: option 1** (`mark.svg` /
-`logo.svg` = `mark-option-1-pick-frame.svg`).
+**Picked by hady 2026-12-24: glyph 2 “deal three”** — three options
+shown, middle raised and checked. Two plates by job, same glyph:
 
-| # | File | Idea |
+| File | Treatment | Job |
 |---|---|---|
-| 1 | `mark-option-1-pick-frame.svg` | Grid of options; one cell filled = human pick |
-| 2 | `mark-option-2-shown-stack.svg` | Stacked cards = options shown |
-| 3 | `mark-option-3-corner-pick.svg` | Selection corners + filled pick |
+| `brand/favicon.svg` | A — red plate, white glyph | favicon / browser tab (pop at 16px) |
+| `brand/mark.svg` / `brand/logo.svg` | B — coal plate, paper options, red pick | nav, README, social/OG identity |
 
-Recommendation applied under dogfood authority (“go”): option 1 —
-clearest match to “show options, human picks.” Ink `#111418` on paper
-`#FFFFFF`. Licence: kit-original (MIT material; name/mark are
-trademarks per NOTICE — not licensed for forks to keep).
+`docs/assets/` carries the same three files; generated `docs/site/`
+copies come from `brand/` via `tools/docs_site.py`. The previous
+red-tile “M” zigzag and the ink pick-frame are retired — do not
+reintroduce either. Older option files stay in this folder as
+history only.
 
-Derived rasters: `brand/derived/logo-512.png`,
-`brand/derived/social-preview.png` (1280×640). GitHub has **no public API**
-for social preview — upload once via
-Settings → Social preview → Edit →
-`brand/derived/social-preview.png`. Repo homepage =
-`https://hadyfayed.github.io/pick-shown/` (Pages `/docs` → `site/`).
+Licence: kit-original (MIT material; name/mark are trademarks per
+NOTICE — not licensed for forks to keep). Clearance of the **name**
+“Pick Shown” remains **UNVERIFIED** (adjacent PickShow). Do not treat
+this mark as trademark clearance.
 
-Clearance of the **name** “Pick Shown” remains **UNVERIFIED** (adjacent
-PickShow). Do not treat this mark as trademark clearance.
+Derived rasters: `brand/derived/logo-512.png` (B),
+`brand/derived/social-preview.png` (1280×640, B). GitHub has **no
+public API** for social preview — upload once via
+Settings → Social preview → Edit → `brand/derived/social-preview.png`.
+Repo homepage = `https://hadyfayed.github.io/pick-shown/`.

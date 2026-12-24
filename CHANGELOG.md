@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Mark replaced (hady pick): deal-three glyph — A red plate for
+  favicon/tab, B coal plate/red pick for nav/README/social/OG.
+  Retired red-tile “M” and ink pick-frame unified across brand/,
+  docs/, generated catalog; social card regenerated at current
+  version/counts.
+
 ## v0.3.0 — 2026-12-24
 
 - **v0.3.0 release:** pre-1.0 MINOR, not PATCH — the completeness
