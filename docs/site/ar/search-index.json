@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 266,
+  "count": 270,
   "entries": [
     {
       "kind": "skill",
@@ -1828,6 +1828,18 @@
     },
     {
       "kind": "tool",
+      "name": "build_site",
+      "title": "build_site.py",
+      "desc": "Partials templating engine for the Pick Shown docs site ().",
+      "stage": "",
+      "job": "Design & layout",
+      "url": "tools.html#build_site",
+      "path": "tools/build_site.py",
+      "extra": "",
+      "next": "python3 tools/build_site.py --help"
+    },
+    {
+      "kind": "tool",
       "name": "bundle_check",
       "title": "bundle_check.py",
       "desc": "Bundle + spec-kernel gate.",
@@ -1897,6 +1909,18 @@
       "path": "tools/component_a11y_check.py",
       "extra": "",
       "next": "python3 tools/component_a11y_check.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "components",
+      "title": "components.py",
+      "desc": "Component/partial registry: design-system -> FigCraft -> code, one source.",
+      "stage": "",
+      "job": "Design & layout",
+      "url": "tools.html#components",
+      "path": "tools/components.py",
+      "extra": "",
+      "next": "python3 tools/components.py --help"
     },
     {
       "kind": "tool",
@@ -2500,6 +2524,18 @@
     },
     {
       "kind": "tool",
+      "name": "plugins",
+      "title": "plugins.py",
+      "desc": "Plugin publishing/distribution: plugins.json is the registry of every.",
+      "stage": "",
+      "job": "Launch & ship",
+      "url": "tools.html#plugins",
+      "path": "tools/plugins.py",
+      "extra": "",
+      "next": "python3 tools/plugins.py --help"
+    },
+    {
+      "kind": "tool",
       "name": "present_check",
       "title": "present_check.py",
       "desc": "Before-present completeness gate.",
@@ -2761,6 +2797,18 @@
       "path": "tools/search.py",
       "extra": "",
       "next": "python3 tools/search.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "seo_check",
+      "title": "seo_check.py",
+      "desc": "SEO gate (launch + seo-content-ops skills, mechanical): per page.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#seo_check",
+      "path": "tools/seo_check.py",
+      "extra": "",
+      "next": "python3 tools/seo_check.py --help"
     },
     {
       "kind": "tool",

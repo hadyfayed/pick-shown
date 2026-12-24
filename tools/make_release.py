@@ -49,7 +49,8 @@ def collect(lite=False):
         if not p.is_file():
             continue
         parts = set(rel.parts)
-        if parts & (LITE_EXCLUDE_DIRS if lite else EXCLUDE_DIRS):
+        if parts & (LITE_EXCLUDE_DIRS if lite else EXCLUDE_DIRS) \
+                and rel.parts[:2] != ("plugins-vcpc", "dist"):
             continue
         if "vendor" in parts or p.name in EXCLUDE_FILES:
             continue
@@ -203,6 +204,10 @@ def build(version, out_dir=None):
     upg = out / "kit-upgrade.py"
     shutil.copy(ROOT / "tools/kit_upgrade.py", upg)
     targets.append(upg)
+    # Plugin pack asset: shipped FigCraft plugins + install guide,
+    # so release users get them without cloning (plugins.json registry).
+    sys.path.insert(0, str(ROOT / "tools")); import plugins as _pl
+    pack = out / f"{name}-plugins.zip"; _pl.package(pack, ROOT); targets.append(pack)
     targets += [out / "pick-shown.zip",
                 out / "pick-shown.tar.gz"]
     lines = []

@@ -497,6 +497,16 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} — Pick Shown</title>
+<meta name="description" content="{esc(title)} in the generated Pick Shown catalog: core routers, pulled-in skills, tools, proof and gallery.">
+<link rel="canonical" href="https://hadyfayed.github.io/pick-shown/site/{'ar/' if is_ar else ''}{esc(page_id)}.html">
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)} — Pick Shown">
+<meta property="og:description" content="Generated Pick Shown catalog: skills, tools, proof, gallery.">
+<meta property="og:url" content="https://hadyfayed.github.io/pick-shown/site/{'ar/' if is_ar else ''}{esc(page_id)}.html">
+<meta property="og:image" content="https://hadyfayed.github.io/pick-shown/assets/social-preview.png">
+<meta property="og:locale" content="{'ar_EG' if is_ar else 'en_US'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)} — Pick Shown">
+<meta name="twitter:description" content="Generated Pick Shown catalog: skills, tools, proof, gallery.">
+<meta name="twitter:image" content="https://hadyfayed.github.io/pick-shown/assets/social-preview.png">
 <link rel="icon" href="{esc(favicon)}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

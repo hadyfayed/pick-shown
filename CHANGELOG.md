@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.4.0 — 2026-12-24
+
+- Partials engine + component registry (design->FigCraft->code),
+  SEO applied+gated (seo.* x6, 217 rules), plugins registry/pack/
+  page (VC/PC build-required labelled). KIT-089/KIT-090.
+
 - Mark replaced (hady pick): deal-three glyph — A red plate for
   favicon/tab, B coal plate/red pick for nav/README/social/OG.
   Retired red-tile “M” and ink pick-frame unified across brand/,

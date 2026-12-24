@@ -118,7 +118,7 @@ git add get.sh
 git commit -m "Release v$VERSION: pin get.sh archive SHA-256"
 git tag "v$VERSION"
 git push origin main "v$VERSION"
-ASSETS="$ZIP ../pick-shown-$VERSION-lite.zip ../pick-shown-$VERSION.tar.gz ../pick-shown-$VERSION-SHA256SUMS.txt ../get.sh ../kit-upgrade.py"
+ASSETS="$ZIP ../pick-shown-$VERSION-plugins.zip ../pick-shown-$VERSION-lite.zip ../pick-shown-$VERSION.tar.gz ../pick-shown-$VERSION-SHA256SUMS.txt ../get.sh ../kit-upgrade.py"
 [ -f "../pick-shown-$VERSION.tar.zst" ] && ASSETS="$ASSETS ../pick-shown-$VERSION.tar.zst"
 # shellcheck disable=SC2086
 gh release create "v$VERSION" $ASSETS --repo "$OWNER/$REPO" \

@@ -84,7 +84,7 @@ for arg in "$@"; do
       echo "                        --artcraft=vectorcraft  -> ./apps/vectorcraft/"
       echo "  PhotoCraft 0.24.6     layered raster/masks/PSD/batch — OPT-IN:"
       echo "                        --artcraft=photocraft   -> ./apps/photocraft/"
-      echo "  Cost ops: tools/vc_ops.py + tools/pc_ops.py (one call/job); WASM plugins: plugins-vcpc/"
+      echo "  Plugins: python3 tools/plugins.py list (FigCraft design-lint/token-binder/design2code/redraw/Tidy/Swatch shipped; VC/PC build-required)"
       echo "  Both: --artcraft=vectorcraft,photocraft (in no default profile;"
       echo "  alpha, human picks at intake; VTracer/redraw + PIL fallbacks)."
       echo ""

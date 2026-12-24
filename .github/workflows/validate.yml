@@ -51,6 +51,10 @@ jobs:
           python3 tools/evals_check.py --fixtures
       - name: Docs site generate + fixtures + Pages crawl
         run: |
+          python3 tools/build_site.py --check
+          python3 tools/seo_check.py docs
+          python3 tools/components.py check
+          python3 tools/plugins.py verify
           python3 tools/docs_site.py
           python3 tools/docs_site.py --fixtures
           git diff --exit-code -- docs/site

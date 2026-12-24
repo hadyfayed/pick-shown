@@ -1,0 +1,1148 @@
+{
+ "version": 1,
+ "source": "components/registry.json — single source: design-system spec -> FigCraft component -> code partial. Edit here, regenerate with tools/components.py.",
+ "components": [
+  {
+   "id": "hero-split",
+   "kind": "layout",
+   "when": "claim + evidence side by side",
+   "content": "h1<=9w, sub<=24w, CTA, evidence panel",
+   "figcraft": {
+    "component": "PS/hero-split",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/hero-split.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"hero-split\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "hero-media",
+   "kind": "layout",
+   "when": "product/place is the argument",
+   "content": "h1, sub, CTA, real media/diagram",
+   "figcraft": {
+    "component": "PS/hero-media",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/hero-media.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"hero-media\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "hero-diagram",
+   "kind": "layout",
+   "when": "workflow/system is the argument",
+   "content": "h1, sub, CTA, own SVG diagram",
+   "figcraft": {
+    "component": "PS/hero-diagram",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/hero-diagram.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"hero-diagram\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "hero-type",
+   "kind": "layout",
+   "when": "voice/identity-led, no honest media yet",
+   "content": "h1<=7w, sub, CTA, type scale does work",
+   "figcraft": {
+    "component": "PS/hero-type",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/hero-type.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"hero-type\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "nav",
+   "kind": "layout",
+   "when": "every page",
+   "content": "brand, <=6 links, one CTA, lang switch",
+   "figcraft": {
+    "component": "PS/nav",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/nav.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"nav\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "feature-rows",
+   "kind": "layout",
+   "when": "unequal features, each needs a visual",
+   "content": "alternating row: title<=6w, <=30w, visual",
+   "figcraft": {
+    "component": "PS/feature-rows",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/feature-rows.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"feature-rows\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "process-timeline",
+   "kind": "layout",
+   "when": "ordered steps with durations",
+   "content": "3-6 steps: label, <=14w, duration slot",
+   "figcraft": {
+    "component": "PS/process-timeline",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/process-timeline.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"process-timeline\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "comparison-table",
+   "kind": "layout",
+   "when": "buyer compares options/shapes",
+   "content": "table: rows=decision criteria, cols=options",
+   "figcraft": {
+    "component": "PS/comparison-table",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/comparison-table.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"comparison-table\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "pricing",
+   "kind": "layout",
+   "when": "price shape known or placeholder-labelled",
+   "content": "tiers or table + toggle if real",
+   "figcraft": {
+    "component": "PS/pricing",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/pricing.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"pricing\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "faq",
+   "kind": "layout",
+   "when": "objections with short answers",
+   "content": "details/summary, answer<=45w",
+   "figcraft": {
+    "component": "PS/faq",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/faq.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"faq\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "stats-band",
+   "kind": "layout",
+   "when": "real, dated, sourced numbers only",
+   "content": "2-4 stats + source/date or placeholder label",
+   "figcraft": {
+    "component": "PS/stats-band",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/stats-band.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"stats-band\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "proof-strip",
+   "kind": "layout",
+   "when": "real clients/logos only",
+   "content": "named logos + permission; else omit",
+   "figcraft": {
+    "component": "PS/proof-strip",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/proof-strip.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"proof-strip\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "gallery-grid",
+   "kind": "layout",
+   "when": "work/products/places to judge visually",
+   "content": "figures + captions<=8w, alt text",
+   "figcraft": {
+    "component": "PS/gallery-grid",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/gallery-grid.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"gallery-grid\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "product-cards",
+   "kind": "layout",
+   "when": "catalogue items with price slot",
+   "content": "card: media, name, price slot, action",
+   "figcraft": {
+    "component": "PS/product-cards",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/product-cards.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"product-cards\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "menu-list",
+   "kind": "layout",
+   "when": "menu/services with prices slot",
+   "content": "grouped list rows: name, <=10w, price slot",
+   "figcraft": {
+    "component": "PS/menu-list",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/menu-list.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"menu-list\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "booking-form",
+   "kind": "layout",
+   "when": "book/contact/lead is the conversion",
+   "content": "labelled fields, status region, honest endpoint",
+   "figcraft": {
+    "component": "PS/booking-form",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/booking-form.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"booking-form\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "dashboard-preview",
+   "kind": "layout",
+   "when": "real product state shape",
+   "content": "labelled sample data, real fields/states",
+   "figcraft": {
+    "component": "PS/dashboard-preview",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/dashboard-preview.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"dashboard-preview\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "map-contact",
+   "kind": "layout",
+   "when": "visit/call decision",
+   "content": "address/hours slots, map or directions link",
+   "figcraft": {
+    "component": "PS/map-contact",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/map-contact.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"map-contact\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "testimonial",
+   "kind": "layout",
+   "when": "real named quote only",
+   "content": "quote<=35w, name, role, date; else omit",
+   "figcraft": {
+    "component": "PS/testimonial",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/testimonial.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"testimonial\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "cta-band",
+   "kind": "layout",
+   "when": "one next step, restated",
+   "content": "line<=10w + CTA + risk reducer",
+   "figcraft": {
+    "component": "PS/cta-band",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/cta-band.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"cta-band\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "footer",
+   "kind": "layout",
+   "when": "every page",
+   "content": "sitemap groups, legal slots, lang",
+   "figcraft": {
+    "component": "PS/footer",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/footer.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"footer\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "table",
+   "kind": "layout",
+   "when": "structured facts",
+   "content": "caption, th scope, <=6 cols",
+   "figcraft": {
+    "component": "PS/table",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/table.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"table\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "form",
+   "kind": "layout",
+   "when": "input is the job",
+   "content": "labels, autocomplete, error association",
+   "figcraft": {
+    "component": "PS/form",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/form.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"form\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "diagram",
+   "kind": "layout",
+   "when": "system/flow explained visually",
+   "content": "own SVG, title/desc, <=7 nodes",
+   "figcraft": {
+    "component": "PS/diagram",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/diagram.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"diagram\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "media",
+   "kind": "layout",
+   "when": "photo/illustration with licence record",
+   "content": "figure, alt, caption, licence in manifest",
+   "figcraft": {
+    "component": "PS/media",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/media.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"media\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "text",
+   "kind": "layout",
+   "when": "editorial/prose genuinely needed",
+   "content": "<=2 paragraphs, <=120w, then break",
+   "figcraft": {
+    "component": "PS/text",
+    "variants": [
+     "en",
+     "ar",
+     "dark"
+    ],
+    "states": [
+     "default",
+     "hover",
+     "focus",
+     "disabled",
+     "empty",
+     "error"
+    ]
+   },
+   "code": {
+    "partial": "scaffolds/marketing-site/partials/text.html",
+    "css": "scaffolds/marketing-site/assets/layout-components.css",
+    "selector": "[data-component=\"text\"]"
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "radius",
+    "typography"
+   ],
+   "a11y": "44px targets, focus-visible, semantic landmarks",
+   "rtl": "logical properties, authored AR copy"
+  },
+  {
+   "id": "site-head",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/head",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/head.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-logo",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/logo",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/logo.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-nav-en",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/nav-en",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/nav-en.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-nav-ar",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/nav-ar",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/nav-ar.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-footer-en",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/footer-en",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/footer-en.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-footer-ar",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/footer-ar",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/footer-ar.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-scripts-en",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/scripts-en",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/scripts-en.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  },
+  {
+   "id": "site-scripts-ar",
+   "kind": "site-partial",
+   "when": "every docs page",
+   "content": "chrome, edit once",
+   "figcraft": {
+    "component": "PS/site/scripts-ar",
+    "variants": [
+     "en",
+     "ar"
+    ],
+    "states": [
+     "default",
+     "current"
+    ]
+   },
+   "code": {
+    "partial": "docs/_partials/scripts-ar.html",
+    "css": "docs/assets/site.css",
+    "selector": ""
+   },
+   "tokens": [
+    "color",
+    "spacing",
+    "typography"
+   ],
+   "a11y": "skip link, aria-current, labelled nav",
+   "rtl": "dir from lang, logical CSS"
+  }
+ ]
+}

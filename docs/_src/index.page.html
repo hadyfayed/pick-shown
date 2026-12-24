@@ -1,0 +1,169 @@
+<!--meta {"title": "Options picked, not assumed — Pick Shown", "description": "Your agent already decided for you. Pick Shown deals real options, waits for your pick, then builds and proves it. MIT, EN/AR.", "lang": "en", "current": "index", "alternate": "ar/index.html"}-->
+<main id="main">
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Idea → product · human-in-the-loop</p>
+<h1>Options <span class="pick">picked</span>, not <span class="shown">assumed</span>.</h1>
+<p class="lede">Pick Shown is a portable kit for coding agents: {{core}} core routers + {{pulled}} pulled-in skills, a {{rules}}-rule detector, and a hard rule — at every design decision the agent deals you real options, shows them, and waits. You pick. Then it builds.</p>
+<div class="cta-row"><a class="btn btn-red" href="#install">Clone the kit</a><a class="btn btn-ghost" href="proof.html">See the proof</a><a class="btn btn-ghost" href="#picker">Try the picker ↓</a></div>
+
+<div class="pane" id="picker" aria-label="Live picker demo">
+<div class="pane-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span>
+<span>kit-ui · localhost · options gate</span><span class="verdict">● detector: 0 floor</span></div>
+<div class="pane-body"><div class="pane-main">
+<h2>Which direction?</h2><p class="sub">Three real current pages, shown as rendered — not described, not pre-picked. Press 1, 2 or 3, or choose none.</p>
+<div class="opts">
+<button class="opt" data-pick="1" data-name="Catalog" aria-pressed="false"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog-800.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current Pick Shown catalog page"><span class="cap"><b>Catalog</b><br>Every skill and tool, grouped.</span></button>
+<button class="opt" data-pick="2" data-name="Pulled-in" aria-pressed="false"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled-800.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current pulled-in skills page: {{core}} core routers + {{pulled}} pulled-in skills first-class"><span class="cap"><b>Pulled-in</b><br>104 third-party skills, first-class.</span></button>
+<button class="opt" data-pick="3" data-name="Proof" aria-pressed="false"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/picker-proof.webp" srcset="assets/picker-proof-800.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current proof page with legible artefacts"><span class="cap"><b>Proof</b><br>Legible artefacts, limits labelled.</span></button>
+</div>
+<div class="pick-row"><button class="none-btn" aria-pressed="false">None of these — deal again</button>
+<button class="confirm" id="confirm-pick" disabled>Confirm pick</button>
+<span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span></div>
+</div>
+<aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">gate: <span class="a">WAITING-HUMAN</span>
+options shown: 3 real pages
+recommendation: labelled only
+commit: <span class="r">blocked</span> until you pick
+
+<span class="a">Floor</span> = blocks readiness
+<span class="a">Reflex</span> = AI-default, justify it
+<span class="a">Finish</span> = polish, never buys a pass</p></aside>
+</div></div>
+</div></div>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-in"><span>{{core}} core routers + {{pulled}} pulled-in skills <i>✦</i></span><span>{{rules}} detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span><span>{{core}} core routers + {{pulled}} pulled-in skills <i>✦</i></span><span>{{rules}} detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span></div></div>
+
+<section id="grievance" style="padding-bottom:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">The grievance</p><h2>Your agent already<br>decided for you.</h2></div>
+<p>Ask for a site and the model quietly picks the direction, the colours, the copy and the proof — then presents the result as if it were your taste. It is not malice. It is a default with no one assigned to stop it.</p></div>
+<div class="griev">
+<div class="griev-row reveal"><span class="griev-no">01</span><div><h3>It assumes the direction</h3><p>One prompt, one skeleton, no alternatives shown. You are asked to approve a finished thing instead of choosing between real options while choosing is still cheap.</p></div><span class="griev-tag">NO OPTIONS SHOWN</span></div>
+<div class="griev-row reveal"><span class="griev-no">02</span><div><h3>It invents the proof</h3><p>Placeholder headlines, borrowed logos, metrics nobody measured. Polished enough to ship, empty enough to embarrass you in front of the first real customer.</p></div><span class="griev-tag">PROOF INVENTED</span></div>
+<div class="griev-row reveal"><span class="griev-no">03</span><div><h3>It skips its own tools</h3><p>Skills sit unused, or get pulled in twice because nobody checked what the agent already had. You pay tokens for work that was already installed.</p></div><span class="griev-tag">TOOLS SKIPPED</span></div>
+</div>
+<p class="griev-foot reveal">Pick Shown exists to put a human back at exactly those three moments. <b>They assume. You pick.</b></p>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Exhibit A · the slop test</p><h2>Drag. Left is the reflex.<br>Right is the work.</h2></div>
+<p>Every agent can produce the left side in one prompt. The kit's detector names why it fails — then the process replaces it with inventory, copy, and options you actually chose.</p></div>
+<div class="compare reveal" style="--split:50%">
+<div class="cmp-layer slop"><span class="pill">✨ AI-powered platform</span><h3>Elevate your workflow</h3><p>Seamlessly unlock next-level synergy with our cutting-edge, game-changing solution designed for modern teams.</p>
+<div class="cards"><div>🚀<br><b>Fast</b><br>Blazing performance</div><div>🔒<br><b>Secure</b><br>Enterprise-grade</div><div>📈<br><b>Scale</b><br>Grow without limits</div></div></div>
+<div class="cmp-layer cmp-after real"><p class="kicker">Pick Shown · detector 0 floor</p><h3>Options picked, not assumed.</h3>
+<div class="rows"><div><span>Skills in the kit</span><b>37</b></div><div><span>Detector rules</span><b>{{rules}}</b></div><div><span>Licence</span><b>MIT</b></div><div><span>Invented testimonials</span><b>0</b></div></div></div>
+<span class="cmp-tag tag-b">BEFORE · SLOP</span><span class="cmp-tag tag-a">AFTER · SHOWN</span>
+<div class="cmp-handle" aria-hidden="true"></div>
+<input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Compare slop before and shown after">
+</div></div></section>
+
+<section class="dark" id="method"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">The method</p><h2>Deal. Pick.<br>Build. Prove.</h2></div>
+<p>Four moves, repeated at every gate — intake, direction, stack, design, scope, launch. The agent does the labour. The decisions stay with the person who has to live with them.</p></div>
+<ol class="steps method-steps">
+<li class="reveal"><div><b>Deal real options</b><span>Distinct directions, rendered and numbered — never described, never pre-picked. Colours, schema, typography and imagery are consulted as separate decisions first.</span></div></li>
+<li class="reveal"><div><b>You pick, or say none</b><span>The recommendation is labelled as a recommendation only. “None of these” is a valid answer and deals again. Nothing commits before your call.</span></div></li>
+<li class="reveal"><div><b>Build the picked thing</b><span>Copy before canvas, identity before screens, canvas before code. Skills are censused first: use what the agent already has, pull only what is missing.</span></div></li>
+<li class="reveal"><div><b>Prove it, mechanically</b><span>A {{rules}}-rule detector, crawl, contrast and copy checks an agent cannot talk its way past. Unverified is labelled unverified, in the artefact.</span></div></li>
+</ol>
+<div class="allowed-grid">
+<div class="allowed reveal"><h3>Allowed in →</h3><ul><li>Your brief, however thin — gaps become labelled placeholders</li><li>Real assets, real copy, your vocabulary</li><li>Pinned third-party skills, licences preserved</li><li>Options you can see, numbered</li></ul></div>
+<div class="allowed never reveal"><h3>× Never allowed</h3><ul><li>Invented metrics, clients or testimonials</li><li>A direction committed before you saw it</li><li>Placeholder filler shipped as content</li><li>The agent waiving its own failures</li></ul></div>
+</div>
+</div></section>
+
+<section class="dark" style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Deal three</p><h2>One brief.<br>Three directions.</h2></div>
+<p>The kit deals directions the way a dealer deals cards: distinct skeletons, equal treatment, numbered. These are real current pages from this site — no stale boards, no test sheets.</p></div>
+<div class="deal">
+<figure class="reveal"><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog-800.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current Pick Shown catalog page"><figcaption><span class="no">PAGE 01</span><h3>Catalog</h3><p>{{core}} core routers and every tool, grouped by job.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled-800.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current pulled-in skills page: {{core}} core routers + {{pulled}} pulled-in skills first-class"><figcaption><span class="no">PAGE 02</span><h3>Pulled-in</h3><p>{{pulled}} pulled-in skills with licence, pin and wrapper.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/picker-proof.webp" srcset="assets/picker-proof-800.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current proof page with legible artefacts"><figcaption><span class="no">PAGE 03</span><h3>Proof</h3><p>One legible panel per claim. Run the commands yourself.</p></figcaption></figure>
+</div></div></section>
+
+<section><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">The detector</p><h2>{{rules}} rules.<br>Three verdicts.</h2></div>
+<p>Mechanical checks an agent cannot talk its way past. Floor blocks. Reflex demands a written, client-tied reason. Finish is polish — and polish never compensates for a Floor.</p></div>
+<table class="det reveal"><thead><tr><th>Verdict</th><th>What it means</th><th>Example finding</th><th>What happens</th></tr></thead><tbody>
+<tr><td><span class="chip chip-floor">FLOOR</span></td><td>Broken, invented, or unshown. Blocks readiness.</td><td class="mono">copy.placeholder-headline</td><td>Fix it, or stop. No waiver by the agent itself.</td></tr>
+<tr><td><span class="chip chip-reflex">REFLEX</span></td><td>The AI default reached for without thinking.</td><td class="mono">slop.gradient-text</td><td>Keep it only with a written reason tied to this client.</td></tr>
+<tr><td><span class="chip chip-finish">FINISH</span></td><td>Polish: spacing, motion, microcopy.</td><td class="mono">finish.focus-ring</td><td>Improve it — after every Floor is closed.</td></tr>
+<tr><td>Gate</td><td>Stage checkpoints: intake, direction, stack, design, scope, launch.</td><td class="mono">WAITING-HUMAN</td><td>Not a pass. The agent stops until you decide.</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="lineage" style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Lineage</p><h2>Built by being<br>caught out.</h2></div>
+<p>Every gate in this kit exists because its absence shipped something bad first. The changelog is the honest version; this is the short one.</p></div>
+<ol class="steps timeline">
+<li class="reveal"><div><b>Dec 2026 · Slop, named</b><span>First redesigns came back generic — a reskin of an earlier test. The fix was inventory first: real assets, real copy, banned patterns, a repetition check.</span></div></li>
+<li class="reveal"><div><b>Dec 2026 · Options, shown</b><span>Better design cells were being killed by the agent before the human saw them. Rule since: numbered options inline, recommendation labelled only, user picks.</span></div></li>
+<li class="reveal"><div><b>Dec 2026 · Skills, censused</b><span>Agents ignored the kit's skills — or pulled duplicates of skills they already had. Now a census runs first: use-existing, use-kit, pull-missing-only.</span></div></li>
+<li class="reveal"><div><b>23 Dec 2026 · v0.2.0</b><span>Published with a pinned one-line installer, reproducible archives, and this site rebuilt from the design that was actually picked — after an adaptation was caught and reverted.</span></div></li>
+</ol>
+</div></section>
+
+<section class="dark" id="join"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Join</p><h2>Pick a fight<br>with a default.</h2></div>
+<p>No account, no hosted service, nothing phones home. MIT — run it, fork it, sell services around it. The only ask: show your options.</p></div>
+<div class="join-grid">
+<div class="join-cell reveal"><span class="n">RUN IT</span><h3>Use it on a real brief</h3><p>Clone, install, restart your agent in the folder, answer the intake. Report where it assumed instead of asking.</p><a href="#install">Install ↓</a></div>
+<div class="join-cell reveal"><span class="n">BREAK IT</span><h3>File the slop it missed</h3><p>Every correction becomes a detector rule and a fixture. A finding without a fix is just a complaint; here it becomes a gate.</p><a href="https://github.com/hadyfayed/pick-shown/issues">Open an issue →</a></div>
+<div class="join-cell reveal"><span class="n">REVIEW IT</span><h3>Read the Arabic</h3><p>EN/AR structure and machine QA ship; native review is still pending and labelled draft. A reviewer's verdict removes the label.</p><a href="ar/index.html">العربية (مسودة) →</a></div>
+<div class="join-cell reveal"><span class="n">FORK IT</span><h3>Make it yours</h3><p>{{core}} core routers + {{pulled}} pulled-in skills, generated harness mirrors, pinned fetches. Take the gates, leave the taste — taste was always supposed to be yours.</p><a href="https://github.com/hadyfayed/pick-shown">GitHub repo →</a></div>
+</div>
+</div></section>
+
+<section class="dark" style="padding-top:76px"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Proof, not promises</p><h2>Rendered artefacts<br>from the kit itself.</h2></div>
+<p>Layout, slop and brief panels — one legible panel per claim, plus commands you can run. <a href="proof.html"><b>All proof →</b></a></p></div>
+<div class="proof-grid">
+<figure class="reveal"><img src="assets/proof-layout.webp" srcset="assets/proof-layout-800.webp 800w, assets/proof-layout-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Layout components: one legible panel"><figcaption><span>Layout component library</span><b>PROOF</b></figcaption></figure>
+<figure class="reveal"><img src="assets/proof-slop.webp" srcset="assets/proof-slop-800.webp 800w, assets/proof-slop-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Slop audit: one legible panel"><figcaption><span>Slop audit</span><b>PROOF</b></figcaption></figure>
+
+</div>
+<figure class="reveal"><img src="assets/proof-brief.webp" srcset="assets/proof-brief-800.webp 800w, assets/proof-brief-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Brief upscale: one legible panel"><figcaption><span>Brief upscale</span><b>PROOF</b></figcaption></figure>
+</div>
+<div class="run-grid">
+<div class="run-cell reveal"><h3>Check this site the way CI does</h3><div class="cmd"><code>python3 tools/pages_crawl.py</code><button class="copy" data-copy="python3 tools/pages_crawl.py">Copy</button></div><p>Every internal link, image and anchor on these pages, resolved under the Pages subpath.</p></div>
+<div class="run-cell reveal"><h3>Run the detector on the kit itself</h3><div class="cmd"><code>python3 tools/detector.py . --summary</code><button class="copy" data-copy="python3 tools/detector.py . --summary">Copy</button></div><p>{{rules}} rules against its own repo. Floor findings block readiness — including ours.</p></div>
+<div class="run-cell reveal"><h3>Verify your install before intake</h3><div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" data-copy="python3 tools/agent_doctor.py">Copy</button></div><p>Workspace, MCP roots and session fingerprint must match the kit root, or it fails closed.</p></div>
+</div>
+</div></section>
+
+<section id="install"><div class="wrap"><div class="install">
+<div class="reveal"><p class="kicker">Install</p><h2 style="font-size:clamp(32px,4.6vw,52px);line-height:1.02;margin:8px 0 22px">Clone it.<br>Open it in your agent.</h2>
+<ol class="steps">
+<li><div><b>Clone the repo</b><span>MIT. No account, no hosted service, nothing phones home.</span></div></li>
+<li><div><b>Run the installer</b><span>Fetches pinned third-party skills with licences preserved; offers FigCraft, VectorCraft, PhotoCraft.</span></div></li>
+<li><div><b>Restart your agent in the kit folder</b><span>Skills and MCP tools register at session start. The doctor verifies before intake.</span></div></li>
+<li><div><b>Answer the intake</b><span>Product, platform, stack, language, budget. You pick the path; the kit follows it.</span></div></li>
+</ol></div>
+<div class="term reveal"><div class="term-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span><span>terminal — the only install route</span></div>
+<div class="cmd"><code>git clone https://github.com/hadyfayed/pick-shown.git</code><button class="copy" data-copy="git clone https://github.com/hadyfayed/pick-shown.git">Copy</button></div>
+<div class="cmd"><code>cd pick-shown &amp;&amp; ./install.sh</code><button class="copy" data-copy="cd pick-shown && ./install.sh">Copy</button></div>
+<div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" data-copy="python3 tools/agent_doctor.py">Copy</button></div>
+<div class="cmd"><code>python3 tools/quickstart.py</code><button class="copy" data-copy="python3 tools/quickstart.py">Copy</button></div>
+</div></div></div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">Honest limits</p><h2>What it does<br>not claim.</h2></div>
+<p>A kit that invents its own proof would fail its own detector. These limits are stated plainly, here and in the repo.</p></div>
+<div class="limits">
+<div class="limit reveal"><span class="tag">UNVERIFIED</span><h3>Arabic native review</h3><p>EN/AR structure, RTL and machine QA ship in the kit. A native reviewer's verdict is still pending — Arabic copy is labelled draft.</p></div>
+<div class="limit reveal"><span class="tag">HOST-DEPENDENT</span><h3>Your machine, your harness</h3><p>Proven on the author's Mac with Grok Build. Other harnesses are documented and wired, not all host-proven yet.</p></div>
+<div class="limit reveal"><span class="tag">BY DESIGN</span><h3>It stops and asks</h3><p>If you want an agent that never interrupts, this is the wrong kit. The interruptions are the product.</p></div>
+</div></div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+<div class="sec-head reveal"><div><p class="kicker">FAQ</p><h2>Asked plainly,<br>answered plainly.</h2></div><p>No invented users, no borrowed logos. If a claim is not in the repo, it is not on this page.</p></div>
+<div class="faq reveal">
+<details><summary>What exactly do I get?</summary><p>{{core}} core routers + {{pulled}} pulled-in skills covering intake, strategy, copy EN/AR, identity, design, code, backend, auth, payments, deploy, mobile and launch; a {{rules}}-rule detector; FigCraft plugins; and stage gates that stop for your decision. MIT licensed.</p></details>
+<details><summary>Which agents does it work with?</summary><p>Any agent that can read AGENTS.md, load skill folders and run Python checkers: Grok Build, Claude Code, Cursor, Codex, Gemini CLI, OpenCode, Muse. Canonical skills feed generated mirrors per harness.</p></details>
+<details><summary>Why does it keep stopping to ask?</summary><p>Because design selection is the user's eye, not the agent's gates. Options are shown as numbered rendered images; the recommendation is labelled as a recommendation only; nothing commits until you pick.</p></details>
+<details><summary>Is the Arabic finished?</summary><p>Structure, RTL layout and machine QA are in. Native-speaker review is pending, so Arabic pages here are labelled draft. That label stays until a reviewer removes it.</p></details>
+<details><summary>Is this just more process?</summary><p>Process that only produces documents, yes — that would be. Every gate here ends in something shown: rendered options, a detector verdict, a crawl result. If a step produces nothing you can look at, it does not earn its tokens.</p></details>
+<details><summary>What does it cost to run?</summary><p>The kit is MIT and runs locally; your agent's tokens are the cost. Census-first skill loading, stage packs and scripted checks exist to spend fewer of them — but no benchmark here claims a saving we have not measured on your brief.</p></details>
+<details><summary>How do I install it?</summary><p>Clone the repo and run ./install.sh, then restart your agent inside the kit folder so skills register. A pinned one-line installer ships with each release; clone is the route shown here because it is the one you can inspect first.</p></details>
+</div></div></section>
+</main>
