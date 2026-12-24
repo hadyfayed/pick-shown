@@ -82,6 +82,13 @@ def refresh(root, f, check=False):
         t=re.sub(r"\b\d+-rule\b",f"{f['rules']}-rule",t)
         t=re.sub(r"\b\d+ detector rules",f"{f['rules']} detector rules",t)
         t=re.sub(r"\b\d+ rules\b",f"{f['rules']} rules",t)
+        t=re.sub(r"\b\d+ core (routers|skills)\b",rf"{f['core']} core \1",t)
+        t=re.sub(r"\b\d+ canonical skills\b",f"{f['core']} canonical skills",t)
+        t=re.sub(r"\b\d+ pulled-in\b",f"{len(f['pulled'])} pulled-in",t)
+        ar=lambda n: str(n).translate(str.maketrans("0123456789","٠١٢٣٤٥٦٧٨٩"))
+        t=re.sub(r"[٠-٩]+ قاعدة",f"{ar(f['rules'])} قاعدة",t)
+        t=re.sub(r"[٠-٩]+ مهارة(?! مجلوبة)",f"{ar(f['core'])} مهارة",t)
+        t=re.sub(r"[٠-٩]+ مهارة مجلوبة",f"{ar(len(f['pulled']))} مهارة مجلوبة",t)
         t=re.sub(r"(Detector rules</span><b>)\d+(</b>)",rf"\g<1>{f['rules']}\g<2>",t)
         t=re.sub(r"MIT · v\d+\.\d+\.\d+",f"MIT · v{f['version']}",t)
         for pat,rep in STALE:
@@ -95,12 +102,13 @@ def refresh(root, f, check=False):
         p=root/rel
         meta={"title":"مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown",
               "description":("المهارات المجلوبة في Pick Shown من مصادر مثبّتة مع التراخيص والموجّهات — مسودة عربية بانتظار مراجعة ناطق أصلي." if ar else
-                             "104 pulled-in third-party skills from 26 pinned sources — they do the work; core routers choose and gate them."),
+                             "{{pulled}} pulled-in third-party skills from {{groups}} pinned sources — they do the work; core routers choose and gate them."),
               "lang":"ar" if ar else "en","current":"pulled",
               "alternate":"pulled.html" if ar else "ar/pulled.html"}
         body=page(root,f,ar)
         body=body.replace(f"{len(f['pulled'])} pulled-in","{{pulled}} pulled-in").replace(f"{len(f['pulled'])} مهارة","{{pulled}} مهارة")
-        body=body.replace(f"core skills are","core skills are")
+        body=body.replace(f"Our {f['core']} core","Our {{core}} core")
+        body=body.replace(f"مهاراتنا الأساسية {f['core']}","مهاراتنا الأساسية {{core_ar}}")
         new="<!--meta "+json.dumps(meta,ensure_ascii=False)+"-->\n"+body
         if not p.exists() or p.read_text()!=new:
             changed.append(rel)
@@ -109,6 +117,29 @@ def refresh(root, f, check=False):
         sys.path.insert(0,str(root/"tools")); import build_site; build_site.build(root)
     return changed
 
+def parity(root,f):
+    """Cross-locale count parity: EN + Arabic-Indic claims must equal derived."""
+    ar=lambda s:int(s.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩","0123456789")))
+    claims=[(r"\b(\d+) core (?:routers|skills)\b",f["core"],"core"),
+            (r"\b(\d+) canonical skills\b",f["core"],"core"),
+            (r"\b(\d+) pulled-in\b",len(f["pulled"]),"pulled"),
+            (r"\b(\d+)(?:-rule| detector rules)\b",f["rules"],"rules")]
+    bad=[]
+    files=list((root/"docs").rglob("*.html"))+[root/x for x in ("README.md","README.ar.md","llms.txt")]
+    for p in files:
+        if not p.exists() or "_src" in p.parts or "_partials" in p.parts: continue
+        t=p.read_text(errors="ignore")
+        for pat,want,name in claims:
+            for m in re.finditer(pat,t):
+                if int(m.group(1))!=want: bad.append(f"{p.relative_to(root)}: {name} {m.group(1)}!={want}")
+        for m in re.finditer(r"([٠-٩]+) قاعدة",t):
+            if ar(m.group(1))!=f["rules"]: bad.append(f"{p.relative_to(root)}: rules {m.group(1)}!={f['rules']}")
+        for m in re.finditer(r"([٠-٩]+) مهارة(?! مجلوبة)",t):
+            if ar(m.group(1))!=f["core"]: bad.append(f"{p.relative_to(root)}: core {m.group(1)}!={f['core']}")
+        for m in re.finditer(r"([٠-٩]+) مهارة مجلوبة",t):
+            if ar(m.group(1))!=len(f["pulled"]): bad.append(f"{p.relative_to(root)}: pulled {m.group(1)}!={len(f['pulled'])}")
+    return sorted(set(bad))
+
 def main():
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__); return 0
@@ -116,8 +147,17 @@ def main():
     if "--fixtures" in sys.argv:
         assert len(f["pulled"])==sum(len(e.get("path") or []) for e in json.loads((ROOT/"skills-lock.json").read_text())["entries"])
         assert f["core"]>0 and f["rules"]>100 and all(p["pin"] and p["licence"] for p in f["pulled"])
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            r=Path(d); (r/"docs/ar").mkdir(parents=True)
+            (r/"docs/ar/index.html").write_text("٣٧ مهارة وكاشف من ١٩٤ قاعدة")
+            assert parity(r,f), "Arabic-Indic drift must floor"
+        assert not parity(ROOT,f), parity(ROOT,f)
         print(f"ok site_data fixtures core={f['core']} pulled={len(f['pulled'])} groups={f['groups']} rules={f['rules']} v{f['version']}"); return 0
     changed=refresh(ROOT,f,check="--check" in sys.argv)
+    bad=parity(ROOT,f)
+    if bad:
+        print("FLOOR truth.derived cross-locale parity: "+"; ".join(bad)); return 1
     if "--check" in sys.argv and changed:
         print("FLOOR truth.derived stale/missing: "+", ".join(changed)+" — run tools/site_data.py"); return 1
     print(f"site_data v{f['version']} core={f['core']} pulled={len(f['pulled'])} groups={f['groups']} rules={f['rules']} changed={changed or 'none'}")

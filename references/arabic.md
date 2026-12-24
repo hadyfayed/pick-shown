@@ -119,3 +119,6 @@ references/process-articles-adoption.md.
 - **Email/PDF RTL:** `lang`/`dir` on the document, tables mirror,
   Arabic font embedded, shaping proof rendered — a PDF that shapes
   Arabic wrong is a broken artefact, not a font issue.
+
+## i18n single source
+One template + docs/_i18n/{en,ar}.json ({{t:key}}, parity floored); derived counts, Arabic-Indic AR; Astro/Hugo pattern, no new toolchain.

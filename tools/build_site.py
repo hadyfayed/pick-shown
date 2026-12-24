@@ -8,7 +8,9 @@ current, alternate). This renders docs/**/*.html + sitemap.xml +
 robots.txt with full SEO head (canonical, OG, Twitter, hreflang,
 JSON-LD) and derived counts/version — never hand-edit rendered pages.
 
-Tokens: {{var}} (HTML-escaped), {{{var}}} (raw), {{> partial}}
+i18n: docs/_i18n/{en,ar}.json single-source dictionaries, {{t:key}}
+strings, ONE nav/footer/scripts template renders both locales;
+key/placeholder parity floors. Tokens: {{var}} (HTML-escaped), {{{var}}} (raw), {{> partial}}
 (nested, cycle-checked), {{current:slug}} -> aria-current="page".
 Usage: build_site.py [--check] [--fixtures]
 --check floors on rendered drift or duplicated chrome in sources.
@@ -23,13 +25,28 @@ def facts(root=ROOT):
     sys.path.insert(0, str(root / "tools"))
     import site_data
     f = site_data.facts(root)
+    ar=lambda n: str(n).translate(str.maketrans("0123456789","٠١٢٣٤٥٦٧٨٩"))
     return dict(version=f["version"], core=f["core"],
-                pulled=len(f["pulled"]), rules=f["rules"])
+                pulled=len(f["pulled"]), rules=f["rules"], groups=f["groups"],
+                core_ar=ar(f["core"]), pulled_ar=ar(len(f["pulled"])),
+                rules_ar=ar(f["rules"]))
+
+def load_i18n(root=ROOT):
+    d={l:json.loads((root/f"docs/_i18n/{l}.json").read_text()) for l in ("en","ar")}
+    if set(d["en"])!=set(d["ar"]): raise ValueError(f"i18n key parity: {set(d['en'])^set(d['ar'])}")
+    for k in d["en"]:
+        ph=lambda s:set(__import__("re").findall(r"\{\{(\w+)\}\}",s))
+        # count placeholders differ by design (core vs core_ar): normalise _ar
+        norm=lambda s:{x.removesuffix("_ar") for x in ph(s)}
+        if norm(d["en"][k])!=norm(d["ar"][k]): raise ValueError(f"i18n placeholder parity {k}")
+    return d
 
 def render(tpl, ctx, partials, depth=0):
     if depth > 8: raise ValueError("partial cycle/depth")
     tpl = re.sub(r"\{\{>\s*([\w-]+)\}\}",
                  lambda m: render(partials[m.group(1)], ctx, partials, depth+1), tpl)
+    tpl = re.sub(r"\{\{t:([\w-]+)\}\}",
+                 lambda m: render(ctx["t"][m.group(1)], ctx, partials, depth+1), tpl)
     tpl = re.sub(r"\{\{current:([\w-]+)\}\}",
                  lambda m: ' aria-current="page"' if ctx.get("current") == m.group(1) else "", tpl)
     tpl = re.sub(r"\{\{\{(\w+)\}\}\}", lambda m: str(ctx.get(m.group(1), "")), tpl)
@@ -45,7 +62,7 @@ def parse_page(p):
     if not m: raise ValueError(f"{p}: missing <!--meta {{...}}--> frontmatter")
     return json.loads(m.group(1)), t[m.end():]
 
-def page_ctx(meta, rel, f):
+def page_ctx(meta, rel, f, i18n=None):
     lang = meta.get("lang", "en"); root = "../" if "/" in rel else ""
     url = BASE + ("" if rel == "index.html" else rel)
     alt = meta.get("alternate")
@@ -64,11 +81,19 @@ def page_ctx(meta, rel, f):
                   "license": "https://opensource.org/license/mit",
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}},
         ensure_ascii=False)
+    meta={k:(render(v,dict(f,t=(i18n or load_i18n())[lang]),{}) if isinstance(v,str) else v) for k,v in meta.items()}
+    strings=(i18n or load_i18n())[lang]
+    palette=json.dumps([{"t":strings.get(k,k),"h":h} for k,h in
+        [("home","index.html"),("catalog","catalog.html"),("skills",root+"skills.html"),
+         ("pulled","pulled.html"),("tools",root+"tools.html"),("search",root+"search.html"),
+         ("proof","proof.html"),("gallery",root+"gallery.html"),("plugins",root+"plugins.html"),
+         ("flows","flows.html")]],ensure_ascii=False)
     return dict(meta, root=root, url=url, hreflang=hreflang, schema=schema,
                 dir="rtl" if lang == "ar" else "ltr",
                 locale="ar_EG" if lang == "ar" else "en_US",
                 locale_alt="en_US" if lang == "ar" else "ar_EG",
-                og_image=BASE + "assets/social-preview.png", **f)
+                og_image=BASE + "assets/social-preview.png", t=strings, palette=palette,
+                alt_home="ar/index.html" if lang=="en" else "../index.html", **f)
 
 def build(root=ROOT, check=False):
     docs, src = root / "docs", root / "docs/_src"
@@ -76,12 +101,12 @@ def build(root=ROOT, check=False):
     f = facts(root); out = {}; urls = []
     for p in sorted(src.rglob("*.page.html")):
         rel = str(p.relative_to(src)).removesuffix(".page.html") + ".html"
-        meta, body = parse_page(p); ctx = page_ctx(meta, rel, f)
+        meta, body = parse_page(p); ctx = page_ctx(meta, rel, f, load_i18n(root))
         lang = ctx["lang"]
         page = ("<!doctype html>\n<html lang=\"{{lang}}\" dir=\"{{dir}}\">"
-                + partials["head"] + "<body>\n" + partials[f"nav-{lang}"]
-                + render(body, ctx, partials) + partials[f"footer-{lang}"]
-                + partials[f"scripts-{lang}"] + "</body></html>\n")
+                + partials["head"] + "<body>\n" + partials["nav"]
+                + render(body, ctx, partials) + partials["footer"]
+                + partials["scripts"] + "</body></html>\n")
         out[rel] = render(page, ctx, partials); urls.append(ctx["url"])
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -106,21 +131,22 @@ def fixtures():
     import tempfile, shutil
     tmp = Path(tempfile.mkdtemp())
     try:
-        (tmp / "docs/_partials").mkdir(parents=True); (tmp / "docs/_src").mkdir(parents=True)
+        (tmp / "docs/_partials").mkdir(parents=True); (tmp / "docs/_src").mkdir(parents=True); (tmp / "docs/_i18n").mkdir(parents=True)
+        for l in ("en","ar"): (tmp/f"docs/_i18n/{l}.json").write_text('{"hi":"Hi {{rules}}"}')
         (tmp / "VERSION").write_text("0.0.1"); (tmp / "skills/x").mkdir(parents=True)
         (tmp / "skills/x/SKILL.md").write_text("x"); (tmp / "skills-lock.json").write_text('{"entries":[]}')
         (tmp / "tools").mkdir(); shutil.copy(ROOT / "tools/site_data.py", tmp / "tools/site_data.py")
         (tmp / "tools/detector.py").write_text("RULES=[1,2,3]\n")
         for n, c in [("head", "<head><title>{{title}}</title>{{{hreflang}}}</head>"),
-                     ("nav-en", '<header class="nav">NAV{{current:home}}</header>'),
-                     ("footer-en", "<footer>FOOT</footer>"), ("scripts-en", "<script></script>")]:
+                     ("nav", '<header class="nav">NAV{{current:home}}{{t:hi}}</header>'),
+                     ("footer", "<footer>FOOT</footer>"), ("scripts", "<script></script>")]:
             (tmp / f"docs/_partials/{n}.html").write_text(c)
         (tmp / "docs/_src/index.page.html").write_text(
             '<!--meta {"title":"T <x>","description":"D","lang":"en","current":"home"}--><main>Hi {{rules}}</main>')
         assert build(tmp) and "NAV aria-current" in (tmp / "docs/index.html").read_text()
         assert "T &lt;x&gt;" in (tmp / "docs/index.html").read_text()  # escaped
         assert not build(tmp, check=True)  # no drift after build
-        (tmp / "docs/_partials/nav-en.html").write_text('<header class="nav">NAV2</header>')
+        (tmp / "docs/_partials/nav.html").write_text('<header class="nav">NAV2</header>')
         assert build(tmp, check=True) == ["index.html"]  # nav edit propagates / drift caught
         build(tmp); assert "NAV2" in (tmp / "docs/index.html").read_text()
         print("ok build_site fixtures: partials, escaping, current, drift, propagation")
