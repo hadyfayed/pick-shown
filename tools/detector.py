@@ -197,6 +197,7 @@ RULES = [
     ("stack.physical", "stack-lint", "REFLEX", "Logical direction utilities", "ms/me/ps/pe/start/end/text-start; rtl-allow: <reason> for true physical."),
     ("agent-config.security", "agent-config", "FLOOR", "Agent harness config carries no secrets/bypass/pipe-to-shell", "Remove hardcoded secrets (env/secret manager), permission bypass, curl|sh; pin npx/uvx MCP packages exact (tools/agent_config_scan.py; ECC/AgentShield class, references/ecc-adoption.md)."),
     ("options.presentation", "options", "FLOOR", "Options gate: colors/schemas/typography/imagery consulted + options shown", "OPTIONS.md manifest (templates/OPTIONS.md): color swatches (hex/contrast/rationale) + schema/layout + typography specimens (EN+AR/licence, no silent default) + imagery/art-direction (or N/A+reason) consulted first (human pick or labelled recommendation per axis), sheet + per-option images exist, shown inline, numbered, pick-by-number. Naming options in text is not presenting or consulting."),
+    ("choice.presentation", "options", "FLOOR", "Choice presentation: Kit UI session record or recorded chat fallback", "Every human pick (OPTIONS.md *-pick, CHOICE.md generic axis) creates a Kit UI session record: kit-ui-session ui-events.jsonl + kit-ui-presented screenshot+link + kit-ui-event seq/id verified against the journal covering every recorded pick, OR chat-fallback: explicit reason Kit UI was unreachable. Kit UI is the primary pick surface, chat the recorded fallback. Generic non-design decisions use CHOICE.md ## Axis: slug sections, never forced design axes (templates/CHOICE.md; references/kit-ui.md; tools/options_check.py)."),
     ("design-qa.destructive-hue", "design-qa", "FLOOR", "Destructive control wears danger/neutral, not saturated brand hue", "Delete/cancel-subscription/close-account filled saturated non-danger: use danger variant or neutral/outline (tools/design_qa_check.py; references/uxui-adoption.md)."),
     ("design-qa.target-size", "design-qa", "FLOOR", "Static target size >=24px", "Explicit width/height under 24px (WCAG 2.5.8): enlarge target or padding/min-size; rendered box still axe/harness territory."),
     ("design-qa.display-scale", "design-qa", "REFLEX", "Display type is a display scale (h1 >=2x body)", "h1 under 2x body reads as bold body text: raise display size (clamp max judged) or record the deliberate dense-product reason."),
@@ -989,13 +990,13 @@ def check_workspace(ctx):
 def check_options(ctx):
     # options: presentation gate (Grok v5: options named, never shown)
     if ctx.wanted("options"):
-        targets_o=[d for d in ctx.dirs if not ctx.kit and ((d/"OPTIONS.md").exists() or (d/"ROUTING.md").exists() or (d/"STAGES.md").exists())]
+        targets_o=[d for d in ctx.dirs if not ctx.kit and ((d/"OPTIONS.md").exists() or (d/"CHOICE.md").exists() or (d/"ROUTING.md").exists() or (d/"STAGES.md").exists())]
         if targets_o:
             fnd=[]
             for site in targets_o:
                 _,out=run([ctx.py,str(TOOLS/"options_check.py"),"--json",str(site)])
                 try:
-                    for e in json.loads(out): fnd.append(finding("options",e["severity"],e["message"],e.get("file"),rule_id="options.presentation"))
+                    for e in json.loads(out): fnd.append(finding("options",e["severity"],e["message"],e.get("file"),rule_id=e.get("rule") if e.get("rule") in RULE_BY_ID else "options.presentation"))
                 except (json.JSONDecodeError,KeyError): fnd.append(finding("options","FLOOR","options_check output unparseable",site))
             ctx.record("options",fnd,f"{len(targets_o)} project target(s)")
         else: ctx.skipped("options","kit target" if ctx.kit else "no project dir in target")
@@ -1442,18 +1443,20 @@ def project_verdict(dirs, kit):
                         "message": f"{r['id']} waiting-human "
                                    f"({r['owner']}): {r['plan'][:80]}",
                         "path": str(register)})
-        options = d / "OPTIONS.md"
-        if options.is_file():
-            applicable = True
-            m = re.search(r"(?im)^\s*status\s*:\s*(\S+)",
-                          options.read_text(errors="ignore"))
-            status = m.group(1).lower() if m else "(missing)"
-            if status != "picked":
-                blockers.append({
-                    "kind": "options-unpicked",
-                    "message": f"OPTIONS.md status {status} — options "
-                               "not picked by the human yet",
-                    "path": str(options)})
+        for manifest_name in ("OPTIONS.md", "CHOICE.md"):
+            options = d / manifest_name
+            if options.is_file():
+                applicable = True
+                m = re.search(r"(?im)^\s*status\s*:\s*(\S+)",
+                              options.read_text(errors="ignore"))
+                status = m.group(1).lower() if m else "(missing)"
+                if status != "picked":
+                    blockers.append({
+                        "kind": "options-unpicked",
+                        "message": f"{manifest_name} status {status} "
+                                   "— options not picked by the "
+                                   "human yet",
+                        "path": str(options)})
     if not applicable:
         return "N/A", []
     return ("NOT READY" if blockers else "READY"), blockers

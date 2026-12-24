@@ -1,9 +1,11 @@
 # Proof presentation
 
 Unseen options are not a gate: names/paths don't count (Grok v5;
-`options_check.py` floors it). Numbered sheet inline, pick by
-number, recommendation labelled only. Supplement: `kit_ui.py`
-viewer (references/kit-ui.md) for per-axis pick + proof.
+`options_check.py` floors it). Numbered options, pick by
+number, recommendation labelled only. **Kit UI primary**
+(references/kit-ui.md): screenshot + link, session record per
+pick; chat inline = recorded `chat-fallback:` reason only
+(`choice.presentation` floors neither). Generic: `CHOICE.md`.
 
 ## Build the sheet
 
@@ -35,8 +37,10 @@ python3 tools/proof_sheet.py --dir option-proof/ \
 `proof_sheet.py` prints this on every run; it is the gate, not
 decoration:
 
-1. Embed the sheet **and** per-option full-size images inline in
-   the chat/report. Local paths/links alone ≠ shown. Where a
+1. Present the Kit UI picker: screenshot **and** reachable link
+   in the chat/report (record `kit-ui-presented`). Local
+   paths/links alone ≠ shown. Chat fallback only with recorded
+   reason: embed sheet + per-option images inline; where a
    harness cannot embed, attach the HTML sheet and say plainly
    that inline presentation was substituted.
 2. Every option numbered; identical numbers in sheet, `OPTIONS.md`
@@ -49,8 +53,9 @@ decoration:
 5. Fair test: same size/crop/background per option; differences
    are the design, not the presentation. Kill only technical
    failures, never variants the user has not seen.
-6. Record the human pick in `OPTIONS.md` (`status: picked`)
-   before building on it. Until then the detector's **project
+6. Record the human pick in `OPTIONS.md`/`CHOICE.md`
+   (`status: picked`) + `kit-ui-event: seq N id <id>` (or
+   `chat-fallback:` reason) before building on it. Until then the detector's **project
    verdict** is `NOT READY` (blocker `options-unpicked`), even if
    the checker verdict passes — the two verdicts are separate
    lines on purpose.

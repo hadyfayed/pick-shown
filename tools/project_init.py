@@ -270,7 +270,7 @@ def stamp_workspace(dest, name, form, path_label=None, dry_run=False):
        f"{spec['folders'][0]['rel']}/CONTEXT.md; audit with the walk command above.")
  return 0
 
-CORE_TEMPLATES={"INTAKE.md","BRIEF-UPSCALED.md","INVENTORY.md","STRATEGY.md","ROUTING.md","STAGES.md","PLACEHOLDERS.md","DECISION-LOG.md","SPEC-KERNEL.md","MEMLOG.md","FINDINGS.md","HANDOFF.md","CORRECTIONS.md","CHECKPOINT.md","OPTIONS.md","COPY.md","TONE.md","DESIGN.md","LANGUAGE-BRIEF.md"}
+CORE_TEMPLATES={"INTAKE.md","BRIEF-UPSCALED.md","INVENTORY.md","STRATEGY.md","ROUTING.md","STAGES.md","PLACEHOLDERS.md","DECISION-LOG.md","SPEC-KERNEL.md","MEMLOG.md","FINDINGS.md","HANDOFF.md","CORRECTIONS.md","CHECKPOINT.md","OPTIONS.md","CHOICE.md","COPY.md","TONE.md","DESIGN.md","LANGUAGE-BRIEF.md"}
 PATH_TEMPLATES={
  "marketing-site":{"LAUNCH-BRIEF.md","LAUNCH-CHECKLIST.md","PLACEHOLDER-SERVICES.md","STACK.md"},
  "mobile-app":{"STACK.md","CAPABILITY-SPEC.md","CHANGE-SPEC.md","LAUNCH-CHECKLIST.md"},

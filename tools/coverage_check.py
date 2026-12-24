@@ -41,7 +41,7 @@ KIT = Path(__file__).resolve().parent.parent
 STAGE_TEMPLATES = ["INTAKE.md", "INVENTORY.md", "STRATEGY.md", "TONE.md",
                    "COPY.md", "DESIGN.md", "ROUTING.md", "STAGES.md",
                    "DECISION-LOG.md", "PLACEHOLDERS.md", "LAUNCH-CHECKLIST.md", "RECREATE.md", "STACK.md",
-                   "FINDINGS.md", "OPTIONS.md", "CHECKPOINT.md", "LANGUAGE-BRIEF.md",
+                   "FINDINGS.md", "OPTIONS.md", "CHOICE.md", "CHECKPOINT.md", "LANGUAGE-BRIEF.md",
                    "LAUNCH-BRIEF.md"]  # closure/options/checkpoint/language/launch gates
 
 def _empty(path):

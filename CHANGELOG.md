@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v0.9.0 — 2026-12-24
+
+- Kit UI choice contract KIT-096: Kit UI is the primary pick
+  surface for every human pick (screenshot+link presented,
+  session record per pick), chat the recorded fallback with
+  explicit reason; detector choice.presentation FLOOR (228
+  rules) verifies kit-ui-session/presented/event against
+  ui-events.jsonl covering recorded picks, or chat-fallback.
+  Generic non-design decisions first-class: templates/CHOICE.md
+  generic axes served by kit_ui beside OPTIONS.md (both
+  manifests, one journal), options_check validates CHOICE.md
+  without design-axis floors. AGENTS/kit-ui/proof-presentation
+  flow inverted (was: inline chat first, UI supplements).
+
 ## v0.8.0 — 2026-12-24
 
 - Diagramming KIT-095: own diagramming skill (38 core routers) +

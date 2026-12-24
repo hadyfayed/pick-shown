@@ -28,6 +28,15 @@ Usage:
 Agent flow: build options -> proof -> shown evidence -> serve
 (background) -> --wait (blocks, prints pick JSON) -> --ack SEQ ->
 gate.py -> --set-status working/done. UI never gates/commits.
+Choice contract (hady 2026-12-24): Kit UI is the primary pick
+surface for EVERY human pick, chat the recorded fallback
+(OPTIONS.md/CHOICE.md chat-fallback reason; detector
+choice.presentation). Generic (non-design) decisions are
+first-class via CHOICE.md (templates/CHOICE.md): any
+"## Axis: slug — EN label / AR label" section with numbered
+rows is a pickable axis beside the six fixed design axes in
+OPTIONS.md; both manifests may coexist, picks write back to
+the manifest that declared the axis, one journal for both.
 """
 import argparse, hashlib, html, json, os, re, secrets, sys, tempfile
 import threading, time, uuid
@@ -44,6 +53,73 @@ AXES = [("colors", "Color options", "colors-pick", "Colors", "الألوان"),
         ("imagery", "Imagery options", "imagery-pick", "Imagery", "الصور"),
         ("design", "Design options", "design-pick", "Design", "التصميم"),
         ("mark", "Mark options", "mark-pick", "Mark", "العلامة")]
+MANIFESTS = ("OPTIONS.md", "CHOICE.md")
+GENERIC_AXIS = re.compile(
+    r"(?ims)^##\s+Axis:\s*([a-z][a-z0-9-]*)\s*[—-]\s*([^/\n]+?)"
+    r"(?:\s*/\s*([^\n]+?))?\s*$(.*?)(?=^##\s|\Z)")
+
+def _rows(body):
+    rows = []
+    for line in body.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].isdigit():
+            img = next((c for c in cells
+                        if re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I)),
+                       None)
+            rows.append(dict(n=int(cells[0]), name=cells[1],
+                             cells=cells[2:], image=img))
+    return rows
+
+def manifest_axes(text, manifest):
+    """Axes declared in one manifest: fixed six (OPTIONS.md
+    headings) + generic ## Axis: slug sections (either file).
+    Returns [{axis, pick, en, ar, manifest, rows}]."""
+    clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    out, seen = [], set()
+    for axis, heading, pk, en, ar in AXES:
+        m = re.search(rf"(?ims)^##\s+{re.escape(heading)}\s*$"
+                      rf"(.*?)(?=^##\s|\Z)", clean)
+        rows = _rows(m.group(1)) if m else []
+        if rows:
+            out.append(dict(axis=axis, pick=pk, en=en, ar=ar,
+                            manifest=manifest, rows=rows))
+            seen.add(axis)
+    for slug, en, ar, body in GENERIC_AXIS.findall(clean):
+        if slug in seen:
+            continue
+        rows = _rows(body)
+        if rows:
+            out.append(dict(axis=slug, pick=f"{slug}-pick",
+                            en=en.strip(),
+                            ar=(ar or en).strip(),
+                            manifest=manifest, rows=rows))
+            seen.add(slug)
+    return out
+
+def project_axes(project):
+    axes, texts = [], {}
+    for name in MANIFESTS:
+        f = project / name
+        texts[name] = f.read_text(errors="ignore") if f.exists() else ""
+        if texts[name]:
+            have = {a["axis"] for a in axes}
+            axes += [a for a in manifest_axes(texts[name], name)
+                     if a["axis"] not in have]
+    return axes, texts
+
+def manifests_sha(project):
+    """Stale-binding hash over present manifests. Single
+    OPTIONS.md keeps its plain file sha (back-compat)."""
+    present = [n for n in MANIFESTS if (project / n).exists()]
+    if present == ["OPTIONS.md"]:
+        return sha(project / "OPTIONS.md")
+    if not present:
+        return None
+    h = hashlib.sha256()
+    for n in present:
+        h.update(n.encode()); h.update((project / n).read_bytes())
+    return h.hexdigest()
+
 STR = {
  "en": dict(title="Kit UI", status="Status", findings="Findings",
    options="Options — your pick", proof="Proof", confirm="Confirm picks",
@@ -126,19 +202,9 @@ def read_json(path, default=None):
     except Exception: return default
 
 def parse_options(text):
-    clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-    out = {}
-    for axis, heading, *_ in AXES:
-        m = re.search(rf"(?ims)^##\s+{re.escape(heading)}\s*$(.*?)(?=^##\s|\Z)", clean)
-        rows = []
-        if m:
-            for line in m.group(1).splitlines():
-                cells = [c.strip() for c in line.strip().strip("|").split("|")]
-                if len(cells) >= 2 and cells[0].isdigit():
-                    img = next((c for c in cells if re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I)), None)
-                    rows.append(dict(n=int(cells[0]), name=cells[1],
-                                     cells=cells[2:], image=img))
-        out[axis] = rows
+    out = {axis: [] for axis, *_ in AXES}
+    for a in manifest_axes(text, "OPTIONS.md"):
+        out[a["axis"]] = a["rows"]
     return out
 
 def findings_counts(project):
@@ -185,17 +251,18 @@ def agent_waiting(project):
                 and time.time() - float(p.get("at_epoch", 0)) < 8)
 
 def progress(options, picks):
-    axes = [a for a, *_ in AXES if options.get(a)]
+    axes = [a for a in options if options.get(a)]
     settled = [a for a in axes if picks.get(a)]
     return dict(settled=len(settled), total=len(axes),
                 remaining=[a for a in axes if a not in settled],
                 complete=bool(axes) and len(settled) == len(axes))
 
 def state(project):
-    opt = project / "OPTIONS.md"
-    text = opt.read_text(errors="ignore") if opt.exists() else ""
-    options = parse_options(text)
-    picks = {a: field(text, pk) for a, _, pk, *_ in AXES}
+    axes, texts = project_axes(project)
+    text = texts["OPTIONS.md"] or texts["CHOICE.md"]
+    options = {a["axis"]: a["rows"] for a in axes}
+    picks = {a["axis"]: field(texts[a["manifest"]], a["pick"])
+             for a in axes}
     ev = events(project)
     proof = sorted(str(p.relative_to(project)) for p in project.rglob("*")
                    if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
@@ -205,7 +272,10 @@ def state(project):
                 fingerprint=fingerprint(), stale=stale(),
                 project=str(project), status=field(text, "status"),
                 shown=field(text, "shown"), recommendation=field(text, "recommendation"),
-                options_sha=sha(opt) if opt.exists() else None,
+                options_sha=manifests_sha(project),
+                manifests=[n for n in MANIFESTS if texts[n]],
+                axes=[{k: a[k] for k in ("axis", "pick", "en", "ar",
+                                         "manifest")} for a in axes],
                 options=options, picks=picks, findings=findings_counts(project),
                 proof=proof, progress=progress(options, picks),
                 agent_waiting=agent_waiting(project),
@@ -214,9 +284,14 @@ def state(project):
                 acked_seq=acked_seq(project),
                 latest_event=ev[-1] if ev else None)
 
-def axis_label(axis, lang):
-    row = next(r for r in AXES if r[0] == axis)
-    return row[4] if lang == "ar" else row[3]
+def axis_label(axis, lang, axes=None):
+    for a in axes or []:
+        if a["axis"] == axis:
+            return a["ar"] if lang == "ar" else a["en"]
+    row = next((r for r in AXES if r[0] == axis), None)
+    if row:
+        return row[4] if lang == "ar" else row[3]
+    return axis
 
 def render(project, lang="en", token="", live=True, msg="", echo=None):
     s, s_ = state(project), STR.get(lang, STR["en"])
@@ -232,7 +307,8 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
         return (f'<a class=enlarge target="_blank" rel="noopener" '
                 f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
     cards = []
-    for axis, heading, _, en, ar in AXES:
+    for meta in s["axes"]:
+        axis, en, ar = meta["axis"], meta["en"], meta["ar"]
         rows = s["options"][axis]
         if not rows: continue
         def card(value, title, sub="", image=None):
@@ -259,7 +335,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
     pr = s["progress"]
     prog = ""
     if pr["total"]:
-        rem = ", ".join(axis_label(a, lang) for a in pr["remaining"])
+        rem = ", ".join(axis_label(a, lang, s["axes"]) for a in pr["remaining"])
         prog = (f'<p class=progress>{s_["settled"]} {pr["settled"]}/{pr["total"]}'
                 + (f' · {s_["all_settled"]}' if pr["complete"]
                    else f' · {s_["remaining"]}: {esc(rem)}') + "</p>")
@@ -278,7 +354,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                         + (f' — {esc(str(message))}' if message else "") + "</p>")
     echo_html = ""
     if echo:
-        items = "".join(f'<li>{esc(axis_label(a, lang))}: {esc(str(v))}</li>'
+        items = "".join(f'<li>{esc(axis_label(a, lang, s["axes"]))}: {esc(str(v))}</li>'
                         for a, v in (echo.get("picks") or {}).items() if v)
         notes = "".join(f'<p>{esc(n)}</p>' for n in
                         [echo.get("notes", "")] + list((echo.get("axis_notes") or {}).values()) if n)
@@ -336,31 +412,42 @@ fingerprint <code>{esc(str(s['fingerprint']))}</code><br>
 def apply_pick(project, picks, notes, expect_sha, _stale=None,
                axis_notes=None, submit_id=None):
     """Returns (code, msg, event|None). Idempotent on submit_id:
-    a retried/double submit returns the recorded event, no re-apply."""
+    a retried/double submit returns the recorded event, no re-apply.
+    Picks write back to the manifest declaring each axis
+    (OPTIONS.md fixed axes, CHOICE.md generic axes)."""
     with _LOCK:
         if submit_id:
             for ev in events(project):
                 if ev.get("id") == submit_id:
                     return 200, "duplicate — already recorded", ev
-        opt = project / "OPTIONS.md"
-        if not opt.exists() or sha(opt) != expect_sha:
-            return 409, "stale OPTIONS.md — reload", None
+        axes, texts = project_axes(project)
+        if not axes or manifests_sha(project) != expect_sha:
+            return 409, "stale OPTIONS.md/CHOICE.md — reload", None
         if (stale() if _stale is None else _stale):
             return 403, "stale session — restart in kit folder", None
-        options = parse_options(opt.read_text(errors="ignore"))
-        valid = {a: {str(r["n"]) for r in rows} | {"none"}
-                 for a, rows in options.items()}
+        valid = {a["axis"]: {str(r["n"]) for r in a["rows"]} | {"none"}
+                 for a in axes}
         picks = {a: v for a, v in picks.items() if v}
         if not picks or any(v not in valid.get(a, set()) for a, v in picks.items()):
             return 400, "invalid pick", None
-        text = opt.read_text()
-        for axis, _, pk, *_ in AXES:
-            if axis not in picks: continue
-            line = f"{pk}: {picks[axis]}"
-            text = re.sub(rf"(?im)^\s*{pk}:.*$", line, text, count=1) \
-                if field(text, pk) else text.rstrip() + f"\n{line}\n"
-        tmp = opt.with_suffix(".md.tmp"); tmp.write_text(text); os.replace(tmp, opt)
-        merged = {a: field(text, pk) for a, _, pk, *_ in AXES}
+        by_manifest = {}
+        for a in axes:
+            if a["axis"] in picks:
+                by_manifest.setdefault(a["manifest"], []).append(a)
+        for name, group in by_manifest.items():
+            text = texts[name]
+            for a in group:
+                line = f"{a['pick']}: {picks[a['axis']]}"
+                text = re.sub(rf"(?im)^\s*{re.escape(a['pick'])}:.*$",
+                              line, text, count=1) \
+                    if field(text, a["pick"]) else \
+                    text.rstrip() + f"\n{line}\n"
+            tmp = (project / name).with_suffix(".md.tmp")
+            tmp.write_text(text); os.replace(tmp, project / name)
+            texts[name] = text
+        options = {a["axis"]: a["rows"] for a in axes}
+        merged = {a["axis"]: field(texts[a["manifest"]], a["pick"])
+                  for a in axes}
         pr = progress(options, merged)
         ev = dict(seq=(events(project)[-1]["seq"] + 1) if events(project) else 1,
                   id=submit_id or uuid.uuid4().hex, type="pick", at=now_iso(),
@@ -368,7 +455,9 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
                   axis_notes={a: n for a, n in (axis_notes or {}).items() if n},
                   settled=pr["settled"], total=pr["total"],
                   remaining=pr["remaining"], complete=pr["complete"],
-                  options_sha_before=expect_sha, options_sha_after=sha(opt),
+                  manifests=sorted(by_manifest),
+                  options_sha_before=expect_sha,
+                  options_sha_after=manifests_sha(project),
                   fingerprint=fingerprint())
         with open(project / "ui-events.jsonl", "a") as fh:
             fh.write(json.dumps(ev, ensure_ascii=False) + "\n"); fh.flush()
@@ -478,8 +567,9 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
             body = self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 65536))
             f = {k: v[0] for k, v in parse_qs(body.decode()).items()}
             lang = f.get("lang", "en") if f.get("lang") in STR else "en"
-            picks = {a: f.get(a) for a, *_ in AXES}
-            axis_notes = {a: f.get(f"notes-{a}", "") for a, *_ in AXES}
+            declared = [a["axis"] for a in project_axes(project)[0]]
+            picks = {a: f.get(a) for a in declared}
+            axis_notes = {a: f.get(f"notes-{a}", "") for a in declared}
             code, _msg, ev = apply_pick(project, picks, f.get("notes", ""),
                                         f.get("options_sha", ""),
                                         axis_notes=axis_notes,
@@ -631,6 +721,35 @@ def fixtures():
             submit_id="exit-test"))
         t2.join(5)
         check("--exit-on-pick shuts server", code == 303 and not t2.is_alive())
+        # generic-axis CHOICE.md: non-design pick, no OPTIONS.md
+        g = Path(td) / "generic"; g.mkdir()
+        (g / "CHOICE.md").write_text(
+            "status: awaiting-pick\ndecision: runtime + database\n"
+            "recommendation: Option 1 (recommendation only)\n\n"
+            "## Axis: runtime — Runtime / بيئة التشغيل\n"
+            "| # | name | rationale |\n|---|---|---|\n"
+            "| 1 | Rust | one binary, low memory |\n"
+            "| 2 | Python | fastest to ship |\n\n"
+            "## Axis: database — Database / قاعدة البيانات\n"
+            "| # | name | rationale |\n|---|---|---|\n"
+            "| 1 | SQLite | embedded, zero ops |\n"
+            "| 2 | Postgres | concurrent writers |\n")
+        gst = state(g)
+        check("generic axes parsed EN/AR, no design axis forced",
+              [a["axis"] for a in gst["axes"]] == ["runtime", "database"]
+              and gst["axes"][0]["ar"] == "بيئة التشغيل"
+              and "Runtime" in render(g, "en", token="t")
+              and "بيئة التشغيل" in render(g, "ar", token="t"))
+        code, _, gev = apply_pick(g, {"runtime": "2", "database": "none"},
+                                  "", manifests_sha(g), _stale=False)
+        check("generic pick writes CHOICE.md + journal event",
+              code == 200 and gev["complete"]
+              and gev["picks"] == {"runtime": "2", "database": "none"}
+              and "runtime-pick: 2" in (g / "CHOICE.md").read_text()
+              and events(g)[0]["manifests"] == ["CHOICE.md"])
+        code, _, _ = apply_pick(g, {"design": "1"}, "",
+                                manifests_sha(g), _stale=False)
+        check("undeclared axis pick refused 400", code == 400)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0

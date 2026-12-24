@@ -14,6 +14,11 @@ patterns only, no code copied.
 - OPTIONS axes (colors/schemas/typography/imagery) + design/mark
   as numbered cards with images, per-axis radio pick, **none of
   these** as a first-class answer, notes, explicit **Confirm**.
+- **Generic axes:** `CHOICE.md` `## Axis: slug — EN / AR`
+  sections are pickable cards beside the six design axes; both
+  manifests may coexist, one journal, picks write back to the
+  declaring manifest. Non-design decisions never borrow a
+  design axis.
 - Proof image grid from the project tree.
 - EN/AR authored strings, `dir=rtl`, logical CSS. No runtime
   translation.
@@ -34,24 +39,39 @@ patterns only, no code copied.
   card `:has(:checked)`, focus-visible, image enlarge, per-axis
   notes, keyboard 1–9/N in a focused axis, AR axis headings.
 
-## Flow
+## Flow — choice contract (hady 2026-12-24)
 
-1. Build options, proof sheet, set `shown/shown-evidence/shown-at`
-   in OPTIONS.md (inline chat presentation still counts first;
-   UI supplements, never replaces shown-evidence).
-2. Serve in background: `python3 tools/kit_ui.py projects/<name>`
-   (loopback URL + per-run token; give the user the URL), then
-   block on `python3 tools/kit_ui.py projects/<name> --wait
+Kit UI is the **primary** pick surface for every human pick;
+chat is the recorded fallback, never the silent default.
+Detector `choice.presentation` floors a recorded pick with
+neither Kit UI session/event evidence nor a recorded fallback.
+
+1. Build options + proof sheet in `OPTIONS.md` (design gate) or
+   `CHOICE.md` (generic decision). Create the session: serve
+   `python3 tools/kit_ui.py projects/<name>` in background
+   (loopback URL + per-run token), screenshot the picker, and
+   present **screenshot + link** to the user where reachable.
+   Record `shown/shown-evidence/shown-at` (screenshot sha256) +
+   `kit-ui-session: ui-events.jsonl` + `kit-ui-presented:
+   screenshot <path> + link <URL, token omitted>`.
+   No background shells: `--exit-on-pick` / poll `--status`.
+   Kit UI unreachable (chat-only, no localhost): record
+   `chat-fallback: <explicit reason>`, present options inline —
+   fallback is a recorded decision, not a shrug.
+2. Block on `python3 tools/kit_ui.py projects/<name> --wait
    --timeout 1800` — presence heartbeat turns the page dot green.
-   Harness without background shells: `--exit-on-pick` serve, or
-   poll `--status`.
-3. User picks per axis (or none + notes), Confirm. Duplicate
-   submit returns the recorded event; partial pick says so.
+3. User picks per axis (or none + notes), Confirm. Every pick
+   appends the session record (`ui-events.jsonl` event +
+   manifest pick lines). Duplicate submit returns the recorded
+   event; partial pick says so.
 4. `--wait` prints the pick JSON and exits 0 (timeout: exit 3,
-   re-wait or ask in chat). Agent `--ack <seq>`, reads OPTIONS.md
-   pick lines, runs `tools/gate.py`, posts `--set-status working`
-   / `done` with EN+AR message — UI never gates/installs/commits.
-5. Stale session stamp or changed OPTIONS.md since render:
+   re-wait; chat fallback only with the reason recorded).
+   Agent `--ack <seq>`, records `kit-ui-event: seq N id <id>`
+   in the manifest (options_check verifies it against the
+   journal and that journal picks cover every recorded pick),
+   runs `tools/gate.py`, posts `--set-status working` / `done`
+   with EN+AR message — UI never gates/installs/commits.
+5. Stale session stamp or changed manifest since render:
    banner + picks disabled / POST refused 409. Restart in kit
    root, re-serve. A pick can never land on unseen evidence.
 

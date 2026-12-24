@@ -77,6 +77,34 @@ pick-prompt asks every consulted axis number. Voice/copy needs
 no axis here: stage 3 already requires copy approved before
 layout (AGENTS.md; copywriting-voice), so no duplicate gate.
 
+Choice presentation (hady 2026-12-24, detector rule
+choice.presentation): Kit UI is the primary pick surface, chat
+is the recorded fallback — not the other way round. Every human
+pick (any *-pick line, incl. "none", or status: picked) creates
+a Kit UI session record, or the manifest records why chat was
+used instead. A pick with neither floors:
+  kit-ui-session: ui-events.jsonl — session record (journal)
+  kit-ui-presented: screenshot <image path> + link <URL>
+     (screenshot + reachable link presented to the user;
+     record the link without its per-run token)
+  kit-ui-event: seq N id <event-id>  (verified against
+     ui-events.jsonl: the event exists and the journal's pick
+     events cover every recorded *-pick value)
+  OR chat-fallback: <explicit reason Kit UI was unreachable,
+     e.g. harness has no background shell, user chat-only>
+     (bare "yes"/"none"/placeholder is not a reason; the
+     shown/shown-evidence inline gate still applies in full).
+
+Generic decisions (non-design picks first-class): a project
+whose human pick is not a design/mark gate carries CHOICE.md
+(templates/CHOICE.md) instead of forcing OPTIONS.md design
+axes: decision:, status, recommendation labelled, pick-prompt,
+shown/shown-evidence/shown-at/sheet (Kit UI screenshot), one or
+more "## Axis: slug — EN label / AR label" sections (>=2
+numbered options each, rationale, image optional), slug-pick
+lines, same kit-ui-*/chat-fallback choice gate. Both manifests
+may coexist; each is checked, neither borrows the other's axes.
+
 Usage: options_check.py PROJECT [--json] [--require]
        options_check.py --fixtures
 --require floors a missing manifest (gate claimed without one).
@@ -372,30 +400,119 @@ def _inside(project, path):
         return False
 
 
-def findings(project, require=False):
-    project = Path(project)
-    out = []
+CHOICE_FIELDS = ("kit-ui-session", "kit-ui-presented",
+                 "kit-ui-event", "chat-fallback")
+PICK_AXES = ("colors", "schemas", "typography", "imagery",
+             "design", "mark")
 
-    def floor(msg, file="OPTIONS.md"):
+
+def _choice_gate(project, text, status, floor,
+                 pick_axes=PICK_AXES, file="OPTIONS.md"):
+    """choice.presentation: a recorded human pick needs Kit UI
+    session/event evidence or a recorded chat-fallback reason."""
+    picks = {}
+    for axis in pick_axes:
+        raw = _field(text, f"{axis}-pick")
+        if not raw or _placeholder(raw):
+            continue
+        picks[axis] = "none" if raw.strip().lower().startswith(
+            "none") else (_pick_num(raw) or raw.strip())
+    if not picks and status != "picked":
+        return  # no human pick yet: nothing to evidence
+    fallback = _field(text, "chat-fallback") or ""
+    reason = re.sub(r"^(yes|fallback)\s*[—:-]\s*", "",
+                    fallback.strip(), flags=re.I)
+    if (fallback and not _placeholder(fallback)
+            and not fallback.strip().lower().startswith(
+                ("none", "no ", "no—", "no -"))
+            and len(reason.split()) >= 4):
+        return  # recorded fallback: explicit reason, chat counts
+    def cfloor(msg):
+        floor("choice presentation: " + msg, file=file,
+              rule="choice.presentation")
+    if fallback and not fallback.strip().lower().startswith(
+            ("none", "no ", "no—", "no -")):
+        cfloor(f"chat-fallback {fallback!r} is not an explicit "
+               "reason — say why Kit UI was unreachable (harness "
+               "limit, chat-only user, ...), or present via Kit UI")
+        return
+    session = _field(text, "kit-ui-session") or ""
+    if "ui-events.jsonl" not in session or _placeholder(session):
+        cfloor("human pick recorded with no Kit UI session record "
+               "and no chat-fallback reason — every pick creates "
+               "a session record: kit-ui-session: ui-events.jsonl "
+               "(references/kit-ui.md), or record chat-fallback: "
+               "<explicit reason>")
+        return
+    presented = _field(text, "kit-ui-presented") or ""
+    shot = next((t.strip("`,") for t in presented.split()
+                 if Path(t.strip("`,")).suffix.lower() in IMG),
+                None)
+    sp = project / shot if shot else None
+    if (not shot or not sp.exists() or not _inside(project, sp)
+            or not _image_info(sp)
+            or not re.search(r"https?://\S+", presented)):
+        cfloor("kit-ui-presented must record screenshot + link "
+               "presented to the user (screenshot image path that "
+               "exists + reachable URL, token omitted); got "
+               f"{presented!r} — or record chat-fallback reason")
+    event_f = _field(text, "kit-ui-event") or ""
+    m = re.search(r"seq\s*(\d+)\b.*\bid\s*[:=]?\s*([\w-]+)",
+                  event_f, re.I)
+    journal = project / "ui-events.jsonl"
+    events = []
+    if journal.exists():
+        for line in journal.read_text(errors="ignore").splitlines():
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                cfloor("ui-events.jsonl has an unparseable line — "
+                       "session record is corrupt, re-serve/re-pick")
+                return
+    if not m:
+        cfloor("kit-ui-event must name the pick event: "
+               "kit-ui-event: seq N id <event-id> from "
+               "ui-events.jsonl — a pick line alone is not "
+               "session/event evidence")
+        return
+    seq, eid = int(m.group(1)), m.group(2)
+    if not any(e.get("seq") == seq and str(e.get("id")) == eid
+               for e in events):
+        cfloor(f"kit-ui-event seq {seq} id {eid} not found in "
+               "ui-events.jsonl — evidence must verify against "
+               "the session journal, not be typed from memory")
+        return
+    covered = {}
+    for e in events:
+        for axis, val in (e.get("picks") or {}).items():
+            covered[axis] = str(val)
+    uncovered = [f"{a}-pick {v}" for a, v in picks.items()
+                 if covered.get(a) != str(v)]
+    if uncovered:
+        cfloor("recorded pick(s) " + ", ".join(uncovered)
+               + " not covered by ui-events.jsonl pick events "
+               f"(journal covers {covered or 'nothing'}) — pick "
+               "through Kit UI, or record chat-fallback reason")
+
+
+def _floor_fn(out):
+    def floor(msg, file="OPTIONS.md", rule="options.presentation"):
         out.append({"severity": "FLOOR", "message": msg, "file": file,
-                    "rule": "options.presentation"})
+                    "rule": rule})
+    return floor
 
+
+def _options_findings(project):
+    out = []
+    floor = _floor_fn(out)
     manifest = project / "OPTIONS.md"
-    if not manifest.exists():
-        ev = gate_evidence(project)
-        if require or ev:
-            floor("options gate claimed "
-                  f"({ev or '--require'}) but OPTIONS.md presentation "
-                  "manifest missing — options were never shown "
-                  "(templates/OPTIONS.md)")
-        return out
     text = _strip_comments_fences(
         manifest.read_text(errors="ignore"))
     # Duplicate manifest fields are ambiguous (first-field parsing
     # would silently keep the earlier status:/pick:); floor them.
     for fname in ("status", "round", "shown", "shown-evidence",
                   "shown-at", "sheet", "recommendation",
-                  "pick-prompt",
+                  "pick-prompt", *CHOICE_FIELDS,
                   *(f"{a}-{k}" for a in ("colors", "schemas",
                                          "typography", "imagery",
                                          "design", "mark")
@@ -420,7 +537,7 @@ def findings(project, require=False):
     # Manifest-field placeholders (copied template) never pass.
     for fname in ("status", "round", "axes-varied", "schema-locked",
                   "shown", "shown-evidence", "shown-at", "sheet",
-                  "recommendation", "pick-prompt",
+                  "recommendation", "pick-prompt", *CHOICE_FIELDS,
                   *(f"{a}-{k}" for a in ("colors", "schemas",
                                          "typography", "imagery",
                                          "design", "mark")
@@ -556,6 +673,145 @@ def findings(project, require=False):
                 for rows in sections.values()):
             floor(f"recommendation Option {m.group(1)} is not among "
                   "the presented options")
+    _choice_gate(project, text, status, floor)
+    return out
+
+
+GENERIC_AXIS = re.compile(
+    r"(?ims)^##\s+Axis:\s*([a-z][a-z0-9-]*)\s*[—-]\s*([^/\n]+?)"
+    r"(?:\s*/\s*([^\n]+?))?\s*$(.*?)(?=^##\s|\Z)")
+
+
+def _choice_manifest_findings(project):
+    """CHOICE.md generic-axis manifest (non-design human picks)."""
+    out = []
+    base_floor = _floor_fn(out)
+    def floor(msg, file="CHOICE.md", rule="choice.presentation"):
+        base_floor(msg, file=file, rule=rule)
+    text = _strip_comments_fences(
+        (project / "CHOICE.md").read_text(errors="ignore"))
+    axes = GENERIC_AXIS.findall(text)
+    slugs = [a[0] for a in axes]
+    for fname in ("status", "decision", "shown", "shown-evidence",
+                  "shown-at", "sheet", "recommendation",
+                  "pick-prompt", *CHOICE_FIELDS,
+                  *(f"{s}-pick" for s in slugs)):
+        if len(re.findall(rf"(?im)^\s*{re.escape(fname)}\s*:",
+                          text)) > 1:
+            floor(f"{fname}: recorded more than once in CHOICE.md "
+                  "— one manifest field, one value")
+        if _placeholder(_field(text, fname)):
+            floor(f"{fname}: placeholder value in CHOICE.md — "
+                  "fill it from the actual decision")
+    status = (_field(text, "status") or "").lower()
+    if status not in ("awaiting-pick", "picked"):
+        floor(f"CHOICE.md status must be awaiting-pick|picked, "
+              f"got {status!r}")
+    if not _field(text, "decision"):
+        floor("CHOICE.md decision: missing — name the human "
+              "decision this manifest asks for")
+    if not axes:
+        floor("CHOICE.md declares no generic axis — add "
+              "'## Axis: slug — EN label / AR label' with >=2 "
+              "numbered options (templates/CHOICE.md); a generic "
+              "decision never borrows OPTIONS.md design axes")
+    if len(set(slugs)) != len(slugs):
+        floor(f"CHOICE.md axis slugs duplicated: {slugs}")
+    shown = (_field(text, "shown") or "").lower()
+    if not shown.startswith("yes"):
+        floor("choice not shown: shown: must be 'yes — Kit UI "
+              "screenshot + link presented' (or chat fallback "
+              "with rendered options inline)")
+    evidence = _field(text, "shown-evidence") or ""
+    ev = re.search(r"sheet\s+sha256:([0-9a-fA-F]{64})\b", evidence)
+    if not ev:
+        floor("shown-evidence: must be 'sheet sha256:<64-hex>' "
+              "of the screenshot/sheet actually presented")
+    shown_at = (_field(text, "shown-at") or "").strip()
+    try:
+        if date.fromisoformat(shown_at.split()[0]) > date.today():
+            floor(f"shown-at: {shown_at!r} is in the future")
+    except (ValueError, IndexError):
+        floor("shown-at: must be the YYYY-MM-DD date presented")
+    sheet = _field(text, "sheet")
+    if not sheet:
+        floor("CHOICE.md has no sheet: screenshot/sheet image "
+              "presented to the user")
+    else:
+        sp = project / sheet.strip("`").split()[0]
+        if (sp.suffix.lower() not in IMG or not sp.exists()
+                or not _inside(project, sp) or not _image_info(sp)):
+            floor(f"choice sheet {sheet!r} missing, outside the "
+                  "project, or not a valid image")
+        elif ev and hashlib.sha256(sp.read_bytes()).hexdigest() \
+                != ev.group(1).lower():
+            floor("shown-evidence hash does not match the sheet "
+                  "file — re-present and re-record")
+    rec = _field(text, "recommendation") or ""
+    if "recommendation only" not in rec.lower():
+        floor("recommendation must be labelled 'recommendation "
+              "only' (selection is the user's eye)")
+    prompt = _field(text, "pick-prompt") or ""
+    if not re.search(r"pick|choose|reply", prompt, re.I) or \
+            not re.search(r"number|#|\d", prompt):
+        floor("pick-prompt missing: ask the user to pick by "
+              "number per axis")
+    for slug, _en, _ar, body in axes:
+        if slug in PICK_AXES:
+            floor(f"axis {slug!r} is a fixed design axis — it "
+                  "belongs in OPTIONS.md, not CHOICE.md")
+        rows = []
+        for line in body.splitlines():
+            cells = [c.strip() for c in
+                     line.strip().strip("|").split("|")]
+            if len(cells) >= 2 and cells[0].isdigit():
+                rows.append(cells)
+        if len(rows) < 2:
+            floor(f"axis {slug}: {len(rows)} option(s) — a choice "
+                  "needs >=2 fairly-presented options")
+        if [r[0] for r in rows] != [str(i) for i in
+                                    range(1, len(rows) + 1)]:
+            floor(f"axis {slug}: numbering not sequential from 1")
+        for cells in rows:
+            if any(_placeholder(c) for c in cells):
+                floor(f"axis {slug} option {cells[0]}: placeholder "
+                      "cell — template rows are not options")
+            for c in cells[2:]:
+                if Path(c.split()[0]).suffix.lower() in IMG:
+                    ip = project / c.split()[0]
+                    if (not ip.exists() or not _inside(project, ip)
+                            or not _image_info(ip)):
+                        floor(f"axis {slug} option {cells[0]}: "
+                              f"image {c!r} missing/invalid")
+        pick = _field(text, f"{slug}-pick")
+        if status == "picked" and not pick:
+            floor(f"status: picked but no {slug}-pick recorded")
+        elif pick and not pick.strip().lower().startswith("none") \
+                and _pick_num(pick) not in [r[0] for r in rows]:
+            floor(f"{slug}-pick {pick!r} is not among the "
+                  f"presented {slug} options")
+    _choice_gate(project, text, status, floor,
+                 pick_axes=slugs, file="CHOICE.md")
+    return out
+
+
+def findings(project, require=False):
+    project = Path(project)
+    out = []
+    if (project / "OPTIONS.md").exists():
+        out += _options_findings(project)
+    if (project / "CHOICE.md").exists():
+        out += _choice_manifest_findings(project)
+    if not out and not (project / "OPTIONS.md").exists() \
+            and not (project / "CHOICE.md").exists():
+        ev = gate_evidence(project)
+        if require or ev:
+            _floor_fn(out)(
+                "options gate claimed "
+                f"({ev or '--require'}) but no OPTIONS.md/CHOICE.md "
+                "presentation manifest — options were never shown "
+                "(templates/OPTIONS.md design gate, "
+                "templates/CHOICE.md generic decision)")
     return out
 
 
@@ -585,7 +841,8 @@ def _fixture(root, manifest, images=("design/option-1.png",
                                      "design/type-1.png",
                                      "design/type-2.png",
                                      "design/imagery-1.png",
-                                     "design/imagery-2.png")):
+                                     "design/imagery-2.png",
+                                     "design/kit-ui.png")):
     p = Path(root)
     for img in images:
         f = p / img
@@ -596,6 +853,12 @@ def _fixture(root, manifest, images=("design/option-1.png",
             _png("design/sheet.png")).hexdigest()
         (p / "OPTIONS.md").write_text(
             manifest.replace("__SHEET_SHA__", sheet_hash))
+        (p / "ui-events.jsonl").write_text(json.dumps(dict(
+            seq=1, id="fixture-event-1", type="pick",
+            at="2026-12-20T00:00:00+00:00",
+            picks={"schemas": "2", "imagery": "1"},
+            settled=2, total=6, remaining=[], complete=False))
+            + "\n")
     return p
 
 
@@ -618,6 +881,10 @@ typography-consulted: yes — specimens shown inline EN+AR
 imagery-consulted: yes — art-direction options shown inline
 typography-recommendation: Option 1 (recommendation only)
 imagery-pick: 1
+kit-ui-session: ui-events.jsonl — Kit UI session record (journal)
+kit-ui-presented: screenshot design/kit-ui.png + link http://127.0.0.1:8765/ presented to user (token omitted)
+kit-ui-event: seq 1 id fixture-event-1
+chat-fallback: none — Kit UI reachable, no fallback used
 
 ## Color options
 | # | name | hex | contrast | rationale | swatch |
@@ -736,6 +1003,149 @@ def _fixture_cases_extra(td):
     (jpg / "design/option-1.jpg").write_bytes(sof)
     cases.append(("valid JPEG header+size passes",
                   findings(jpg) == []))
+    return cases
+
+
+def _fixture_cases_choice(td):
+    """choice.presentation: pick needs Kit UI evidence or fallback."""
+    cases = []
+    strip_ui = "\n".join(
+        ln for ln in GOOD.splitlines()
+        if not ln.startswith(("kit-ui-", "chat-fallback:"))) + "\n"
+    no_ev = _fixture(Path(td) / "ch-noev", strip_ui)
+    (no_ev / "ui-events.jsonl").unlink()
+    cases.append(("pick without kit-ui evidence/fallback floors",
+                  any(f["rule"] == "choice.presentation"
+                      for f in findings(no_ev))))
+    fb = _fixture(Path(td) / "ch-fb", strip_ui
+                  + "chat-fallback: harness has no background shell "
+                    "and user is chat-only on mobile\n")
+    (fb / "ui-events.jsonl").unlink()
+    cases.append(("pick with recorded chat-fallback reason passes",
+                  findings(fb) == []))
+    bare = _fixture(Path(td) / "ch-bare",
+                    strip_ui + "chat-fallback: yes\n")
+    cases.append(("bare chat-fallback without reason floors",
+                  any("not an explicit reason" in f["message"]
+                      for f in findings(bare))))
+    fake = _fixture(Path(td) / "ch-fake", GOOD.replace(
+        "id fixture-event-1", "id invented-event"))
+    cases.append(("kit-ui-event not in journal floors",
+                  any("not found in ui-events.jsonl" in f["message"]
+                      for f in findings(fake))))
+    mismatch = _fixture(Path(td) / "ch-mismatch", GOOD.replace(
+        "schemas-pick: 2", "schemas-pick: 1"))
+    cases.append(("pick not covered by journal events floors",
+                  any("not covered by ui-events.jsonl" in f["message"]
+                      for f in findings(mismatch))))
+    nolink = _fixture(Path(td) / "ch-nolink", GOOD.replace(
+        " + link http://127.0.0.1:8765/ presented to user "
+        "(token omitted)", " presented to user"))
+    cases.append(("kit-ui presented without screenshot+link floors",
+                  any("screenshot + link" in f["message"]
+                      for f in findings(nolink))))
+    awaiting = _fixture(Path(td) / "ch-await", strip_ui
+        .replace("schemas-pick: 2",
+                 "schemas-recommendation: Option 2 "
+                 "(recommendation only)")
+        .replace("imagery-pick: 1",
+                 "imagery-recommendation: Option 1 "
+                 "(recommendation only)"))
+    (awaiting / "ui-events.jsonl").unlink()
+    cases.append(("awaiting-pick, no pick yet, no evidence needed",
+                  findings(awaiting) == []))
+    picked = _fixture(Path(td) / "ch-picked", GOOD.replace(
+        "status: awaiting-pick", "status: picked").replace(
+        "kit-ui-event: seq 1 id fixture-event-1",
+        "kit-ui-event: seq 2 id fixture-event-2")
+        + "\ndesign-pick: 1\nmark-pick: 2\n")
+    with open(picked / "ui-events.jsonl", "a") as fh:
+        fh.write(json.dumps(dict(
+            seq=2, id="fixture-event-2", type="pick",
+            picks={"design": "1", "mark": "2"},
+            settled=4, total=6, remaining=[], complete=False))
+            + "\n")
+    cases.append(("picked complete: journal union covers all picks",
+                  findings(picked) == []))
+    return cases
+
+
+CHOICE_GOOD = """# Choice gate — generic decision
+status: picked
+decision: runtime for the worker service
+shown: yes — Kit UI screenshot + link presented to user
+shown-evidence: sheet sha256:__SHEET_SHA__
+shown-at: 2026-12-20
+sheet: design/kit-ui.png
+recommendation: Option 1 (recommendation only)
+pick-prompt: Reply with runtime number
+runtime-pick: 2
+kit-ui-session: ui-events.jsonl — Kit UI session record (journal)
+kit-ui-presented: screenshot design/kit-ui.png + link http://127.0.0.1:8765/ presented to user (token omitted)
+kit-ui-event: seq 1 id fixture-event-1
+chat-fallback: none — Kit UI reachable, no fallback used
+
+## Axis: runtime — Runtime / بيئة التشغيل
+| # | name | rationale |
+|---|---|---|
+| 1 | Rust | one binary, low memory |
+| 2 | Python | fastest to ship, team knows it |
+"""
+
+
+def _choice_fixture(root, manifest, journal_picks=None):
+    p = Path(root)
+    (p / "design").mkdir(parents=True, exist_ok=True)
+    (p / "design/kit-ui.png").write_bytes(_png("design/kit-ui.png"))
+    sheet_hash = hashlib.sha256(_png("design/kit-ui.png")).hexdigest()
+    (p / "CHOICE.md").write_text(
+        manifest.replace("__SHEET_SHA__", sheet_hash))
+    if journal_picks is not None:
+        (p / "ui-events.jsonl").write_text(json.dumps(dict(
+            seq=1, id="fixture-event-1", type="pick",
+            picks=journal_picks)) + "\n")
+    return p
+
+
+def _fixture_cases_generic(td):
+    """CHOICE.md: non-design pick first-class, no design floors."""
+    cases = []
+    good = _choice_fixture(Path(td) / "gen-good", CHOICE_GOOD,
+                           {"runtime": "2"})
+    cases.append(("generic CHOICE picked + kit-ui evidence passes, "
+                  "zero design-axis floors", findings(good) == []))
+    strip = "\n".join(ln for ln in CHOICE_GOOD.splitlines()
+                      if not ln.startswith(("kit-ui-",
+                                            "chat-fallback:"))) + "\n"
+    no_ev = _choice_fixture(Path(td) / "gen-noev", strip)
+    cases.append(("generic pick without evidence/fallback floors",
+                  any(f["rule"] == "choice.presentation"
+                      and f["file"] == "CHOICE.md"
+                      for f in findings(no_ev))))
+    fb = _choice_fixture(Path(td) / "gen-fb", strip
+                         + "chat-fallback: user reachable in chat "
+                           "only, no localhost access this session\n")
+    cases.append(("generic pick with chat-fallback reason passes",
+                  findings(fb) == []))
+    one = _choice_fixture(Path(td) / "gen-one", CHOICE_GOOD.replace(
+        "| 2 | Python | fastest to ship, team knows it |\n", ""),
+        {"runtime": "2"})
+    cases.append(("generic axis with one option floors",
+                  any(">=2 fairly-presented" in f["message"]
+                      for f in findings(one))))
+    fixed = _choice_fixture(Path(td) / "gen-fixed", CHOICE_GOOD
+                            .replace("Axis: runtime", "Axis: design")
+                            .replace("runtime-pick", "design-pick"),
+                            {"design": "2"})
+    cases.append(("fixed design axis in CHOICE.md floors",
+                  any("belongs in OPTIONS.md" in f["message"]
+                      for f in findings(fixed))))
+    awaiting = _choice_fixture(Path(td) / "gen-await", strip
+                               .replace("status: picked",
+                                        "status: awaiting-pick")
+                               .replace("runtime-pick: 2\n", ""))
+    cases.append(("generic awaiting-pick passes pre-pick",
+                  findings(awaiting) == []))
     return cases
 
 
@@ -869,6 +1279,8 @@ def fixtures():
         cases.append(("accepted labelled typography default passes",
                       findings(accepted) == []))
         cases += _fixture_cases_extra(td)
+        cases += _fixture_cases_choice(td)
+        cases += _fixture_cases_generic(td)
         quiet = Path(td) / "quiet"
         quiet.mkdir()
         cases.append(("no gate, no manifest silent",

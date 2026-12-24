@@ -26,18 +26,33 @@
      (sha256sum the sheet file; options_check verifies it against
      the sheet on disk), shown-at: <YYYY-MM-DD shown>, and each
      *-consulted: yes — <how shown>. Placeholder <...> values in
-     fields/table cells floor. -->
+     fields/table cells floor.
+     Choice contract (hady 2026-12-24, detector
+     choice.presentation): Kit UI is the PRIMARY pick surface,
+     chat the recorded fallback. Every human pick creates a Kit
+     UI session record: serve tools/kit_ui.py, present screenshot
+     + reachable link, fill kit-ui-session/kit-ui-presented/
+     kit-ui-event (seq + id verified against ui-events.jsonl,
+     journal must cover every recorded pick). Only when Kit UI
+     is unreachable, record chat-fallback with the explicit
+     reason and present rendered options inline in chat instead.
+     A pick with neither floors. Non-design decisions use
+     templates/CHOICE.md generic axes, never forced design axes. -->
 
 status: awaiting-pick
 round: A-directions
 axes-varied: schema, palette, typography, imagery
 schema-locked: no
-shown: no — not shown yet; attach rendered images inline in chat, then set yes
+shown: no — not shown yet; present Kit UI screenshot + link (chat fallback: rendered images inline), then set yes
 shown-evidence: none — after showing: sheet sha256:<64-hex of sheet file>
 shown-at: none — <YYYY-MM-DD shown inline>
 sheet: design/options-sheet.png
 recommendation: Option <N> (recommendation only)
-pick-prompt: Reply with color number + schema number + typography number + imagery number + design number + mark number
+pick-prompt: Pick in Kit UI (link above) or reply with color number + schema number + typography number + imagery number + design number + mark number
+kit-ui-session: none — created at presentation; then: ui-events.jsonl session record
+kit-ui-presented: none — then: screenshot path + link URL presented to user (token omitted)
+kit-ui-event: none — after pick: seq N id event-id from ui-events.jsonl
+chat-fallback: none — only if Kit UI unreachable: explicit reason here
 colors-consulted: no — not consulted yet; show swatches inline, then set yes — swatches shown inline in chat
 schemas-consulted: no — not consulted yet; show layout/schema options inline, then set yes — layout/schema options shown inline in chat
 typography-consulted: no — not consulted yet; show specimens EN+AR inline, then set yes — specimens shown inline EN+AR in chat
@@ -111,8 +126,9 @@ Two different gates; never blur them, never present one as the other.
 | 2 | <mark name> | identity/exports/mark-2.png |
 
 ## Report
-Sheet NOT shown yet: design/options-sheet.png — show it inline,
-then record shown/shown-evidence/shown-at above and rewrite this
+Sheet NOT shown yet: design/options-sheet.png — present Kit UI
+screenshot + link (or recorded chat fallback inline), then record
+shown/shown-evidence/shown-at + kit-ui-* above and rewrite this
 line as shown + date. Pick pending; no winner committed.
 Colors/schemas/typography/imagery consulted before design pick (above).
 No winner committed; code/tokens/launch stay stopped until pick.
