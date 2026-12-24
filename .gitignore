@@ -79,3 +79,5 @@ figcraft-plugins/upstream/
 .kit-cache/
 .kit-backup/
 .kit-upgrade.json
+
+.giant/

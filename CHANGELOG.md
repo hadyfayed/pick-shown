@@ -4,6 +4,13 @@
 
 ## v0.9.0 — 2026-12-24
 
+- Giant pilot (hady pick 1 via Kit UI): giant.toml internal
+  opt-in wrapping detector/site/seo/crawl/plugins/release,
+  Giant v0.2.8 pinned + SHA-256 per platform in
+  references/ci.md (Giant pilot section); measured cold 6.7s / no-op 9ms,
+  affected + --verify correct. Never a required dependency;
+  Windows unsupported upstream, plain commands remain truth.
+
 - Kit UI choice contract KIT-096: Kit UI is the primary pick
   surface for every human pick (screenshot+link presented,
   session record per pick), chat the recorded fallback with

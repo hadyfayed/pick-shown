@@ -52,3 +52,37 @@ GitHub App lacks `workflows` permission: snapshot push of
 `.github/workflows/*` returns 403. This change needs a real
 `git push` (hady/other agent) or App permission grant. Until then CI
 keeps the 14-check shape; no gate was weakened to work around it.
+# Giant pilot — internal, opt-in only
+
+Giant internal opt-in, never required.
+
+## Pin
+
+Giant v0.2.8 (2026-12-10), official releases
+github.com/giantdotbuild/giant. SHA-256 of tarballs:
+
+- x86_64-unknown-linux-musl `3f91128545e5868917e2c9315b6bc204ec88581217dc29d5c7a25b5775a6e49f`
+- aarch64-unknown-linux-musl `379f5bcd4fcb663d261fc407a53216679242200fedae2178a3f793f7f7f1b401`
+- aarch64-apple-darwin `360ff10c3a0708a7ea47501a99267ee666aabd9aff741d7ed355c9457e08d0e8`
+- x86_64-apple-darwin `73d941350724c579d9c5ad2330812deafe28453ef66f34014cf9921fbda753af`
+
+Deliberate internal exception to never-run-upstream: pinned official
+binary, checksum-verified before running, opt-in only.
+
+## Measured
+
+- `giant check` cold: 6.7s (detector 6.7s dominates; site/seo/crawl/plugins <1s)
+- `giant check` no-op: 9ms, 5 cached — vs plain detector alone 6.2s
+- Touch (mtime only): still cache hit — content-hash, correct
+- Content change in tools/seo_check.py: `giant why seo` names the
+  file, only seo reruns (51ms); revert returns to cache hit
+- Unrelated README change: no-op 7ms
+- `giant --verify detector`: reran, outputs match cache
+
+## Risks
+
+No sandbox: undeclared reads can stale-hit — inputs lists are
+maintained by hand, `--verify` is the audit. Early project (v0.2.x),
+config may change. Adoption gate: Windows/WSL proof, stable config,
+cache-correctness fixtures in CI. Exit path: delete giant.toml,
+plain commands unchanged. Fallback if Giant stalls: moon, not Buck2.
