@@ -20,6 +20,7 @@ only the human can make; name it). No other values.
 | `deck-production` |  |  |
 | `deploy` |  |  |
 | `design-review` |  |  |
+| `diagramming` |  |  |
 | `exa-search` |  |  |
 | `figcraft-design` |  |  |
 | `frontend-code-review` |  |  |

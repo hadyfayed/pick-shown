@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 718" width="100%" role="img" aria-label="من التثبيت إلى الجلسة" dir="rtl" style="max-width:608px;height:auto">
+<title>من التثبيت إلى الجلسة</title><desc>الموقع / README → طريقة التثبيت؟; طريقة التثبيت؟ → أمر واحد، تحقق SHA; طريقة التثبيت؟ → استنساخ + ملف; طريقة التثبيت؟ → أرشيف الإصدار; أمر واحد، تحقق SHA → install.sh جلب مثبّت; استنساخ + ملف → install.sh جلب مثبّت; أرشيف الإصدار → install.sh جلب مثبّت; install.sh جلب مثبّت → بدء سريع + فحص; بدء سريع + فحص → أعد التشغيل في الجذر; أعد التشغيل في الجذر → جاهز: الاستقبال; أعد التشغيل في الجذر → قديم: إعادة تشغيل فقط; قديم: إعادة تشغيل فقط → أعد التشغيل في الجذر</desc>
+<rect width="608" height="718" fill="#f6efe3"/>
+<defs><marker id="arr-install-session" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M304 70 C 304 94, 304 100, 304 124" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 170 C 304 194, 500 200, 500 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="402" y="193" text-anchor="middle" font-size="11" fill="#171512">أمر واحد</text>
+<path d="M304 170 C 304 194, 304 200, 304 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="304" y="193" text-anchor="middle" font-size="11" fill="#171512">استنساخ</text>
+<path d="M304 170 C 304 194, 108 200, 108 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="206" y="193" text-anchor="middle" font-size="11" fill="#171512">أرشيف</text>
+<path d="M500 270 C 500 294, 304 300, 304 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 270 C 304 294, 304 300, 304 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M108 270 C 108 294, 304 300, 304 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 370 C 304 394, 304 400, 304 424" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 470 C 304 494, 304 612, 304 636" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<path d="M304 636 C 304 660, 402 552, 402 576" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<text x="353" y="602" text-anchor="middle" font-size="11" fill="#171512">جاهز</text>
+<path d="M304 636 C 304 660, 206 558, 206 582" fill="none" stroke="#171512" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-install-session)"/>
+<text x="255" y="605" text-anchor="middle" font-size="11" fill="#171512">قديم</text>
+<path d="M206 582 C 206 606, 304 612, 304 636" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-install-session)"/>
+<rect x="220" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="304" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الموقع / README</text>
+<rect x="220" y="124" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="151" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">طريقة التثبيت؟</text>
+<rect x="416" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="500" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">أمر واحد، تحقق SHA</text>
+<rect x="220" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">استنساخ + ملف</text>
+<rect x="24" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">أرشيف الإصدار</text>
+<rect x="220" y="324" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="351" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">install.sh جلب مثبّت</text>
+<rect x="220" y="424" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="451" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">بدء سريع + فحص</text>
+<rect x="220" y="636" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="660" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">أعد التشغيل في</text>
+<text x="304" y="678" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الجذر</text>
+<rect x="318" y="530" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="402" y="557" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">جاهز: الاستقبال</text>
+<rect x="122" y="524" width="168" height="58" rx="10" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="206" y="548" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">قديم: إعادة تشغيل</text>
+<text x="206" y="566" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">فقط</text>
+</svg>

@@ -351,3 +351,6 @@ main[data-layout="journey-map"] section p{color:var(--ink)}
 main[data-layout="journey-map"] section code{color:var(--red-d);font-weight:700}
 main[data-layout="terminal-belt"] .fbtn{background:#26272e;color:#f5f1e6;border-color:#44454e}
 main[data-layout="terminal-belt"] .fbtn[aria-pressed="true"]{background:var(--amber);color:#241a05}
+.diagram-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}
+.diagram-fig{margin:0;min-width:0}.diagram-fig img{display:block;border:2px solid currentColor}
+.diagram-fig figcaption{font-size:.85rem;margin-top:6px;overflow-wrap:anywhere}

@@ -6,6 +6,7 @@
 | `ai-evals` | not-applicable | detector clean fixture, not a real build |
 | `analytics` | not-applicable | detector clean fixture, not a real build |
 | `api-data` | not-applicable | detector clean fixture, not a real build |
+| `diagramming` | not-applicable | detector clean fixture, not a real build |
 | `artcraft-production` | not-applicable | detector clean fixture, not a real build |
 | `aso` | not-applicable | detector clean fixture, not a real build |
 | `brand-assets` | not-applicable | detector clean fixture, not a real build |

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 406" width="100%" role="img" aria-label="من الموقع إلى التثبيت" dir="rtl" style="max-width:412px;height:auto">
+<title>من الموقع إلى التثبيت</title><desc>الصفحة القصصية → الكتالوج والإثبات والإضافات; الكتالوج والإثبات والإضافات → مقتنع؟; مقتنع؟ → الإثبات / المعرض; الإثبات / المعرض → الكتالوج والإثبات والإضافات; مقتنع؟ → دعوة التثبيت; دعوة التثبيت → البدء السريع</desc>
+<rect width="412" height="406" fill="#f6efe3"/>
+<defs><marker id="arr-pages-conversion" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M206 70 C 206 94, 304 300, 304 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<path d="M304 324 C 304 348, 206 146, 206 170" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<path d="M206 170 C 206 194, 304 200, 304 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<text x="255" y="193" text-anchor="middle" font-size="11" fill="#171512">ليس بعد</text>
+<path d="M304 270 C 304 294, 304 300, 304 324" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<path d="M206 170 C 206 194, 108 200, 108 224" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<text x="157" y="193" text-anchor="middle" font-size="11" fill="#171512">نعم</text>
+<path d="M108 270 C 108 294, 108 306, 108 330" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-pages-conversion)"/>
+<rect x="122" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الصفحة القصصية</text>
+<rect x="220" y="324" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="348" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الكتالوج والإثبات</text>
+<text x="304" y="366" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">والإضافات</text>
+<rect x="122" y="124" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="151" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">مقتنع؟</text>
+<rect x="220" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">الإثبات / المعرض</text>
+<rect x="24" y="224" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="251" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">دعوة التثبيت</text>
+<rect x="24" y="330" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="108" y="357" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">البدء السريع</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 606" width="100%" role="img" aria-label="دورة التصميم" dir="rtl" style="max-width:412px;height:auto">
+<title>دورة التصميم</title><desc>النص معتمد → استشارة المحاور; استشارة المحاور → خيارات مرقّمة معروضة; خيارات مرقّمة معروضة → اختيار الإنسان؟; اختيار الإنسان؟ → غيّر الطريقة; غيّر الطريقة → استشارة المحاور; اختيار الإنسان؟ → لوحة FigCraft وإثبات; لوحة FigCraft وإثبات → بوابة العرض; بوابة العرض → لوحة FigCraft وإثبات; بوابة العرض → design2code والرموز</desc>
+<rect width="412" height="606" fill="#f6efe3"/>
+<defs><marker id="arr-design-cycle" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#171512"/></marker></defs>
+<path d="M206 70 C 206 94, 304 412, 304 436" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M304 436 C 304 460, 206 158, 206 182" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 182 C 206 206, 206 212, 206 236" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 282 C 206 306, 206 312, 206 336" fill="none" stroke="#171512" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-design-cycle)"/>
+<text x="206" y="305" text-anchor="middle" font-size="11" fill="#171512">لا شيء</text>
+<path d="M206 382 C 206 406, 304 412, 304 436" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M206 282 C 206 306, 304 512, 304 536" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="255" y="405" text-anchor="middle" font-size="11" fill="#171512">اختيار</text>
+<path d="M304 536 C 304 560, 108 458, 108 482" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<path d="M108 482 C 108 506, 304 512, 304 536" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="206" y="505" text-anchor="middle" font-size="11" fill="#171512">فشل</text>
+<path d="M108 482 C 108 506, 108 512, 108 536" fill="none" stroke="#171512" stroke-width="1.6" marker-end="url(#arr-design-cycle)"/>
+<text x="108" y="505" text-anchor="middle" font-size="11" fill="#171512">نجاح</text>
+<rect x="122" y="24" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="206" y="51" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">النص معتمد</text>
+<rect x="220" y="436" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="463" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">استشارة المحاور</text>
+<rect x="122" y="124" width="168" height="58" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">خيارات مرقّمة</text>
+<text x="206" y="166" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">معروضة</text>
+<rect x="122" y="236" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="206" y="263" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">اختيار الإنسان؟</text>
+<rect x="122" y="336" width="168" height="46" rx="10" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="206" y="363" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">غيّر الطريقة</text>
+<rect x="220" y="536" width="168" height="46" rx="10" fill="#fffdf7" stroke="#171512" stroke-width="1.8"/>
+<text x="304" y="563" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">لوحة FigCraft وإثبات</text>
+<rect x="24" y="436" width="168" height="46" rx="10" fill="#e8a33d" stroke="#171512" stroke-width="1.8"/>
+<text x="108" y="463" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">بوابة العرض</text>
+<rect x="24" y="536" width="168" height="46" rx="23" fill="#fffdf7" stroke="#e63b2e" stroke-width="1.8"/>
+<text x="108" y="563" text-anchor="middle" font-size="13" font-weight="600" fill="#171512">design2code والرموز</text>
+</svg>

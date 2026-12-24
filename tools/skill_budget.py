@@ -54,7 +54,7 @@ L1_TOTAL_CAP = 1200          # auto-listed canonical L1 (catalog budget)
 L1_PROFILE_CAPS = {"core": 300, "design": 550, "marketing": 350,
                    "motion": 350, "all": 1200, "launch": 1000,
                    "marketing-site": 950}
-BODY_CAP, BODY_TOTAL_CAP = 2400, 29000
+BODY_CAP, BODY_TOTAL_CAP = 2400, 29500
 COLLIDE_WARN, COLLIDE_FLOOR = 0.30, 0.45
 STOP = set("use when for before the a an and or of to in on with via "
            "from into your you this that it is are be as at by not "

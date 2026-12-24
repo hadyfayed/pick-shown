@@ -33,7 +33,7 @@ and the limits; it does not replace the contract.
 ## Install
 
 Today: git clone https://github.com/hadyfayed/pick-shown.git, then
-./install.sh --profile=core. v0.7.0 tag/release published with pinned assets.
+./install.sh --profile=core. v0.8.0 tag/release published with pinned assets.
 get.sh carries the real pinned release URL (hadyfayed/pick-shown);
 its archive SHA pin is filled into the tagged copy by
 tools/publish.sh at release time (the archive contains get.sh, so
@@ -75,9 +75,9 @@ use-existing dedupes a standalone install
 --dry-run prints the plan;
 --frozen verifies fetched skills against skills-lock.json hashes.
 
-## Coverage (37 canonical skills)
+## Coverage (38 canonical skills)
 
-37 canonical skills in skills/ (catalog/catalog.md, generated):
+38 canonical skills in skills/ (catalog/catalog.md, generated):
 core design/copy/code — brand-identity, copywriting-voice,
 figcraft-design, design-review, frontend-code-review,
 css-frameworks, motion-design, svg-icon-logo, logo-design
@@ -183,10 +183,10 @@ provider accounts for payments/stores).
 - references/process-articles-adoption.md — Exa process-articles
   register (design-to-code/skills/HITL/evals/token/evidence/EN-AR/
   launch verdicts); templates CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF.
-- skills/ — 37 canonical skills (mirrors generated, never edited);
+- skills/ — 38 canonical skills (mirrors generated, never edited);
   catalog/ — generated browsable catalog (html/md/json).
 - templates/ + tools/project_init.py — intake-first project stamp.
-- tools/detector.py — unified detector CLI over all gates (224 rules,
+- tools/detector.py — unified detector CLI over all gates (227 rules,
   terminal/JSON/HTML report, CI exit codes; --rules lists catalogue).
 - tools/gate.py — one quiet stage verdict per human checkpoint
   (axes/design/mark/copy/launch; WAITING-HUMAN is not a pass);

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.8.0 — 2026-12-24
+
+- Diagramming KIT-095: own diagramming skill (38 core routers) +
+  tools/diagram.py spec/render/emit/decide EN/AR a11y; D2 v0.12.0
+  MPL-2.0 + Mermaid CLI 12.2.0 MIT pinned opt-in, Graphviz/LikeC4/
+  Excalidraw optional, PlantUML legacy, Structurizr/Kroki rejected;
+  detector diagram.* x3 (227 rules); 6 entry-flow diagrams redone
+  as specs rendered EN/AR on Flows pages.
+
 ## v0.7.0 — 2026-12-24
 
 - Page archetypes KIT-094: flows/catalog/skills/tools/search/
@@ -152,6 +161,15 @@ figcaption/descriptive alt and tables without captions
 (specimen fixture: 3 findings). No new direction; the shipped
 command-slab identity, applied to proof.
 ## Unreleased
+
+## v0.8.0 — 2026-12-24
+
+- Diagramming KIT-095: own diagramming skill (38 core routers) +
+  tools/diagram.py spec/render/emit/decide EN/AR a11y; D2 v0.12.0
+  MPL-2.0 + Mermaid CLI 12.2.0 MIT pinned opt-in, Graphviz/LikeC4/
+  Excalidraw optional, PlantUML legacy, Structurizr/Kroki rejected;
+  detector diagram.* x3 (227 rules); 6 entry-flow diagrams redone
+  as specs rendered EN/AR on Flows pages.
 
 ## v0.6.0 — 2026-12-24
 

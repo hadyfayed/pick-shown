@@ -56,8 +56,6 @@ decides** (e2e.md).
 
 ## Routing
 
-Load `SKILL.md` first. **No silent skips:** `ROUTING.md` per project — each
-`used`+evidence / `not-applicable`+reason / `deferred-human`+decision
 Load `SKILL.md` first.
 **No silent skips:** every project carries `ROUTING.md` — each skill
 `used`+evidence+census hash / `not-applicable`+reason / `deferred-human`+decision
@@ -77,6 +75,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
 | Vector/raster (VC/PC) | `artcraft-production` (wrapper wins; `artcraft_decide.py <job>`) |
 | Banner/social/OG/favicon/asset sets | `brand-assets` |
+| Diagrams: flow/architecture/sequence/state/ER/C4/journey | `diagramming` (`tools/diagram.py decide`) |
 | Decks/slides/editable PPTX | `deck-production` (trial, opt-in fetch) |
 | Web research/semantic search/page text | `exa-search` |
 | Deploy/hosting/DNS/rollback | `deploy` |

@@ -1,0 +1,5 @@
+name: diagramming
+title: "Diagramming"
+description: "Use when diagramming flows/architecture/sequence/state/ER/C4 as code EN/AR. Use docs-help for prose."
+category: "Work and knowledge"
+include_in_prompt: true

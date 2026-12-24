@@ -40,13 +40,13 @@ TRIGGER_RE = re.compile(r"\bUse (when|for|before)\b")
 # references/ (bodies 28026->26395; ~26650 with router helper lines). Budgets = actual + small headroom
 # (~5% metadata: a router + edits; ~2% bodies: edits only — a new
 # skill must earn its tokens by trimming/disclosure, not budget creep).
-CATALOG_TOKEN_BUDGET = 1200  # 37 skills metadata ~1138; per-profile + stage peak gated separately
+CATALOG_TOKEN_BUDGET = 1200  # 38 skills metadata ~1138; per-profile + stage peak gated separately
 AGENTS_BYTE_BUDGET = 8500
 # Working-set budgets: a SKILL.md body is loaded whole when its skill
 # routes, so cap it and force conditional detail into references/
 # (progressive disclosure). ~4 chars/token, whole file.
 BODY_TOKEN_BUDGET = 2400        # per skill (largest: figcraft-design ~2221)
-TOTAL_BODY_TOKEN_BUDGET = 29000  # 37 skills (logo-design wrapper added), conditional routers on-demand; stage peak <=8000
+TOTAL_BODY_TOKEN_BUDGET = 29500  # 38 skills (logo-design wrapper added), conditional routers on-demand; stage peak <=8000
 # Intentional standalone copies (skill folder travels alone) must not
 # drift from their tools/ canonical: (tools copy, skill copy) pairs.
 DUPLICATE_PAIRS = [

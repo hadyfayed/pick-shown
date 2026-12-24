@@ -1,6 +1,6 @@
 # Skill catalog (generated — `tools/catalog.py`, do not hand-edit)
 
-37 canonical skills. Search/filter UI: `catalog.html`; machine data: `catalog.json`.
+38 canonical skills. Search/filter UI: `catalog.html`; machine data: `catalog.json`.
 
 | Skill | Kind | Artefact | Profiles | Bundles | Description |
 |---|---|---|---|---|---|
@@ -17,6 +17,7 @@
 | `deck-production` | core | — | all, launch | marketing-site (cond.) | Decks/editable PPTX/PDF from kit copy/tokens, facts-first. Use for decks/slides. Use copywriting-voice for words. |
 | `deploy` | core | — | all, launch, marketing-site | api-product, marketing-site, saas-rust, saas-typescript | Deploy/hosting: host, env, preview-to-prod, DNS/TLS, rollback, smoke. Use when shipping. Use quality-gates for pre-launch checks. |
 | `design-review` | core | — | all, core, design, launch, marketing, marketing-site, motion | desktop-tool, marketing-site, mobile-app, saas-rust, saas-typescript | Critique/polish screens/UI by discipline, one ranked report. Use when reviewing design. Use figcraft-design for new designs. |
+| `diagramming` | core | — | all, design, marketing-site | marketing-site | Use when diagramming flows/architecture/sequence/state/ER/C4 as code EN/AR. Use docs-help for prose. |
 | `docs-help` | thin-router | DOCS-HELP.md | all, launch | api-product, desktop-tool, operate-growth, saas-rust, saas-typescript, marketing-site (cond.) | Use when building docs/help centre. Use copywriting-voice for tone. |
 | `exa-search` | core | — | all, core, design, launch, marketing, marketing-site, motion | api-product, desktop-tool, marketing-site, mobile-app, saas-rust, saas-typescript | Web search/fetch via Exa, semantic ranking, clean text. Use when research needs Exa. Use design-review for screens. Needs EXA_API_KEY. |
 | `experimentation` | thin-router | EXPERIMENTS.md | all, launch | operate-growth, mobile-app (cond.), saas-rust (cond.), saas-typescript (cond.) | Use when running A/B tests/feature flags. Use analytics for event plans. |

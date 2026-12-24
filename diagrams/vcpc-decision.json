@@ -1,0 +1,93 @@
+{
+ "id": "vcpc-decision",
+ "title": "VectorCraft / PhotoCraft decision",
+ "title_ar": "قرار VectorCraft / PhotoCraft",
+ "kind": "flow",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "job",
+   "label": "Vector / raster job",
+   "label_ar": "مهمة متجهات / صور",
+   "kind": "start"
+  },
+  {
+   "id": "decide",
+   "label": "Agent decides criteria",
+   "label_ar": "الوكيل يقرر بالمعايير",
+   "kind": "decision"
+  },
+  {
+   "id": "app",
+   "label": "Pinned app present?",
+   "label_ar": "التطبيق المثبّت موجود؟",
+   "kind": "decision"
+  },
+  {
+   "id": "fetch",
+   "label": "Fetch pinned + SHA",
+   "label_ar": "جلب مثبّت + SHA",
+   "kind": "step"
+  },
+  {
+   "id": "ops",
+   "label": "vc_ops / pc_ops",
+   "label_ar": "vc_ops / pc_ops",
+   "kind": "system"
+  },
+  {
+   "id": "fallback",
+   "label": "Fallback, labelled",
+   "label_ar": "بديل، موسوم",
+   "kind": "step"
+  },
+  {
+   "id": "manifest",
+   "label": "Manifest: engine labelled",
+   "label_ar": "بيان: المحرك موسوم",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "job",
+   "to": "decide"
+  },
+  {
+   "from": "decide",
+   "to": "app",
+   "label": "app wins",
+   "label_ar": "التطبيق يفوز"
+  },
+  {
+   "from": "decide",
+   "to": "fallback",
+   "label": "code wins",
+   "label_ar": "الكود يفوز"
+  },
+  {
+   "from": "app",
+   "to": "ops",
+   "label": "yes",
+   "label_ar": "نعم"
+  },
+  {
+   "from": "app",
+   "to": "fetch",
+   "label": "no",
+   "label_ar": "لا"
+  },
+  {
+   "from": "fetch",
+   "to": "ops"
+  },
+  {
+   "from": "ops",
+   "to": "manifest"
+  },
+  {
+   "from": "fallback",
+   "to": "manifest"
+  }
+ ]
+}

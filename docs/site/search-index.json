@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 274,
+  "count": 276,
   "entries": [
     {
       "kind": "skill",
@@ -157,6 +157,18 @@
       "path": "skills/design-review/SKILL.md",
       "extra": "",
       "next": "open skills/design-review/SKILL.md on GitHub"
+    },
+    {
+      "kind": "skill",
+      "name": "diagramming",
+      "title": "Diagramming",
+      "desc": "Use when diagramming flows/architecture/sequence/state/ER/C4 as code EN/AR. Use docs-help for prose.",
+      "stage": "Design",
+      "job": "",
+      "url": "skills.html#diagramming",
+      "path": "skills/diagramming/SKILL.md",
+      "extra": "",
+      "next": "open skills/diagramming/SKILL.md on GitHub"
     },
     {
       "kind": "skill",
@@ -2041,6 +2053,18 @@
       "path": "tools/detector.py",
       "extra": "",
       "next": "python3 tools/detector.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "diagram",
+      "title": "diagram.py",
+      "desc": "Diagram as code: one spec, every surface.",
+      "stage": "",
+      "job": "Other",
+      "url": "tools.html#diagram",
+      "path": "tools/diagram.py",
+      "extra": "",
+      "next": "python3 tools/diagram.py --help"
     },
     {
       "kind": "tool",

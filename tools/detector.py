@@ -330,6 +330,9 @@ RULES = [
     ("entry.missing-nodes", "entry", "FLOOR", "Missing entry/flow nodes tracked", "missing[] severity/status/evidence/proposed node; silent gaps floor."),
     ("layout.overflow", "layout", "FLOOR", "Long strings wrap in-column, never overlap", "Slash/URL/code tokens overflow-wrap:anywhere, grid minmax(0,..)+min-width:0 children, pre scrolls; tools/overflow_check.py + browser audit desktop/mobile/AR."),
     ("layout.page-variety", "layout", "FLOOR", "Inner pages distinct archetypes, not one template", "data-layout per page, distinct archetypes EN/AR pair max, >=3 components, archetype CSS; tools/page_design_check.py. Kit Pages may not bypass layout gates."),
+    ("diagram.spec", "diagram", "FLOOR", "Diagram specs valid EN/AR, no orphans/overflow", "diagrams/*.json via tools/diagram.py check; labels <=64, label_ar authored, gap/error path shown."),
+    ("diagram.a11y-twin", "diagram", "FLOOR", "Diagram SVG a11y + table twin", "Rendered SVG title/desc/role=img + emit table text twin; image-only diagram floors."),
+    ("diagram.engine-pin", "diagram", "FLOOR", "Diagram engines pinned, licence-fenced", "D2 v0.12.0 MPL-2.0 / Mermaid CLI 12.2.0 MIT pinned fetch; PlantUML MIT-jar legacy only; Structurizr/Kroki rejected (references/diagramming.md)."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -605,7 +608,8 @@ def check_partials_seo(ctx):
                             ("plugins", ["plugins.py", "verify"], "plugins.published"),
                             ("entry", ["entry_flows_check.py"], "entry.registry"),
                             ("overflow", ["overflow_check.py", "docs"], "layout.overflow"),
-                            ("page-design", ["page_design_check.py", "docs"], "layout.page-variety")]:
+                            ("page-design", ["page_design_check.py", "docs"], "layout.page-variety"),
+                            ("diagram", ["diagram.py", "check"] + ([str(x) for x in sorted((ctx.kit/"diagrams").glob("*.json"))] if ctx.kit else []), "diagram.spec")]:
         if ctx.wanted(name):
             if ctx.kit:
                 rc, out = run([ctx.py, str(TOOLS / cmd[0])] + cmd[1:], cwd=str(ctx.kit))
@@ -678,6 +682,7 @@ def check_design_code(ctx):
             if ctx.svgs and script.exists():
                 fnd = []
                 for svg in ctx.svgs:
+                    if 'diagrams' in svg.parts: continue  # diagram SVG live text is correct, not a logo master
                     rc, out = run([ctx.py, str(script), str(svg)])
                     fnd += parse_labelled(name, out, svg)
                     if name == "svg-lint" and rc != 0 and not parse_labelled(name, out, svg):

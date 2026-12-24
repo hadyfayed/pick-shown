@@ -1,0 +1,103 @@
+{
+ "id": "design-cycle",
+ "title": "Design cycle",
+ "title_ar": "دورة التصميم",
+ "kind": "flow",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "copy",
+   "label": "Copy approved",
+   "label_ar": "النص معتمد",
+   "kind": "start"
+  },
+  {
+   "id": "axes",
+   "label": "Consult axes",
+   "label_ar": "استشارة المحاور",
+   "kind": "step"
+  },
+  {
+   "id": "options",
+   "label": "Numbered options shown",
+   "label_ar": "خيارات مرقّمة معروضة",
+   "kind": "step"
+  },
+  {
+   "id": "pick",
+   "label": "Human pick?",
+   "label_ar": "اختيار الإنسان؟",
+   "kind": "decision"
+  },
+  {
+   "id": "method",
+   "label": "Change method",
+   "label_ar": "غيّر الطريقة",
+   "kind": "gap"
+  },
+  {
+   "id": "canvas",
+   "label": "FigCraft canvas + proof",
+   "label_ar": "لوحة FigCraft وإثبات",
+   "kind": "system"
+  },
+  {
+   "id": "gate",
+   "label": "Present gate",
+   "label_ar": "بوابة العرض",
+   "kind": "decision"
+  },
+  {
+   "id": "code",
+   "label": "design2code + tokens",
+   "label_ar": "design2code والرموز",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "copy",
+   "to": "axes"
+  },
+  {
+   "from": "axes",
+   "to": "options"
+  },
+  {
+   "from": "options",
+   "to": "pick"
+  },
+  {
+   "from": "pick",
+   "to": "method",
+   "label": "none",
+   "label_ar": "لا شيء"
+  },
+  {
+   "from": "method",
+   "to": "axes"
+  },
+  {
+   "from": "pick",
+   "to": "canvas",
+   "label": "pick",
+   "label_ar": "اختيار"
+  },
+  {
+   "from": "canvas",
+   "to": "gate"
+  },
+  {
+   "from": "gate",
+   "to": "canvas",
+   "label": "floor",
+   "label_ar": "فشل"
+  },
+  {
+   "from": "gate",
+   "to": "code",
+   "label": "pass",
+   "label_ar": "نجاح"
+  }
+ ]
+}

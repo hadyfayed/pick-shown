@@ -1,0 +1,81 @@
+{
+ "id": "release-proof",
+ "title": "Release to host proof",
+ "title_ar": "من الإصدار إلى إثبات المضيف",
+ "kind": "flow",
+ "direction": "TD",
+ "nodes": [
+  {
+   "id": "pr",
+   "label": "Draft PR + CI",
+   "label_ar": "PR مسودة + CI",
+   "kind": "start"
+  },
+  {
+   "id": "merge",
+   "label": "Merge green only",
+   "label_ar": "دمج الأخضر فقط",
+   "kind": "step"
+  },
+  {
+   "id": "bump",
+   "label": "Bump + archives + pin",
+   "label_ar": "رفع نسخة وأرشيف وتثبيت",
+   "kind": "system"
+  },
+  {
+   "id": "release",
+   "label": "Tag + assets + sums",
+   "label_ar": "وسم وأصول ومجاميع",
+   "kind": "step"
+  },
+  {
+   "id": "host",
+   "label": "Host proof run",
+   "label_ar": "تشغيل إثبات المضيف",
+   "kind": "decision"
+  },
+  {
+   "id": "pass",
+   "label": "Pass recorded",
+   "label_ar": "نجاح مسجّل",
+   "kind": "end"
+  },
+  {
+   "id": "pending",
+   "label": "Pending, labelled",
+   "label_ar": "معلّق، موسوم",
+   "kind": "gap"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pr",
+   "to": "merge"
+  },
+  {
+   "from": "merge",
+   "to": "bump"
+  },
+  {
+   "from": "bump",
+   "to": "release"
+  },
+  {
+   "from": "release",
+   "to": "host"
+  },
+  {
+   "from": "host",
+   "to": "pass",
+   "label": "real session",
+   "label_ar": "جلسة حقيقية"
+  },
+  {
+   "from": "host",
+   "to": "pending",
+   "label": "stdio only",
+   "label_ar": "stdio فقط"
+  }
+ ]
+}
