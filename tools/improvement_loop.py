@@ -142,6 +142,39 @@ def check_cycle_report(text):
                          "cycle, never merge red, never mask"))
     return errs
 
+def parse_findings(text):
+    out={}
+    for line in text.splitlines():
+        if line.startswith("| KIT-"):
+            c=[x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c)>=10: out[c[0]]=c[6]
+    return out
+
+def drift_errors(rows, findings):
+    errs=[]
+    for r in rows:
+        st=findings.get(r["id"])
+        if st in ("fixed","waived-human") and r["status"] in ("open","in-cycle","waiting-human"):
+            errs.append(("improvement.drift", f"{r['id']}: FINDINGS {st} but backlog {r['status']} — reconcile"))
+        if st in ("open","waiting-human") and r["status"]=="done":
+            errs.append(("improvement.drift", f"{r['id']}: backlog done but FINDINGS {st} — reconcile"))
+    have={r["id"] for r in rows}
+    for kid,st in findings.items():
+        if st in ("open","waiting-human") and kid not in have:
+            errs.append(("improvement.drift", f"{kid}: open in FINDINGS, missing from backlog — reconcile"))
+    return errs
+
+def reconcile(rows, findings_text, today):
+    findings=parse_findings(findings_text); closed=added=0
+    for r in rows:
+        if findings.get(r["id"]) in ("fixed","waived-human") and r["status"]!="done":
+            r["status"]="done"; r["updated"]=today; closed+=1
+    have={r["id"] for r in rows}
+    for r in seed(findings_text, today):
+        if r["id"] not in have:
+            rows.append(r); added+=1
+    return rows, closed, added
+
 def check_target(target):
     target = Path(target)
     errs = []
@@ -151,6 +184,9 @@ def check_target(target):
         if not rows:
             errs.append(("improvement.unowned", "backlog empty"))
         errs += check_rows(rows)
+        findings = target / "FINDINGS.md"
+        if findings.exists():
+            errs += drift_errors(rows, parse_findings(findings.read_text()))
     for report in sorted(target.glob("IMPROVEMENT-CYCLE*.md")):
         errs += check_cycle_report(report.read_text())
     return errs
@@ -191,6 +227,13 @@ def fixtures():
     cases.append(("red CI cannot close",
                   bool(check_cycle_report("Status: closed\nTests: 9/9\n"
                                           "CI: red\nHost: UNVERIFIED\n"))))
+    drift = drift_errors([dict(good[0], id="KIT-001")], {"KIT-001": "fixed"})
+    cases.append(("drift floors", any(r == "improvement.drift" for r, _ in drift)))
+    rec, closed, added = reconcile([dict(good[0], id="KIT-001")],
+        "| KIT-001 | a | s | gap | high | executor | fixed | action: x | ev long enough here | 2026-12-20 |\n"
+        "| KIT-009 | b | s | gap | high | executor | open | action: y | ev long enough here | 2026-12-20 |",
+        "2026-12-24")
+    cases.append(("reconcile closes+adds", closed == 1 and added == 1))
     rt = parse_backlog(render(good))
     cases.append(("render roundtrip", rt and rt[0]["id"] == "X-1"))
     for name, ok in cases:
@@ -202,7 +245,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fixtures", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("seed", "add", "rank", "next", "stale", "report", "check"):
+    for name in ("seed", "add", "rank", "next", "stale", "report", "check", "reconcile"):
         p = sub.add_parser(name)
         p.add_argument("--backlog", default="IMPROVEMENT-BACKLOG.md")
         p.add_argument("--findings", default="FINDINGS.md")
@@ -240,6 +283,11 @@ def main(argv=None):
             print("PASS" if not errs else f"{len(errs)} floor")
         return 1 if errs else 0
     rows = parse_backlog(Path(a.backlog).read_text())
+    if a.cmd == "reconcile":
+        rows, closed, added = reconcile(rows, Path(a.findings).read_text(), today)
+        Path(a.backlog).write_text(render(rows))
+        print(f"reconciled closed={closed} added={added} total={len(rows)}")
+        return 0
     if a.cmd == "add":
         if a.kind and a.kind not in ("gap", "research", "pr-review",
                                      "ci-fix", "audit", "defect", "risk"):
