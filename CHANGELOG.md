@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.11.0 — 2026-12-24
+
+- Loop reconcile KIT-099: improvement_loop reconcile +
+  improvement.drift floor (229 rules); backlog/FINDINGS
+  reconciled, host proof HOST-001 re-ranked top.
+
 ## v0.10.0 — 2026-12-24
 
 - Kit UI Mix A KIT-098 (hady pick): coal sidebar + paper
@@ -191,6 +197,12 @@ figcaption/descriptive alt and tables without captions
 (specimen fixture: 3 findings). No new direction; the shipped
 command-slab identity, applied to proof.
 ## Unreleased
+
+## v0.11.0 — 2026-12-24
+
+- Loop reconcile KIT-099: improvement_loop reconcile +
+  improvement.drift floor (229 rules); backlog/FINDINGS
+  reconciled, host proof HOST-001 re-ranked top.
 
 ## v0.8.0 — 2026-12-24
 

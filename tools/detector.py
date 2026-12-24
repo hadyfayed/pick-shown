@@ -151,6 +151,7 @@ RULES = [
     ("improvement.unowned", "improvement", "FLOOR", "Backlog item owned + scored", "IMPROVEMENT-BACKLOG.md row: source/owner/status/next action + impact/evidence/cost 1-5 (references/continuous-improvement.md)."),
     ("improvement.research-undecided", "improvement", "FLOOR", "Improvement research ends in decision", "Next action adopt:/reject:/defer-human:/action: — research-only is not closure."),
     ("improvement.stale", "improvement", "FLOOR", "Backlog item not stale", "Open >45d without update: re-score, do, or kill with reason."),
+    ("improvement.drift", "improvement", "FLOOR", "Backlog reconciled with FINDINGS", "Open backlog row whose FINDINGS row is fixed/waived (or open finding missing from backlog) floors; run improvement_loop.py reconcile."),
     ("improvement.unproven-cycle", "improvement", "FLOOR", "Cycle closes only with proof", "Closed cycle report needs Tests + CI + Host-or-UNVERIFIED; red CI never closes, never masked."),
     ("bundle.spec", "bundle", "FLOOR", "Bundle composition + spec kernel", "bundles.json valid; project SPEC-KERNEL.md sections + MEMLOG.md present (references/bundles.md)."),
     ("frontend.agent-tooling", "agent-tooling", "FLOOR", "Official agent tooling pinned/licensed", "Fetch/wire official skills/MCP per stackProfiles; licence fence recorded (references/frontend-landscape.md)."),
