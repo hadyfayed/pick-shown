@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Image system rethink (KIT-088, hady pick A1+B1/B3+C1+D1/D3): hero
+  picker shows real current pages (catalog/pulled-in/proof) as WebP
+  srcset; proof is one legible panel per claim plus runnable commands;
+  taste sheet with invented stats and stale direction boards removed;
+  gallery curated to six, data-as-hero skill-budget/gulf panels;
+  mix-identity social/OG card on Pages + README hero; duplicate PNG
+  copies deleted (docs assets 3.7MB -> under 1MB).
+
 - Pulled-in skills first-class (KIT-087): docs/pulled.html + AR generated
   from skills-lock.json (104 skills, 26 sources, licence/pin/wrapper);
   core 37 labelled routers/wrappers honestly; tools/site_data.py derives

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Options picked, not assumed — Pick Shown</title><meta name="description" content="Your agent already decided for you. Pick Shown deals real options, waits for your pick, then builds and proves it. MIT, EN/AR.">
-<link rel="icon" href="assets/mark.svg">
+<meta property="og:image" content="https://hadyfayed.github.io/pick-shown/assets/social-preview.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/site.css"><link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="ar" href="ar/index.html"><link rel="alternate" hreflang="x-default" href="index.html"><script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="util"><div class="wrap"><span>MIT · v0.2.0</span><span>37 core routers · 104 pulled-in · 206 detector rules</span><span>Human picks. Agent builds.</span></div></div>
@@ -22,18 +22,18 @@
 <div class="pane-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span>
 <span>kit-ui · localhost · options gate</span><span class="verdict">● detector: 0 floor</span></div>
 <div class="pane-body"><div class="pane-main">
-<h2>Which direction?</h2><p class="sub">Three dealt directions, shown as rendered boards — not described, not pre-picked. Press 1, 2 or 3, or choose none.</p>
+<h2>Which direction?</h2><p class="sub">Three real current pages, shown as rendered — not described, not pre-picked. Press 1, 2 or 3, or choose none.</p>
 <div class="opts">
-<button class="opt" data-pick="1" data-name="The Edit" aria-pressed="false"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/direction-1.png" alt="Direction 1 board: The Edit"><span class="cap"><b>The Edit</b><br>Editorial poster energy, ballot stamp.</span></button>
-<button class="opt" data-pick="2" data-name="The Instrument" aria-pressed="false"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/direction-2.png" alt="Direction 2 board: The Instrument"><span class="cap"><b>The Instrument</b><br>Dark console panes, telemetry.</span></button>
-<button class="opt" data-pick="3" data-name="The Atelier" aria-pressed="false"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/direction-3.png" alt="Direction 3 board: The Atelier"><span class="cap"><b>The Atelier</b><br>Arabic-first editorial grid.</span></button>
+<button class="opt" data-pick="1" data-name="Catalog" aria-pressed="false"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog-800.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current Pick Shown catalog page"><span class="cap"><b>Catalog</b><br>Every skill and tool, grouped.</span></button>
+<button class="opt" data-pick="2" data-name="Pulled-in" aria-pressed="false"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled-800.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current pulled-in skills page: 37 core routers + 104 pulled-in skills first-class"><span class="cap"><b>Pulled-in</b><br>104 third-party skills, first-class.</span></button>
+<button class="opt" data-pick="3" data-name="Proof" aria-pressed="false"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/picker-proof.webp" srcset="assets/picker-proof-800.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current proof page with legible artefacts"><span class="cap"><b>Proof</b><br>Legible artefacts, limits labelled.</span></button>
 </div>
 <div class="pick-row"><button class="none-btn" aria-pressed="false">None of these — deal again</button>
 <button class="confirm" id="confirm-pick" disabled>Confirm pick</button>
 <span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span></div>
 </div>
 <aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">gate: <span class="a">WAITING-HUMAN</span>
-options shown: 3 rendered boards
+options shown: 3 real pages
 recommendation: labelled only
 commit: <span class="r">blocked</span> until you pick
 
@@ -86,11 +86,11 @@ commit: <span class="r">blocked</span> until you pick
 
 <section class="dark" style="padding-top:0"><div class="wrap">
 <div class="sec-head reveal"><div><p class="kicker">Deal three</p><h2>One brief.<br>Three directions.</h2></div>
-<p>The kit deals directions the way a dealer deals cards: distinct skeletons, equal treatment, numbered. These three boards are real artefacts from this site's own design round — the gallery passes its own gate.</p></div>
+<p>The kit deals directions the way a dealer deals cards: distinct skeletons, equal treatment, numbered. These are real current pages from this site — no stale boards, no test sheets.</p></div>
 <div class="deal">
-<figure class="reveal"><img src="assets/direction-1.png" alt="Direction 1: The Edit board"><figcaption><span class="no">DIRECTION 01</span><h3>The Edit</h3><p>Poster wall, ballot, HUMAN PICKS stamp. Print energy for a decision product.</p></figcaption></figure>
-<figure class="reveal"><img src="assets/direction-2.png" alt="Direction 2: The Instrument board"><figcaption><span class="no">DIRECTION 02</span><h3>The Instrument</h3><p>Dark panes and telemetry. The kit as a precision tool you operate.</p></figcaption></figure>
-<figure class="reveal"><img src="assets/direction-3.png" alt="Direction 3: The Atelier board"><figcaption><span class="no">DIRECTION 03</span><h3>The Atelier</h3><p>Arabic-first editorial. RTL is a starting point, not a translation pass.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog-800.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current Pick Shown catalog page"><figcaption><span class="no">PAGE 01</span><h3>Catalog</h3><p>37 core routers and every tool, grouped by job.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled-800.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current pulled-in skills page: 37 core routers + 104 pulled-in skills first-class"><figcaption><span class="no">PAGE 02</span><h3>Pulled-in</h3><p>104 pulled-in skills with licence, pin and wrapper.</p></figcaption></figure>
+<figure class="reveal"><img src="assets/picker-proof.webp" srcset="assets/picker-proof-800.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Current proof page with legible artefacts"><figcaption><span class="no">PAGE 03</span><h3>Proof</h3><p>One legible panel per claim. Run the commands yourself.</p></figcaption></figure>
 </div></div></section>
 
 <section><div class="wrap">
@@ -128,11 +128,13 @@ commit: <span class="r">blocked</span> until you pick
 
 <section class="dark" style="padding-top:76px"><div class="wrap">
 <div class="sec-head reveal"><div><p class="kicker">Proof, not promises</p><h2>Rendered artefacts<br>from the kit itself.</h2></div>
-<p>Layout components, slop audit, taste benchmark — generated by the kit's own tools, shown as they came out. <a href="proof.html"><b>All proof →</b></a></p></div>
+<p>Layout, slop and brief panels — one legible panel per claim, plus commands you can run. <a href="proof.html"><b>All proof →</b></a></p></div>
 <div class="proof-grid">
-<figure class="reveal"><img src="assets/layout-components.png" alt="Layout components proof sheet"><figcaption><span>Layout component library</span><b>PROOF</b></figcaption></figure>
-<figure class="reveal"><img src="assets/slop-audit.png" alt="Slop audit proof"><figcaption><span>Slop audit</span><b>PROOF</b></figcaption></figure>
-<figure class="reveal"><img src="assets/taste-benchmark.png" alt="Taste benchmark proof"><figcaption><span>Taste benchmark</span><b>PROOF</b></figcaption></figure>
+<figure class="reveal"><img src="assets/proof-layout.webp" srcset="assets/proof-layout-800.webp 800w, assets/proof-layout-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Layout components: one legible panel"><figcaption><span>Layout component library</span><b>PROOF</b></figcaption></figure>
+<figure class="reveal"><img src="assets/proof-slop.webp" srcset="assets/proof-slop-800.webp 800w, assets/proof-slop-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Slop audit: one legible panel"><figcaption><span>Slop audit</span><b>PROOF</b></figcaption></figure>
+
+</div>
+<figure class="reveal"><img src="assets/proof-brief.webp" srcset="assets/proof-brief-800.webp 800w, assets/proof-brief-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Brief upscale: one legible panel"><figcaption><span>Brief upscale</span><b>PROOF</b></figcaption></figure>
 </div>
 <div class="run-grid">
 <div class="run-cell reveal"><h3>Check this site the way CI does</h3><div class="cmd"><code>python3 tools/pages_crawl.py</code><button class="copy" data-copy="python3 tools/pages_crawl.py">Copy</button></div><p>Every internal link, image and anchor on these pages, resolved under the Pages subpath.</p></div>
