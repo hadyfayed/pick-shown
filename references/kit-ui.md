@@ -114,3 +114,12 @@ compare mode + viewport widths (5), SSE only if 2s polling ever
 feels slow in host use. Each lands only if host use shows the
 need; UI must never hide stale-root failure or become where
 truth lives. KIT-052 closes on host serve+wait+pick+ack+gate.
+
+## Design: Mix A (hady pick 2026-12-24)
+
+Instrument coal sidebar (project/status/settled/presence) +
+Atelier paper editorial numbered cards + coal actual-preview
+pane: selecting an option swaps its real image/content, meta
+(layout/changes/states/risk) and confirm label live. Motion
+reveal/preview, prefers-reduced-motion, EN/AR RTL, stacks
+<=820px. Provenance: components/proof/kitui-mix-a/.

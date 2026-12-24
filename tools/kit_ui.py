@@ -137,7 +137,13 @@ STR = {
    partial="Partial pick recorded — not done yet, remaining axes above.",
    echo="Your unsaved selections", reload="Reload fresh options",
    changed="Options changed on disk.", reload_now="Reload",
-   keys="Tip: click a card, or focus an axis and press 1–9 (N = none)."),
+   keys="Tip: click a card, or focus an axis and press 1–9 (N = none).",
+   dealt="Dealt by agents.", chosen="Chosen by a human.",
+   select="Select an option — preview shows exactly what you are picking.",
+   actual="Actual preview", as_ship="as it will ship", previewing="previewing",
+   layout="Layout", changes="Changes", states="States", risk="Risk",
+   confirm_pick="Confirm pick", deal_again="None of these — deal again",
+   axis_of="Axis", no_preview="No image for this option — its exact name and details are shown."),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -154,7 +160,13 @@ STR = {
    partial="سُجّل اختيار جزئي — لم ينتهِ بعد، المحاور المتبقية أعلاه.",
    echo="اختياراتك غير المحفوظة", reload="إعادة تحميل الخيارات الجديدة",
    changed="تغيّرت الخيارات على القرص.", reload_now="إعادة التحميل",
-   keys="تلميح: انقر بطاقة، أو ركّز على محور واضغط 1–9 (N = لا شيء).")}
+   keys="تلميح: انقر بطاقة، أو ركّز على محور واضغط 1–9 (N = لا شيء).",
+   dealt="يعرضها الوكلاء.", chosen="يختارها الإنسان.",
+   select="اختر خيارًا — المعاينة تُظهر بالضبط ما تختاره.",
+   actual="المعاينة الفعلية", as_ship="كما سيُشحن", previewing="قيد المعاينة",
+   layout="التخطيط", changes="التغييرات", states="الحالات", risk="المخاطرة",
+   confirm_pick="تأكيد الاختيار", deal_again="لا شيء من هذه — اعرض من جديد",
+   axis_of="المحور", no_preview="لا صورة لهذا الخيار — يظهر اسمه وتفاصيله بالضبط.")}
 APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty),
 // presence dot, keyboard picks. Token read from the page URL only.
 (function(){
@@ -183,6 +195,25 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
      }
    }).catch(function(){});
  }
+ function preview(r){
+   var pv=document.getElementById("preview"); if(!pv||!r)return;
+   var d=r.dataset;
+   pv.querySelector("[data-pv-kicker]").textContent=d.kicker||"";
+   pv.querySelector("[data-pv-title]").textContent=d.title||"";
+   pv.querySelector("[data-pv-sub]").textContent=d.sub||"";
+   var img=pv.querySelector("[data-pv-img]"), none=pv.querySelector("[data-pv-none]");
+   if(d.image){img.src=d.image;img.alt=d.title||"";img.hidden=false;none.hidden=true;}
+   else{img.hidden=true;img.removeAttribute("src");none.hidden=false;}
+   var btn=pv.querySelector("[data-pv-confirm]");
+   if(btn)btn.textContent=d.confirm||btn.textContent;
+   pv.classList.remove("pv-in"); void pv.offsetWidth; pv.classList.add("pv-in");
+   document.querySelectorAll(".card .pv-tag").forEach(function(e){e.hidden=true;});
+   var tag=r.closest(".card")&&r.closest(".card").querySelector(".pv-tag");
+   if(tag)tag.hidden=false;
+ }
+ document.addEventListener("change",function(e){
+   if(e.target.type==="radio")preview(e.target);});
+ document.querySelectorAll('input[type="radio"]:checked').forEach(preview);
  setInterval(poll,2000); poll();
 })();
 """
@@ -294,58 +325,87 @@ def axis_label(axis, lang, axes=None):
     return axis
 
 def render(project, lang="en", token="", live=True, msg="", echo=None):
+    """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
+    Atelier paper editorial cards + coal actual-preview pane.
+    Preview shows the selected option's real image/content."""
     s, s_ = state(project), STR.get(lang, STR["en"])
     rtl = ' dir="rtl"' if lang == "ar" else ""
     esc = html.escape
     latest = s["latest_event"] or {}
-    def img(rel):
-        if not rel: return ""
-        src = f"/asset?token={token}&path={quote(rel)}" if live else esc(rel)
-        return f'<img src="{src}" alt="{esc(rel)}" loading="lazy">'
+    rec = str(s["recommendation"] or "")
+    def img_src(rel):
+        return f"/asset?token={token}&path={quote(rel)}" if live else esc(rel)
     def enlarge(rel):
         if not (live and rel): return ""
         return (f'<a class=enlarge target="_blank" rel="noopener" '
                 f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
-    cards = []
-    for meta in s["axes"]:
+    # default preview: first settled pick, else recommended, else first
+    default = None
+    sections = []
+    for idx, meta in enumerate(s["axes"]):
         axis, en, ar = meta["axis"], meta["en"], meta["ar"]
         rows = s["options"][axis]
         if not rows: continue
-        def card(value, title, sub="", image=None):
-            checked = " checked" if s["picks"].get(axis) == value else ""
-            radio = (f'<input type="radio" name="{axis}" value="{value}"{checked}>'
+        label = ar if lang == "ar" else en
+        cards = []
+        for r in rows:
+            sub = " · ".join(c for c in r["cells"]
+                             if not re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I))
+            is_rec = bool(re.search(rf"(?i)option\s*{r['n']}\b|^\s*{r['n']}\b", rec))
+            checked = s["picks"].get(axis) == str(r["n"])
+            if default is None and (checked or is_rec):
+                default = (axis, label, r, sub)
+            radio = (f'<input type="radio" name="{axis}" value="{r["n"]}"'
+                     f'{" checked" if checked else ""} '
+                     f'data-kicker="{esc(s_["actual"])} — {r["n"]}" '
+                     f'data-title="{esc(r["name"])}, {esc(s_["as_ship"])}" '
+                     f'data-sub="{esc(sub)}" '
+                     f'data-image="{esc(img_src(r["image"])) if r["image"] else ""}" '
+                     f'data-confirm="{esc(s_["confirm_pick"])} {r["n"]} →">'
                      if live else "")
-            return (f'<div class="card{" none" if value == "none" else ""}">'
-                    f'<label>{img(image)}<b>{title}</b>{sub}{radio}</label>'
-                    f'{enlarge(image)}</div>')
-        opts = "".join(card(str(r["n"]), f'{r["n"]}. {esc(r["name"])}',
-                            f'<span>{esc(" · ".join(c for c in r["cells"] if not re.search(r"\\.(png|jpe?g|svg)$", c)))}</span>',
-                            r["image"]) for r in rows)
-        opts += card("none", f'✗ {s_["none"]}')
+            cards.append(
+                f'<div class="card"><label>{radio}<span class=num>{r["n"]}</span>'
+                f'<span class=card-body><b>{esc(r["name"])}</b>'
+                f'<span class=sub>{esc(sub)}</span></span>'
+                + (f'<em>{s_["rec"].upper()}</em>' if is_rec else "")
+                + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
+                f'</label>{enlarge(r["image"])}</div>')
+        none_checked = s["picks"].get(axis) == "none"
+        if live:
+            cards.append(
+                f'<div class="card none-card"><label>'
+                f'<input type="radio" name="{axis}" value="none"'
+                f'{" checked" if none_checked else ""} '
+                f'data-kicker="{esc(s_["actual"])} — {esc(s_["none"])}" '
+                f'data-title="{esc(s_["deal_again"])}" data-sub="" data-image="" '
+                f'data-confirm="{esc(s_["confirm_pick"])}: {esc(s_["none"])} →">'
+                f'<span class=none-label>{s_["deal_again"]}</span></label></div>')
         note = ""
         if live and not s["stale"]:
             prev = esc((latest.get("axis_notes") or {}).get(axis, ""))
             note = (f'<label class=axis-note>{s_["axis_notes"]}'
                     f'<textarea name="notes-{axis}" rows="1">{prev}</textarea></label>')
-        cards.append(f'<section data-axis="{axis}" tabindex="0"><h3>{esc(ar if lang == "ar" else en)}</h3>'
-                     f'<div class=grid>{opts}</div>{note}</section>')
-    proof = "".join(f'<figure>{img(p)}<figcaption>{esc(p)}</figcaption></figure>'
-                    for p in s["proof"])
-    banner = f'<p class=stale>{s_["stale"]}</p>' if s["stale"] else ""
+        sections.append(
+            f'<section data-axis="{axis}" tabindex="0" aria-label="{esc(label)}">'
+            f'<p class=axis>{s_["axis_of"]} {idx + 1}/{len(s["axes"])} — {esc(label.upper())}</p>'
+            + "".join(cards) + note + "</section>")
+    if default is None and s["axes"] and s["options"][s["axes"][0]["axis"]]:
+        m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
+        default = (m0["axis"], m0["ar"] if lang == "ar" else m0["en"], r0,
+                   " · ".join(r0["cells"]))
     pr = s["progress"]
-    prog = ""
-    if pr["total"]:
-        rem = ", ".join(axis_label(a, lang, s["axes"]) for a in pr["remaining"])
-        prog = (f'<p class=progress>{s_["settled"]} {pr["settled"]}/{pr["total"]}'
-                + (f' · {s_["all_settled"]}' if pr["complete"]
-                   else f' · {s_["remaining"]}: {esc(rem)}') + "</p>")
+    pct = int(100 * pr["settled"] / pr["total"]) if pr["total"] else 0
+    w = s["agent_waiting"]
     presence = ""
     if live:
-        w = s["agent_waiting"]
         presence = (f'<p class=presence><span id="presence-dot" class="dot {"ok" if w else "amber"}"></span>'
                     f'<span id="presence-text" data-waiting="{esc(s_["agent_waiting"])}" '
                     f'data-absent="{esc(s_["agent_absent"])}">'
                     f'{s_["agent_waiting"] if w else s_["agent_absent"]}</span></p>')
+    other = "ar" if lang == "en" else "en"
+    lang_link = (f'<a href="/?token={token}&lang={other}">'
+                 f'{"عربي" if other == "ar" else "EN"}</a>') if live else ""
+    banner = f'<p class=stale role=alert>{s_["stale"]}</p>' if s["stale"] else ""
     agent_status = ""
     st = s["agent_status"]
     if isinstance(st, dict) and st.get("state"):
@@ -360,54 +420,125 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                         [echo.get("notes", "")] + list((echo.get("axis_notes") or {}).values()) if n)
         echo_html = (f'<div class=echo><b>{s_["echo"]}</b><ul>{items}</ul>{notes}'
                      f'<a href="/?token={token}&lang={lang}">{s_["reload"]}</a></div>')
-    form = ""
-    if live and not s["stale"] and cards:
-        form = (f'<form method="post" action="/pick?token={token}">'
+    # preview pane (actual selected option)
+    if default:
+        _ax, _lab, dr, dsub = default
+        pv_kicker = f'{s_["actual"]} — {dr["n"]}'
+        pv_title = f'{dr["name"]}, {s_["as_ship"]}'
+        pv_img = (f'<img data-pv-img src="{esc(img_src(dr["image"]))}" '
+                  f'alt="{esc(dr["name"])}">' if dr["image"]
+                  else '<img data-pv-img hidden alt="">')
+        pv_none_hidden = " hidden" if dr["image"] else ""
+        pv_confirm = f'{s_["confirm_pick"]} {dr["n"]} →'
+    else:
+        pv_kicker, pv_title, dsub = s_["actual"], "—", ""
+        pv_img = '<img data-pv-img hidden alt="">'
+        pv_none_hidden, pv_confirm = "", s_["confirm"]
+    meta = (f'<div class=meta>'
+            f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
+            f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
+            f'<div><b>{s_["states"].upper()}</b>{s_["settled"]} {pr["settled"]}/{pr["total"]}</div>'
+            f'<div><b>{s_["risk"].upper()}</b>{s_["findings"]}: '
+            f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
+    confirm_btn = ""
+    if live and not s["stale"] and sections:
+        confirm_btn = (f'<button class=btn data-pv-confirm>{esc(pv_confirm)}</button>'
+                       f'<span class=keys>{s_["keys"]}</span>')
+    elif not live:
+        confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
+    preview = (f'<aside class=preview id=preview aria-live="polite">'
+               f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
+               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pv_img}'
+               f'<p class=pv-none data-pv-none{pv_none_hidden}>{s_["no_preview"]}</p>'
+               f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
+    notes_field = ""
+    if live and not s["stale"] and sections:
+        notes_field = (f'<label class=notes>{s_["notes"]}'
+                       f'<textarea name="notes" rows="2">{esc(latest.get("notes", ""))}</textarea></label>')
+    main = (f'<main><h1>{s_["dealt"]}<br><i>{s_["chosen"]}</i></h1>'
+            f'<p class=lede>{s_["select"]}</p>{banner}{agent_status}'
+            f'{f"<p class=msg role=status>{esc(msg)}</p>" if msg else ""}{echo_html}'
+            f'<p id="live-banner" hidden>{s_["changed"]} '
+            f'<button id="live-reload" type="button">{s_["reload_now"]}</button></p>'
+            + ("".join(sections) or "<p>—</p>") + notes_field + "</main>")
+    sidebar = (f'<aside class=side><h2 class=brand>{s_["title"]}</h2>'
+               f'<p>{s_["project"].upper()}<br>{esc(Path(s["project"]).name)}</p>'
+               f'<p>{s_["status"].upper()}<br>{esc(str(s["status"] or s_["waiting"]))}</p>'
+               f'<p>{s_["settled"].upper()} {pr["settled"]}/{pr["total"]}</p>'
+               f'<div class=bar role=progressbar aria-valuenow="{pct}" '
+               f'aria-valuemin="0" aria-valuemax="100"><i style="width:{pct}%"></i></div>'
+               f'{presence}<p class=lang>EN · عربي {lang_link}</p>'
+               f'<p class=side-meta>v{esc(s["version"])} · {esc(str(s["fingerprint"]))}<br>'
+               f'{s_["findings"]}: {s["findings"].get("open", 0)} {s_["open_"]}, '
+               f'{s["findings"].get("waiting-human", 0)} {s_["waiting"]}</p></aside>')
+    if live and not s["stale"] and sections:
+        body = (f'<div class=shell>{sidebar}'
+                f'<form class=work method="post" action="/pick?token={token}">'
                 f'<input type="hidden" name="options_sha" value="{s["options_sha"]}">'
                 f'<input type="hidden" name="lang" value="{lang}">'
                 f'<input type="hidden" name="submit_id" value="{uuid.uuid4().hex}">'
-                + "".join(cards)
-                + f'<label>{s_["notes"]}<textarea name="notes" rows="2">'
-                  f'{esc(latest.get("notes", ""))}</textarea></label>'
-                f'<p class=keys>{s_["keys"]}</p><button>{s_["confirm"]}</button></form>')
-    elif cards:
-        form = "".join(cards) + ("" if live else f'<p>{s_["readonly"]}</p>')
-    other = "ar" if lang == "en" else "en"
+                f'{main}{preview}</form></div>')
+    else:
+        body = f'<div class=shell>{sidebar}<div class=work>{main}{preview}</div></div>'
     script = f'<script src="/app.js?token={token}" defer></script>' if live else ""
     return f"""<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{s_['title']} — {esc(Path(s['project']).name)}</title><style>
-body{{font-family:system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:20px;line-height:1.5}}
-header{{border-block-end:2px solid #888;padding-block-end:10px}} .grid{{display:grid;
-grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}
-.card{{border:2px solid #999;border-radius:10px;padding:10px}}
-.card label{{display:block;cursor:pointer}} .card:has(:checked){{border-color:#1a7f37;
-background:rgba(26,127,55,.09);box-shadow:0 0 0 2px rgba(26,127,55,.35)}}
-.card:has(:focus-visible),section:focus-visible{{outline:3px solid #0969da;outline-offset:2px}}
-.card input{{accent-color:#1a7f37;width:1.2em;height:1.2em}}
-.card img,figure img{{max-width:100%;height:auto;display:block}} .card span{{display:block;opacity:.75;font-size:.9em}}
-.enlarge{{font-size:.85em}} .axis-note{{display:block;margin-block-start:8px;font-size:.9em}}
-.stale{{background:#b00020;color:#fff;padding:12px;border-radius:8px}} .msg{{background:#e6f4ea;padding:10px}}
-.echo{{background:#fff4e0;border:1px solid #b26a00;padding:12px;border-radius:8px}}
+*{{box-sizing:border-box}} body{{margin:0;background:#f6f1e7;color:#111418;
+font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5}}
+.shell{{display:grid;grid-template-columns:230px 1fr;min-height:100vh}}
+.work{{display:grid;grid-template-columns:minmax(0,1fr) 520px;min-height:100vh}}
+.side{{background:#111418;color:#f6f1e7;padding:26px}}
+.side .brand{{font-size:22px;margin:0 0 26px}} .side p{{color:#a7a49b;
+font:12px ui-monospace,monospace;line-height:1.7;overflow-wrap:anywhere}}
+.side a{{color:#e8a33d}} .bar{{height:8px;background:#333;margin:8px 0 18px}}
+.bar i{{display:block;height:100%;background:#e63b2e;transition:width .4s ease}}
 .dot{{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.4em}}
-.dot.ok{{background:#1a7f37}} .dot.amber{{background:#d29922}}
-.progress{{font-weight:600}} .agent-status{{background:#eef2ff;padding:8px;border-radius:6px}}
-#live-banner{{background:#fff4e0;padding:10px;border-radius:8px}}
-button{{font-size:1.05em;padding:10px 22px;margin-block-start:14px}} textarea{{width:100%}}
-figure{{display:inline-block;margin:6px;max-width:320px;vertical-align:top}} figcaption{{font-size:.8em;opacity:.7}}
-</style></head><body data-options-sha="{s['options_sha'] or ''}"><header><h1>{s_['title']}</h1>
-<p>{s_['root']}: <code>{esc(s['kit_root'])}</code> · v{esc(s['version'])} ·
-fingerprint <code>{esc(str(s['fingerprint']))}</code><br>
-{s_['project']}: <code>{esc(s['project'])}</code> · {s_['status']}: {esc(str(s['status']))} ·
-{s_['findings']}: {s['findings'].get('open',0)} {s_['open_']},
-{s['findings'].get('waiting-human',0)} {s_['waiting']}
-{f' · <a href="/?token={token}&lang={other}">{other.upper()}</a>' if live else ''}</p>
-<p>{s_['rec']}: {esc(str(s['recommendation']))}</p>{banner}{presence}{agent_status}{prog}
-{f'<p class=msg>{esc(msg)}</p>' if msg else ''}{echo_html}
-<p id="live-banner" hidden>{s_['changed']} <button id="live-reload" type="button">{s_['reload_now']}</button></p>
-</header><h2>{s_['options']}</h2>{form or '<p>—</p>'}
-<h2>{s_['proof']}</h2>{proof or '<p>—</p>'}{script}
+.dot.ok{{background:#2ea043}} .dot.amber{{background:#e8a33d}}
+main{{padding:34px;min-width:0}} h1{{font-family:Georgia,'Times New Roman',serif;
+font-weight:400;font-size:clamp(32px,4vw,46px);margin:8px 0;line-height:1.12}}
+h1 i{{color:#e63b2e}} .lede{{color:#333}} .axis{{font:700 11px ui-monospace,monospace;
+color:#b3261e;letter-spacing:.12em;text-transform:uppercase}} .axis.amber{{color:#e8a33d}}
+.card{{background:#fffdf7;border-top:5px solid #111418;padding:18px 20px;margin:14px 0;
+box-shadow:0 10px 24px rgba(0,0,0,.07);transition:border-color .18s ease,transform .18s ease}}
+.card:hover{{transform:translateY(-1px)}} .card:has(:checked){{border-top-color:#e63b2e;
+outline:2px solid #e63b2e}} .card:has(:focus-visible),section:focus-visible{{
+outline:3px solid #0969da;outline-offset:2px}}
+.card label{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;
+align-items:center;cursor:pointer}} .card input{{position:absolute;opacity:0}}
+.card .num{{font-family:Georgia,serif;font-size:34px}} .card b{{font-size:20px;display:block}}
+.card .sub{{color:#555;font-size:14px;overflow-wrap:anywhere}}
+.card em{{font:700 10px ui-monospace,monospace;color:#b3261e;font-style:normal}}
+.pv-tag{{color:#555;font-size:13px}} .none-card{{background:transparent;box-shadow:none;
+border-top:1px solid #d8d0bf}} .none-label{{color:#555}}
+.enlarge{{font-size:.85em}} .axis-note,.notes{{display:block;margin:12px 0;font-size:.9em}}
+textarea{{width:100%;font:inherit;padding:8px;border:1px solid #b9b09a;background:#fffdf7}}
+.preview{{background:#111418;color:#f6f1e7;padding:26px;min-width:0}}
+.preview h2{{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:6px 0 16px}}
+.preview img{{width:100%;border:1px solid #444;display:block}}
+.pv-sub{{color:#a7a49b;overflow-wrap:anywhere}} .pv-none{{border:1px dashed #555;padding:18px;color:#a7a49b}}
+.meta{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;font-size:13px}}
+.meta div{{border-top:1px solid #444;padding-top:8px;overflow-wrap:anywhere}}
+.meta b{{color:#e8a33d;font:700 10px ui-monospace,monospace;display:block;letter-spacing:.1em}}
+.btn{{background:#e63b2e;color:#fff;padding:14px 26px;font-weight:700;border:0;
+font-size:16px;cursor:pointer;transition:transform .15s ease,background .15s ease}}
+.btn:hover{{background:#c92f23}} .btn:active{{transform:scale(.98)}}
+.btn:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
+.keys{{display:block;color:#a7a49b;font-size:12px;margin-top:12px}}
+.stale{{background:#b00020;color:#fff;padding:12px}} .msg{{background:#e6f4ea;padding:10px}}
+.echo{{background:#fff4e0;border:1px solid #b26a00;padding:12px}}
+.agent-status{{background:#eef2ff;padding:8px}} #live-banner{{background:#fff4e0;padding:10px}}
+@keyframes pv-in{{from{{opacity:.4;transform:translateY(6px)}}to{{opacity:1;transform:none}}}}
+.preview.pv-in img,.preview.pv-in h2{{animation:pv-in .25s ease}}
+@keyframes rise{{from{{opacity:0;transform:translateY(10px)}}to{{opacity:1;transform:none}}}}
+main section{{animation:rise .35s ease both}}
+@media (max-width:1100px){{.work{{grid-template-columns:minmax(0,1fr) 400px}}}}
+@media (max-width:820px){{.shell{{grid-template-columns:1fr}} .work{{grid-template-columns:1fr}}
+.side{{padding:18px 22px}} main{{padding:22px}} .preview{{order:2}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
+</style></head><body data-options-sha="{s['options_sha'] or ''}">{body}{script}
 </body></html>"""
+
 
 def apply_pick(project, picks, notes, expect_sha, _stale=None,
                axis_notes=None, submit_id=None):
@@ -627,6 +758,10 @@ def fixtures():
         check("HTTP page + cards", code == 200 and "Olive" in page)
         check("CSP script-src self", "script-src 'self'" in hdrs.get("Content-Security-Policy", ""))
         check("presence amber + progress 0/2", "dot amber" in page and "Settled 0/2" in page)
+        check("Mix A shell + actual preview + motion",
+              "Dealt by agents" in page and "Actual preview" in page
+              and "data-pv-img" in page and "prefers-reduced-motion" in page
+              and "Confirm pick" in page)
         check("card :has + enlarge + axis notes + keys",
               ":has(:checked)" in page and "Enlarge" in page
               and 'name="notes-colors"' in page and "1–9" in page)
