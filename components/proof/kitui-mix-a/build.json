@@ -1,0 +1,378 @@
+[
+ {
+  "command": "file.rename",
+  "params": {
+   "name": "Kit UI Mix A"
+  }
+ },
+ {
+  "command": "page.rename",
+  "params": {
+   "name": "Components"
+  }
+ },
+ {
+  "command": "page.setBackground",
+  "params": {
+   "color": "#E4E7EC"
+  }
+ },
+ {
+  "command": "node.create",
+  "as": "p0f0",
+  "params": {
+   "type": "frame",
+   "name": "kit-ui-mix-a",
+   "x": 0,
+   "y": 0,
+   "width": 1600,
+   "height": 900,
+   "props": {
+    "fill": "#f6f1e7",
+    "cornerRadius": 0,
+    "clip": true
+   },
+   "children": [
+    {
+     "type": "frame",
+     "name": "sidebar",
+     "x": 0,
+     "y": 0,
+     "width": 230,
+     "height": 900,
+     "props": {
+      "fill": "#111418",
+      "cornerRadius": 0,
+      "clip": true
+     },
+     "children": [
+      {
+       "type": "text",
+       "name": "brand",
+       "x": 26,
+       "y": 26,
+       "width": 160,
+       "text": "Kit UI",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 22,
+        "fontWeight": 700,
+        "fill": "#f6f1e7",
+        "textAlign": "left",
+        "lineHeight": 30
+       }
+      },
+      {
+       "type": "text",
+       "name": "project",
+       "x": 26,
+       "y": 90,
+       "width": 180,
+       "text": "PROJECT pick-shown",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#a7a49b",
+        "textAlign": "left",
+        "lineHeight": 16
+       }
+      },
+      {
+       "type": "text",
+       "name": "settled",
+       "x": 26,
+       "y": 150,
+       "width": 180,
+       "text": "SETTLED 0/1",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#a7a49b",
+        "textAlign": "left",
+        "lineHeight": 16
+       }
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "name": "main",
+     "x": 230,
+     "y": 0,
+     "width": 850,
+     "height": 900,
+     "props": {
+      "fill": "#f6f1e7",
+      "cornerRadius": 0,
+      "clip": true
+     },
+     "children": [
+      {
+       "type": "text",
+       "name": "h1",
+       "x": 264,
+       "y": 34,
+       "width": 700,
+       "text": "Dealt by agents. Chosen by a human.",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 42,
+        "fontWeight": 400,
+        "fill": "#111418",
+        "textAlign": "left",
+        "lineHeight": 57
+       }
+      },
+      {
+       "type": "text",
+       "name": "lede",
+       "x": 264,
+       "y": 120,
+       "width": 700,
+       "text": "Select an option \u2014 preview shows exactly what you are picking.",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "fill": "#333333",
+        "textAlign": "left",
+        "lineHeight": 22
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "card-1",
+       "x": 264,
+       "y": 180,
+       "width": 780,
+       "height": 90,
+       "props": {
+        "fill": "#fffdf7",
+        "cornerRadius": 0
+       }
+      },
+      {
+       "type": "text",
+       "name": "card-1-t",
+       "x": 320,
+       "y": 205,
+       "width": 500,
+       "text": "1  Deal Table",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "fill": "#111418",
+        "textAlign": "left",
+        "lineHeight": 27
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "card-2",
+       "x": 264,
+       "y": 290,
+       "width": 780,
+       "height": 90,
+       "props": {
+        "fill": "#fffdf7",
+        "cornerRadius": 0
+       }
+      },
+      {
+       "type": "text",
+       "name": "card-2-t",
+       "x": 320,
+       "y": 315,
+       "width": 500,
+       "text": "2  Instrument",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "fill": "#111418",
+        "textAlign": "left",
+        "lineHeight": 27
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "card-3",
+       "x": 264,
+       "y": 400,
+       "width": 780,
+       "height": 90,
+       "props": {
+        "fill": "#fffdf7",
+        "cornerRadius": 0
+       }
+      },
+      {
+       "type": "text",
+       "name": "card-3-t",
+       "x": 320,
+       "y": 425,
+       "width": 500,
+       "text": "3  Atelier",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "fill": "#111418",
+        "textAlign": "left",
+        "lineHeight": 27
+       }
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "name": "preview",
+     "x": 1080,
+     "y": 0,
+     "width": 520,
+     "height": 900,
+     "props": {
+      "fill": "#111418",
+      "cornerRadius": 0,
+      "clip": true
+     },
+     "children": [
+      {
+       "type": "text",
+       "name": "pv-kicker",
+       "x": 1106,
+       "y": 26,
+       "width": 400,
+       "text": "ACTUAL PREVIEW \u2014 2",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": 700,
+        "fill": "#e8a33d",
+        "textAlign": "left",
+        "lineHeight": 15
+       }
+      },
+      {
+       "type": "text",
+       "name": "pv-title",
+       "x": 1106,
+       "y": 56,
+       "width": 460,
+       "text": "Instrument, as it will ship",
+       "props": {
+        "fontFamily": "Inter",
+        "fontSize": 28,
+        "fontWeight": 400,
+        "fill": "#f6f1e7",
+        "textAlign": "left",
+        "lineHeight": 38
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "pv-img",
+       "x": 1106,
+       "y": 120,
+       "width": 468,
+       "height": 300,
+       "props": {
+        "fill": "#f6f1e7",
+        "cornerRadius": 0
+       }
+      },
+      {
+       "type": "frame",
+       "name": "confirm",
+       "x": 1106,
+       "y": 560,
+       "width": 220,
+       "height": 52,
+       "props": {
+        "fill": "#00000000",
+        "cornerRadius": 0,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "rectangle",
+         "name": "confirm bg",
+         "x": 0,
+         "y": 0,
+         "width": 220,
+         "height": 52,
+         "props": {
+          "fill": "#e63b2e",
+          "cornerRadius": 0
+         }
+        },
+        {
+         "type": "text",
+         "name": "confirm label",
+         "x": 0,
+         "y": 16.2,
+         "width": 220,
+         "text": "Confirm pick 2",
+         "props": {
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "fill": "#FFFFFF",
+          "textAlign": "center",
+          "lineHeight": 22
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "command": "variable.createCollection",
+  "as": "tokens",
+  "params": {
+   "name": "Tokens"
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "Tokens",
+   "name": "color/coal",
+   "type": "color",
+   "value": "#111418"
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "Tokens",
+   "name": "color/paper",
+   "type": "color",
+   "value": "#f6f1e7"
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "Tokens",
+   "name": "color/red",
+   "type": "color",
+   "value": "#e63b2e"
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "Tokens",
+   "name": "color/amber",
+   "type": "color",
+   "value": "#e8a33d"
+  }
+ }
+]

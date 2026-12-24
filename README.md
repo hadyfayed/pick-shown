@@ -44,9 +44,9 @@ start a new session — skills and MCP register at session start.
 `quickstart.py` runs the doctor, asks the intake questions, stamps your
 project, and writes the exact next prompt.
 
-The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.9.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
+The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.10.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
 preparation: `sh tools/publish.sh --prepare` (notes:
-`docs/releases/v0.9.0.md`). Versioning is owned by Sidra:
+`docs/releases/v0.10.0.md`). Versioning is owned by Sidra:
 semver + bump rules, changelog discipline, deprecation window in
 `references/versioning.md`; `VERSION` is the single source of
 truth and drift floors in CI (`tools/version_check.py`).

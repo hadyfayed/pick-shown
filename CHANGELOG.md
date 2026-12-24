@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.10.0 — 2026-12-24
+
+- Kit UI Mix A KIT-098 (hady pick): coal sidebar + paper
+  editorial cards + coal actual-preview pane (selected option
+  image/content live, meta, confirm per pick), motion +
+  reduced-motion, EN/AR RTL, responsive, a11y. FigCraft ->
+  design2code provenance components/proof/kitui-mix-a/.
+  kit_ui fixtures 32/32.
+
 ## v0.9.0 — 2026-12-24
 
 - Giant pilot (hady pick 1 via Kit UI): giant.toml internal

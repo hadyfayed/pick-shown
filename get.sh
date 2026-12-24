@@ -1,7 +1,7 @@
 #!/bin/sh
 # get.sh — one-line front door for Pick Shown.
 #
-# STATUS: NOT LIVE until the v0.9.0 tag + GitHub release assets exist.
+# STATUS: NOT LIVE until the v0.10.0 tag + GitHub release assets exist.
 # The download URL below is the real pinned release URL
 # (hadyfayed/pick-shown), but DEFAULT_ARCHIVE_SHA256 is intentionally
 # empty in the repo copy: the release archive contains this file, so
@@ -12,21 +12,21 @@
 # one-liner verifies the exact uploaded archive. Until that release
 # step runs, remote mode fails closed; clone or a local archive work.
 #
-# After the v0.9.0 release exists, the front-door command is:
+# After the v0.10.0 release exists, the front-door command is:
 #
-#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.9.0/get.sh | sh -s -- --profile=core
+#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.10.0/get.sh | sh -s -- --profile=core
 #
 # Safer inspect-first alternative (recommended):
 #
-#   curl -fsSLO https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.9.0/get.sh
+#   curl -fsSLO https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.10.0/get.sh
 #   less get.sh            # read it before running anything
 #   sh get.sh --dry-run    # prints the full plan, writes nothing
 #   sh get.sh --profile=core
 #
 # Local archive (works today, before any release):
 #
-#   sh get.sh --archive ./pick-shown-0.9.0.zip \
-#             --sha256 <hash from pick-shown-0.9.0-SHA256SUMS.txt> \
+#   sh get.sh --archive ./pick-shown-0.10.0.zip \
+#             --sha256 <hash from pick-shown-0.10.0-SHA256SUMS.txt> \
 #             --dir ./pick-shown --dry-run
 #
 # Safety design:
@@ -58,7 +58,7 @@
 #     Off by default; never enables non-loopback http.
 set -eu
 
-KIT_VERSION="0.9.0"
+KIT_VERSION="0.10.0"
 # Real pinned release URL. SHA pin is filled by tools/publish.sh into
 # the tagged copy after the archive is built (see header: embedding
 # it in the repo copy would invalidate the archive that contains
