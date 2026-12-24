@@ -284,7 +284,7 @@ def selected_templates(path_label,recreate=False,full=False):
  if full: return all_t if recreate else all_t-{"RECREATE.md"}
  sel=(CORE_TEMPLATES|PATH_TEMPLATES.get(path_label,{"STACK.md"}))&all_t
  return sel|({"RECREATE.md"} if recreate else set())
-def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=False):
+def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=False, locales=None):
  cmd,note=PATHS.get(path_label,("./install.sh --profile=design","any-stack: stack-router discovery first; profile/extras follow human stack pick, never example defaults"))
  display=_display(dest)
  sel=selected_templates(path_label,recreate,full)
@@ -311,6 +311,7 @@ def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=Fa
        "stage artefacts in STAGES.md — blank = detector Floor):")
  print("  "+", ".join(skills)+" + helpers svg-icon-logo/logo-design")
  print(f"templates: {'full' if full else 'selective'} {len(files)} stamped; deferred on-demand ({len(deferred)}): "+", ".join(deferred)+" — stamp later from templates/ when stage triggers, never preload")
+ if locales: print(f"i18n single-source (human locale pick {locales}): stamp site/_i18n dictionaries + one template via tools/i18n.py init; never separate locale pages (references/i18n.md)")
  print(f"stage-scoped loading: python3 tools/stage_load.py --path {path_label} "
        "--stage 0-intake (then per stage; summaries first, drill logged)")
  for f in files:
@@ -324,18 +325,20 @@ def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=Fa
   if f.name=="README.md": continue
   text=f.read_text().replace("{{PROJECT}}",name).replace("{{DATE}}",today).replace("{{INSTALL_COMMAND}}",cmd).replace("**human pick**: [PLACEHOLDER]","**human pick**: "+path_label)
   (dest/f.name).write_text(text)
+ if locales:
+  import subprocess; subprocess.run([sys.executable,str(ROOT/"tools/i18n.py"),"init",str(dest/"site"),"--locales",locales],check=True)
  (dest/"STATUS.md").write_text(f"# STATUS — {name}\n\nPath (human pick): {path_label}. Stage: intake. Placeholders in PLACEHOLDERS.md. Local-only, gitignored.\nTemplates: {'full' if full else 'selective'} ({len(files)}); deferred on-demand: {', '.join(deferred)}.\n")
  print("done — next: "+("score target + licence fence in RECREATE.md (references/recreate-loop.md), then inventory." if recreate else "inventory (tools/site_audit.py), then strategy gate."))
  return 0
 
 def stamp(dest, name, form="product", path_label=None, recreate=False,
-          dry_run=False, full=False):
+          dry_run=False, full=False, locales=None):
  """Stamp into dest (fixtures pass a temp dest; CLI passes
  projects/<name>). form is the human's pick; product is default."""
  dest=Path(dest)
  if form=="product":
   return stamp_product(dest,name,path_label,recreate=recreate,
-                       dry_run=dry_run,full=full)
+                       dry_run=dry_run,full=full,locales=locales)
  return stamp_workspace(dest,name,form,path_label=path_label,
                         dry_run=dry_run)
 
@@ -440,6 +443,7 @@ def build_parser():
  ap.add_argument("--recreate",action="store_true",help="recreate/clone capability test: stamp RECREATE.md loop artefact (product only)")
  ap.add_argument("--dry-run",action="store_true")
  ap.add_argument("--full-templates",action="store_true",help="stamp every template (default selective core+path; deferred listed in STATUS.md)")
+ ap.add_argument("--locales",help="human locale pick e.g. en,ar: stamps single-source i18n starter (dictionaries+one template)")
  ap.add_argument("--fixtures",action="store_true",
                  help="self-test every form in a temp dir")
  return ap
@@ -453,5 +457,5 @@ def main():
  if a.recreate and a.form!="product":
   ap.error("--recreate is product-only")
  return stamp(ROOT/"projects"/a.name,a.name,form=a.form,
-              path_label=a.path,recreate=a.recreate,dry_run=a.dry_run,full=a.full_templates)
+              path_label=a.path,recreate=a.recreate,dry_run=a.dry_run,full=a.full_templates,locales=a.locales)
 if __name__=="__main__": sys.exit(main())

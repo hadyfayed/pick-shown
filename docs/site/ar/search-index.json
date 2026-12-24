@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 276,
+  "count": 277,
   "entries": [
     {
       "kind": "skill",
@@ -2317,6 +2317,18 @@
       "path": "tools/host_proof.py",
       "extra": "",
       "next": "python3 tools/host_proof.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "i18n",
+      "title": "i18n.py",
+      "desc": "Single-source i18n out of the box: one template + locale dictionaries.",
+      "stage": "",
+      "job": "Other",
+      "url": "tools.html#i18n",
+      "path": "tools/i18n.py",
+      "extra": "",
+      "next": "python3 tools/i18n.py --help"
     },
     {
       "kind": "tool",

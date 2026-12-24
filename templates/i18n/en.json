@@ -1,0 +1,9 @@
+{
+  "site.name": "[PLACEHOLDER site name]",
+  "meta.description": "[PLACEHOLDER meta description]",
+  "nav.home": "Home",
+  "nav.about": "About",
+  "hero.title": "[PLACEHOLDER headline — authored copy, approved in COPY.md]",
+  "hero.count": "{count} things, derived not typed",
+  "footer.note": "[PLACEHOLDER footer note]"
+}

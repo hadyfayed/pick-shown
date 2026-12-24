@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
-- i18n single source: locale dictionaries + one nav/footer/scripts template render EN/AR; Arabic-Indic derived counts; cross-locale parity gate (AR home was ٣٧/١٩٤ vs EN 38/229).
+## v0.12.0 — 2026-12-25
+- i18n single-source taught to kit+plugins out of the box:
+  tools/i18n.py init/check/render + templates/i18n starter,
+  i18n-qa skill default, references/i18n.md, detector i18n.* x3
+  (232 rules), project_init --locales stamps starter, design2code
+  i18n:<key> text nodes emit dictionary lookups + logical props
+  (wasm rebuild host-required, no cargo on VM).
+- i18n single source site: locale dictionaries + one nav/footer/scripts template render EN/AR; Arabic-Indic derived counts; cross-locale parity gate (AR home was ٣٧/١٩٤ vs EN 38/229).
 
 ## v0.11.0 — 2026-12-24
 

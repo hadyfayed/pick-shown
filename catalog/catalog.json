@@ -377,7 +377,7 @@
         "marketing-site"
       ],
       "conditional_in_bundles": [],
-      "has_evals": false,
+      "has_evals": true,
       "body_tokens_est": 263,
       "source": "skill.yaml",
       "path": "skills/diagramming/SKILL.md"
@@ -584,7 +584,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 691,
+      "body_tokens_est": 960,
       "source": "skill.yaml",
       "path": "skills/i18n-qa/SKILL.md"
     },
