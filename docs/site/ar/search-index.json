@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 270,
+  "count": 272,
   "entries": [
     {
       "kind": "skill",
@@ -1768,6 +1768,18 @@
     },
     {
       "kind": "tool",
+      "name": "artcraft_decide",
+      "title": "artcraft_decide.py",
+      "desc": "Decide VectorCraft/PhotoCraft vs fallback by job criteria.",
+      "stage": "",
+      "job": "Assets & brand",
+      "url": "tools.html#artcraft_decide",
+      "path": "tools/artcraft_decide.py",
+      "extra": "",
+      "next": "python3 tools/artcraft_decide.py --help"
+    },
+    {
+      "kind": "tool",
       "name": "axe_perf",
       "title": "axe_perf.py",
       "desc": "Axe a11y + perf-budget evidence for a static site (fail-closed).",
@@ -2053,6 +2065,18 @@
       "path": "tools/engineering_check.py",
       "extra": "",
       "next": "python3 tools/engineering_check.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "entry_flows_check",
+      "title": "entry_flows_check.py",
+      "desc": "Entry-flows registry gate: every door in, diagrammed, gaps ranked.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#entry_flows_check",
+      "path": "tools/entry_flows_check.py",
+      "extra": "",
+      "next": "python3 tools/entry_flows_check.py --help"
     },
     {
       "kind": "tool",

@@ -324,6 +324,10 @@ RULES = [
     ("components.provenance", "components", "FLOOR", "Shipped partials have canvas+design2code provenance or waiver; planned labelled planned", "Hand HTML bypassing FigCraft/design2code floors; output hash drift floors. See references/component-cycle.md."),
     ("plugins.published", "plugins", "FLOOR", "Plugins shipped or honestly build-required", "plugins.json registry; shipped binary+manifest exist and pack in release (tools/plugins.py)."),
     ("release.freshness", "completeness", "FLOOR", "Release ships what site claims", "docs/releases/v<VERSION>.md exists with derived counts (rules/core/pulled-in); CHANGELOG Unreleased <=8 entries or a release is owed (tools/release_freshness.py). Site ahead of installable release floors."),
+    ("entry.registry", "entry", "FLOOR", "Entry points/flows registry complete", "references/entry-flows.json every entry flow+exit+error+owner; tools/entry_flows_check.py."),
+    ("entry.diagram", "entry", "FLOOR", "Entry flows diagrammed GitHub+Pages", "references/entry-flows.md Mermaid >=5 + docs flows EN/AR name every entry/missing id."),
+    ("entry.vcpc-decision", "entry", "FLOOR", "VC/PC optional = agent decides, everything provided", "tools/artcraft_decide.py criteria/fetch/fallback/ROUTING; human-pick opt-in wording floors."),
+    ("entry.missing-nodes", "entry", "FLOOR", "Missing entry/flow nodes tracked", "missing[] severity/status/evidence/proposed node; silent gaps floor."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -596,7 +600,8 @@ def check_partials_seo(ctx):
     for name, cmd, rule in [("partials", ["build_site.py", "--check"], "partials.drift"),
                             ("seo", ["seo_check.py", "docs"], "seo.meta"),
                             ("components", ["components.py", "check"], "components.registry"),
-                            ("plugins", ["plugins.py", "verify"], "plugins.published")]:
+                            ("plugins", ["plugins.py", "verify"], "plugins.published"),
+                            ("entry", ["entry_flows_check.py"], "entry.registry")]:
         if ctx.wanted(name):
             if ctx.kit:
                 rc, out = run([ctx.py, str(TOOLS / cmd[0])] + cmd[1:], cwd=str(ctx.kit))

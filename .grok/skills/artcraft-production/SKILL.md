@@ -11,23 +11,25 @@ description: "Vector/raster production: VectorCraft trace, PhotoCraft layers/mas
 
 Fetched rules: gokalpgecekusu/artcraft-skills (MIT, pinned,
 licence alongside), vs VectorCraft 0.26.0 / PhotoCraft 0.24.6 kit
-pins. Apps opt-in `--artcraft=vectorcraft,photocraft`. Rules-only;
-upstream scripts never run; never edit fetched files; overrides win.
+pins. **Optional=agent-decided:** all provided; fetch unasked
+per `tools/artcraft_decide.py <job>`; record it.
 
-## Routing (load only what the task needs)
+## Routing
 
 | Task | Fetched skill in `vendor/gokalpgecekusu/` |
 |---|---|
 | Vector illustration, logo cleanup, live trace, Pathfinder/booleans, SVG export | `vectorcraft` |
 | Photo retouch, composite, masks, adjustment layers, PSD, batch raster | `photocraft` |
-| Procedural material/texture generation | `materialcraft` (app opt-in, untested in kit) |
-| Painting/texture work | `texturecraft` (app opt-in, untested) |
-| Print/layout/PDF production | `designcraft` (app opt-in, untested) |
-| Deck production | `deckcraft` (app opt-in, untested) |
+| Procedural material/texture generation | `materialcraft` (app not in kit, untested) |
+| Painting/texture work | `texturecraft` (app not in kit, untested) |
+| Print/layout/PDF production | `designcraft` (app not in kit, untested) |
+| Deck production | `deckcraft` (app not in kit, untested) |
 | 2D animation / motion graphics | `anicraft`/`effectcraft` (`vendor/gokalp-animotion/`, `--extras=animotion`, apps untested) |
 
 ## Kit overrides (win over fetched rules)
 
+- **By job** (`artcraft_decide.py list`): trace/pathfinder/cleanup→VC;
+  layered/psd/masks/retouch→PC; exact/flat/batch/mark→fallback.
 - **Exactness:** brand hexes/geometry from source SVG only. PhotoCraft
   recolour = selection+fill (0px diff proven); never hue replaceColor
   for brand colours (shifts hexes). PIL/code stays primary for exact
@@ -73,6 +75,5 @@ Fetched-reference/session discipline + 3D-decal checklist: [references/fetched-d
 Reference board: 3–8 free assets `mode=reference-only`
 (source+licence+what studied); geometry own, IoU floor ≥0.85.
 Check: `tools/free_assets.py check`.
-Jobs via `tools/vc_ops.py`/`pc_ops.py` one call each; never dump
-catalogues (`references/artcraft-ops.md`). Plugins: `plugins-vcpc/`.
+Jobs via vc/pc_ops after decide (`references/artcraft-ops.md`).
 AI-slop: references/ai-slop.md, detector `slop.*`.

@@ -6,11 +6,46 @@ and per-size `convert` calls landing in agent context. Tools:
 Cheatsheets: `references/vc-commands.md`, `references/pc-commands.md`
 (generated; id + label only, grouped — never dump the raw catalogue).
 
+## Decide first: optional = agent-decided (hady)
+
+VectorCraft/PhotoCraft are **optional, not human-picked**: the kit
+provides everything they need and the agent decides per job whether
+to use them. Optional only means not in a default install profile.
+Provided: pinned fetch (below), `artcraft-production` skill + fetched
+gokalpgecekusu rules, `tools/vc_ops.py`/`pc_ops.py`, command
+cheatsheets, `plugins-vcpc/` source + `build.sh` (build-required,
+GUI UNVERIFIED), fallbacks (below), doctor/census evidence
+(`tools/agent_doctor.py`, `tools/skill_census.py`).
+
+```bash
+python3 tools/artcraft_decide.py <job> [--json] [--offline] \
+    [--layered] [--exact] [--input FILE] [--count N]
+python3 tools/artcraft_decide.py list       # criteria table
+python3 tools/artcraft_decide.py --fixtures # self-test, no app
+```
+
+Jobs: trace, vector-illustration, pathfinder, svg-cleanup →
+VectorCraft; layered-raster, psd, masks, photo-retouch → PhotoCraft;
+exact-recolour, flat composite, batch-raster, mark → fallback primary
+(exact PIL/code, parametric marks), composite/batch upgrading to
+PhotoCraft with `--layered` or PSD/PSB/`.pcraft` input. Output:
+use=vectorcraft/photocraft/fallback, why, availability
+(env/apps//PATH, `--version` pin-checked), fetch command when the
+chosen app is missing, fallback tool, plugin status, provided-kit
+inventory. Missing chosen app + online: **agent runs the pinned
+fetch without asking**, then re-decides. Offline or present-but-
+unpinned: labelled degraded fallback, fail-closed. Record job/use/
+why/availability/fetch-or-fallback/evidence in project `ROUTING.md`
+(artcraft-production row). Human decides design picks from shown
+options + budget/licence acceptance only.
+
 ## Pins/fallbacks
 
 - Pins: VectorCraft **0.26.0** (1719 commands), PhotoCraft **0.24.6**
-  (1040 commands), opt-in fetch `tools/fetch-artcraft-apps.sh
-  --apps=vectorcraft,photocraft` into `apps/` (gitignored).
+  (1040 commands), pinned fetch `tools/fetch-artcraft-apps.sh
+  --apps=vectorcraft,photocraft` (or `./install.sh
+  --artcraft=vectorcraft,photocraft`) into `apps/` (gitignored),
+  SHA-256 verified per platform.
 - CLI discovery: `--cli`, `$VECTORCRAFT_CLI`/`$PHOTOCRAFT_CLI`, kit
   `apps/**/<app>-cli`, PATH. Before any app call the wrapper checks
   `--version` contains the pin; mismatch = fail-closed unless
@@ -143,7 +178,8 @@ exact recolour counts verified (cobra plate `#0B0F13` ×2 in SVG,
 
 ## Routing
 
-Vector/raster jobs go through these wrappers first; drop to raw CLI
+Vector/raster jobs: `artcraft_decide.py <job>` first (agent decides
+VC/PC/fallback, record in ROUTING), then these wrappers; drop to raw CLI
 commands (cheatsheet → `--id` for params) only for operations the
 wrappers don't cover, and fold repeated raw sequences back into a
 wrapper op. Selection/presentation rules unchanged: trace/ladder/

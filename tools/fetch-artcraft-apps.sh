@@ -20,7 +20,7 @@ for arg in "$@"; do case "$arg" in
   -h|--help) echo "Usage: $0 --apps=vectorcraft,photocraft [--dry-run]"; exit 0;;
   *) echo "error: unknown argument: $arg" >&2; exit 2;;
 esac; done
-[ -n "$APPS" ] || { echo "No apps requested (opt-in): --apps=vectorcraft,photocraft"; exit 0; }
+[ -n "$APPS" ] || { echo "No apps requested (optional, agent-decided): --apps=vectorcraft,photocraft"; exit 0; }
 OS="$(uname -s)"; ARCH="$(uname -m)"
 sha() { if command -v shasum >/dev/null; then shasum -a 256 "$1" | awk '{print $1}';
         else sha256sum "$1" | awk '{print $1}'; fi; }

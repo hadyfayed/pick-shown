@@ -1,6 +1,6 @@
 # Contributing
 
-Prepare-only draft; repo not public yet.
+Repo is public (MIT). Issues/PRs welcome; entry flows: references/entry-flows.md.
 
 - Read `AGENTS.md` first — it is the contract.
 - Canonical skills live in `skills/`; mirrors are generated
@@ -13,3 +13,6 @@ Prepare-only draft; repo not public yet.
 - Design options are presented numbered; the user picks.
   Treatments are recommendations, not silent defaults.
 - Placeholders are labelled; never invent facts, metrics, or proof.
+
+- Security reports: see SECURITY.md (private, never public issue with exploit detail).
+- Support: GitHub issues with version, harness, doctor/detector output attached.

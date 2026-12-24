@@ -1,0 +1,1152 @@
+{
+ "version": 1,
+ "generated_from": "repo inventory 2026-12-24 (slice B)",
+ "entries": [
+  {
+   "id": "pages-home",
+   "name": "Pages home (story → install)",
+   "name_ar": "الصفحة الرئيسية",
+   "trigger": "Visitor lands on GitHub Pages",
+   "first_step": "Read grievance→method→proof→join; pick install command",
+   "flow": {
+    "nodes": [
+     "land",
+     "story",
+     "proof",
+     "install-cta",
+     "get.sh-or-clone"
+    ],
+    "edges": [
+     [
+      "land",
+      "story"
+     ],
+     [
+      "story",
+      "proof"
+     ],
+     [
+      "proof",
+      "install-cta"
+     ],
+     [
+      "install-cta",
+      "get.sh-or-clone"
+     ]
+    ]
+   },
+   "exit": "Installed kit folder",
+   "error_path": "No JS/motion: content still readable; install command is plain text",
+   "owner_doc": "docs/_src/index.page.html"
+  },
+  {
+   "id": "pages-explore",
+   "name": "Pages explore: catalog/skills/pulled/tools/search/gallery/proof/plugins",
+   "name_ar": "استكشاف الموقع: الكتالوج والإثبات والإضافات",
+   "trigger": "Visitor compares capability before installing",
+   "first_step": "Open catalog/skills/pulled/tools/search/gallery/proof/plugins",
+   "flow": {
+    "nodes": [
+     "explore",
+     "catalog",
+     "pulled",
+     "proof",
+     "plugins",
+     "install-cta"
+    ],
+    "edges": [
+     [
+      "explore",
+      "catalog"
+     ],
+     [
+      "catalog",
+      "pulled"
+     ],
+     [
+      "pulled",
+      "proof"
+     ],
+     [
+      "proof",
+      "plugins"
+     ],
+     [
+      "plugins",
+      "install-cta"
+     ]
+    ]
+   },
+   "exit": "Decision to install (or leave informed)",
+   "error_path": "Stale counts floor in CI via derived site data; dead links caught by pages crawl",
+   "owner_doc": "docs/_src/catalog.page.html"
+  },
+  {
+   "id": "readme-llms",
+   "name": "README / README.ar / llms.txt (agent map)",
+   "name_ar": "README و llms.txt",
+   "trigger": "Human or agent arrives via GitHub",
+   "first_step": "README for humans; llms.txt map; AGENTS.md is the contract",
+   "flow": {
+    "nodes": [
+     "readme",
+     "llms-map",
+     "agents-contract",
+     "install-or-intake"
+    ],
+    "edges": [
+     [
+      "readme",
+      "llms-map"
+     ],
+     [
+      "llms-map",
+      "agents-contract"
+     ],
+     [
+      "agents-contract",
+      "install-or-intake"
+     ]
+    ]
+   },
+   "exit": "Correct install/intake route",
+   "error_path": "Arabic README is a labelled stub pending native review; never treat as full parity",
+   "owner_doc": "README.md"
+  },
+  {
+   "id": "get-sh-oneliner",
+   "name": "One-liner get.sh (pinned release)",
+   "name_ar": "المثبّت بسطر واحد get.sh",
+   "trigger": "curl the pinned get.sh from the release tag",
+   "first_step": "Inspect first or --dry-run, then run with --profile",
+   "flow": {
+    "nodes": [
+     "fetch-get.sh",
+     "dry-run-plan",
+     "verify-sha256",
+     "extract-prevalidate",
+     "install.sh",
+     "quickstart"
+    ],
+    "edges": [
+     [
+      "fetch-get.sh",
+      "dry-run-plan"
+     ],
+     [
+      "dry-run-plan",
+      "verify-sha256"
+     ],
+     [
+      "verify-sha256",
+      "extract-prevalidate"
+     ],
+     [
+      "extract-prevalidate",
+      "install.sh"
+     ],
+     [
+      "install.sh",
+      "quickstart"
+     ]
+    ]
+   },
+   "exit": "Kit folder installed, session restart next",
+   "error_path": "SHA mismatch / non-empty dir / unsafe archive entry: refuse, extract nothing (fail closed)",
+   "owner_doc": "get.sh"
+  },
+  {
+   "id": "clone-install",
+   "name": "Clone + install.sh (profile pick)",
+   "name_ar": "الاستنساخ والتثبيت",
+   "trigger": "git clone, then ./install.sh --profile=<pick>",
+   "first_step": "Choose profile (core default, never all-on); --dry-run previews",
+   "flow": {
+    "nodes": [
+     "clone",
+     "profile-pick",
+     "figcraft-fetch-verify",
+     "skills-fetch-pinned",
+     "census-delta",
+     "stamp-session"
+    ],
+    "edges": [
+     [
+      "clone",
+      "profile-pick"
+     ],
+     [
+      "profile-pick",
+      "figcraft-fetch-verify"
+     ],
+     [
+      "figcraft-fetch-verify",
+      "skills-fetch-pinned"
+     ],
+     [
+      "skills-fetch-pinned",
+      "census-delta"
+     ],
+     [
+      "census-delta",
+      "stamp-session"
+     ]
+    ]
+   },
+   "exit": "Installed kit; restart agent in kit root",
+   "error_path": "Missing python3/git or checksum fail: stop, no sudo, nothing system-wide, idempotent re-run",
+   "owner_doc": "install.sh"
+  },
+  {
+   "id": "release-zip",
+   "name": "Release zip (full, self-contained)",
+   "name_ar": "أرشيف الإصدار الكامل",
+   "trigger": "Download pick-shown-<version>.zip + SHA256SUMS",
+   "first_step": "Verify archive hash out-of-band before extracting",
+   "flow": {
+    "nodes": [
+     "download",
+     "verify-out-of-band",
+     "extract-temp",
+     "install.sh",
+     "doctor"
+    ],
+    "edges": [
+     [
+      "download",
+      "verify-out-of-band"
+     ],
+     [
+      "verify-out-of-band",
+      "extract-temp"
+     ],
+     [
+      "extract-temp",
+      "install.sh"
+     ],
+     [
+      "install.sh",
+      "doctor"
+     ]
+    ]
+   },
+   "exit": "Installed kit from archive alone",
+   "error_path": "Hash from inside the zip proves nothing about origin; mismatch = do not extract over live",
+   "owner_doc": "references/cold-path-proof.md"
+  },
+  {
+   "id": "release-lite-plugins",
+   "name": "Release lite zip + plugins pack",
+   "name_ar": "الأرشيف الخفيف وحزمة الإضافات",
+   "trigger": "Lite zip (no plugin binaries) or plugins.zip asset",
+   "first_step": "Lite: install as full; plugins: import manifests in FigCraft",
+   "flow": {
+    "nodes": [
+     "download-lite-or-plugins",
+     "verify-sums",
+     "install-or-import",
+     "plugins-verify"
+    ],
+    "edges": [
+     [
+      "download-lite-or-plugins",
+      "verify-sums"
+     ],
+     [
+      "verify-sums",
+      "install-or-import"
+     ],
+     [
+      "install-or-import",
+      "plugins-verify"
+     ]
+    ]
+   },
+   "exit": "Kit without plugin binaries, or plugins imported",
+   "error_path": "Lite has no figcraft-plugins binaries by design; build-required plugins never claimed shipped",
+   "owner_doc": "tools/make_release.py"
+  },
+  {
+   "id": "upgrade-rollback",
+   "name": "Upgrade / rollback (kit-upgrade.py)",
+   "name_ar": "الترقية والتراجع",
+   "trigger": "New release while a live kit folder exists",
+   "first_step": "Terminal only: kit-upgrade.py check --archive --sha256 <out-of-band>",
+   "flow": {
+    "nodes": [
+     "check",
+     "apply",
+     "preserve-projects",
+     "reinstall",
+     "restart-session",
+     "rollback-if-needed"
+    ],
+    "edges": [
+     [
+      "check",
+      "apply"
+     ],
+     [
+      "apply",
+      "preserve-projects"
+     ],
+     [
+      "preserve-projects",
+      "reinstall"
+     ],
+     [
+      "reinstall",
+      "restart-session"
+     ],
+     [
+      "restart-session",
+      "rollback-if-needed"
+     ]
+    ]
+   },
+   "exit": "Live folder on new version, projects preserved",
+   "error_path": "Never unzip over live, never upgrade mid-session; rollback restores backup",
+   "owner_doc": "kit-upgrade.py"
+  },
+  {
+   "id": "quickstart",
+   "name": "Quickstart (doctor → intake → first artefact)",
+   "name_ar": "البدء السريع",
+   "trigger": "python3 tools/quickstart.py after install",
+   "first_step": "Answer intake prompts (or --yes --name --idea --path)",
+   "flow": {
+    "nodes": [
+     "doctor",
+     "intake-prompts",
+     "stamp-project",
+     "first-artefact",
+     "next-prompt"
+    ],
+    "edges": [
+     [
+      "doctor",
+      "intake-prompts"
+     ],
+     [
+      "intake-prompts",
+      "stamp-project"
+     ],
+     [
+      "stamp-project",
+      "first-artefact"
+     ],
+     [
+      "first-artefact",
+      "next-prompt"
+     ]
+    ]
+   },
+   "exit": "Stamped project + exact next prompt",
+   "error_path": "Doctor FLOOR: scaffold only, labelled; restart in kit root before agent work",
+   "owner_doc": "tools/quickstart.py"
+  },
+  {
+   "id": "harness-session",
+   "name": "Harness session start / doctor / stale restart",
+   "name_ar": "بدء جلسة الوكيل والطبيب",
+   "trigger": "Open kit root in Grok/Claude/Cursor/Codex/Gemini/OpenCode/Muse",
+   "first_step": "tools/agent_doctor.py --harness <name> + session_start.py --check",
+   "flow": {
+    "nodes": [
+     "open-kit-root",
+     "session-stamp",
+     "doctor",
+     "mcp-roots-check",
+     "ready-or-restart"
+    ],
+    "edges": [
+     [
+      "open-kit-root",
+      "session-stamp"
+     ],
+     [
+      "session-stamp",
+      "doctor"
+     ],
+     [
+      "doctor",
+      "mcp-roots-check"
+     ],
+     [
+      "mcp-roots-check",
+      "ready-or-restart"
+     ]
+    ]
+   },
+   "exit": "READY session, or restart instruction",
+   "error_path": "STALE/missing MCP = restart in kit root only, no intake; CLI fallback is UNVERIFIED",
+   "owner_doc": "AGENTS.md"
+  },
+  {
+   "id": "idea-intake",
+   "name": "Idea intake (unvalidated → path pick)",
+   "name_ar": "استقبال الفكرة واختيار المسار",
+   "trigger": "One-line idea/brief, nothing exists yet",
+   "first_step": "templates/IDEA-ASSESSMENT.md, then path options with trade-offs",
+   "flow": {
+    "nodes": [
+     "idea",
+     "assess",
+     "brief-upscale",
+     "path-options",
+     "human-pick",
+     "project-init-stamp"
+    ],
+    "edges": [
+     [
+      "idea",
+      "assess"
+     ],
+     [
+      "assess",
+      "brief-upscale"
+     ],
+     [
+      "brief-upscale",
+      "path-options"
+     ],
+     [
+      "path-options",
+      "human-pick"
+     ],
+     [
+      "human-pick",
+      "project-init-stamp"
+     ]
+    ]
+   },
+   "exit": "Stamped project + emitted install command",
+   "error_path": "Thin brief: upscale with labelled assumptions/placeholders, never invent facts",
+   "owner_doc": "references/brief-upscale.md"
+  },
+  {
+   "id": "existing-project-scan",
+   "name": "Existing project scan / entry states",
+   "name_ar": "فحص مشروع قائم وحالات الدخول",
+   "trigger": "Anything already exists: code, design, site, brand, handover",
+   "first_step": "tools/project_scan.py PATH --write (or --url / --reference)",
+   "flow": {
+    "nodes": [
+     "scan",
+     "entry-state-md",
+     "primary-state-plus-tags",
+     "depth",
+     "human-confirm",
+     "entry-stage"
+    ],
+    "edges": [
+     [
+      "scan",
+      "entry-state-md"
+     ],
+     [
+      "entry-state-md",
+      "primary-state-plus-tags"
+     ],
+     [
+      "primary-state-plus-tags",
+      "depth"
+     ],
+     [
+      "depth",
+      "human-confirm"
+     ],
+     [
+      "human-confirm",
+      "entry-stage"
+     ]
+    ]
+   },
+   "exit": "ENTRY-STATE.md routing to the right stage",
+   "error_path": "Refuses overwrite (exit 3); secrets noted by name only; repo URL cloned first, then scanned",
+   "owner_doc": "references/entry-states.md"
+  },
+  {
+   "id": "recreate",
+   "name": "Recreate / benchmark loop",
+   "name_ar": "إعادة البناء والمقارنة",
+   "trigger": "Human picks a reference target to rebuild as capability test",
+   "first_step": "Score target, stamp RECREATE.md (project_init --recreate)",
+   "flow": {
+    "nodes": [
+     "pick-target",
+     "score",
+     "licence-fence",
+     "rebuild-own-copy-assets",
+     "measure-gaps",
+     "fix-kit-root"
+    ],
+    "edges": [
+     [
+      "pick-target",
+      "score"
+     ],
+     [
+      "score",
+      "licence-fence"
+     ],
+     [
+      "licence-fence",
+      "rebuild-own-copy-assets"
+     ],
+     [
+      "rebuild-own-copy-assets",
+      "measure-gaps"
+     ],
+     [
+      "measure-gaps",
+      "fix-kit-root"
+     ]
+    ]
+   },
+   "exit": "Kit improvements + labelled proof, never shipped as target",
+   "error_path": "Own copy/assets/fictional brand only; captures study-only; recreate_check floors fence breaches",
+   "owner_doc": "references/recreate-loop.md"
+  },
+  {
+   "id": "skill-census-routing",
+   "name": "Skills census + routing (ROUTING.md)",
+   "name_ar": "جرد المهارات والتوجيه",
+   "trigger": "Before routing or pulling any skill at a stage",
+   "first_step": "tools/skill_census.py <proj> --stage S --write",
+   "flow": {
+    "nodes": [
+     "inventory-roots",
+     "census-decisions",
+     "use-existing-or-kit-or-pull",
+     "routing-md",
+     "stage-pack"
+    ],
+    "edges": [
+     [
+      "inventory-roots",
+      "census-decisions"
+     ],
+     [
+      "census-decisions",
+      "use-existing-or-kit-or-pull"
+     ],
+     [
+      "use-existing-or-kit-or-pull",
+      "routing-md"
+     ],
+     [
+      "routing-md",
+      "stage-pack"
+     ]
+    ]
+   },
+   "exit": "Delta-only pulls; every skill used/N-A/deferred with evidence",
+   "error_path": "Conflict/duplicate roots recorded, never silently deleted; blank ROUTING.md floors",
+   "owner_doc": "references/skill-census.md"
+  },
+  {
+   "id": "stage-gates-detector",
+   "name": "Stage gates + detector (Floor/Reflex/Finish)",
+   "name_ar": "بوابات المراحل والكاشف",
+   "trigger": "Each stage checkpoint, or any artefact audit",
+   "first_step": "tools/gate.py projects/<name> --stage <stage>; detector.py <target> --summary",
+   "flow": {
+    "nodes": [
+     "stage",
+     "gate-checkers",
+     "detector-rules",
+     "human-pick-or-fix",
+     "present-gate"
+    ],
+    "edges": [
+     [
+      "stage",
+      "gate-checkers"
+     ],
+     [
+      "gate-checkers",
+      "detector-rules"
+     ],
+     [
+      "detector-rules",
+      "human-pick-or-fix"
+     ],
+     [
+      "human-pick-or-fix",
+      "present-gate"
+     ]
+    ]
+   },
+   "exit": "READY / WAITING-HUMAN / NOT READY verdict",
+   "error_path": "Floor blocks readiness; WAITING-HUMAN is not a pass; agent never self-waives",
+   "owner_doc": "tools/gate.py"
+  },
+  {
+   "id": "design-cycle",
+   "name": "Design cycle (consult → options → pick → canvas)",
+   "name_ar": "دورة التصميم",
+   "trigger": "Copy approved; identity/art-direction/design stage",
+   "first_step": "Consult colours/schema/typography/imagery as separate axes first",
+   "flow": {
+    "nodes": [
+     "axes-consult",
+     "options-shown-numbered",
+     "human-pick",
+     "figcraft-canvas",
+     "png-proof",
+     "present-gate"
+    ],
+    "edges": [
+     [
+      "axes-consult",
+      "options-shown-numbered"
+     ],
+     [
+      "options-shown-numbered",
+      "human-pick"
+     ],
+     [
+      "human-pick",
+      "figcraft-canvas"
+     ],
+     [
+      "figcraft-canvas",
+      "png-proof"
+     ],
+     [
+      "png-proof",
+      "present-gate"
+     ]
+    ]
+   },
+   "exit": "Picked design at exact fidelity with rendered proof",
+   "error_path": "None-of-these = change method, not another blind round; paths are not shown options",
+   "owner_doc": "AGENTS.md"
+  },
+  {
+   "id": "design2code",
+   "name": "FigCraft canvas → design2code + tokens",
+   "name_ar": "من اللوحة إلى الكود",
+   "trigger": "Picked screens need production code",
+   "first_step": "design2code plugin + token-binder; tokens compile to framework theme",
+   "flow": {
+    "nodes": [
+     "canvas",
+     "tokens",
+     "design2code",
+     "frontend-review",
+     "detector"
+    ],
+    "edges": [
+     [
+      "canvas",
+      "tokens"
+     ],
+     [
+      "tokens",
+      "design2code"
+     ],
+     [
+      "design2code",
+      "frontend-review"
+     ],
+     [
+      "frontend-review",
+      "detector"
+     ]
+    ]
+   },
+   "exit": "Token-bound code in the picked stack",
+   "error_path": "Canvas required or human waiver; undefined tokens/div-soup caught by frontend lint",
+   "owner_doc": "figcraft-plugins/design2code"
+  },
+  {
+   "id": "kit-ui-picker",
+   "name": "Kit UI numbered picker (localhost)",
+   "name_ar": "منتقي واجهة الحزمة",
+   "trigger": "Options ready for a human pick",
+   "first_step": "Serve tools/kit_ui.py projects/<name>, agent blocks on --wait",
+   "flow": {
+    "nodes": [
+     "serve-loopback",
+     "numbered-cards",
+     "pick-or-none",
+     "confirm",
+     "journal-event",
+     "agent-ack"
+    ],
+    "edges": [
+     [
+      "serve-loopback",
+      "numbered-cards"
+     ],
+     [
+      "numbered-cards",
+      "pick-or-none"
+     ],
+     [
+      "pick-or-none",
+      "confirm"
+     ],
+     [
+      "confirm",
+      "journal-event"
+     ],
+     [
+      "journal-event",
+      "agent-ack"
+     ]
+    ]
+   },
+   "exit": "Recorded pick event the agent acts on",
+   "error_path": "Stale OPTIONS.md: picks disabled / 409; timeout exit 3 = re-wait or ask in chat",
+   "owner_doc": "references/kit-ui.md"
+  },
+  {
+   "id": "vc-pc-decision",
+   "name": "VectorCraft/PhotoCraft agent decision",
+   "name_ar": "قرار VectorCraft وPhotoCraft",
+   "trigger": "Vector/raster job: trace, mark cleanup, PSD, batch assets",
+   "first_step": "Agent decides: tools/artcraft_decide.py JOB; fetch unasked if criteria met, record ROUTING",
+   "flow": {
+    "nodes": [
+     "job",
+     "artcraft-decide",
+     "fetch-if-needed",
+     "vc-or-pc-op",
+     "fallback-vtracer-pil-code",
+     "manifest"
+    ],
+    "edges": [
+     [
+      "job",
+      "artcraft-decide"
+     ],
+     [
+      "artcraft-decide",
+      "fetch-if-needed"
+     ],
+     [
+      "fetch-if-needed",
+      "vc-or-pc-op"
+     ],
+     [
+      "artcraft-decide",
+      "fallback-vtracer-pil-code"
+     ],
+     [
+      "vc-or-pc-op",
+      "manifest"
+     ],
+     [
+      "fallback-vtracer-pil-code",
+      "manifest"
+     ]
+    ]
+   },
+   "exit": "Asset + ops-manifest with engine labelled",
+   "error_path": "No app: labelled degraded fallback or exit 2 writing nothing; unpinned refused unless labelled",
+   "owner_doc": "references/artcraft-ops.md"
+  },
+  {
+   "id": "plugins-install-verify",
+   "name": "Plugins install / verify",
+   "name_ar": "تثبيت الإضافات والتحقق منها",
+   "trigger": "User wants design-lint/token-binder/design2code/redraw/Tidy/Swatch",
+   "first_step": "python3 tools/plugins.py verify, then import manifest in FigCraft",
+   "flow": {
+    "nodes": [
+     "registry",
+     "verify",
+     "import-manifest",
+     "use-in-canvas",
+     "package-pack"
+    ],
+    "edges": [
+     [
+      "registry",
+      "verify"
+     ],
+     [
+      "verify",
+      "import-manifest"
+     ],
+     [
+      "import-manifest",
+      "use-in-canvas"
+     ],
+     [
+      "use-in-canvas",
+      "package-pack"
+     ]
+    ]
+   },
+   "exit": "Working plugins, shipped vs build-required honest",
+   "error_path": "VC/PC WASM is build-required (Rust wasm32), GUI UNVERIFIED; never claimed shipped",
+   "owner_doc": "plugins.json"
+  },
+  {
+   "id": "cli-tools-search",
+   "name": "CLI tools + catalog search by need",
+   "name_ar": "أدوات سطر الأوامر والبحث بالحاجة",
+   "trigger": "'I need a logo/checkout/Arabic QA' without reading the catalog",
+   "first_step": "python3 tools/catalog_search.py \"<need>\" (top 5, exact next step)",
+   "flow": {
+    "nodes": [
+     "need",
+     "catalog-search",
+     "ranked-skill-tool-ref",
+     "run-tool",
+     "fixtures"
+    ],
+    "edges": [
+     [
+      "need",
+      "catalog-search"
+     ],
+     [
+      "catalog-search",
+      "ranked-skill-tool-ref"
+     ],
+     [
+      "ranked-skill-tool-ref",
+      "run-tool"
+     ],
+     [
+      "run-tool",
+      "fixtures"
+     ]
+    ]
+   },
+   "exit": "Right tool/skill with its command",
+   "error_path": "No hits exit 1: fall back to tools/search.py full-text",
+   "owner_doc": "tools/catalog_search.py"
+  },
+  {
+   "id": "github-pr-ci",
+   "name": "GitHub PR / CI (validate, install-matrix, visual)",
+   "name_ar": "طلبات السحب والتكامل المستمر",
+   "trigger": "Branch pushed / PR opened against pick-shown",
+   "first_step": "Draft PR while parallel work runs; push once ready",
+   "flow": {
+    "nodes": [
+     "branch",
+     "draft-pr",
+     "ci-validate",
+     "install-matrix",
+     "visual-axe-rtl",
+     "review",
+     "merge-green-only"
+    ],
+    "edges": [
+     [
+      "branch",
+      "draft-pr"
+     ],
+     [
+      "draft-pr",
+      "ci-validate"
+     ],
+     [
+      "ci-validate",
+      "install-matrix"
+     ],
+     [
+      "install-matrix",
+      "visual-axe-rtl"
+     ],
+     [
+      "visual-axe-rtl",
+      "review"
+     ],
+     [
+      "review",
+      "merge-green-only"
+     ]
+    ]
+   },
+   "exit": "Merged main, Pages redeploy",
+   "error_path": "Red CI root-caused same cycle; never merge red or mask a broken user path",
+   "owner_doc": "references/ci.md"
+  },
+  {
+   "id": "release-publish",
+   "name": "Release publish (prepare → tag → assets)",
+   "name_ar": "نشر الإصدار",
+   "trigger": "Maintainer cuts a version (Sidra owns versioning)",
+   "first_step": "sh tools/publish.sh --prepare; make_release builds archives + sums",
+   "flow": {
+    "nodes": [
+     "version-bump",
+     "build-archives",
+     "pin-get-sha",
+     "tag",
+     "release-assets",
+     "freshness-check"
+    ],
+    "edges": [
+     [
+      "version-bump",
+      "build-archives"
+     ],
+     [
+      "build-archives",
+      "pin-get-sha"
+     ],
+     [
+      "pin-get-sha",
+      "tag"
+     ],
+     [
+      "tag",
+      "release-assets"
+     ],
+     [
+      "release-assets",
+      "freshness-check"
+     ]
+    ]
+   },
+   "exit": "Tagged release whose one-liner verifies the uploaded archive",
+   "error_path": "Release drift (site ahead of installable) floors via release_freshness; prepare-only never publishes",
+   "owner_doc": "references/versioning.md"
+  },
+  {
+   "id": "host-proof",
+   "name": "Host proof (cold path on a real machine)",
+   "name_ar": "إثبات المضيف",
+   "trigger": "New host / new zip must prove itself cold",
+   "first_step": "tools/host_proof.py --cold ZIP --work DIR [--install]",
+   "flow": {
+    "nodes": [
+     "unzip-alone",
+     "verify-sums",
+     "upgrade-copy",
+     "real-install",
+     "mcp-handshake",
+     "ui-pick-roundtrip",
+     "host-proof-md"
+    ],
+    "edges": [
+     [
+      "unzip-alone",
+      "verify-sums"
+     ],
+     [
+      "verify-sums",
+      "upgrade-copy"
+     ],
+     [
+      "upgrade-copy",
+      "real-install"
+     ],
+     [
+      "real-install",
+      "mcp-handshake"
+     ],
+     [
+      "mcp-handshake",
+      "ui-pick-roundtrip"
+     ],
+     [
+      "ui-pick-roundtrip",
+      "host-proof-md"
+     ]
+    ]
+   },
+   "exit": "PASS only with real restarted-session MCP roots+fingerprint",
+   "error_path": "Stdio-only = CLI-ONLY, verdict HOST-PENDING exit 3; step failure FAIL exit 1",
+   "owner_doc": "tools/host_proof.py"
+  },
+  {
+   "id": "launch-operate",
+   "name": "Launch → operate (go/no-go, incident, rollback)",
+   "name_ar": "الإطلاق والتشغيل",
+   "trigger": "Code stage done; deploy/launch/operate routers",
+   "first_step": "quality-gates → deploy → launch/analytics; human go/no-go",
+   "flow": {
+    "nodes": [
+     "quality-gates",
+     "deploy",
+     "forms-tested-live",
+     "go-no-go",
+     "operate-cadence",
+     "incident-rollback"
+    ],
+    "edges": [
+     [
+      "quality-gates",
+      "deploy"
+     ],
+     [
+      "deploy",
+      "forms-tested-live"
+     ],
+     [
+      "forms-tested-live",
+      "go-no-go"
+     ],
+     [
+      "go-no-go",
+      "operate-cadence"
+     ],
+     [
+      "operate-cadence",
+      "incident-rollback"
+     ]
+    ]
+   },
+   "exit": "Live product with runbook/incident/support artefacts",
+   "error_path": "Rollback/backup-restore proven by drill or UNVERIFIED; never claimed unmeasured",
+   "owner_doc": "references/operate.md"
+  },
+  {
+   "id": "error-recovery",
+   "name": "Error / rollback paths (cross-cutting)",
+   "name_ar": "مسارات الخطأ والتراجع",
+   "trigger": "Any entry fails: stale, floor, checksum, 409, red CI",
+   "first_step": "Read the verdict verbatim; follow its single next step",
+   "flow": {
+    "nodes": [
+     "failure",
+     "labelled-verdict",
+     "single-next-step",
+     "restart-or-rollback-or-fix",
+     "re-verify"
+    ],
+    "edges": [
+     [
+      "failure",
+      "labelled-verdict"
+     ],
+     [
+      "labelled-verdict",
+      "single-next-step"
+     ],
+     [
+      "single-next-step",
+      "restart-or-rollback-or-fix"
+     ],
+     [
+      "restart-or-rollback-or-fix",
+      "re-verify"
+     ]
+    ]
+   },
+   "exit": "Recovered state with evidence, or honest UNVERIFIED",
+   "error_path": "No silent retry loops, no self-waive, no upgrading UNVERIFIED by optimism",
+   "owner_doc": "AGENTS.md"
+  }
+ ],
+ "missing": [
+  {
+   "id": "missing-uninstall",
+   "title": "No uninstall / remove entry",
+   "severity": "high",
+   "status": "partial",
+   "evidence": "install.sh 'never deletes'; no doc removes figcraft/, apps/, vendor/, .venv, session stamp Documented 2026-12-24 in entry-flows.md uninstall node; automated uninstaller still open.",
+   "proposed_node": "Documented remove flow listing exactly what to delete, projects preserved",
+   "blocks_entry": "clone-install"
+  },
+  {
+   "id": "missing-windows-wsl",
+   "title": "No Windows / WSL entry",
+   "severity": "high",
+   "status": "partial",
+   "evidence": "Prerequisites say macOS or Linux only; no WSL path or explicit unsupported page Explicit unsupported/WSL node documented 2026-12-24; host WSL proof UNVERIFIED.",
+   "proposed_node": "WSL2 route or labelled unsupported node at install entry",
+   "blocks_entry": "get-sh-oneliner"
+  },
+  {
+   "id": "missing-ar-parity",
+   "title": "Arabic site/README parity incomplete",
+   "severity": "high",
+   "status": "partial",
+   "evidence": "docs/_src/ar has index/catalog/proof/pulled (+flows now); no ar skills/tools/search/gallery/plugins; README.ar is a stub; native review UNVERIFIED",
+   "proposed_node": "AR pages for remaining surfaces + native review sign-off node",
+   "blocks_entry": "readme-llms"
+  },
+  {
+   "id": "missing-vcpc-plugin-install",
+   "title": "VC/PC WASM plugins have no install node",
+   "severity": "high",
+   "status": "partial",
+   "evidence": "plugins.json: build-required (Rust wasm32 build), GUI UNVERIFIED; FigCraft plugins import by manifest, VC/PC do not",
+   "proposed_node": "Shipped binaries or one-command build+import flow",
+   "blocks_entry": "plugins-install-verify"
+  },
+  {
+   "id": "missing-pages-install-cta",
+   "title": "Proof/catalog/plugins pages lack install conversion node",
+   "severity": "medium",
+   "status": "open",
+   "evidence": "proof/catalog/plugins page sources link only back home; no install CTA or profile→command picker on site",
+   "proposed_node": "Install CTA + profile picker emitting the exact install command",
+   "blocks_entry": "pages-explore"
+  },
+  {
+   "id": "missing-contribute-security",
+   "title": "Contribute/security entry stale or absent",
+   "severity": "medium",
+   "status": "partial",
+   "evidence": "CONTRIBUTING.md says 'repo not public yet'; no SECURITY.md, no issue/PR templates in .github Fixed 2026-12-24: CONTRIBUTING public, SECURITY.md, support node; issue templates still open.",
+   "proposed_node": "Fresh CONTRIBUTING + SECURITY.md + issue/PR templates",
+   "blocks_entry": "github-pr-ci"
+  },
+  {
+   "id": "missing-resume-handoff",
+   "title": "No resume/handoff entry command",
+   "severity": "medium",
+   "status": "partial",
+   "evidence": "templates/HANDOFF.md exists but no resume flow tying doctor+stage+ROUTING+open picks for a returning session",
+   "proposed_node": "session resume entry: doctor → stage → open picks → next step",
+   "blocks_entry": "harness-session"
+  },
+  {
+   "id": "missing-offline-bundle",
+   "title": "No offline / air-gapped install entry",
+   "severity": "medium",
+   "status": "open",
+   "evidence": "Skills and app binaries are fetched at install; no vendored offline bundle route documented",
+   "proposed_node": "Offline bundle asset or labelled network-required node with cache story",
+   "blocks_entry": "clone-install"
+  },
+  {
+   "id": "missing-downgrade-pin",
+   "title": "Downgrade / stay-on-version flow undocumented",
+   "severity": "medium",
+   "status": "partial",
+   "evidence": "get.sh --version needs that release's SHA; upgrade rollback exists, deliberate downgrade/stay does not",
+   "proposed_node": "Documented pin/downgrade flow with sums source",
+   "blocks_entry": "upgrade-rollback"
+  },
+  {
+   "id": "missing-host-proof-close",
+   "title": "Host proof cannot close without human machine step",
+   "severity": "medium",
+   "status": "unverified",
+   "evidence": "host_proof PASS needs real restarted-session MCP roots; macOS GUI UNVERIFIED; GitHub social preview is manual Settings upload",
+   "proposed_node": "Recorded host-proof run per release + manual-step checklist node",
+   "blocks_entry": "host-proof"
+  },
+  {
+   "id": "missing-support-feedback",
+   "title": "No support/feedback entry beyond issues link",
+   "severity": "low",
+   "status": "open",
+   "evidence": "Home links GitHub issues; no support expectations, SLA placeholder, or feedback route for kit users",
+   "proposed_node": "Support node: where to ask, what evidence to attach (doctor/detector output)",
+   "blocks_entry": "pages-home"
+  },
+  {
+   "id": "missing-entry-registry-gate",
+   "title": "Entry registry itself was missing (this slice)",
+   "severity": "low",
+   "status": "partial",
+   "evidence": "No single registry/diagram of entry points existed; flows lived scattered across README/AGENTS/references Detector entry.* gate wired 2026-12-24.",
+   "proposed_node": "This registry + entry_flows_check in detector/CI (parent integration)",
+   "blocks_entry": "readme-llms"
+  }
+ ]
+}

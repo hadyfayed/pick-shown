@@ -25,11 +25,11 @@ import argparse, contextlib, datetime, importlib.util, io, sys, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 PATHS={
- "marketing-site":("./install.sh --profile=marketing-site","static/SSR site; scaffold tools/scaffold.py; VC/PC alpha apps are a separate labelled opt-in: add --artcraft=vectorcraft,photocraft only if human picks them"),
- "mobile-app":("./install.sh --profile=motion --extras=iconflow","screens+motion+store assets; GAP: no mobile build/signing/store scaffold yet; VC/PC separate opt-in"),
+ "marketing-site":("./install.sh --profile=marketing-site","static/SSR site; scaffold tools/scaffold.py; VC/PC alpha apps optional=agent-decided (not default profile, kit provides pinned fetch/skills/ops/plugins/fallbacks): agent adds --artcraft=vectorcraft,photocraft when tools/artcraft_decide.py job criteria met, no human pick"),
+ "mobile-app":("./install.sh --profile=motion --extras=iconflow","screens+motion+store assets; GAP: no mobile build/signing/store scaffold yet; VC/PC optional=agent-decided via tools/artcraft_decide.py"),
  "saas-rust":("./install.sh --profile=design --stack=rust","frontend design/tokens; GAP: no Rust stack skill fetched yet — backend/auth/data improvised per intake, labelled; --stack records the human pick"),
  "saas-typescript":("./install.sh --profile=design --stack=typescript","frontend design/tokens + fetched shadcn/Tailwind; GAP: no TS backend/auth skill yet"),
- "desktop-tool":("./install.sh --profile=design","UX; GAP: packaging/signing scaffold absent; VC/PC separate opt-in"),
+ "desktop-tool":("./install.sh --profile=design","UX; GAP: packaging/signing scaffold absent; VC/PC optional=agent-decided via tools/artcraft_decide.py"),
  "api-product":("./install.sh --profile=core","API/docs route; backend stack fetches only"),
 }
 
@@ -294,12 +294,18 @@ def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=Fa
  _prof=cmd.split("--profile=")[-1].split()[0] if "--profile=" in cmd else "core"
  print(f"census first (delta, not blind pull): python3 tools/skill_census.py {display} --profile={_prof} (delta report; then --stage S --write per stage); install consults the same delta")
  print(f"install command (exact, from intake): {cmd}")
- print("apps offer (human picks, record in INTAKE.md): FigCraft 0.21.0 "
-       "fetched by default; VectorCraft 0.26.0 (vector live-trace) + "
-       "PhotoCraft 0.24.6 (layered raster) are opt-in alpha apps, "
-       "binaries not in the zip — add --artcraft=vectorcraft,photocraft "
-       "to the install command only if the human picks them "
-       "(README 'Apps'; fallbacks VTracer/redraw + PIL).")
+ print("apps (agent decides VC/PC, record decision in ROUTING.md): "
+       "FigCraft 0.21.0 fetched by default; VectorCraft 0.26.0 "
+       "(vector live-trace) + PhotoCraft 0.24.6 (layered raster) are "
+       "optional alpha apps — not in a default profile, binaries not "
+       "in the zip, but kit provides everything they need (pinned "
+       "fetch, skills, vc_ops/pc_ops, plugins-vcpc source/build, "
+       "VTracer/redraw + PIL fallbacks, doctor/census evidence). "
+       "Agent fetches/uses them without asking when job criteria "
+       "met: python3 tools/artcraft_decide.py <job> (add "
+       "--artcraft=vectorcraft,photocraft to install when it says "
+       "fetch-then-use). Human decides design picks + budget/licence "
+       "only (README 'Apps').")
  skills=sorted(p.name for p in (ROOT/"skills").iterdir() if (p/"SKILL.md").exists())
  print("applicable skills checklist (route every one in ROUTING.md; "
        "stage artefacts in STAGES.md — blank = detector Floor):")

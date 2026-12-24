@@ -25,9 +25,9 @@ decides** (e2e.md).
    language/budget; path options+trade-offs (any stack; e2e.md+
    `stack-router`), user picks, stamp `tools/project_init.py <name>
    --path <pick>` (emits install command). Profiles follow path,
-   never all-on. **Offer apps:** FigCraft
-   0.21.0 default; VectorCraft 0.26.0 + PhotoCraft 0.24.6 opt-in
-   `--artcraft=vectorcraft,photocraft`, human picks. Thin brief: brief_upscale.py; gaps=labelled placeholders. **Census first:** `skill_census.py <proj> --stage S --write` (delta only). **Stage gates:**
+   never all-on. FigCraft 0.21.0 default; VectorCraft 0.26.0/PhotoCraft 0.24.6 **optional=agent-decided**
+   (fetch unasked per `artcraft_decide.py`, ROUTING).
+   Thin brief: brief_upscale.py; gaps=labelled placeholders. **Census first:** `skill_census.py <proj> --stage S --write` (delta only). **Stage gates:**
    stop, evidence+options, human decides; run
    `tools/gate.py projects/<name> --stage <stage>` (intake…launch;
    WAITING-HUMAN ≠ pass).
@@ -75,7 +75,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Frontend code review | `frontend-code-review` |
 | CSS framework choice/theming, tokens | `css-frameworks` |
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
-| Vector/raster (VectorCraft/PhotoCraft) | `artcraft-production` (wrapper wins) |
+| Vector/raster (VC/PC) | `artcraft-production` (wrapper wins; `artcraft_decide.py <job>`) |
 | Banner/social/OG/favicon/asset sets | `brand-assets` |
 | Decks/slides/editable PPTX | `deck-production` (trial, opt-in fetch) |
 | Web research/semantic search/page text | `exa-search` |

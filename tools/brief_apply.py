@@ -162,7 +162,7 @@ Date: {today} · Source: BRIEF.md (brief:{h8}) · **human pick**: {val(f, 'path'
 | Audience + offer in one sentence | {f.get('audience') or PH.format(what='audience')} — {f.get('offer') or PH.format(what='offer')} | none — ask |
 | Existing assets (logo/site/copy) | {f.get('assets') or f.get('url') or PH.format(what='existing assets')} | none — ask |
 | Contact / CTA | {f.get('contact') or PH.format(what='contact')} / {f.get('cta') or PH.format(what='cta')} | none — ask |
-| Apps offered — FigCraft default; VectorCraft/PhotoCraft opt-in — human pick / decline | {PH.format(what='apps human pick')} | none — ask |
+| Apps — FigCraft default; VectorCraft/PhotoCraft optional, agent decides (artcraft_decide.py), record ROUTING | agent decision + evidence | none |
 
 Checkpoint: copy draft in COPY.md is awaiting-approval; design does
 not start before a recorded human verdict (AGENTS step 3).
