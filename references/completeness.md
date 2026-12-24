@@ -14,7 +14,7 @@ Positive evidence before present.
   detector rules complete.manifest, story.arc, motion.inventory,
   motion.reduced, fidelity.picked, reference.bar, states.matrix,
   surface.matrix, truth.derived, proof.interactive,
-  quality.budgets, launch.smoke (206 rules).
+  quality.budgets, launch.smoke (207 rules).
 - `tools/gate.py PROJECT --stage present` runs completeness +
   detector + registers; AGENTS: no present/merge-ready incomplete.
 

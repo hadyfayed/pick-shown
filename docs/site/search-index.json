@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 265,
+  "count": 266,
   "entries": [
     {
       "kind": "skill",
@@ -2617,6 +2617,18 @@
       "path": "tools/recreate_check.py",
       "extra": "",
       "next": "python3 tools/recreate_check.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "release_freshness",
+      "title": "release_freshness.py",
+      "desc": "Release-freshness floor: site truth must be installable truth.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#release_freshness",
+      "path": "tools/release_freshness.py",
+      "extra": "",
+      "next": "python3 tools/release_freshness.py --help"
     },
     {
       "kind": "tool",

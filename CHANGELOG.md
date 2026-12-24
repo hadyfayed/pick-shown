@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## v0.3.0 — 2026-12-24
+
+- **v0.3.0 release:** pre-1.0 MINOR, not PATCH — the completeness
+  gates below are a feature, and v0.2.0 (189-rule detector) no
+  longer matched the site advertising them. 37 core routers, 104
+  pulled-in, 207 detector rules. Release notes:
+  docs/releases/v0.3.0.md. Honest limits stay UNVERIFIED: Mac cold
+  run of this release, non-Grok harnesses, native Arabic review,
+  axe; repo social preview still a manual Settings upload.
+
+- Release-freshness floor: detector `release.freshness` (207 rules)
+  + `tools/release_freshness.py` wired into the detector proof
+  checker (CI) — floors when docs/releases/v<VERSION>.md is missing
+  or carries stale derived counts, or CHANGELOG Unreleased grows
+  past 8 entries (a release is owed). Fixtures: clean pass, stale
+  counts / large Unreleased / missing notes floor. Site truth can
+  no longer outrun the installable release silently.
+
+
 - Image system rethink (KIT-088, hady pick A1+B1/B3+C1+D1/D3): hero
   picker shows real current pages (catalog/pulled-in/proof) as WebP
   srcset; proof is one legible panel per claim plus runnable commands;
