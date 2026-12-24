@@ -226,7 +226,7 @@ def build(version, out_dir=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--version", default="0.2.0")
+    ap.add_argument("--version", default=(ROOT / "VERSION").read_text().strip())
     ap.add_argument("--out-dir", default=None,
                     help="output directory (default: beside the kit folder)")
     a = ap.parse_args()

@@ -312,6 +312,7 @@ RULES = [
     ("proof.interactive", "completeness", "FLOOR", "Interactive proof, not screenshot only", "Video/GIF/scripted-click evidence for picker/interaction claims."),
     ("quality.budgets", "completeness", "FLOOR", "A11y/perf budgets measured", "Axe 0 critical, LCP/CLS/JS budget, keyboard path; UNVERIFIED never silent pass."),
     ("launch.smoke", "completeness", "FLOOR", "Launch smoke forms/legal/deploy", "Form endpoint or labelled placeholder, privacy/terms, analytics consent, deploy health+rollback."),
+    ("release.freshness", "completeness", "FLOOR", "Release ships what site claims", "docs/releases/v<VERSION>.md exists with derived counts (rules/core/pulled-in); CHANGELOG Unreleased <=8 entries or a release is owed (tools/release_freshness.py). Site ahead of installable release floors."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -1589,6 +1590,10 @@ def check_proof(ctx):
         if rc3: fnd.append(finding("proof","FLOOR","version drift: "+out3[:160],rule_id="proof.distribution"))
         rc4,out4=run([ctx.py,str(TOOLS/"site_data.py"),"--check"],cwd=str(ctx.kit))
         if rc4: fnd.append(finding("proof","FLOOR","stale site data: "+out4[:200],rule_id="truth.derived"))
+        rc5,out5=run([ctx.py,str(TOOLS/"release_freshness.py")],cwd=str(ctx.kit))
+        if rc5: fnd.append(finding("proof","FLOOR","release drift: "+out5[:200],rule_id="release.freshness"))
+        rc6,out6=run([ctx.py,str(TOOLS/"release_freshness.py"),"--fixtures"],cwd=str(ctx.kit))
+        if rc6: fnd.append(finding("proof","FLOOR","release_freshness fixtures failed",rule_id="release.freshness"))
         ctx.record("proof",fnd,"fixtures+claims (kit target)"); return
     arts=[d for d in ctx.dirs if (d/"HOST-PROOF.md").exists()]
     if not arts: ctx.skipped("proof","no HOST-PROOF.md artefact")

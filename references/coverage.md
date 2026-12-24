@@ -156,21 +156,21 @@ P0 CLOSED round2 2026-12-21 (fixture/host-pending KIT-061):
 backend depth (RBAC/reset/jobs/audit/rate-limit/migration),
 mobile Expo+EAS+offline queue, desktop Tauri, backend-api compose
 scaffold; finance_gtm unit/runway/tam/experiment/interview +
-FINANCE-GTM/VALIDATION templates, detector finance.* (206 rules).
+FINANCE-GTM/VALIDATION templates, detector finance.* (207 rules).
 Store signing/provider/host remain human UNVERIFIED.
 P1 CLOSED round3 2026-12-21 (fixture/host-pending KIT-062):
 retention/sunset, AppSec/compliance, data ops, team/client
 delivery via tools/p1_ops.py + 4 templates + OSS opt-in routes
-(references/p1-ops-adoption.md), detector p1.* (206 rules);
+(references/p1-ops-adoption.md), detector p1.* (207 rules);
 cost A/B context proof median ratio ~0.03, host output A/B owed.
 P2: support ops depth, legal beyond privacy/naming.
 Drift: stage-map marketing-only, install profiles miss operate
 skills, router artefacts without templates. Next rounds close P0.
-Round6 proof/distribution: rivals.json + proof_dist.py compare/distribution/claims/host-proof, detector proof.* (206 rules); gaps distribution/host_proof/ecosystem, human licence/publish/frozen never auto-closed.
+Round6 proof/distribution: rivals.json + proof_dist.py compare/distribution/claims/host-proof, detector proof.* (207 rules); gaps distribution/host_proof/ecosystem, human licence/publish/frozen never auto-closed.
 Round7 Gulf format pack: tools/gulf_format.py Hijri/IBAN/phone/
 bidi/VAT/ZATCA deterministic + templates/GULF-FORMAT.md + gallery
 proof (gallery/gulf-format.html/.png, README), detector gulf.*
-(206 rules); tabular-vs-Umm-al-Qura and ZATCA Phase-2 provider
+(207 rules); tabular-vs-Umm-al-Qura and ZATCA Phase-2 provider
 limits labelled, never auto-closed.
 
 Cost-lite (KIT-071): depth_router lite/standard/full + lite pack +
@@ -179,7 +179,7 @@ launch READY, large standard peak 0.18x total 1.09x READY
 (references/depth-router.md, paired-ab.md). Skill budget fold
 (KIT-071): skill_budget L1/L2/L3 + collisions + CRITICAL install
 gate, 11 conditional routers explicit-only, detector skill.budget
-(206 rules; references/skill-budget.md).
+(207 rules; references/skill-budget.md).
 Taste benchmark (KIT-072): anonymised X/Y/Z same brief, kit 61 /
 rival-style 40 / baseline 33 (structured self-judge labelled),
 axe 0 kit+scaffold, scaffold target/launch fixes, eval runs for
@@ -190,9 +190,9 @@ Onboarding lite (KIT-073): quickstart/catalog_search/docs_site,
 Entry states (KIT-074): project_scan 17-state matrix + detector
 entry-state.scan, fixtures 28/28 (references/entry-states.md).
 Brief upscale (KIT-076): brief_upscale playbooks + detector
-brief.* (206 rules); thin brief floors without BRIEF-UPSCALED,
+brief.* (207 rules); thin brief floors without BRIEF-UPSCALED,
 meta-placeholder page copy floors; proof 3 one-liners lite EN/AR.
 
-Layout/components/pages/nav/footer: references/layout-components.md + tools/layout_plan.py + scaffold layout-components.css, detector layout.* x10 (206 rules); text-only marketing page floors density/variety, missing standard page floors, default nav/footer reflex.
+Layout/components/pages/nav/footer: references/layout-components.md + tools/layout_plan.py + scaffold layout-components.css, detector layout.* x10 (207 rules); text-only marketing page floors density/variety, missing standard page floors, default nav/footer reflex.
 
-Completeness present gate KIT-086: completeness_check.py + COMPLETENESS.md, detector complete.manifest/story.arc/motion.*/fidelity.picked/reference.bar/states.matrix/surface.matrix/truth.derived/proof.interactive/quality.budgets/launch.smoke (206 rules); gate --stage present.
+Completeness present gate KIT-086: completeness_check.py + COMPLETENESS.md, detector complete.manifest/story.arc/motion.*/fidelity.picked/reference.bar/states.matrix/surface.matrix/truth.derived/proof.interactive/quality.budgets/launch.smoke (207 rules); gate --stage present.

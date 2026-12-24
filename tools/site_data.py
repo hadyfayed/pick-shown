@@ -87,8 +87,11 @@ def refresh(root, f, check=False):
         t=re.sub(r"\b\d+ skills · \d+ pulled-in · \d+ detector rules",
                  f"{f['core']} core routers · {len(f['pulled'])} pulled-in · {f['rules']} detector rules",t)
         t=re.sub(r"\b\d+ skills\b(?!\s*·)",f"{f['core']} core routers + {len(f['pulled'])} pulled-in skills",t)
-        t=re.sub(r"\b\d+-rule detector",f"{f['rules']}-rule detector",t)
+        t=re.sub(r"\b\d+-rule\b",f"{f['rules']}-rule",t)
         t=re.sub(r"\b\d+ detector rules",f"{f['rules']} detector rules",t)
+        t=re.sub(r"\b\d+ rules\b",f"{f['rules']} rules",t)
+        t=re.sub(r"(Detector rules</span><b>)\d+(</b>)",rf"\g<1>{f['rules']}\g<2>",t)
+        t=re.sub(r"MIT · v\d+\.\d+\.\d+",f"MIT · v{f['version']}",t)
         for pat,rep in STALE:
             t=re.sub(pat,rep.format(version=f["version"]),t,flags=re.S)
         if p.name in ("skills.html","catalog.html","search.html") and "pulled.html" not in t:
