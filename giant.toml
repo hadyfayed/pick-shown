@@ -1,0 +1,45 @@
+# Giant pilot — INTERNAL, OPT-IN ONLY (hady pick 1, Kit UI 2026-12-24).
+# Giant v0.2.8 pinned; see references/ci.md (Giant pilot section) for per-platform
+# SHA-256. Never a required dependency: every task below is a plain
+# command that works unchanged without Giant. Windows unsupported
+# upstream — plain commands are the supported path there.
+# No sandbox: declared inputs are trusted; incomplete inputs can
+# stale-hit. Run `giant --verify <task>` to audit cache correctness.
+
+[task.detector]
+description = "Detector over the kit (228 rules)"
+run = "python3 tools/detector.py . --summary"
+inputs = ["tools/detector.py", "tools/*_check.py", "AGENTS.md", "VERSION", "skills-lock.json", "components/registry.json", "plugins.json"]
+
+[task.site]
+description = "Build Pages site from partials (check mode in CI)"
+run = "python3 tools/build_site.py --check"
+inputs = ["tools/build_site.py", "tools/site_data.py", "docs/_partials/**", "docs/_src/**", "VERSION", "skills-lock.json"]
+
+[task.seo]
+description = "SEO gate over docs"
+run = "python3 tools/seo_check.py docs"
+deps = ["site"]
+inputs = ["tools/seo_check.py", "docs/**/*.html"]
+
+[task.crawl]
+description = "Pages crawl, dead links"
+run = "python3 tools/pages_crawl.py --root docs --base-path /pick-shown/"
+deps = ["site"]
+inputs = ["tools/pages_crawl.py", "docs/**/*.html"]
+
+[task.plugins]
+description = "Verify plugin pack registry"
+run = "python3 tools/plugins.py verify"
+inputs = ["tools/plugins.py", "plugins.json", "plugins/**"]
+
+[task.release]
+description = "Reproducible release archives beside the kit folder"
+run = "python3 tools/make_release.py --version $(cat VERSION)"
+inputs = ["tools/make_release.py", "VERSION", "get.sh", "install.sh"]
+outputs = ["../pick-shown-*.zip", "../pick-shown-*.tar.gz", "../pick-shown-*-SHA256SUMS.txt"]
+
+[task.check]
+description = "Internal deterministic check set"
+deps = ["detector", "seo", "crawl", "plugins"]
+run = "echo giant-pilot check ok"
