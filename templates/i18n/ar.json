@@ -1,0 +1,9 @@
+{
+  "site.name": "[PLACEHOLDER اسم الموقع]",
+  "meta.description": "[PLACEHOLDER وصف الميتا]",
+  "nav.home": "الرئيسية",
+  "nav.about": "من نحن",
+  "hero.title": "[PLACEHOLDER عنوان — نص عربي مؤلَّف، يُعتمد في COPY.md]",
+  "hero.count": "{count} عنصرًا، محسوب لا مكتوب",
+  "footer.note": "[PLACEHOLDER ملاحظة التذييل]"
+}

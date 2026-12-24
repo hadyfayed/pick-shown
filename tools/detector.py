@@ -335,6 +335,9 @@ RULES = [
     ("diagram.spec", "diagram", "FLOOR", "Diagram specs valid EN/AR, no orphans/overflow", "diagrams/*.json via tools/diagram.py check; labels <=64, label_ar authored, gap/error path shown."),
     ("diagram.a11y-twin", "diagram", "FLOOR", "Diagram SVG a11y + table twin", "Rendered SVG title/desc/role=img + emit table text twin; image-only diagram floors."),
     ("diagram.engine-pin", "diagram", "FLOOR", "Diagram engines pinned, licence-fenced", "D2 v0.12.0 MPL-2.0 / Mermaid CLI 12.2.0 MIT pinned fetch; PlantUML MIT-jar legacy only; Structurizr/Kroki rejected (references/diagramming.md)."),
+    ("i18n.parity", "i18n", "FLOOR", "Locale dictionaries identical keys/placeholders", "tools/i18n.py check: missing/extra keys, placeholder mismatch, template key absent from a dictionary floor. One template + _i18n/{en,ar}.json (references/i18n.md)."),
+    ("i18n.single-source", "i18n", "FLOOR", "No separate per-locale HTML pages", "Hand-maintained ar/ HTML tree beside templates = drift (AR ٣٧/١٩٤ vs EN 38/229); render locales from one template set, generated trees never hand-edited."),
+    ("i18n.derived-counts", "i18n", "FLOOR", "Counts derived, Arabic-Indic in AR", "{{num:N}}/derived tokens only; typed per-locale counts floor via site_data parity incl. Arabic-Indic numerals."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -611,6 +614,7 @@ def check_partials_seo(ctx):
                             ("entry", ["entry_flows_check.py"], "entry.registry"),
                             ("overflow", ["overflow_check.py", "docs"], "layout.overflow"),
                             ("page-design", ["page_design_check.py", "docs"], "layout.page-variety"),
+                            ("i18n", ["i18n.py", "check", "templates/i18n", "docs"], "i18n.parity"),
                             ("diagram", ["diagram.py", "check"] + ([str(x) for x in sorted((ctx.kit/"diagrams").glob("*.json"))] if ctx.kit else []), "diagram.spec")]:
         if ctx.wanted(name):
             if ctx.kit:

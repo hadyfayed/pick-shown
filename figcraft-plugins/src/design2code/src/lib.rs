@@ -2785,6 +2785,20 @@ impl Web {
             _ => format!("{{row.{field}}}"),
         }
     }
+    /// Dictionary lookup for a text node named `i18n:<key>` — one
+    /// canvas serves every locale (tools/i18n.py dictionaries).
+    fn i18n_text(self, key: &str) -> String {
+        match self {
+            Web::Vue | Web::Jinja | Web::Twig | Web::Tera | Web::Askama
+            | Web::Nunjucks => format!("{{{{ t('{key}') }}}}"),
+            Web::Liquid => format!("{{{{ '{key}' | t | escape }}}}"),
+            Web::Blade => format!("{{{{ __('{key}') }}}}"),
+            Web::Templ => format!("{{ i18n.T(ctx, \"{key}\") }}"),
+            Web::React | Web::ReactNext | Web::ReactRouter | Web::Tailwind
+            | Web::Svelte | Web::Astro => format!("{{t('{key}')}}"),
+            _ => format!("{{{{t:{key}}}}}"),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -3182,6 +3196,12 @@ fn text_content(ctx: &Ctx, ir: &Ir) -> String {
         .and_then(|t| t.text_fields.get(&ir.id))
     {
         return ctx.web.row_text(field);
+    }
+    if let Some(key) = ir.name.strip_prefix("i18n:") {
+        let key = key.trim();
+        if !key.is_empty() && key.chars().all(|c| c.is_alphanumeric() || "._-".contains(c)) {
+            return ctx.web.i18n_text(key);
+        }
     }
     esc_text(ir.text.as_deref().unwrap_or_default())
 }

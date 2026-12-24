@@ -1,7 +1,6 @@
 # AGENTS.md — Pick Shown kit
 
-**Vision: idea→product e2e, multimodal/multi-harness; human
-decides** (e2e.md).
+**Vision: idea→product e2e; human decides** (e2e.md).
 
 ## Bootstrap
 
@@ -68,13 +67,12 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | Logo/mark/icon/favicon/SVG | `svg-icon-logo` + `logo-design` (its `LOCAL-OVERRIDES.md`) |
 | New screens/app/design system in FigCraft | `figcraft-design` |
 | Critique/audit/polish of existing design or UI | `design-review` (+Impeccable) |
-| Screens/app/design system in FigCraft | `figcraft-design` |
-| Critique/audit/polish design/UI | `design-review` |
 | Frontend code review | `frontend-code-review` |
 | CSS framework choice/theming, tokens | `css-frameworks` |
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
 | Vector/raster (VC/PC) | `artcraft-production` (wrapper wins; `artcraft_decide.py <job>`) |
 | Banner/social/OG/favicon/asset sets | `brand-assets` |
+| Locales/RTL | `i18n-qa` (`tools/i18n.py`; one template+dictionaries) |
 | Diagrams: flow/architecture/sequence/state/ER/C4/journey | `diagramming` (`tools/diagram.py decide`) |
 | Decks/slides/editable PPTX | `deck-production` (trial, opt-in fetch) |
 | Web research/semantic search/page text | `exa-search` |
@@ -125,7 +123,7 @@ slop cluster (`slop.*`); text-everywhere/default nav+footer (`layout.*`).
 
 EN/AR unless brief says else. Arabic authored, never
 generated image text; no reviewer=`UNVERIFIED` (references/arabic.md).
-RTL mirrors; code/URLs LTR islands.
+RTL mirrors; code/URLs LTR islands. Single-source i18n (`tools/i18n.py`); separate locale pages=Floor.
 
 ## Licences/supply chain (fences)
 
