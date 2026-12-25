@@ -1,0 +1,16 @@
+name: Bug / install failure
+description: Something broke, including cold install
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: Exact command and output}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Pick Shown version, placeholder: "v0.15.0"}
+    validations: {required: true}
+  - type: input
+    id: harness
+    attributes: {label: Harness + OS, placeholder: "Claude Code / macOS"}
+    validations: {required: true}
