@@ -64,7 +64,7 @@ KIT_VERSION="0.15.0"
 # it in the repo copy would invalidate the archive that contains
 # this file). Empty pin = remote mode fails closed, by design.
 DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
-DEFAULT_ARCHIVE_SHA256="21366d71c6ac9bbd696a4ae13da00e7e0502e5bce7f7d9fd0d4d77488f19a7ba"
+DEFAULT_ARCHIVE_SHA256="acc6d30f9d29d62e7847e6f1742517066829268a19ef8e35a8fa826d8d405bf8"
 
 DRY_RUN=0
 NO_INSTALL=0
@@ -377,7 +377,7 @@ if [ -n "$VERSION_PICK" ] && [ "$VERSION_PICK" != "$KIT_VERSION" ]; then
     DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${VERSION_PICK}/pick-shown-${VERSION_PICK}.zip"
   fi
   # Embedded pin covers only the default version; never reuse it.
-  DEFAULT_ARCHIVE_SHA256=""
+  DEFAULT_ARCHIVE_SHA256="acc6d30f9d29d62e7847e6f1742517066829268a19ef8e35a8fa826d8d405bf8"
   KIT_VERSION="$VERSION_PICK"
   log "Version pin: v$KIT_VERSION (non-default; --sha256 from that release's SHA256SUMS required)"
 fi
