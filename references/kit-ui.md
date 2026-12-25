@@ -77,7 +77,7 @@ neither Kit UI session/event evidence nor a recorded fallback.
 
 Security: bind 127.0.0.1 only, random port + token (never in JS
 source; `/app.js` reads it from the page URL), Host check, CSP
-`default-src 'none'; script-src 'self'; connect-src 'self'`,
+`default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'` (sandboxed HTML previews, opaque origin),
 path containment, 64KB POST cap, atomic writes + fsync journal,
 idle shutdown (state polling is the heartbeat), no external
 requests/fonts/telemetry, no localStorage truth.
@@ -105,6 +105,45 @@ requests/fonts/telemetry, no localStorage truth.
 | 17 | Viewport Console (Apache-2.0) | **fail-closed unverified⇒read-only, hash-chained receipts, scoped approve** | daemon/relay/tenants, 5-repo build, preview churn |
 | 18 | Gatewerk (**AGPL-3.0**) | schema fields, suggested-vs-approved, request-changes retry (ideas only) | AGPL code, Postgres, auto-approve/timeout actions |
 | 19 | Impeccable Live (browser overlay ↔ localhost helper ↔ long-polling agent ↔ source; SSE server→browser, POST browser→server, agent `GET /poll` blocks, prints one JSON event, exits; journal/ack/resume, amber presence dot, typed validation, idempotent accept receipts, expected-source hash) | **agent wake-up `--wait` one-JSON-exit, journal+ack/resume, presence heartbeat+amber dot, idempotent submit receipts, expected-sha binding (already had), live reload** | injection into the user's app, source wrappers, CSP patching, freeform steer execution, token in page JS, localStorage truth, repo scripts; SSE itself — 2s `/state` poll is enough at picker scale, no held connections |
+
+## Pair preview + confirm actions (v0.15.0, tastelab slice)
+
+Comparison that prompted it: PostHog/tastelab (created
+2026-12-09, v0.2.1 2026-12-21) wins on pair side-by-side
+sandboxed HTML iframes with Prefer A/B, typed items
+(ui/animation/copy/url/question), verdicts, inline copy-edit
+diffs, pin comments, sketch canvas, and continue/pivot/finish
+("Done — build this"). **Ideas only, no code copied:**
+tastelab declares MIT in Cargo.toml but ships no LICENSE file
+and GitHub reports its licence as null, so nothing was taken
+from it. Kit UI already had the blocking wait, journal,
+generic axes, none/deal-again, labelled recommendation,
+EN/AR RTL and gates; this slice adopts the two winning ideas
+that fit files+CLI truth, own code in `tools/kit_ui.py`:
+
+- **Pair actual preview:** the coal preview pane shows the
+  selected option (A) side by side with the next option in the
+  same axis (B, wrapping). Each figure is the option's real
+  image, or a **sandboxed live HTML preview** when the manifest
+  row cell is an `.html`/`.htm` file: iframe
+  `sandbox="allow-scripts"` (never `allow-same-origin`), served
+  through the existing `/asset` containment, page CSP gains
+  `frame-src 'self'`, and the HTML asset is served with a
+  `sandbox allow-scripts` CSP so it is an opaque origin even
+  opened directly — preview code can run but can never reach
+  the picker page or its token. **Prefer A / Prefer B** sets
+  the corresponding radio and updates the preview. EN/AR.
+- **Confirm actions:** three submit actions — `continue`
+  (Next batch), `pivot` (Pivot direction), `finish`
+  (Done — build this). The action is validated server-side
+  (anything else = 400, nothing recorded), stored in the
+  journal event, written as a `kit-ui-action:` line in the
+  manifest(s) that received picks, and carried by the
+  `--wait` JSON. Default is `finish`, so existing
+  `apply_pick` callers and pre-action journals are unchanged.
+  The agent reads the action: continue = deal the next batch
+  on this axis, pivot = re-deal in a new direction (notes say
+  why), finish = build the pick and gate it.
 
 ## Later
 
