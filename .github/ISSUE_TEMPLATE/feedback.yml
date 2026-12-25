@@ -1,0 +1,8 @@
+name: Feedback / first-user report
+description: You tried it — where did the agent decide for you, or where did it break?
+labels: [feedback]
+body:
+  - type: textarea
+    id: report
+    attributes: {label: Your report}
+    validations: {required: true}
