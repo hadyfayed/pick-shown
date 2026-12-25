@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 277,
+  "count": 278,
   "entries": [
     {
       "kind": "skill",
@@ -2737,6 +2737,18 @@
       "path": "tools/recreate_check.py",
       "extra": "",
       "next": "python3 tools/recreate_check.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "redundancy_check",
+      "title": "redundancy_check.py",
+      "desc": "Redundancy gate: exact-duplicate files + lying srcset widths.",
+      "stage": "",
+      "job": "Gates & doctor",
+      "url": "tools.html#redundancy_check",
+      "path": "tools/redundancy_check.py",
+      "extra": "",
+      "next": "python3 tools/redundancy_check.py --help"
     },
     {
       "kind": "tool",

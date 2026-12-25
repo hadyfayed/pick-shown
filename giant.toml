@@ -7,9 +7,14 @@
 # stale-hit. Run `giant --verify <task>` to audit cache correctness.
 
 [task.detector]
-description = "Detector over the kit (228 rules)"
+description = "Detector over the kit (234 rules)"
 run = "python3 tools/detector.py . --summary"
 inputs = ["tools/detector.py", "tools/*_check.py", "AGENTS.md", "VERSION", "skills-lock.json", "components/registry.json", "plugins.json"]
+
+[task.redundancy]
+description = "Exact-duplicate + srcset-truth gate"
+run = "python3 tools/redundancy_check.py ."
+inputs = ["tools/redundancy_check.py", "docs/_src/**", "docs/assets/**", "gallery/**"]
 
 [task.site]
 description = "Build Pages site from partials (check mode in CI)"
@@ -41,5 +46,5 @@ outputs = ["../pick-shown-*.zip", "../pick-shown-*.tar.gz", "../pick-shown-*-SHA
 
 [task.check]
 description = "Internal deterministic check set"
-deps = ["detector", "seo", "crawl", "plugins"]
+deps = ["detector", "redundancy", "seo", "crawl", "plugins"]
 run = "echo giant-pilot check ok"

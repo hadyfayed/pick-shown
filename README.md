@@ -2,7 +2,7 @@
 
 # Pick Shown
 
-![Options picked, not assumed — 38 core routers, 104 pulled-in skills, 232 detector rules](docs/assets/social-preview.png)
+![Options picked, not assumed — 38 core routers, 104 pulled-in skills, 234 detector rules](docs/assets/social-preview.png)
 
 **Idea to product for AI agents. Design included, human decides.**
 
@@ -44,9 +44,9 @@ start a new session — skills and MCP register at session start.
 `quickstart.py` runs the doctor, asks the intake questions, stamps your
 project, and writes the exact next prompt.
 
-The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.12.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
+The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.13.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
 preparation: `sh tools/publish.sh --prepare` (notes:
-`docs/releases/v0.12.0.md`). Versioning is owned by Sidra:
+`docs/releases/v0.13.0.md`). Versioning is owned by Sidra:
 semver + bump rules, changelog discipline, deprecation window in
 `references/versioning.md`; `VERSION` is the single source of
 truth and drift floors in CI (`tools/version_check.py`).
@@ -112,7 +112,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 232-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 234-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,
