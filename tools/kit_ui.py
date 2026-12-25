@@ -37,6 +37,13 @@ first-class via CHOICE.md (templates/CHOICE.md): any
 rows is a pickable axis beside the six fixed design axes in
 OPTIONS.md; both manifests may coexist, picks write back to
 the manifest that declared the axis, one journal for both.
+Pair preview: selected option vs next in its axis (wrap), real
+image or sandboxed live HTML iframe (sandbox=allow-scripts,
+no allow-same-origin) when the row cell is an .html file;
+Prefer A/B sets the radio. Confirm carries an action:
+continue (next batch) / pivot (pivot direction) / finish
+(done — build this; default, back-compat) recorded in the
+event + manifest kit-ui-action line, carried by --wait JSON.
 """
 import argparse, hashlib, html, json, os, re, secrets, sys, tempfile
 import threading, time, uuid
@@ -54,6 +61,7 @@ AXES = [("colors", "Color options", "colors-pick", "Colors", "الألوان"),
         ("design", "Design options", "design-pick", "Design", "التصميم"),
         ("mark", "Mark options", "mark-pick", "Mark", "العلامة")]
 MANIFESTS = ("OPTIONS.md", "CHOICE.md")
+ACTIONS = ("continue", "pivot", "finish")
 GENERIC_AXIS = re.compile(
     r"(?ims)^##\s+Axis:\s*([a-z][a-z0-9-]*)\s*[—-]\s*([^/\n]+?)"
     r"(?:\s*/\s*([^\n]+?))?\s*$(.*?)(?=^##\s|\Z)")
@@ -66,8 +74,10 @@ def _rows(body):
             img = next((c for c in cells
                         if re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I)),
                        None)
+            page = next((c for c in cells
+                         if re.search(r"\.html?$", c, re.I)), None)
             rows.append(dict(n=int(cells[0]), name=cells[1],
-                             cells=cells[2:], image=img))
+                             cells=cells[2:], image=img, html=page))
     return rows
 
 def manifest_axes(text, manifest):
@@ -143,7 +153,10 @@ STR = {
    actual="Actual preview", as_ship="as it will ship", previewing="previewing",
    layout="Layout", changes="Changes", states="States", risk="Risk",
    confirm_pick="Confirm pick", deal_again="None of these — deal again",
-   axis_of="Axis", no_preview="No image for this option — its exact name and details are shown."),
+   axis_of="Axis", no_preview="No image for this option — its exact name and details are shown.",
+   pair="Side by side", prefer_a="Prefer A", prefer_b="Prefer B",
+   next_batch="Next batch", pivot="Pivot direction",
+   done_build="Done — build this"),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -166,7 +179,10 @@ STR = {
    actual="المعاينة الفعلية", as_ship="كما سيُشحن", previewing="قيد المعاينة",
    layout="التخطيط", changes="التغييرات", states="الحالات", risk="المخاطرة",
    confirm_pick="تأكيد الاختيار", deal_again="لا شيء من هذه — اعرض من جديد",
-   axis_of="المحور", no_preview="لا صورة لهذا الخيار — يظهر اسمه وتفاصيله بالضبط.")}
+   axis_of="المحور", no_preview="لا صورة لهذا الخيار — يظهر اسمه وتفاصيله بالضبط.",
+   pair="جنبًا إلى جنب", prefer_a="أفضّل أ", prefer_b="أفضّل ب",
+   next_batch="الدفعة التالية", pivot="تغيير الاتجاه",
+   done_build="انتهى — ابنِ هذا")}
 APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty),
 // presence dot, keyboard picks. Token read from the page URL only.
 (function(){
@@ -195,15 +211,45 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
      }
    }).catch(function(){});
  }
+ function figure(fig,d,letter){
+   if(!fig)return;
+   fig.querySelector("[data-pv-cap]").textContent=letter+" — "+(d.title||"");
+   var img=fig.querySelector("[data-pv-img]"), fr=fig.querySelector("[data-pv-frame]"),
+       none=fig.querySelector("[data-pv-none]");
+   if(d.html){fr.src=d.html;fr.title=d.title||"";fr.hidden=false;
+     img.hidden=true;img.removeAttribute("src");none.hidden=true;}
+   else if(d.image){img.src=d.image;img.alt=d.title||"";img.hidden=false;
+     fr.hidden=true;fr.removeAttribute("src");none.hidden=true;}
+   else{img.hidden=true;img.removeAttribute("src");fr.hidden=true;
+     fr.removeAttribute("src");none.hidden=false;}
+ }
  function preview(r){
    var pv=document.getElementById("preview"); if(!pv||!r)return;
    var d=r.dataset;
    pv.querySelector("[data-pv-kicker]").textContent=d.kicker||"";
    pv.querySelector("[data-pv-title]").textContent=d.title||"";
    pv.querySelector("[data-pv-sub]").textContent=d.sub||"";
-   var img=pv.querySelector("[data-pv-img]"), none=pv.querySelector("[data-pv-none]");
-   if(d.image){img.src=d.image;img.alt=d.title||"";img.hidden=false;none.hidden=true;}
-   else{img.hidden=true;img.removeAttribute("src");none.hidden=false;}
+   var pair=pv.querySelector("[data-pv-pair]");
+   var radios=Array.prototype.slice.call(
+     document.querySelectorAll('input[type="radio"][name="'+r.name+'"]'))
+     .filter(function(x){return x.value!=="none";});
+   var i=radios.indexOf(r);
+   if(pair&&i>=0&&radios.length>1){
+     var nxt=radios[(i+1)%radios.length];
+     pair.hidden=false;
+     pair.querySelector("[data-pv-fig-b]").hidden=false;
+     figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
+     figure(pair.querySelector("[data-pv-fig-b]"),nxt.dataset,"B");
+     var pa=pair.querySelector("[data-prefer-a]"), pb=pair.querySelector("[data-prefer-b]");
+     if(pa){pa.dataset.axis=r.name;pa.dataset.value=r.value;}
+     if(pb){pb.dataset.axis=r.name;pb.dataset.value=nxt.value;}
+   }else if(pair){
+     pair.hidden=false;
+     figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
+     var figB=pair.querySelector("[data-pv-fig-b]"); if(figB)figB.hidden=i<0;
+     var pa2=pair.querySelector("[data-prefer-a]");
+     if(pa2){pa2.dataset.axis=r.name;pa2.dataset.value=r.value;}
+   }
    var btn=pv.querySelector("[data-pv-confirm]");
    if(btn)btn.textContent=d.confirm||btn.textContent;
    pv.classList.remove("pv-in"); void pv.offsetWidth; pv.classList.add("pv-in");
@@ -211,6 +257,13 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
    var tag=r.closest(".card")&&r.closest(".card").querySelector(".pv-tag");
    if(tag)tag.hidden=false;
  }
+ document.addEventListener("click",function(e){
+   var b=e.target.closest?e.target.closest("[data-prefer-a],[data-prefer-b]"):null;
+   if(!b||!b.dataset.axis)return;
+   var r=document.querySelector('input[type="radio"][name="'+b.dataset.axis+
+     '"][value="'+b.dataset.value+'"]');
+   if(r){r.checked=true;dirty=true;preview(r);r.focus();}
+ });
  document.addEventListener("change",function(e){
    if(e.target.type==="radio")preview(e.target);});
  document.querySelectorAll('input[type="radio"]:checked').forEach(preview);
@@ -350,17 +403,18 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
         cards = []
         for r in rows:
             sub = " · ".join(c for c in r["cells"]
-                             if not re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I))
+                             if not re.search(r"\.(png|jpe?g|svg|webp|html?)$", c, re.I))
             is_rec = bool(re.search(rf"(?i)option\s*{r['n']}\b|^\s*{r['n']}\b", rec))
             checked = s["picks"].get(axis) == str(r["n"])
             if default is None and (checked or is_rec):
-                default = (axis, label, r, sub)
+                default = (axis, label, r, sub, rows)
             radio = (f'<input type="radio" name="{axis}" value="{r["n"]}"'
                      f'{" checked" if checked else ""} '
                      f'data-kicker="{esc(s_["actual"])} — {r["n"]}" '
                      f'data-title="{esc(r["name"])}, {esc(s_["as_ship"])}" '
                      f'data-sub="{esc(sub)}" '
                      f'data-image="{esc(img_src(r["image"])) if r["image"] else ""}" '
+                     f'data-html="{esc(img_src(r["html"])) if r.get("html") else ""}" '
                      f'data-confirm="{esc(s_["confirm_pick"])} {r["n"]} →">'
                      if live else "")
             cards.append(
@@ -369,7 +423,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                 f'<span class=sub>{esc(sub)}</span></span>'
                 + (f'<em>{s_["rec"].upper()}</em>' if is_rec else "")
                 + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
-                f'</label>{enlarge(r["image"])}</div>')
+                f'</label>{enlarge(r.get("html") or r["image"])}</div>')
         none_checked = s["picks"].get(axis) == "none"
         if live:
             cards.append(
@@ -377,7 +431,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                 f'<input type="radio" name="{axis}" value="none"'
                 f'{" checked" if none_checked else ""} '
                 f'data-kicker="{esc(s_["actual"])} — {esc(s_["none"])}" '
-                f'data-title="{esc(s_["deal_again"])}" data-sub="" data-image="" '
+                f'data-title="{esc(s_["deal_again"])}" data-sub="" data-image="" data-html="" '
                 f'data-confirm="{esc(s_["confirm_pick"])}: {esc(s_["none"])} →">'
                 f'<span class=none-label>{s_["deal_again"]}</span></label></div>')
         note = ""
@@ -392,7 +446,9 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
     if default is None and s["axes"] and s["options"][s["axes"][0]["axis"]]:
         m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
         default = (m0["axis"], m0["ar"] if lang == "ar" else m0["en"], r0,
-                   " · ".join(r0["cells"]))
+                   " · ".join(c for c in r0["cells"]
+                              if not re.search(r"\.(png|jpe?g|svg|webp|html?)$", c, re.I)),
+                   s["options"][m0["axis"]])
     pr = s["progress"]
     pct = int(100 * pr["settled"] / pr["total"]) if pr["total"] else 0
     w = s["agent_waiting"]
@@ -420,20 +476,48 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                         [echo.get("notes", "")] + list((echo.get("axis_notes") or {}).values()) if n)
         echo_html = (f'<div class=echo><b>{s_["echo"]}</b><ul>{items}</ul>{notes}'
                      f'<a href="/?token={token}&lang={lang}">{s_["reload"]}</a></div>')
-    # preview pane (actual selected option)
+    # preview pane: pair actual preview (selected vs next, wrap);
+    # each figure is the real image or a sandboxed live HTML iframe
+    # (allow-scripts only, never allow-same-origin) for .html rows.
+    def figure(row, letter, which):
+        title = f'{row["name"]}, {s_["as_ship"]}' if row else "—"
+        if row and row.get("html"):
+            media = (f'<iframe data-pv-frame sandbox="allow-scripts" '
+                     f'src="{esc(img_src(row["html"]))}" '
+                     f'title="{esc(title)}"></iframe>'
+                     '<img data-pv-img hidden alt="">')
+            none_hidden = " hidden"
+        elif row and row["image"]:
+            media = (f'<img data-pv-img src="{esc(img_src(row["image"]))}" '
+                     f'alt="{esc(row["name"])}">'
+                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+            none_hidden = " hidden"
+        else:
+            media = ('<img data-pv-img hidden alt="">'
+                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+            none_hidden = ""
+        prefer = ""
+        if live and not s["stale"] and row:
+            prefer = (f'<button type="button" class=prefer data-prefer-{which} '
+                      f'data-axis="{esc(_ax)}" data-value="{row["n"]}">'
+                      f'{s_["prefer_a"] if which == "a" else s_["prefer_b"]}</button>')
+        return (f'<figure class=pv-fig data-pv-fig-{which}>{media}'
+                f'<p class=pv-none data-pv-none{none_hidden}>{s_["no_preview"]}</p>'
+                f'<figcaption data-pv-cap>{letter} — {esc(title)}</figcaption>'
+                f'{prefer}</figure>')
     if default:
-        _ax, _lab, dr, dsub = default
+        _ax, _lab, dr, dsub, drows = default
         pv_kicker = f'{s_["actual"]} — {dr["n"]}'
         pv_title = f'{dr["name"]}, {s_["as_ship"]}'
-        pv_img = (f'<img data-pv-img src="{esc(img_src(dr["image"]))}" '
-                  f'alt="{esc(dr["name"])}">' if dr["image"]
-                  else '<img data-pv-img hidden alt="">')
-        pv_none_hidden = " hidden" if dr["image"] else ""
+        nxt = drows[(drows.index(dr) + 1) % len(drows)] if len(drows) > 1 else None
         pv_confirm = f'{s_["confirm_pick"]} {dr["n"]} →'
     else:
+        _ax, dr, nxt = "", None, None
         pv_kicker, pv_title, dsub = s_["actual"], "—", ""
-        pv_img = '<img data-pv-img hidden alt="">'
-        pv_none_hidden, pv_confirm = "", s_["confirm"]
+        pv_confirm = s_["confirm"]
+    pair = (f'<p class="axis amber">{esc(s_["pair"].upper())}</p>'
+            f'<div class=pv-pair data-pv-pair>{figure(dr, "A", "a")}'
+            f'{figure(nxt, "B", "b")}</div>')
     meta = (f'<div class=meta>'
             f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
             f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
@@ -442,14 +526,18 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
             f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
     confirm_btn = ""
     if live and not s["stale"] and sections:
-        confirm_btn = (f'<button class=btn data-pv-confirm>{esc(pv_confirm)}</button>'
-                       f'<span class=keys>{s_["keys"]}</span>')
+        confirm_btn = (
+            f'<div class=actions>'
+            f'<button class="btn alt" name="action" value="continue">{s_["next_batch"]}</button>'
+            f'<button class="btn alt" name="action" value="pivot">{s_["pivot"]}</button>'
+            f'<button class=btn name="action" value="finish">{s_["done_build"]} · '
+            f'<span data-pv-confirm>{esc(pv_confirm)}</span></button></div>'
+            f'<span class=keys>{s_["keys"]}</span>')
     elif not live:
         confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
     preview = (f'<aside class=preview id=preview aria-live="polite">'
                f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
-               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pv_img}'
-               f'<p class=pv-none data-pv-none{pv_none_hidden}>{s_["no_preview"]}</p>'
+               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pair}'
                f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
     notes_field = ""
     if live and not s["stale"] and sections:
@@ -510,12 +598,20 @@ align-items:center;cursor:pointer}} .card input{{position:absolute;opacity:0}}
 .card .sub{{color:#555;font-size:14px;overflow-wrap:anywhere}}
 .card em{{font:700 10px ui-monospace,monospace;color:#b3261e;font-style:normal}}
 .pv-tag{{color:#555;font-size:13px}} .none-card{{background:transparent;box-shadow:none;
-border-top:1px solid #d8d0bf}} .none-label{{color:#555}}
+border-top:1px solid #d8d0bf}} .none-label{{color:#555}} .none-card label{{grid-template-columns:1fr}}
 .enlarge{{font-size:.85em}} .axis-note,.notes{{display:block;margin:12px 0;font-size:.9em}}
 textarea{{width:100%;font:inherit;padding:8px;border:1px solid #b9b09a;background:#fffdf7}}
 .preview{{background:#111418;color:#f6f1e7;padding:26px;min-width:0}}
 .preview h2{{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:6px 0 16px}}
 .preview img{{width:100%;border:1px solid #444;display:block}}
+.pv-pair{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.pv-fig{{margin:0;min-width:0}} .pv-fig figcaption{{color:#a7a49b;font-size:13px;margin:8px 0;overflow-wrap:anywhere}}
+.pv-fig iframe{{width:100%;height:260px;border:1px solid #444;background:#fff;display:block}}
+.prefer{{background:transparent;color:#f6f1e7;border:1px solid #e8a33d;padding:8px 14px;
+font-weight:700;cursor:pointer}} .prefer:hover{{background:#e8a33d;color:#111418}}
+.prefer:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
+.actions{{display:flex;flex-wrap:wrap;gap:10px}} .btn.alt{{background:transparent;
+border:1px solid #f6f1e7;color:#f6f1e7}} .btn.alt:hover{{background:#333}}
 .pv-sub{{color:#a7a49b;overflow-wrap:anywhere}} .pv-none{{border:1px dashed #555;padding:18px;color:#a7a49b}}
 .meta{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;font-size:13px}}
 .meta div{{border-top:1px solid #444;padding-top:8px;overflow-wrap:anywhere}}
@@ -541,7 +637,7 @@ main section{{animation:rise .35s ease both}}
 
 
 def apply_pick(project, picks, notes, expect_sha, _stale=None,
-               axis_notes=None, submit_id=None):
+               axis_notes=None, submit_id=None, action="finish"):
     """Returns (code, msg, event|None). Idempotent on submit_id:
     a retried/double submit returns the recorded event, no re-apply.
     Picks write back to the manifest declaring each axis
@@ -556,6 +652,8 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
             return 409, "stale OPTIONS.md/CHOICE.md — reload", None
         if (stale() if _stale is None else _stale):
             return 403, "stale session — restart in kit folder", None
+        if action not in ACTIONS:
+            return 400, "invalid action", None
         valid = {a["axis"]: {str(r["n"]) for r in a["rows"]} | {"none"}
                  for a in axes}
         picks = {a: v for a, v in picks.items() if v}
@@ -573,6 +671,10 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
                               line, text, count=1) \
                     if field(text, a["pick"]) else \
                     text.rstrip() + f"\n{line}\n"
+            aline = f"kit-ui-action: {action}"
+            text = re.sub(r"(?im)^\s*kit-ui-action:.*$", aline, text, count=1) \
+                if field(text, "kit-ui-action") else \
+                text.rstrip() + f"\n{aline}\n"
             tmp = (project / name).with_suffix(".md.tmp")
             tmp.write_text(text); os.replace(tmp, project / name)
             texts[name] = text
@@ -582,7 +684,7 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
         pr = progress(options, merged)
         ev = dict(seq=(events(project)[-1]["seq"] + 1) if events(project) else 1,
                   id=submit_id or uuid.uuid4().hex, type="pick", at=now_iso(),
-                  picks=picks, notes=notes or "",
+                  picks=picks, notes=notes or "", action=action,
                   axis_notes={a: n for a, n in (axis_notes or {}).items() if n},
                   settled=pr["settled"], total=pr["total"],
                   remaining=pr["remaining"], complete=pr["complete"],
@@ -650,13 +752,14 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
         def _ok(self, q):
             return (self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
                     and secrets.compare_digest(q.get("token", [""])[0], token))
-        def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
+        def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None,
+                  csp=None):
             b = body if isinstance(body, bytes) else body.encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype)
-            self.send_header("Content-Security-Policy",
+            self.send_header("Content-Security-Policy", csp or
                 "default-src 'none'; script-src 'self'; connect-src 'self'; "
-                "img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; "
+                "img-src 'self'; frame-src 'self'; style-src 'unsafe-inline'; form-action 'self'; "
                 "base-uri 'none'; frame-ancestors 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
             for k, v in (extra or {}).items(): self.send_header(k, v)
@@ -682,9 +785,16 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
                     return self._send(404, "not found")
                 types = {".png": "image/png", ".jpg": "image/jpeg",
                          ".jpeg": "image/jpeg", ".webp": "image/webp",
-                         ".svg": "image/svg+xml"}
+                         ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8",
+                         ".htm": "text/html; charset=utf-8"}
+                # Live HTML preview: sandboxed opaque origin even when
+                # opened directly; inline script/style may run, but it
+                # can never reach the picker page or its token.
+                csp = ("sandbox allow-scripts" if p.suffix.lower()
+                       in (".html", ".htm") else None)
                 return self._send(200, p.read_bytes(),
-                                  types.get(p.suffix.lower(), "application/octet-stream"))
+                                  types.get(p.suffix.lower(), "application/octet-stream"),
+                                  csp=csp)
             if u.path == "/":
                 msg = ""
                 if q.get("picked", [""])[0].isdigit():
@@ -704,7 +814,8 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
             code, _msg, ev = apply_pick(project, picks, f.get("notes", ""),
                                         f.get("options_sha", ""),
                                         axis_notes=axis_notes,
-                                        submit_id=f.get("submit_id") or None)
+                                        submit_id=f.get("submit_id") or None,
+                                        action=f.get("action") or "finish")
             if code != 200:
                 s_ = STR[lang]
                 msg = {409: s_["stale_options"], 403: s_["stale"],
@@ -726,6 +837,68 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
     print("loopback only; Ctrl-C to stop. Agent: kit_ui.py PROJECT --wait "
           "(blocks, prints pick JSON, exit 0; timeout exit 3), then --ack SEQ.", flush=True)
     return srv
+
+def _fixtures_pair(check, req, td, gev):
+    """Pair preview + sandboxed HTML + confirm actions."""
+    # pair preview + sandboxed HTML + confirm actions
+    h = Path(td) / "pair"; (h / "design").mkdir(parents=True)
+    (h / "design" / "a.html").write_text("<h1>A</h1><script>1</script>")
+    (h / "design" / "b.html").write_text("<h1>B</h1>")
+    (h / "OPTIONS.md").write_text(
+        "status: awaiting-pick\nrecommendation: Option 1 (recommendation only)\n\n"
+        "## Design options\n| # | name | preview |\n|---|---|---|\n"
+        "| 1 | Split hero | design/a.html |\n"
+        "| 2 | Stacked hero | design/b.html |\n"
+        "| 3 | Grid hero | design/a.html |\n")
+    srv3 = serve(h, idle=60)
+    t3 = threading.Thread(target=srv3.serve_forever, daemon=True); t3.start()
+    base3 = f"http://127.0.0.1:{srv3.server_address[1]}"
+    code, hdrs, pair_page = req(f"{base3}/?token={srv3.token}")
+    check("pair A/B actual preview + Prefer A/B",
+          code == 200 and "data-pv-pair" in pair_page
+          and "A — Split hero" in pair_page and "B — Stacked hero" in pair_page
+          and "Prefer A" in pair_page and "Prefer B" in pair_page
+          and 'data-prefer-b' in pair_page)
+    check("html iframe sandbox allow-scripts, no same-origin, frame-src self",
+          'sandbox="allow-scripts"' in pair_page
+          and "allow-same-origin" not in pair_page
+          and "frame-src 'self'" in hdrs.get("Content-Security-Policy", "")
+          and "/asset?token=" in pair_page and "design/a.html" in pair_page)
+    code, hdrs, asset = req(f"{base3}/asset?token={srv3.token}&path=design/a.html")
+    check("html asset served sandboxed opaque-origin",
+          code == 200 and "<h1>A</h1>" in asset
+          and hdrs.get("Content-Security-Policy") == "sandbox allow-scripts")
+    check("three confirm actions EN + AR",
+          all(f'name="action" value="{a}"' in pair_page for a in ACTIONS)
+          and "Next batch" in pair_page and "Pivot direction" in pair_page
+          and "Done — build this" in pair_page
+          and "أفضّل أ" in render(h, "ar", token="t")
+          and "انتهى — ابنِ هذا" in render(h, "ar", token="t"))
+    code, hdrs, _ = req(f"{base3}/pick?token={srv3.token}", dict(
+        design="2", action="pivot", options_sha=sha(h / "OPTIONS.md"),
+        lang="en", submit_id="pair-1"))
+    hev = events(h)
+    check("action pivot recorded event + manifest line",
+          code == 303 and hev[0]["action"] == "pivot"
+          and "kit-ui-action: pivot" in (h / "OPTIONS.md").read_text())
+    ev_w, code_w = wait_for_pick(h, timeout=1, since=0)
+    check("--wait JSON carries action", code_w == 0 and ev_w["action"] == "pivot")
+    srv3.shutdown(); t3.join(5)
+    code, _, ev_c = apply_pick(h, {"design": "1"}, "", sha(h / "OPTIONS.md"),
+                               _stale=False, action="continue")
+    check("action continue recorded, line replaced",
+          code == 200 and ev_c["action"] == "continue"
+          and "kit-ui-action: continue" in (h / "OPTIONS.md").read_text()
+          and "kit-ui-action: pivot" not in (h / "OPTIONS.md").read_text())
+    code, _, _ = apply_pick(h, {"design": "1"}, "", sha(h / "OPTIONS.md"),
+                            _stale=False, action="ship-it")
+    check("invalid action refused 400, no event",
+          code == 400 and len(events(h)) == 2)
+    code, _, ev_f = apply_pick(h, {"design": "3"}, "", sha(h / "OPTIONS.md"),
+                               _stale=False)
+    check("default action finish (back-compat)",
+          code == 200 and ev_f["action"] == "finish"
+          and gev["action"] == "finish")
 
 def fixtures():
     import urllib.request, urllib.error
@@ -885,6 +1058,7 @@ def fixtures():
         code, _, _ = apply_pick(g, {"design": "1"}, "",
                                 manifests_sha(g), _stale=False)
         check("undeclared axis pick refused 400", code == 400)
+        _fixtures_pair(check, req, td, gev)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0

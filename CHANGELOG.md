@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## v0.15.0 — 2026-12-25
+- Kit UI pair preview + confirm actions (tastelab-winning slice,
+  ideas only — no code copied; see references/kit-ui.md licence
+  caveat): preview pane shows selected option vs next in its axis
+  (wrap) side by side, each figure the real image or a sandboxed
+  live HTML iframe (`sandbox="allow-scripts"`, no
+  allow-same-origin, CSP `frame-src 'self'`, HTML asset served
+  with `sandbox allow-scripts` CSP) when the manifest row cell is
+  an .html/.htm file; Prefer A / Prefer B sets the radio and
+  updates the preview. Confirm carries an action — continue
+  (Next batch) / pivot (Pivot direction) / finish (Done — build
+  this, default for back-compat) — validated, recorded in the
+  journal event + manifest `kit-ui-action:` line, carried by
+  `--wait` JSON. EN/AR strings (native Arabic UNVERIFIED).
+  kit_ui fixtures 41/41.
+
 ## v0.14.0 — 2026-12-25
 - Tools/gates/rules redundancy round (coverage-preserving): audit
   measured 124 tools / 42,559 lines, 234 detector rules with 35 ids
