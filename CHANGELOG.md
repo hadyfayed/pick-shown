@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- Launch kit (prepare-only, nothing posted): docs/launch/ sequenced
+  distribution plan (prove first run → registries skills.sh/awesome/
+  plugin directory → communities staggered → Show HN/Product Hunt
+  after proof), ranked channels with rules/pitfalls, EN copy per
+  channel + AR copy native-review UNVERIFIED, asset specs + demo
+  script. tools/launch_assets.py regenerates social preview +
+  Product Hunt gallery/thumbnail from derived facts (--check floors
+  stale; previous preview shipped v0.3.0/37/207). Launch skill gains
+  distribution section so kit users get the playbook out of the box.
+  KIT-100 open: HOST-001 + demo video gate Phase 1.
 
 ## v0.15.0 — 2026-12-25
 - Kit UI pair preview + confirm actions (tastelab-winning slice,

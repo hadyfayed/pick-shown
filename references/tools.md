@@ -178,6 +178,10 @@ select fetches + catalog accounting; canonical skills always ship.
 - `tools/copy_check.py` — placeholder writing Floor, cadence Reflex
   (in detector). `tools/launch_check.py SITE [--fixtures]` — OG/hreflang/sitemap/
   robots/AR/form evidence + og:locale/hreflang parity floor. `tools/routing_check.py` — ROUTING.md gate.
+- `tools/launch_assets.py [--check]` — launch images (social preview
+  1280×640, Product Hunt gallery 1270×760×3 + 240×240 thumbnail)
+  generated from derived version/counts; --check floors stale images.
+  Plan/copy/channels: docs/launch/ (prepare-only, human approves posts).
 - `tools/nav_check.py SITE [--json|--fixtures]` — navigation gate:
   dead internal links/anchors, orphan pages (nav/footer/sitemap
   reachability), breadcrumb, aria-current active state, labelled
