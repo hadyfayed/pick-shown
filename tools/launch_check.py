@@ -2,7 +2,10 @@
 """Launch evidence checker: OG/hreflang/form/sitemap/robots/AR page,
 COMPOSED with copy_check + nav_check floors. Never READY while any
 composed gate floors (external review 2026-12-20: launch_check blessed
-a scaffold copy_check blocked)."""
+a scaffold copy_check blocked). --no-compose skips the composed
+gates for callers that already run them (detector runs copy+nav
+itself; re-running inside launch double-executed and double-counted
+the same floors as launch.evidence). Standalone default composes."""
 import argparse, re, subprocess, sys
 from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
@@ -25,12 +28,15 @@ def run_fixtures():
         rb = subprocess.run([sys.executable, __file__, str(b)], capture_output=True, text=True)
         ok_good = "og:locale parity EN page" in rg.stdout and "FAIL: og:locale" not in rg.stdout
         ok_bad = "FAIL: og:locale parity EN page" in rb.stdout
+        rn = subprocess.run([sys.executable, __file__, "--no-compose", str(b)], capture_output=True, text=True)
+        ok_nc = rn.returncode == 1 and "composed" not in rn.stdout
     print(f"fixture launch-og/good: {'PASS' if ok_good else 'FAIL'}")
     print(f"fixture launch-og/bad: {'PASS (rejected)' if ok_bad else 'FAIL'}")
-    return 0 if ok_good and ok_bad else 1
+    print(f"fixture launch/no-compose: {'PASS' if ok_nc else 'FAIL'}")
+    return 0 if ok_good and ok_bad and ok_nc else 1
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__); ap.add_argument("site", nargs="?"); ap.add_argument("--fixtures", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__); ap.add_argument("site", nargs="?"); ap.add_argument("--fixtures", action="store_true"); ap.add_argument("--no-compose", action="store_true"); a = ap.parse_args()
     if a.fixtures: return run_fixtures()
     if not a.site: ap.print_help(); return 2
     s = Path(a.site); fails = []
@@ -56,7 +62,7 @@ def main():
     need((s/"sitemap.xml").exists(), "sitemap"); need((s/"robots.txt").exists(), "robots")
     need((s/"assets/tokens.css").exists(), "tokens wired")
     need('rel="icon"' in en or "rel='icon'" in en, "favicon linked (brand-assets)")
-    for gate in ("copy_check.py", "nav_check.py"):
+    for gate in (() if a.no_compose else ("copy_check.py", "nav_check.py")):
         r = subprocess.run([sys.executable, str(TOOLS/gate), str(s)],
                            capture_output=True, text=True)
         floors = [l for l in r.stdout.splitlines() if l.startswith("FLOOR")]

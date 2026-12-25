@@ -7,124 +7,37 @@
   render.py check          # dependency report, exit 0 route / 2 none
   render.py --fixtures
 
-Playwright is found in the current interpreter, $VIRTUAL_ENV, ./.venv,
-./venv, or the kit root's .venv/venv (re-execing with that interpreter,
-once). No route = fail closed, exit 2 (UNVERIFIED), with the exact
-one-command install. Arabic proof is real Chromium shaping of an
-lang=ar dir=rtl HTML page (host Arabic font stack) — no Pillow/RAQM
-requirement, no generated Arabic text. Stdlib only; Playwright is the
-optional runtime it reports on.
+Thin CLI over tools/screenshot.py, the shared Playwright core
+(route discovery, venv re-exec, scroll/settle shot, fail-closed
+exit 2 UNVERIFIED with the exact one-command install). This file
+owns only the Arabic shaping proof: real Chromium shaping of an
+lang=ar dir=rtl HTML page (host Arabic font stack) — no
+Pillow/RAQM requirement, no generated Arabic text.
 """
-import argparse, html, importlib.util, os, subprocess, sys, tempfile
+import argparse, html, importlib.util, sys, tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import screenshot as _shot
+
 ROOT = Path(__file__).resolve().parent.parent
-INSTALL = ("python3 -m venv .venv && .venv/bin/pip install playwright "
-           "&& .venv/bin/playwright install chromium")
-REEXEC_ENV = "KIT_RENDER_REEXEC"
+INSTALL = _shot.SETUP
+find_route = _shot.find_route
+candidate_pythons = _shot.candidate_pythons
 ARABIC_FONT_STACK = ('"Noto Sans Arabic","Noto Naskh Arabic",'
                      '"Segoe UI",Tahoma,sans-serif')
 
 
-def candidate_pythons():
-    seen, out = set(), []
-    roots = [Path.cwd(), ROOT]
-    if os.environ.get("VIRTUAL_ENV"):
-        roots.insert(0, Path(os.environ["VIRTUAL_ENV"]).parent)
-    for base in roots:
-        for venv in (".venv", "venv"):
-            for rel in ("bin/python", "bin/python3", "Scripts/python.exe"):
-                p = base / venv / rel
-                if p.exists() and str(p) not in seen:
-                    seen.add(str(p))
-                    out.append(p)
-    return out
-
-
-def _probe(python):
-    """(importable, chromium_path_or_detail) for an interpreter."""
-    code = ("from playwright.sync_api import sync_playwright\n"
-            "import os\n"
-            "with sync_playwright() as pw:\n"
-            "    p = pw.chromium.executable_path\n"
-            "    print(p if os.path.exists(p) else 'MISSING:' + p)\n")
-    try:
-        r = subprocess.run([str(python), "-c", code], capture_output=True,
-                           text=True, timeout=30)
-    except Exception as e:
-        return False, f"probe failed ({e})"
-    lines = r.stdout.strip().splitlines()
-    last = lines[-1] if lines else ""
-    if r.returncode == 0 and last and not last.startswith("MISSING:"):
-        return True, last
-    if last.startswith("MISSING:"):
-        return False, f"playwright present, chromium missing ({last[8:]})"
-    tail = (r.stderr.strip().splitlines() or ["playwright import failed"])[-1]
-    return False, tail
-
-
-def find_route():
-    """(kind, python_or_None, detail): 'import' | 'venv' | None."""
-    if importlib.util.find_spec("playwright") is not None:
-        ok, detail = _probe(sys.executable)
-        if ok:
-            return "import", None, f"playwright in {sys.executable}; chromium {detail}"
-        import_detail = detail
-    else:
-        import_detail = f"no playwright in {sys.executable}"
-    if os.environ.get(REEXEC_ENV):
-        return None, None, import_detail + " (already re-execed; not looping)"
-    for py in candidate_pythons():
-        if Path(py).resolve() == Path(sys.executable).resolve():
-            continue
-        ok, detail = _probe(py)
-        if ok:
-            return "venv", py, f"playwright in {py}; chromium {detail}"
-    return None, None, import_detail + "; no usable .venv/venv playwright found"
-
-
-def _route_or_fail(argv):
-    """(ready_bool, exit_code). Re-execs into a venv route when needed."""
-    kind, py, detail = find_route()
-    if kind == "import":
-        return True, 0
-    if kind == "venv":
-        env = dict(os.environ, **{REEXEC_ENV: "1"})
-        os.execve(str(py), [str(py), str(Path(__file__).resolve())] + argv, env)
-    print(f"UNVERIFIED: no Playwright/Chromium route — {detail}")
-    print(f"install (once, from kit root): {INSTALL}")
-    return False, 2
-
-
-def _screenshot(url, out, width, height, full):
-    from playwright.sync_api import sync_playwright
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width": width, "height": height})
-        try:
-            page.goto(url, wait_until="networkidle", timeout=30000)
-        except Exception:
-            page.goto(url, wait_until="load", timeout=30000)
-        page.screenshot(path=str(out), full_page=full)
-        browser.close()
-    return out
-
-
 def shot(src, out, width=1440, height=900, full=False, argv=None):
-    if src.startswith(("http://", "https://", "file://")):
-        url = src
-    elif Path(src).exists():
-        url = Path(src).resolve().as_uri()
-    else:
+    if not src.startswith(("http://", "https://", "file://")) \
+            and not Path(src).exists():
         print(f"failure: not a URL or existing file: {src}")
         return 2
-    ready, code = _route_or_fail(argv or sys.argv[1:])
-    if not ready:
-        return code
-    _screenshot(url, out, width, height, full)
-    print(f"shot: {out} ({width}x{height}{' full' if full else ''})")
-    return 0
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    rc = _shot.shot(src, out, width, height, full)
+    if rc == 0:
+        print(f"shot: {out} ({width}x{height}{' full' if full else ''})")
+    return rc
 
 
 def arabic_html(text, font_size=40):
@@ -146,15 +59,14 @@ def arabic(text, out, width=900, font_size=40, html_out=None, argv=None):
     if html_out:
         Path(html_out).parent.mkdir(parents=True, exist_ok=True)
         Path(html_out).write_text(page)
-    ready, code = _route_or_fail(argv or sys.argv[1:])
-    if not ready:
-        return code
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         proof = Path(td) / "arabic-proof.html"
         proof.write_text(page)
-        _screenshot(proof.as_uri(), out, width, 600, full=True)
-    print(f"arabic: {out} (Chromium shaping, dir=rtl)")
-    return 0
+        rc = _shot.shot(str(proof), out, width, 600, True)
+    if rc == 0:
+        print(f"arabic: {out} (Chromium shaping, dir=rtl)")
+    return rc
 
 
 def check():
@@ -218,6 +130,9 @@ def fixtures():
                   INSTALL == "python3 -m venv .venv && .venv/bin/pip "
                              "install playwright && .venv/bin/playwright "
                              "install chromium"))
+    cases.append(("shared core is screenshot.py",
+                  _shot.find_route is find_route
+                  and Path(_shot.__file__).name == "screenshot.py"))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = check()

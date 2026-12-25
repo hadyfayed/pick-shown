@@ -24,3 +24,8 @@ Motion rules (Emil): ease-out entrances, interruptible
 transitions over keyframes for state, stagger 50-80ms, hover/
 active feedback, page transitions where static-feasible
 (view-transition), reduced-motion disables all.
+
+Alias: present.* duplicates completeness axes (story/motion/
+fidelity/reference/manifest). In detector output the completeness
+finding stands and the present duplicate suppresses; standalone
+present_check.py output is unchanged. See references/completeness.md.
