@@ -2,7 +2,7 @@
 
 Rules for every draft: no invented users/stars/metrics, limits stated,
 affiliation disclosed ("I built this"), ask for feedback/installs
-never upvotes. Counts below are v0.15.0 derived facts; regenerate at
+never upvotes. Counts below are v0.15.1 derived facts; regenerate at
 launch version via `tools/site_data.py` / `tools/launch_assets.py`.
 
 Links: repo `https://github.com/hadyfayed/pick-shown` ·

@@ -106,20 +106,15 @@ requests/fonts/telemetry, no localStorage truth.
 | 18 | Gatewerk (**AGPL-3.0**) | schema fields, suggested-vs-approved, request-changes retry (ideas only) | AGPL code, Postgres, auto-approve/timeout actions |
 | 19 | Impeccable Live (browser overlay ↔ localhost helper ↔ long-polling agent ↔ source; SSE server→browser, POST browser→server, agent `GET /poll` blocks, prints one JSON event, exits; journal/ack/resume, amber presence dot, typed validation, idempotent accept receipts, expected-source hash) | **agent wake-up `--wait` one-JSON-exit, journal+ack/resume, presence heartbeat+amber dot, idempotent submit receipts, expected-sha binding (already had), live reload** | injection into the user's app, source wrappers, CSP patching, freeform steer execution, token in page JS, localStorage truth, repo scripts; SSE itself — 2s `/state` poll is enough at picker scale, no held connections |
 
-## Pair preview + confirm actions (v0.15.0, tastelab slice)
+## Pair preview + confirm actions (v0.15.0)
 
-Comparison that prompted it: PostHog/tastelab (created
-2026-12-09, v0.2.1 2026-12-21) wins on pair side-by-side
-sandboxed HTML iframes with Prefer A/B, typed items
-(ui/animation/copy/url/question), verdicts, inline copy-edit
-diffs, pin comments, sketch canvas, and continue/pivot/finish
-("Done — build this"). **Ideas only, no code copied:**
-tastelab declares MIT in Cargo.toml but ships no LICENSE file
-and GitHub reports its licence as null, so nothing was taken
-from it. Kit UI already had the blocking wait, journal,
-generic axes, none/deal-again, labelled recommendation,
-EN/AR RTL and gates; this slice adopts the two winning ideas
-that fit files+CLI truth, own code in `tools/kit_ui.py`:
+Generic pair preview: two options side by side as sandboxed
+live HTML or real images, with Prefer A/B and
+continue/pivot/finish confirm actions ("Done — build this").
+Kit UI already had the blocking wait, journal, generic axes,
+none/deal-again, labelled recommendation, EN/AR RTL and gates;
+pair preview fits that files+CLI truth, own code in
+`tools/kit_ui.py`:
 
 - **Pair actual preview:** the coal preview pane shows the
   selected option (A) side by side with the next option in the
