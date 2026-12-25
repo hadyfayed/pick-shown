@@ -110,7 +110,7 @@
       "skill": "launch",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "38ad6ab77f936286",
+      "kit_hash": "06c4080090e239fe",
       "existing_hash": null,
       "existing_path": null
     }
