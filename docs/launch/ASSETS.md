@@ -19,8 +19,8 @@ Regenerate all derived images before any launch:
 1. 0–10s: one-line brief typed. Agent deals path options with
    trade-offs in Kit UI. Human picks.
 2. 10–30s: identity/design options numbered, actual preview pane
-   swaps per option, pick confirmed. (This is the shot tastelab-style
-   pair tools also show — ours continues past it.)
+   swaps per option, pick confirmed, then the build continues
+   past the pick.
 3. 30–50s: copy approved before layout; EN/AR toggle, Arabic RTL
    from the same template; detector run floors a planted stale count
    / overflow, fix, green.

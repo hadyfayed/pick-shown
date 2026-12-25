@@ -32,7 +32,7 @@ Build, Claude Code, Cursor, Codex, OpenCode, Gemini CLI, Muse).
 Lead with the flagship subset and the gates story, never with bulk.
 "142 skills" reads as mass-generated to exactly the curators and
 communities we want. The counts (38 core routers, 104 pulled-in
-pinned skills, 233 detector rules at v0.15.0) are supporting proof,
+pinned skills, 233 detector rules at v0.15.1) are supporting proof,
 derived in [tools/site_data.py](../../tools/site_data.py), not the
 headline.
 

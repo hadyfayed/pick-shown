@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## v0.15.1 — 2026-12-25
+- Removed a competitor name from repo/docs/release notes;
+  the feature is documented generically as pair preview.
 - Launch kit (prepare-only, nothing posted): docs/launch/ sequenced
   distribution plan (prove first run → registries skills.sh/awesome/
   plugin directory → communities staggered → Show HN/Product Hunt
@@ -13,9 +17,8 @@
   KIT-100 open: HOST-001 + demo video gate Phase 1.
 
 ## v0.15.0 — 2026-12-25
-- Kit UI pair preview + confirm actions (tastelab-winning slice,
-  ideas only — no code copied; see references/kit-ui.md licence
-  caveat): preview pane shows selected option vs next in its axis
+- Kit UI generic pair preview + confirm actions: preview pane
+  shows selected option vs next in its axis
   (wrap) side by side, each figure the real image or a sandboxed
   live HTML iframe (`sandbox="allow-scripts"`, no
   allow-same-origin, CSP `frame-src 'self'`, HTML asset served
