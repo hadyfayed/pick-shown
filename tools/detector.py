@@ -195,7 +195,6 @@ RULES = [
     ("stack.hydration", "stack-lint", "REFLEX", "Astro hydration justified", "Static by default; client:* only for real interactivity."),
     ("stack.boundary", "stack-lint", "REFLEX", "Next server/client boundary", "Hooks need 'use client'; server components stay async/data-only."),
     ("stack.legacy-syntax", "stack-lint", "REFLEX", "No legacy syntax in modern project", "Svelte runes / Solid semantics; version-gate APIs in STACK.md."),
-    ("stack.physical", "stack-lint", "REFLEX", "Logical direction utilities", "ms/me/ps/pe/start/end/text-start; rtl-allow: <reason> for true physical."),
     ("agent-config.security", "agent-config", "FLOOR", "Agent harness config carries no secrets/bypass/pipe-to-shell", "Remove hardcoded secrets (env/secret manager), permission bypass, curl|sh; pin npx/uvx MCP packages exact (tools/agent_config_scan.py; ECC/AgentShield class, references/ecc-adoption.md)."),
     ("options.presentation", "options", "FLOOR", "Options gate: colors/schemas/typography/imagery consulted + options shown", "OPTIONS.md manifest (templates/OPTIONS.md): color swatches (hex/contrast/rationale) + schema/layout + typography specimens (EN+AR/licence, no silent default) + imagery/art-direction (or N/A+reason) consulted first (human pick or labelled recommendation per axis), sheet + per-option images exist, shown inline, numbered, pick-by-number. Naming options in text is not presenting or consulting."),
     ("choice.presentation", "options", "FLOOR", "Choice presentation: Kit UI session record or recorded chat fallback", "Every human pick (OPTIONS.md *-pick, CHOICE.md generic axis) creates a Kit UI session record: kit-ui-session ui-events.jsonl + kit-ui-presented screenshot+link + kit-ui-event seq/id verified against the journal covering every recorded pick, OR chat-fallback: explicit reason Kit UI was unreachable. Kit UI is the primary pick surface, chat the recorded fallback. Generic non-design decisions use CHOICE.md ## Axis: slug sections, never forced design axes (templates/CHOICE.md; references/kit-ui.md; tools/options_check.py)."),
@@ -386,7 +385,8 @@ PROOF_DIRS = {"option-proof", "consultation-boards", "proofs", "proof", "axes", 
 SUPERSEDED_DIRS = {"superseded"}
 PRODUCT_CHECKERS = {"frontend-lint", "rtl", "copy", "nav", "launch",
                     "stack-lint", "engineering", "design-qa",
-                    "interaction", "slop", "layout", "present"}
+                    "interaction", "slop", "layout", "present",
+                    "completeness", "browser"}
 
 
 # Every checker name --only/--skip may name. An unknown name is a
@@ -401,6 +401,11 @@ CHECKERS = {
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
     "slop", "present", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit", "redundancy",
+    # wired 2026-12-25 redundancy round: these ran inside
+    # check_partials_seo/check_completeness but were not nameable,
+    # so --only/--skip/--changed silently could not select them.
+    "completeness", "partials", "seo", "components", "plugins",
+    "entry", "overflow", "page-design", "i18n", "diagram", "browser",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -461,15 +466,7 @@ def has_index(d):
         return False
 
 
-def finding(checker, severity, message, path=None, rule_id=None):
-    if rule_id is None:
-        pass
-    for pattern, rid in ([] if rule_id else KEYWORD_RULES):
-        if re.search(pattern, message, re.I):
-            rule_id = rid
-            break
-    if rule_id is None:
-        rule_id = {"design-lint": "design.finish", "repetition": "repetition.watch",
+FALLBACK_RULE = {"design-lint": "design.finish", "repetition": "repetition.watch",
                    "frontend-lint": "frontend.states", "svg-lint": "svg.hygiene",
                    "logo-audit": "logo.commands", "rtl": "rtl.physical",
                    "launch": "launch.evidence", "tokens": "tokens.valid",
@@ -477,7 +474,37 @@ def finding(checker, severity, message, path=None, rule_id=None):
                    "evals": "evals.scaffold", "lock": "lock.pins", "routing": "routing.blank",
                    "stage": "stage.skipped", "coverage": "coverage.hole",
                    "nav": "nav.dead-link", "recreate": "recreate.loop", "stack": "stack.layers",
-                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "improvement": "improvement.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density", "present": "present.completeness"}.get(checker, "design.finish")
+                   "copy": "copy.placeholder-writing", "engineering": "eng.complexity", "findings": "findings.unowned", "improvement": "improvement.unowned", "bundle": "bundle.spec", "agent-tooling": "frontend.agent-tooling", "component-a11y": "frontend.component-a11y", "template-render": "frontend.template-render", "lightning": "frontend.lightning", "commerce": "commerce.storefront", "router-helpers": "router.helpers", "options": "options.presentation", "design-qa": "design-qa.target-size", "slop": "slop.cluster", "interaction": "ux.autocomplete", "spec": "spec.structure", "factory": "factory.bounds", "workspace": "workspace.entry", "skill-budget": "skill.budget", "brief": "brief.thin", "layout": "layout.text-density", "present": "present.completeness",
+                   "completeness": "complete.manifest", "partials": "partials.drift",
+                   "seo": "seo.meta", "components": "components.registry",
+                   "plugins": "plugins.published", "entry": "entry.registry",
+                   "overflow": "layout.overflow", "page-design": "layout.page-variety",
+                   "i18n": "i18n.parity", "diagram": "diagram.spec",
+                   "browser": "launch.evidence", "gulf": "gulf.artefact",
+                   "p1": "p1.retention-sunset", "finance": "finance.unit",
+                   "proof": "proof.host", "stack-lint": "stack.raw-output",
+                   "event": "event.join", "placeholder": "placeholder.registry",
+                   "redundancy": "redundancy.exact-duplicate", "cost": "cost.ledger",
+                   "nohuman": "arabic.qa", "entry-state": "entry-state.scan",
+                   "skill-census": "census.missing", "adapter": "adapter.contract",
+                   "agent-config": "agent-config.security", "router": "router.artefact",
+                   "exec-bit": "kit.exec-bit"}
+
+def finding(checker, severity, message, path=None, rule_id=None):
+    # Validate, never crash: a subchecker emitting an uncatalogued
+    # id (gulf.bidi, 2026-12-25 audit) used to KeyError the whole
+    # detector. Unknown id -> checker fallback, id kept in message.
+    if severity not in ("FLOOR", "REFLEX", "FINISH", "INFO"):
+        severity = "FLOOR"
+    if rule_id is not None and rule_id not in RULE_BY_ID:
+        message = f"[{rule_id}] {message}"
+        rule_id = None
+    for pattern, rid in ([] if rule_id else KEYWORD_RULES):
+        if re.search(pattern, message, re.I):
+            rule_id = rid
+            break
+    if rule_id is None:
+        rule_id = FALLBACK_RULE.get(checker, "design.finish")
     rule = RULE_BY_ID[rule_id]
     return {"checker": checker, "rule": rule_id, "severity": severity,
             "title": rule[3], "message": message.strip(),
@@ -527,6 +554,62 @@ def parse_labelled(checker, out, path=None):
             found.append(finding(checker, sev_map[m.group(1)], m.group(2), path))
     return found
 
+
+RULE_LINE = re.compile(
+    r"^\s*(FLOOR|REFLEX|FINISH|INFO)[: ]+"
+    r"([a-z][a-z0-9-]*\.[a-z0-9][a-z0-9-]*)[: ]+(.*)$")
+
+def parse_rule_lines(checker, out, fallback, path=None, classify=None):
+    """Findings from 'FLOOR rule.id: msg' lines, subrule preserved.
+
+    Lines without a catalogued id fall back via classify(msg) or
+    `fallback` — never collapsed to the last line (the old
+    check_partials_seo kept one finding per checker)."""
+    fnd = []
+    for line in out.splitlines():
+        m = RULE_LINE.match(line)
+        if m and m.group(2) in RULE_BY_ID:
+            fnd.append(finding(checker, m.group(1), m.group(3),
+                               path, rule_id=m.group(2)))
+        elif re.match(r"\s*(FLOOR|REFLEX|FINISH|INFO)[: ]", line):
+            sev = line.strip().split(":", 1)[0].split()[0]
+            msg = re.sub(r"^\s*(FLOOR|REFLEX|FINISH|INFO)[: ]+", "", line)
+            rid = classify(msg) if classify else fallback
+            fnd.append(finding(checker, sev, msg, path, rule_id=rid))
+    return fnd
+
+# present.* and completeness axes are the same condition asked
+# twice (site evidence vs manifest row). Alias table: when both
+# floor the same path, the completeness finding stands and the
+# present duplicate is suppressed — one floor per condition.
+# Standalone present_check/completeness_check keep full output.
+PRESENT_ALIAS = {"present.story": "story.arc",
+                 "present.motion": "motion.inventory",
+                 "present.fidelity": "fidelity.picked",
+                 "present.reference": "reference.bar",
+                 "present.completeness": "complete.manifest"}
+
+def dedupe_findings(results):
+    """Exact-duplicate findings collapse; present/completeness
+    alias duplicates suppress. Mutates results in place."""
+    complete = {(f["rule"], f.get("path"))
+                for r in results if r["checker"] == "completeness"
+                for f in r["findings"]}
+    seen = set()
+    for r in results:
+        kept = []
+        for f in r["findings"]:
+            if r["checker"] == "present" and \
+                    (PRESENT_ALIAS.get(f["rule"]), f.get("path")) in complete:
+                continue
+            key = (f["rule"], f["severity"], f.get("path"),
+                   " ".join(f["message"].lower().split()))
+            if key in seen:
+                continue
+            seen.add(key); kept.append(f)
+        r["findings"] = kept
+        if r["status"] == "findings" and not kept:
+            r["status"] = "pass"
 
 def check_slop(ctx):
     # slop: AI-default cluster shipped HTML/CSS/copy (ai-slop.md)
@@ -608,6 +691,44 @@ def check_completeness(ctx):
 
 
 
+def _classify(name):
+    """Unlabelled FLOOR line -> subrule by content (entry/components/
+    i18n/diagram/partials emitters print prose, not rule ids)."""
+    def pick(msg):
+        m = msg.lower()
+        if name == "entry":
+            if "vc/pc" in m or "opt-in" in m or "optional" in m:
+                return "entry.vcpc-decision"
+            if any(k in m for k in ("mermaid", "flows.page", "entry-flows.md",
+                                    "does not name", "inline svg", "cdn")):
+                return "entry.diagram"
+            if any(k in m for k in ("severity", "status", "proposed_node",
+                                    "blocks_entry", "missing gap")):
+                return "entry.missing-nodes"
+            return "entry.registry"
+        if name == "components":
+            return ("components.provenance" if any(k in m for k in
+                    ("provenance", "planned", "shipped", "partial", "hash",
+                     "waiver", "canvas")) else "components.registry")
+        if name == "i18n":
+            if "separate" in m or "single-source" in m or "ar/ tree" in m:
+                return "i18n.single-source"
+            if "count" in m or "arabic-indic" in m:
+                return "i18n.derived-counts"
+            return "i18n.parity"
+        if name == "diagram":
+            if any(k in m for k in ("title", "desc", "role=img", "table",
+                                    "a11y", "text alternative")):
+                return "diagram.a11y-twin"
+            if any(k in m for k in ("engine", "pinned", "licence", "license")):
+                return "diagram.engine-pin"
+            return "diagram.spec"
+        if name == "partials":
+            return ("partials.duplicated" if "duplicat" in m or "chrome" in m
+                    else "partials.drift")
+        return None
+    return pick
+
 def check_partials_seo(ctx):
     for name, cmd, rule in [("partials", ["build_site.py", "--check"], "partials.drift"),
                             ("seo", ["seo_check.py", "docs"], "seo.meta"),
@@ -621,10 +742,70 @@ def check_partials_seo(ctx):
         if ctx.wanted(name):
             if ctx.kit:
                 rc, out = run([ctx.py, str(TOOLS / cmd[0])] + cmd[1:], cwd=str(ctx.kit))
-                fnd = [] if rc == 0 else [finding(name, "FLOOR", out.strip().splitlines()[-1] if out.strip() else f"{name} failed", rule_id=rule)]
+                fnd = parse_rule_lines(name, out, rule,
+                                       classify=_classify(name))
+                if rc != 0 and not fnd:
+                    fnd = [finding(name, "FLOOR",
+                                   out.strip().splitlines()[-1]
+                                   if out.strip() else f"{name} failed",
+                                   rule_id=rule)]
                 ctx.record(name, fnd, "kit site/registry")
             else:
                 ctx.skipped(name, "kit target only")
+
+def check_copy_launch(ctx):
+    # copy
+    if ctx.wanted("copy"):
+        html = [f for f in ctx.files
+                if (f.suffix.lower() in (".html", ".htm")
+                    or f.name == "COPY.md")
+                and not is_proof(f) and not is_superseded(f)]
+        if html:
+            _, out = run([ctx.py, str(TOOLS / "copy_check.py"), "--json"] + [str(h) for h in html])
+            fnd = []
+            try:
+                for e in json.loads(out):
+                    rid = ("copy.cadence" if re.search(
+                        r"banned cadence|hype verb|generic category|antithesis",
+                        e["message"], re.I) else "copy.placeholder-writing")
+                    fnd.append(finding("copy", e["severity"], e["message"],
+                                       e.get("file"), rule_id=rid))
+            except (json.JSONDecodeError, KeyError):
+                fnd.append(finding("copy", "FLOOR", "copy_check output unparseable"))
+            ctx.record("copy", fnd, f"{len(html)} html/COPY.md files")
+        else:
+            ctx.skipped("copy", "no html/COPY.md in target")
+
+    # launch
+    if ctx.wanted("launch"):
+        if ctx.sites:
+            fnd = []
+            for site in ctx.sites:
+                rc, out = run([ctx.py, str(TOOLS / "launch_check.py"), "--no-compose", str(site)])
+                for line in out.splitlines():
+                    if line.lower().startswith(("missing", "fail", "not ready")) or "✗" in line:
+                        fnd.append(finding("launch", "FLOOR", line, site))
+                if rc != 0 and not fnd:
+                    fnd.append(finding("launch", "FLOOR", f"launch_check exit {rc}: {out.strip().splitlines()[-1] if out.strip() else ''}", site))
+            ctx.record("launch", fnd, f"{len(ctx.sites)} site(s)")
+        else:
+            ctx.skipped("launch", "no site dir (index.html) in target")
+
+    # tokens
+    if ctx.wanted("tokens"):
+        token_files = [f for f in ctx.files if f.name.endswith(".tokens.json")]
+        if ctx.kit or token_files:
+            cmd = [ctx.py, str(TOOLS / "tokens_compile.py"), "--check"]
+            if token_files and not ctx.kit:
+                cmd += ["--src", str(token_files[0])]
+            rc, out = run(cmd, cwd=str(ctx.kit) if ctx.kit else None)
+            fnd = [] if rc == 0 else [finding("tokens", "FLOOR", l) for l in out.splitlines() if l.strip()][:10]
+            ctx.record("tokens", fnd, "DTCG validate + drift")
+        else:
+            ctx.skipped("tokens", "no *.tokens.json / kit target")
+
+
+
 
 def check_design_code(ctx):
     # design-lint
@@ -660,9 +841,11 @@ def check_design_code(ctx):
             fnd = []
             for line in out.splitlines():
                 if "FLOOR" in line and "verdict" not in line.lower():
-                    fnd.append(finding("repetition", "FLOOR", line, briefs[0]))
+                    fnd.append(finding("repetition", "FLOOR", line, briefs[0],
+                                       rule_id="repetition.overlap"))
                 elif "WATCH" in line:
-                    fnd.append(finding("repetition", "REFLEX", line, briefs[0]))
+                    fnd.append(finding("repetition", "REFLEX", line, briefs[0],
+                                       rule_id="repetition.watch"))
             ctx.record("repetition", fnd, f"{len(briefs)} briefs compared")
         else:
             ctx.skipped("repetition", "needs >=2 DESIGN.md or --against")
@@ -715,54 +898,7 @@ def check_design_code(ctx):
         else:
             ctx.skipped("rtl", "no code files in target")
 
-    # copy
-    if ctx.wanted("copy"):
-        html = [f for f in ctx.files
-                if (f.suffix.lower() in (".html", ".htm")
-                    or f.name == "COPY.md")
-                and not is_proof(f) and not is_superseded(f)]
-        if html:
-            _, out = run([ctx.py, str(TOOLS / "copy_check.py"), "--json"] + [str(h) for h in html])
-            fnd = []
-            try:
-                for e in json.loads(out):
-                    fnd.append(finding("copy", e["severity"], e["message"], e.get("file")))
-            except (json.JSONDecodeError, KeyError):
-                fnd.append(finding("copy", "FLOOR", "copy_check output unparseable"))
-            ctx.record("copy", fnd, f"{len(html)} html/COPY.md files")
-        else:
-            ctx.skipped("copy", "no html/COPY.md in target")
-
-    # launch
-    if ctx.wanted("launch"):
-        if ctx.sites:
-            fnd = []
-            for site in ctx.sites:
-                rc, out = run([ctx.py, str(TOOLS / "launch_check.py"), str(site)])
-                for line in out.splitlines():
-                    if line.lower().startswith(("missing", "fail", "not ready")) or "✗" in line:
-                        fnd.append(finding("launch", "FLOOR", line, site))
-                if rc != 0 and not fnd:
-                    fnd.append(finding("launch", "FLOOR", f"launch_check exit {rc}: {out.strip().splitlines()[-1] if out.strip() else ''}", site))
-            ctx.record("launch", fnd, f"{len(ctx.sites)} site(s)")
-        else:
-            ctx.skipped("launch", "no site dir (index.html) in target")
-
-    # tokens
-    if ctx.wanted("tokens"):
-        token_files = [f for f in ctx.files if f.name.endswith(".tokens.json")]
-        if ctx.kit or token_files:
-            cmd = [ctx.py, str(TOOLS / "tokens_compile.py"), "--check"]
-            if token_files and not ctx.kit:
-                cmd += ["--src", str(token_files[0])]
-            rc, out = run(cmd, cwd=str(ctx.kit) if ctx.kit else None)
-            fnd = [] if rc == 0 else [finding("tokens", "FLOOR", l) for l in out.splitlines() if l.strip()][:10]
-            ctx.record("tokens", fnd, "DTCG validate + drift")
-        else:
-            ctx.skipped("tokens", "no *.tokens.json / kit target")
-
-
-
+    check_copy_launch(ctx)
     # design-qa: intent/taste gate; kit runs fixtures.
     if ctx.wanted("design-qa"):
         if ctx.kit:
@@ -791,7 +927,7 @@ def check_design_code(ctx):
             ctx.skipped("design-qa", "no code files in target")
 
 
-    check_slop(ctx); check_layout(ctx); check_present(ctx); check_partials_seo(ctx)
+    check_slop(ctx); check_layout(ctx); check_present(ctx); check_completeness(ctx); check_partials_seo(ctx); check_browser(ctx)
 
     # interaction gate; kit runs fixtures.
     if ctx.wanted("interaction"):
@@ -1302,7 +1438,7 @@ def check_project_gates(ctx):
                     fnd.append(finding("stack-lint", e["severity"], e["message"], e.get("file"), rule_id=rid))
             except (json.JSONDecodeError, KeyError, IndexError):
                 fnd.append(finding("stack-lint", "FLOOR", "stack_lint output unparseable"))
-            ctx.record("stack-lint", fnd, "raw-output/licence/hydration/boundary/physical")
+            ctx.record("stack-lint", fnd, "raw-output/licence/hydration/boundary")
         else:
             ctx.skipped("stack-lint", "kit target" if ctx.kit else "no target")
 
@@ -1544,6 +1680,60 @@ def fixtures():
             ok = rep["mode"] == "changed" and len(rep["changed_files"]) == 1
         except (json.JSONDecodeError, KeyError): ok = False
         cases.append(("changed git incremental scoped", ok))
+    # Redundancy round: unknown rule id falls back, never crashes;
+    # exact duplicates collapse; present/completeness alias suppresses.
+    f = finding("gulf", "FLOOR", "digits decision missing",
+                rule_id="gulf.bidi")
+    cases.append(("unknown rule id fallback (gulf.bidi)",
+                  f["rule"] == "gulf.artefact"
+                  and "[gulf.bidi]" in f["message"]))
+    dup = [finding("copy", "FLOOR", "same  msg", "a.html",
+                   rule_id="copy.cadence") for _ in range(2)]
+    res = [{"checker": "copy", "status": "findings",
+            "findings": dup, "detail": ""},
+           {"checker": "present", "status": "findings", "detail": "",
+            "findings": [finding("present", "FLOOR", "no story", "s",
+                                 rule_id="present.story")]},
+           {"checker": "completeness", "status": "findings",
+            "detail": "",
+            "findings": [finding("completeness", "FLOOR",
+                                 "axis story missing", "s",
+                                 rule_id="story.arc")]}]
+    dedupe_findings(res)
+    cases.append(("exact duplicate findings collapse",
+                  len(res[0]["findings"]) == 1))
+    cases.append(("present/completeness alias suppresses duplicate",
+                  res[1]["findings"] == [] and res[1]["status"] == "pass"
+                  and len(res[2]["findings"]) == 1))
+    cases.append(("subrule lines parsed, not collapsed",
+                  [x["rule"] for x in parse_rule_lines(
+                      "seo", "FLOOR seo.meta: t\nFLOOR seo.social: og\n"
+                      "FLOOR entry-flows: docs/_src/flows.page.html "
+                      "does not name x", "seo.meta",
+                      classify=_classify("entry"))]
+                  == ["seo.meta", "seo.social", "entry.diagram"]))
+    cases.append(("changed selection completeness/i18n/diagram",
+                  "completeness" in checkers_for(["p/COMPLETENESS.md"])
+                  and "i18n" in checkers_for(["docs/_i18n/ar.json"])
+                  and "diagram" in checkers_for(["diagrams/x.json"])
+                  and "seo" in checkers_for(["docs/_src/index.page.html"])))
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "index.html").write_text(
+            "<html><body><h1>Supercharge your workflow</h1>"
+            "</body></html>")
+        rc, out = run(me + [str(root), "--only",
+                            "completeness,copy,browser", "--json"])
+        try:
+            rep_ = json.loads(out)
+            rules = {f["rule"] for c in rep_["checkers"]
+                     for f in c["findings"]}
+            ok = rc == 1 and "complete.manifest" in rules \
+                and "copy.cadence" in rules
+        except (json.JSONDecodeError, KeyError):
+            ok = False
+        cases.append(("--only completeness/copy/browser wired; "
+                      "complete.manifest + copy.cadence emitted", ok))
     ok = True
     for name, passed in cases:
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
@@ -1553,6 +1743,44 @@ def fixtures():
     return 0 if ok else 1
 
 
+
+def check_browser(ctx):
+    # browser: tier-0 DOM summary (tools/browser_check.py) wired as
+    # INFO signal — structural floors stay with seo/launch/frontend
+    # (no double floor for the same condition); kit runs fixtures.
+    if not ctx.wanted("browser"):
+        return
+    if ctx.kit:
+        rc, out = run([ctx.py, str(TOOLS / "browser_check.py"), "--fixtures"],
+                      cwd=str(ctx.kit))
+        fnd = [] if rc == 0 else [finding(
+            "browser", "FLOOR", "browser_check fixtures failed: " + out[:160],
+            rule_id="launch.evidence")]
+        ctx.record("browser", fnd, "tier-0 fixtures (kit target)")
+        return
+    if not ctx.sites:
+        ctx.skipped("browser", "no site dir (index.html) in target")
+        return
+    fnd = []
+    for site in ctx.sites:
+        rc, out = run([ctx.py, str(TOOLS / "browser_check.py"), str(site)])
+        if rc != 0:
+            fnd.append(finding("browser", "FLOOR",
+                               "browser tier-0 failed: " + out[:160], site,
+                               rule_id="launch.evidence"))
+            continue
+        m = re.search(r"no-alt:(\d+)", out)
+        if m and int(m.group(1)):
+            fnd.append(finding("browser", "INFO",
+                               f"tier-0 DOM: {m.group(1)} img without alt "
+                               "(floor owned by frontend.alt)", site,
+                               rule_id="frontend.alt"))
+        if "lang/dir: /" in out or "title: \n" in out:
+            fnd.append(finding("browser", "INFO",
+                               "tier-0 DOM: missing lang/title "
+                               "(floor owned by seo/launch)", site,
+                               rule_id="seo.meta"))
+    ctx.record("browser", fnd, f"tier-0 DOM summary, {len(ctx.sites)} site(s)")
 
 def check_event(ctx):
     # event: guest-media manifest (own code). Kit runs fixtures;
@@ -1610,7 +1838,11 @@ def check_finance(ctx):
         fnd=[]
         for d in arts:
             rc,out=run([ctx.py,str(TOOLS/"finance_gtm.py"),"check",str(d)])
-            if rc: fnd.append(finding("finance","FLOOR","finance check failed: "+out[:160],str(d),rule_id="finance.unit"))
+            if rc:
+                bad=[b.strip() for b in out.split("FAIL",1)[-1].split(",") if b.strip()] if "FAIL" in out else []
+                for b in bad or ["finance check failed: "+out[:160]]:
+                    rid="validation.evidence" if b.startswith("VALIDATION") else "finance.unit"
+                    fnd.append(finding("finance","FLOOR",b,str(d),rule_id=rid))
         ctx.record("finance",fnd,f"{len(arts)} finance artefact(s)")
 
 def check_p1(ctx):
@@ -1619,13 +1851,20 @@ def check_p1(ctx):
         rc,out=run([ctx.py,str(TOOLS/"p1_ops.py"),"--fixtures"],cwd=str(ctx.kit))
         fnd=[] if rc==0 else [finding("p1","FLOOR","p1_ops fixtures failed",rule_id="p1.retention-sunset")]
         ctx.record("p1",fnd,"fixtures (kit target)"); return
-    arts=[d for d in ctx.dirs if any((d/n).exists() for n in ("RETENTION-SUNSET.md","APPSEC.md","DATA-OPS.md"))]
+    arts=[d for d in ctx.dirs if any((d/n).exists() for n in ("RETENTION-SUNSET.md","APPSEC-COMPLIANCE.md","DATA-OPS.md","CLIENT-DELIVERY.md"))]
     if not arts: ctx.skipped("p1","no P1 artefact")
     else:
+        rules={"RETENTION":"p1.retention-sunset","APPSEC":"p1.appsec-compliance",
+               "DATA":"p1.data-ops","CLIENT":"p1.delivery"}
         fnd=[]
         for d in arts:
             rc,out=run([ctx.py,str(TOOLS/"p1_ops.py"),"check",str(d)])
-            if rc: fnd.append(finding("p1","FLOOR","p1 check failed: "+out[:160],str(d),rule_id="p1.retention-sunset"))
+            if rc:
+                bad=[b.strip() for b in out.split("FAIL",1)[-1].split(",") if b.strip()] if "FAIL" in out else []
+                for b in bad or ["p1 check failed: "+out[:160]]:
+                    rid=next((r for k,r in rules.items() if b.startswith(k)),
+                             "p1.retention-sunset")
+                    fnd.append(finding("p1","FLOOR",b,str(d),rule_id=rid))
         ctx.record("p1",fnd,f"{len(arts)} p1 artefact(s)")
 
 def check_proof(ctx):
@@ -1643,14 +1882,21 @@ def check_proof(ctx):
         if rc5: fnd.append(finding("proof","FLOOR","release drift: "+out5[:200],rule_id="release.freshness"))
         rc6,out6=run([ctx.py,str(TOOLS/"release_freshness.py"),"--fixtures"],cwd=str(ctx.kit))
         if rc6: fnd.append(finding("proof","FLOOR","release_freshness fixtures failed",rule_id="release.freshness"))
-        ctx.record("proof",fnd,"fixtures+claims (kit target)"); return
+        rc7,out7=run([ctx.py,str(TOOLS/"public_identity_check.py")],cwd=str(ctx.kit))
+        if rc7:
+            lines=[l for l in out7.splitlines() if l.strip() and "PUBLIC IDENTITY" not in l]
+            for l in lines or ["public identity check failed"]:
+                fnd.append(finding("proof","FLOOR","public identity: "+l,rule_id="proof.distribution"))
+        ctx.record("proof",fnd,"fixtures+claims+public-identity (kit target)"); return
     arts=[d for d in ctx.dirs if (d/"HOST-PROOF.md").exists()]
     if not arts: ctx.skipped("proof","no HOST-PROOF.md artefact")
     else:
         fnd=[]
         for d in arts:
             rc,out=run([ctx.py,str(TOOLS/"proof_dist.py"),"check",str(d)])
-            if rc: fnd.append(finding("proof","FLOOR","host proof check failed: "+out[:160],str(d),rule_id="proof.host"))
+            if rc:
+                parsed=parse_rule_lines("proof",out,"proof.host",path=str(d))
+                fnd+=parsed or [finding("proof","FLOOR","host proof check failed: "+out[:160],str(d),rule_id="proof.host")]
         ctx.record("proof",fnd,f"{len(arts)} host-proof artefact(s)")
 
 def check_gulf(ctx):
@@ -1752,6 +1998,10 @@ ARTEFACT_CHECKERS = {
     "RETENTION-SUNSET.md": {"p1"}, "APPSEC.md": {"p1"},
     "DATA-OPS.md": {"p1"}, "HOST-PROOF.md": {"proof"},
     "GULF-FORMAT.md": {"gulf"}, "CONTEXT.md": {"workspace"},
+    "COMPLETENESS.md": {"completeness", "present"},
+    "PRESENT.md": {"present", "completeness"},
+    "entry-flows.json": {"entry", "diagram"},
+    "registry.json": {"components"}, "plugins.json": {"plugins"},
     "PROVIDERS.md": {"nohuman"}, "ASSET-LICENCES.md": {"nohuman"},
     "RECREATE.md": {"recreate"}, "ENTRY-STATE.md": {"entry-state"}, "SKILL-CENSUS.json": {"skill-census"}, "SKILL-CENSUS.md": {"skill-census"}, "BRIEF-UPSCALED.md": {"brief", "layout"}, "BRIEF.md": {"brief"}, "INTAKE.md": {"brief"}, "LAYOUT-PLAN.md": {"layout"}, "PAGE-WAIVERS.md": {"layout"}, "skills-lock.json": {"lock", "catalog"},
     "bundles.json": {"bundle"},
@@ -1766,12 +2016,16 @@ def checkers_for(paths):
         if ext in CODE_EXT:
             out |= {"frontend-lint", "rtl", "copy", "design-qa", "slop", "brief", "layout",
                     "interaction", "engineering", "stack-lint",
-                    "placeholder", "gulf", "nav", "launch"}
+                    "placeholder", "gulf", "nav", "launch",
+                    "present", "completeness", "browser"}
         if ext == ".svg":
             out |= {"svg-lint", "logo-audit"}
         if ext == ".py":
             out |= {"engineering", "coverage"}
         if "specs" in parts: out.add("spec")
+        if "diagrams" in parts and ext == ".json": out |= {"diagram", "entry"}
+        if "_i18n" in parts or "_src" in parts:
+            out |= {"i18n", "partials", "seo", "overflow", "page-design"}
         if name.startswith("FACTORY"): out.add("factory")
         if "skills" in parts: out |= {"catalog", "coverage", "evals"}
         if name.endswith(".tokens.json") or "tokens" in parts: out.add("tokens")
@@ -1934,6 +2188,7 @@ def main(argv):
                              and not is_superseded(f.get("path"))]
             if r["status"] == "findings" and not r["findings"]:
                 r["status"] = "pass"
+    dedupe_findings(results)
     all_findings = [f for r in results for f in r["findings"]]
     counts = {s: sum(1 for f in all_findings if f["severity"] == s)
               for s in ("FLOOR", "REFLEX", "FINISH", "INFO")}

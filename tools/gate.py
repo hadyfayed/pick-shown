@@ -341,6 +341,30 @@ def run_checkers(project, stage):
     return results
 
 
+# Checkers detector already runs on the same project: gate keeps
+# them for stage detail (options --require, census --stage,
+# frontend --strict) but must not count their floors twice.
+DETECTOR_COVERED = {"options", "copy", "workspace", "findings",
+                    "stage", "routing", "completeness",
+                    "skill-census", "frontend"}
+
+def floor_total(results):
+    """Detector floors + uncovered floors, once per condition.
+
+    A covered checker flooring while detector floors 0 keeps 1:
+    its stage-specific semantics (missing OPTIONS under --require,
+    census stage pack) are not in detector's verdict."""
+    det = next((f for l, _, f, _ in results if l == "detector"), None)
+    total = 0
+    for label, _rc, floors, _out in results:
+        if label == "detector" or det is None:
+            total += floors
+        elif label in DETECTOR_COVERED:
+            total += 1 if floors and not det else 0
+        else:
+            total += floors
+    return total
+
 def gate(project, stage):
     project = Path(project).expanduser()
     if not project.is_dir():
@@ -348,7 +372,7 @@ def gate(project, stage):
               file=sys.stderr)
         return 2
     results = run_checkers(project, stage)
-    floors = sum(f for _, _, f, _ in results)
+    floors = floor_total(results)
     form = workspace_form(project)
     picks, opt_status, sheet = ([], "workspace-form", None) if form \
         else waiting_picks(project, stage)
@@ -409,7 +433,8 @@ def gate(project, stage):
     print(f"gate: {stage} {project}")
     print(f"verdict: {verdict}")
     print("floors: " + (", ".join(f"{l} {f}" for l, _, f, _ in results)
-                        or "no checkers ran") + f" (total {floors})")
+                        or "no checkers ran")
+          + f" (total {floors}; detector-covered counted once)")
     print(f"waiting picks: {', '.join(picks) or 'none'}"
           f" (OPTIONS.md status: {opt_status})")
     print(f"waiting-human findings: {', '.join(waiting) or 'none'}"
@@ -426,6 +451,13 @@ def gate(project, stage):
 
 def fixtures():
     ok = True
+    _r = lambda l, f: (l, 1 if f else 0, f, "")
+    assert floor_total([_r("detector", 3), _r("copy", 2),
+                        _r("findings", 1)]) == 3
+    assert floor_total([_r("detector", 0), _r("options", 2)]) == 1
+    assert floor_total([_r("copy", 2), _r("findings", 1)]) == 3
+    assert floor_total([_r("detector", 2), _r("other", 1)]) == 3
+    print("  ok: floor_total counts detector-covered floors once")
     def check(name, cond):
         nonlocal ok
         print(f"  {'ok' if cond else 'FAIL'}: {name}")
@@ -600,7 +632,8 @@ Sheet shown to user: design/sheet.png — pick pending.
         (proj / "OPTIONS.md").write_text(
             (proj / "OPTIONS.md").read_text().replace(
                 "status: awaiting-pick", "status: picked")
-            + "\ndesign-pick: 1\nmark-pick: 1\n")
+            + "\ndesign-pick: 1\nmark-pick: 1\n"
+            + "chat-fallback: fixture harness has no Kit UI session\n")
         with open(proj / "COPY.md", "a") as fh:
             fh.write("\ncopy-approved: hady 2026-12-20\n")
         (proj / "FINDINGS.md").write_text(

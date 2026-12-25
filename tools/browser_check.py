@@ -17,8 +17,10 @@ Usage:
                    [--click-role checkbox --click-name "Yearly billing"]
                    [--expect-text "$190"]
 Exit 0 pass, 1 expectation failed, 2 UNVERIFIED (tier 1 tool missing).
+Wired into detector as checker `browser` (tier-0 INFO signal;
+structural floors stay with seo/launch/frontend). --fixtures self-test.
 """
-import argparse, re, shutil, subprocess, sys
+import argparse, re, shutil, subprocess, sys, tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -112,7 +114,30 @@ def tier1(src, args):
         run([exe, "close"])
 
 
+def fixtures():
+    cases = []
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "index.html"
+        p.write_text('<html lang="en"><head><title>T</title></head>'
+                     '<body><h1>Hi</h1><img src="a.png">'
+                     '<img src="b.png" alt="b"><a href="/">x</a>'
+                     '<button>go</button></body></html>')
+        out = tier0(td)
+        cases.append(("tier0 title/lang", "title: T" in out
+                      and "lang/dir: en/ltr" in out))
+        cases.append(("tier0 counts", "links:1" in out and "imgs:2" in out
+                      and "no-alt:1" in out and "controls:1" in out))
+        cases.append(("tier0 headings", "h1:Hi" in out))
+    ok = True
+    for name, passed in cases:
+        print(f"{'ok  ' if passed else 'FAIL'} {name}"); ok = ok and passed
+    print(f"browser_check fixtures: {sum(p for _, p in cases)}/{len(cases)}")
+    return 0 if ok else 1
+
+
 def main():
+    if "--fixtures" in sys.argv:
+        return fixtures()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src")
     ap.add_argument("--tier", type=int, default=0, choices=[0, 1])

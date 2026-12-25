@@ -233,7 +233,7 @@ def check_dir(d):
     art = d / "GULF-FORMAT.md"
     if art.exists():
         t = art.read_text(errors="ignore")
-        for need, rule in (("calendar", "gulf.hijri"), ("digits", "gulf.bidi"),
+        for need, rule in (("calendar", "gulf.hijri"), ("digits", "gulf.artefact"),
                            ("phone", "gulf.phone-bidi"), ("iban", "gulf.iban"),
                            ("vat", "gulf.money-vat"), ("zatca", "gulf.zatca-qr")):
             if need not in t.lower():

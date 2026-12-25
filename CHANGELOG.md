@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## v0.14.0 — 2026-12-25
+- Tools/gates/rules redundancy round (coverage-preserving): audit
+  measured 124 tools / 42,559 lines, 234 detector rules with 35 ids
+  never emitted. Wired the dead completeness checker into detector
+  (11 complete.* axes now emit); partials/seo/components/plugins/
+  entry/overflow/page-design/i18n/diagram/browser/completeness are
+  named checkers, so --only/--skip/--changed select them; subrule
+  ids parsed per finding instead of one collapsed last-line finding
+  (seo.*, entry.*, components.*, i18n.*, diagram.*, p1.*,
+  finance.unit vs validation.evidence, proof.host). finding()
+  validates rule ids with checker fallback — uncatalogued gulf.bidi
+  (now gulf.artefact at the emitter) can no longer crash detector.
+  repetition.overlap and copy.cadence now actually emit.
+- Dedupe: stack.physical retired (rtl.physical FLOOR is canonical;
+  233 rules, counts re-derived), exact-duplicate findings collapse,
+  present.*/completeness alias duplicates suppress (one floor per
+  condition, alias table in references/completeness.md), launch
+  --no-compose stops detector double-running copy/nav, gate floor
+  total counts detector-covered checkers once (stage-specific
+  floors preserved), render.py is a thin CLI over the shared
+  screenshot.py Playwright core, public_identity_check folded into
+  detector proof, browser_check wired as tier-0 INFO checker.
+  After: 124 tools / 42,785 lines (wiring+fixtures outweigh dedupe),
+  detector kit wall 7.05s -> 6.80s. Gate fixtures pre-existing
+  failure fixed (picked OPTIONS fixture now records chat-fallback).
+
 ## v0.13.0 — 2026-12-25
 - Redundancy round: audited 1,488 tracked files / 17,658,205 B;
   180 exact-duplicate groups / 4,135,071 redundant bytes measured.

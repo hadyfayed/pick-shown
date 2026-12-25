@@ -12,10 +12,11 @@ Rules (references/frontend-landscape.md):
   it also exports async server component / metadata.
 - stack.legacy-syntax REFLEX: Svelte export let / $: in runes project
   (file uses $state/$props), Solid prop destructuring hint.
-- stack.physical REFLEX: physical direction utilities in RTL-capable
-  code (ml-/mr-/pl-/pr-/text-left/right, margin-left...) w/o rtl-allow.
+Physical direction utilities are NOT checked here: rtl_check.py
+owns that condition as rtl.physical FLOOR (stack.physical REFLEX
+duplicated it at a weaker severity; retired 2026-12-25).
 Usage: stack_lint.py [--json] TARGET...  Exit 1 on Floor.
-Escape: `raw-ok: <reason>` / `rtl-allow: <reason>` on same line.
+Escape: `raw-ok: <reason>` on same line.
 """
 import json, re, sys
 from pathlib import Path
@@ -33,8 +34,6 @@ RAW = [
  (r"th:utext", "th:utext"), (r"PreEscaped\s*\(", "PreEscaped"),
  (r"autoescape\s+false|escape\s*=\s*\"none\"", "autoescape off"),
 ]
-PHYS = re.compile(r"\b(?:ml|mr|pl|pr|left|right)-\d|\btext-(?:left|right)\b|"
-                  r"\b(?:margin|padding)-(?:left|right)\s*:|(?<![-\w])(?:left|right)\s*:")
 def scan_file(p):
     t = p.read_text(errors="ignore"); out = []
     def add(sev, rule, msg):
@@ -47,10 +46,6 @@ def scan_file(p):
                     add("FLOOR", "stack.raw-output",
                         f"{p.name}:{i} unescaped {name} — escape or raw-ok: <reason>")
                     break
-        if "rtl-allow:" not in line and PHYS.search(line) and \
-           p.suffix in EXT:
-            add("REFLEX", "stack.physical",
-                f"{p.name}:{i} physical direction — use logical (ms/me/ps/pe/start/end/text-start) or rtl-allow: <reason>")
     low = t.lower()
     if "@shoelace-style" in low or "shoelace" in low and "import" in low:
         add("REFLEX", "stack.licence", f"{p.name} Shoelace is sunset (2025) — Web Awesome successor")
