@@ -62,5 +62,7 @@ jobs:
       - name: Detector (unified gates, kit target + fixtures)
         run: |
           python3 tools/detector.py . --json=detector-report.json --html=detector-report.html
+          python3 tools/redundancy_check.py .
+          python3 tools/redundancy_check.py --fixtures
           python3 tools/detector.py tools/fixtures/detector/clean
           ! python3 tools/detector.py tools/fixtures/detector/flawed

@@ -338,6 +338,8 @@ RULES = [
     ("i18n.parity", "i18n", "FLOOR", "Locale dictionaries identical keys/placeholders", "tools/i18n.py check: missing/extra keys, placeholder mismatch, template key absent from a dictionary floor. One template + _i18n/{en,ar}.json (references/i18n.md)."),
     ("i18n.single-source", "i18n", "FLOOR", "No separate per-locale HTML pages", "Hand-maintained ar/ HTML tree beside templates = drift (AR ٣٧/١٩٤ vs EN 38/229); render locales from one template set, generated trees never hand-edited."),
     ("i18n.derived-counts", "i18n", "FLOOR", "Counts derived, Arabic-Indic in AR", "{{num:N}}/derived tokens only; typed per-locale counts floor via site_data parity incl. Arabic-Indic numerals."),
+    ("redundancy.exact-duplicate", "redundancy", "FLOOR", "No unallowlisted exact-duplicate files >=2KB", "Single-source/generate/point at canonical; intentional copies (mirrors generated, EN/AR, licence, served-tree, snapshots) allowlisted with reason in tools/redundancy_check.py."),
+    ("redundancy.srcset-truth", "redundancy", "FLOOR", "srcset width descriptors match actual image width", "Descriptor Nw must equal real pixel width; fake responsive variants (byte-identical -800 copies, -1600 claiming 1280w at 640px) floor."),
     ("kit.exec-bit", "kit", "FLOOR", "Tracked .sh executable (100755)", "Snapshot/API pushes strip exec bits: a tracked .sh at 100644 breaks ./install.sh on fresh clone. Restore mode via real git push; never mask by invoking via bash in CI."),
 ]
 RULE_BY_ID = {r[0]: r for r in RULES}
@@ -398,7 +400,7 @@ CHECKERS = {
     "factory", "gulf", "launch", "lightning", "lock", "logo-audit", "nav",
     "options", "placeholder", "event", "cost", "finance", "p1", "proof", "recreate", "repetition", "router",
     "router-helpers", "routing", "rtl", "spec", "stack", "stack-lint",
-    "slop", "present", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit",
+    "slop", "present", "stage", "svg-lint", "template-render", "tokens", "workspace", "nohuman", "entry-state", "skill-budget", "skill-census", "brief", "layout", "exec-bit", "redundancy",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -821,7 +823,7 @@ def check_design_code(ctx):
 
     check_spec_factory(ctx)
     check_workspace(ctx)
-    check_event(ctx); check_placeholder(ctx); check_cost(ctx); check_finance(ctx); check_p1(ctx); check_proof(ctx); check_gulf(ctx); check_nohuman(ctx)
+    check_event(ctx); check_redundancy(ctx); check_placeholder(ctx); check_cost(ctx); check_finance(ctx); check_p1(ctx); check_proof(ctx); check_gulf(ctx); check_nohuman(ctx)
 
 
 def check_spec_factory(ctx):
@@ -1668,6 +1670,27 @@ def check_gulf(ctx):
             if len(parts)==3 and parts[0]=="FLOOR":
                 fnd.append(finding("gulf","FLOOR",parts[2],str(d),rule_id=parts[1]))
     ctx.record("gulf",fnd,f"{len(ctx.dirs)} dir(s) scanned")
+
+def check_redundancy(ctx):
+    if not ctx.wanted("redundancy"):
+        return
+    if not ctx.kit:
+        ctx.skipped("redundancy", "kit target only (allowlist is kit-shaped)")
+        return
+    rc, out = run([ctx.py, str(TOOLS / "redundancy_check.py"), str(ctx.kit)],
+                  cwd=str(ctx.kit))
+    fnd = []
+    for line in out.splitlines():
+        if line.startswith("FLOOR redundancy."):
+            rid = line.split()[1]
+            fnd.append(finding("redundancy", "FLOOR", line.split(" ", 2)[2],
+                               rule_id=rid))
+    if rc != 0 and not fnd:
+        fnd.append(finding("redundancy", "FLOOR",
+                           "redundancy_check failed: " + out[:200],
+                           rule_id="redundancy.exact-duplicate"))
+    ctx.record("redundancy", fnd, "exact-dup + srcset truth (kit target)")
+
 
 def check_placeholder(ctx):
     if not ctx.wanted("placeholder"):
