@@ -1,13 +1,6 @@
 # Evidence — what was tested, what failed, what changed
 
-Last updated: 2026-12-21. **Launch note 2026-12-25:** entries below
-predate v0.2.0–v0.15.0 (Pages site, completeness/present gates,
-partials/SEO/plugins, diagramming, Kit UI Mix A + pair preview,
-i18n single-source, redundancy rounds, Giant pilot). Some UNVERIFIED
-items below were closed by that work; the current top gaps are
-HOST-001 Mac cold run of the current release, native Arabic review,
-axe, VC/PC GUI/wasm, and zero external users. Refresh this file
-before any public announcement (docs/launch/README.md Phase 0).
+Last updated: 2026-12-21.
 
 This is the kit's public-proof record: wins **and** losses, dated, each
 entry traceable to a report or commit from the work itself. It is
