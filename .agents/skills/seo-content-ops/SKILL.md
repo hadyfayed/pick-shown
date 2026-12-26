@@ -2,7 +2,10 @@
 name: seo-content-ops
 description: "Use when planning SEO/content operations. Use launch for launch SEO wiring."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # seo-content-ops (thin router)
 

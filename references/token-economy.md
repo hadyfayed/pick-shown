@@ -51,7 +51,7 @@ sections, artefact names, form hook, OG live text, locale parity).
   AGENTS.md ≤8500 B, body ≤2400 tok/skill, bodies ≤29000 tok total.
   Stage budgets gated in `tools/stage_load.py --check`: stage peak
   ≤8000 tok (measured peak ~7.7k at 37 skills), cumulative unique
-  ≤24000, summaries file ≤2400, stage pack ≤4000 every marketing
+  ≤26000, summaries file ≤2400, stage pack ≤4000 every marketing
   stage (P1 routers on-demand, peak unchanged).
 - Search canonical `skills/` only; mirrors are generated duplicates
   (`.ignore`/`.cursorignore` exclude them; ~729KB across the 3 mirrors).

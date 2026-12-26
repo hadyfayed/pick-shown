@@ -2,7 +2,10 @@
 name: naming-clearance
 description: "Use when naming product/company. Use brand-identity for identity."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # naming-clearance (conditional router)
 

@@ -1,7 +1,10 @@
 ---
 name: brand-assets
 description: "Banner/social/OG/favicon sets, licence-clean, exact geometry, EN/AR. Use for banners/cards/batches. Use svg-icon-logo for marks."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Brand Assets (kit-original — proven on the six VC/PC banners)
 

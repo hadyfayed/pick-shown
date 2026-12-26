@@ -1,7 +1,10 @@
 ---
 name: design-review
 description: "Critique/polish screens/UI by discipline, one ranked report. Use when reviewing design. Use figcraft-design for new designs."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Design Review
 

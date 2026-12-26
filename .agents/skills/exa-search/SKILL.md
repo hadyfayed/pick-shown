@@ -1,7 +1,10 @@
 ---
 name: exa-search
 description: "Web search/fetch via Exa, semantic ranking, clean text. Use when research needs Exa. Use design-review for screens. Needs EXA_API_KEY."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Exa Search
 

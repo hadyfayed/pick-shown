@@ -1,7 +1,10 @@
 ---
 name: frontend-code-review
 description: "Review frontend code: semantics, a11y, responsive, tokens, codegen failures. Use when reviewing UI code. Use design-review for polish."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Frontend Code Review
 

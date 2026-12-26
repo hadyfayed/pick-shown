@@ -22,14 +22,14 @@ Usage:
   stage_load.py --path P --pack-delta DIR [--stages a,b,c] # standard/full: 00-cache-prefix.md (shared AGENTS/selection/commands ONCE, cache-stable) + one <stage>.delta.md per stage (stage-specific only; selection rule + shared header not re-carried)
   stage_load.py --lite-pack [FILE] # lite depth (tools/depth_router.py): ONE pack for a small static job, minimal launch-essential artefacts, detector --edit
   stage_load.py --write-summaries | --check  (budgets + drift gate)
-Budgets: stage peak <=8000 tok, cumulative unique <=24000, summaries
+Budgets: stage peak <=8000 tok, cumulative unique <=26000, summaries
 file <=2500 tok, stage pack <=4000 tok every marketing stage
 (2-4k target; tiny stages run under). ~4 chars/token.
 """
 import argparse, json, math, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-PEAK_BUDGET, CUM_BUDGET, SUM_BUDGET = 8000, 24000, 2500  # sum +50: present-gate reference (KIT-086); cum +1500: CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF gate templates (KIT-044); peak/pack unchanged, packs carry summaries only
+PEAK_BUDGET, CUM_BUDGET, SUM_BUDGET = 8000, 26000, 2500  # sum +50: present-gate reference (KIT-086); cum +1500: CHECKPOINT/LANGUAGE-BRIEF/LAUNCH-BRIEF gate templates (KIT-044); peak/pack unchanged, packs carry summaries only
 PACK_BUDGET = 4000  # tok, every marketing stage pack (target 2-4k)
 # Stage-map stage -> tools/gate.py --stage. Every stage-map stage
 # (0-intake..8-launch, on-demand) maps to a real gate stage, so a

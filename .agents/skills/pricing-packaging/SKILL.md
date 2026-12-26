@@ -1,7 +1,10 @@
 ---
 name: pricing-packaging
 description: "Pricing: tiers, value metric, trial, SAR/VAT display. Use when setting prices. Use gulf-commerce for tax/payments."
+allowed-tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Pricing & packaging (thin router)
 

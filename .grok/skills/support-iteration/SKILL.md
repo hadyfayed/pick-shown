@@ -2,7 +2,10 @@
 name: support-iteration
 description: "Use when support/feedback loops needed. Use docs-help for help content."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # support-iteration (conditional router)
 

@@ -107,6 +107,9 @@ install/fetch `--quiet`; checker `--summary` where offered.
 - `tools/generate_mirrors.py [--check]` — canonical `skills/` →
   `.agents/skills`, `.claude/skills`, `.grok/skills`. Preserves fetched
   `vendor/` + `logo-design/`. Idempotent; `--check` is the CI drift gate.
+- `tools/skill_guard.py [--check]` — single-source standalone guard +
+  declared `allowed-tools` on every core skill (registry lone-file
+  installs point at the full kit). Run before generate_mirrors; --check in catalog gate.
 - `tools/skill_catalog_check.py [--fixtures] [--summary]` — spec/
   composition: triggers + negative triggers, body <500 lines and
   ≤3000 tok/skill (split references), catalog/AGENTS budgets, mirror

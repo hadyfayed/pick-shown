@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Standalone skill guard: registries installing one core SKILL.md alone
+  now get a Pick Shown router guard (full-kit link; missing helpers/
+  tools/fetched rules must be declared, not improvised) plus declared
+  `allowed-tools` permissions per skill (no send pre-approved), single-
+  sourced by tools/skill_guard.py across canonical + mirrors and floored
+  by skill_catalog_check. Release held until HOST-001 Mac proof.
 - Kit UI MCP wrapper (`tools/kit_ui_mcp.py`, stdlib stdio
   JSON-RPC): MCP-native harnesses present options/pair and block
   for the human pick without shelling to `--wait` —
