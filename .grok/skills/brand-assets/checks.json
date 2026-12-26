@@ -1,0 +1,28 @@
+{
+ "skill": "brand-assets",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "brand-assets.routing",
+   "what_to_look_for": "Routing",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "brand-assets.gates-all-before-showing-options",
+   "what_to_look_for": "Gates (all, before showing options)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "brand-assets.free-assets-batch-ops",
+   "what_to_look_for": "Free assets + batch ops",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

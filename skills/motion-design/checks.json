@@ -1,0 +1,21 @@
+{
+ "skill": "motion-design",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "motion-design.routing-load-only-what-the-task-needs",
+   "what_to_look_for": "Routing (load only what the task needs)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "motion-design.kit-overrides-win-over-upstream",
+   "what_to_look_for": "Kit overrides (win over upstream)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

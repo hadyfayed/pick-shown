@@ -1,0 +1,49 @@
+{
+ "skill": "lifecycle-email",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "commerce.storefront",
+   "what_to_look_for": "Saudi bilingual storefront floors",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "commerce.storefront"
+  },
+  {
+   "id": "p1.retention-sunset",
+   "what_to_look_for": "Retention computed + sunset planned",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "p1.retention-sunset"
+  },
+  {
+   "id": "p1.appsec-compliance",
+   "what_to_look_for": "AppSec scan + compliance evidence current",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "p1.appsec-compliance"
+  },
+  {
+   "id": "p1.data-ops",
+   "what_to_look_for": "Data quality + migration rollback",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "p1.data-ops"
+  },
+  {
+   "id": "p1.delivery",
+   "what_to_look_for": "Client delivery SOW/sign-off/invoice math",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "p1.delivery"
+  },
+  {
+   "id": "p1.cost-ab",
+   "what_to_look_for": "Cost fraction proven by paired A/B",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "p1.cost-ab"
+  }
+ ]
+}

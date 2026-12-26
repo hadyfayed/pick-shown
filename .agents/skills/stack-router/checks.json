@@ -1,0 +1,35 @@
+{
+ "skill": "stack-router",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "stack-router.intake-discovery-human-decides",
+   "what_to_look_for": "Intake discovery (human decides)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "stack-router.unknown-stack-protocol",
+   "what_to_look_for": "Unknown-stack protocol",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "stack-router.layer-abstraction-adapter-per-stack",
+   "what_to_look_for": "Layer abstraction (adapter per stack)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "stack-router.floors",
+   "what_to_look_for": "Floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

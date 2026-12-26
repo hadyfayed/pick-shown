@@ -1,0 +1,21 @@
+{
+ "skill": "copywriting-voice",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "copy.placeholder-writing",
+   "what_to_look_for": "No placeholder writing (headline/meta/feature)",
+   "file_glob": "**/*.{md,html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "copy.placeholder-writing"
+  },
+  {
+   "id": "copy.cadence",
+   "what_to_look_for": "No banned AI cadence / hype verbs",
+   "file_glob": "**/*.{md,html,tsx}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "copy.cadence"
+  }
+ ]
+}

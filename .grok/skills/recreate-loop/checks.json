@@ -1,0 +1,14 @@
+{
+ "skill": "recreate-loop",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "recreate-loop.recreate-loop",
+   "what_to_look_for": "recreate-loop",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "skill": "ai-evals",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "ai-evals.human-decisions-stop-and-ask",
+   "what_to_look_for": "Human decisions (stop and ask)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "ai-evals.artefact-ai-evals-md",
+   "what_to_look_for": "Artefact: `AI-EVALS.md`",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "ai-evals.gates-floors",
+   "what_to_look_for": "Gates / floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

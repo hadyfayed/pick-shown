@@ -1,0 +1,112 @@
+{
+ "skill": "i18n-qa",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "rtl.physical",
+   "what_to_look_for": "Logical properties only (RTL parity)",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.physical"
+  },
+  {
+   "id": "rtl.arabic-letter-spacing",
+   "what_to_look_for": "No letter-spacing on Arabic text",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.arabic-letter-spacing"
+  },
+  {
+   "id": "rtl.bidi-placeholder",
+   "what_to_look_for": "No mixed latin placeholder in RTL text",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.bidi-placeholder"
+  },
+  {
+   "id": "arabic.qa",
+   "what_to_look_for": "Arabic deterministic machine-QA",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "arabic.qa"
+  },
+  {
+   "id": "provider.defaults",
+   "what_to_look_for": "Provider defaults sandbox-first, env-only secrets",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "provider.defaults"
+  },
+  {
+   "id": "release.signing",
+   "what_to_look_for": "Release manifest verify, no key in repo",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "release.signing"
+  },
+  {
+   "id": "assets.licence",
+   "what_to_look_for": "Free assets per-asset licence + attribution",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "assets.licence"
+  },
+  {
+   "id": "assets.reference",
+   "what_to_look_for": "Reference board mode + similarity gate",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "assets.reference"
+  },
+  {
+   "id": "host.automated-proof",
+   "what_to_look_for": "Automated cold-path host proof",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "host.automated-proof"
+  },
+  {
+   "id": "artcraft.vc-ops",
+   "what_to_look_for": "VectorCraft cost ops one-call jobs",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "artcraft.vc-ops"
+  },
+  {
+   "id": "artcraft.pc-ops",
+   "what_to_look_for": "PhotoCraft cost ops one-call jobs",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "artcraft.pc-ops"
+  },
+  {
+   "id": "artcraft.plugins",
+   "what_to_look_for": "VC/PC WASM plugins built + headless-tested",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "artcraft.plugins"
+  },
+  {
+   "id": "i18n.parity",
+   "what_to_look_for": "Locale dictionaries identical keys/placeholders",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "i18n.parity"
+  },
+  {
+   "id": "i18n.single-source",
+   "what_to_look_for": "No separate per-locale HTML pages",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "i18n.single-source"
+  },
+  {
+   "id": "i18n.derived-counts",
+   "what_to_look_for": "Counts derived, Arabic-Indic in AR",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "i18n.derived-counts"
+  }
+ ]
+}

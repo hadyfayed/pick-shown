@@ -1,0 +1,42 @@
+{
+ "skill": "launch",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "launch.evidence",
+   "what_to_look_for": "Launch evidence present",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "launch.evidence"
+  },
+  {
+   "id": "launch.og-locale-parity",
+   "what_to_look_for": "og:locale/hreflang parity EN+AR",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "launch.og-locale-parity"
+  },
+  {
+   "id": "proof.host",
+   "what_to_look_for": "Host proof artefact honest",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "proof.host"
+  },
+  {
+   "id": "proof.rival-claims",
+   "what_to_look_for": "Rival comparison evidence-backed",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "proof.rival-claims"
+  },
+  {
+   "id": "proof.distribution",
+   "what_to_look_for": "Distribution blockers + claim/version drift",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "proof.distribution"
+  }
+ ]
+}

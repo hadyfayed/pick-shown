@@ -1,0 +1,35 @@
+{
+ "skill": "css-frameworks",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "css-frameworks.decision-record-example-default-for-the-react-path-stack-router-pick-wins",
+   "what_to_look_for": "Decision record (example default for the React path — stack-router pick wins)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "css-frameworks.fetched-framework-skills-vendor",
+   "what_to_look_for": "Fetched framework skills (vendor/)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "css-frameworks.kit-overrides-win-over-fetched-skills",
+   "what_to_look_for": "Kit overrides (win over fetched skills)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "css-frameworks.design-md-theme-mapping-kit-owned-keep",
+   "what_to_look_for": "DESIGN.md → theme mapping (kit-owned, keep)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

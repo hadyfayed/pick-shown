@@ -1,0 +1,49 @@
+{
+ "skill": "exa-search",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "exa-search.setup-key-handling",
+   "what_to_look_for": "Setup (key handling)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "exa-search.choose-exa-or-built-in-search",
+   "what_to_look_for": "Choose Exa or built-in search",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "exa-search.search",
+   "what_to_look_for": "Search",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "exa-search.fetch-known-pages-contents",
+   "what_to_look_for": "Fetch known pages (contents)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "exa-search.errors-without-burning-credits",
+   "what_to_look_for": "Errors, without burning credits",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "exa-search.more-progressive-disclosure",
+   "what_to_look_for": "More (progressive disclosure)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

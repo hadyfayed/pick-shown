@@ -1,0 +1,35 @@
+{
+ "skill": "pricing-packaging",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "pricing-packaging.human-decisions-stop-and-ask",
+   "what_to_look_for": "Human decisions (stop and ask)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "pricing-packaging.artefact-pricing-md-pricing-page-table-en-ar",
+   "what_to_look_for": "Artefact: `PRICING.md` (+ pricing-page table EN/AR)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "pricing-packaging.gulf-context",
+   "what_to_look_for": "Gulf context",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "pricing-packaging.gates-floors",
+   "what_to_look_for": "Gates / floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

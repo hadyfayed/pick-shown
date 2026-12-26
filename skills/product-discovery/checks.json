@@ -1,0 +1,28 @@
+{
+ "skill": "product-discovery",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "product-discovery.human-decisions-stop-and-ask",
+   "what_to_look_for": "Human decisions (stop and ask)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "product-discovery.artefact-discovery-md",
+   "what_to_look_for": "Artefact: `DISCOVERY.md`",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "product-discovery.gates-floors",
+   "what_to_look_for": "Gates / floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}
