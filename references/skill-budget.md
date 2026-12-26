@@ -86,6 +86,42 @@ pin-bump human diff review.
 `--prune` lists largest L1/L2/L3 candidates; `--scan DIR` reports a
 foreign pack's L1 + collisions vs kit before anyone installs it.
 
+## Second opinion: skill-audit v1.4.0 (adopted 2026-12-27, optional)
+
+`eltociear/skill-audit-mcp` pinned commit
+`f25b197fc4259de4304e3d618c5207f231a026c8` in skills-lock apps[]
+(MIT, Python stdlib only, fetch-on-install to `apps/skill-audit`,
+never vendored, never unpinned marketplace/`npx`). Run it **beside**
+`tools/skill_budget.py --gate`, never instead: ours knows kit
+semantics (rules-only vendor copy, L1/L2/L3 budget, trigger
+collisions, frozen-hash identity, defensive-phrasing downgrade,
+fetch wiring where CRITICAL dies the install); it adds whole-file
+behaviour checks (secret-read + network-send in one script), hook /
+symlink-escape / persistence shapes, SARIF, and an `--installed`
+sweep of already-installed skills/plugins.
+
+When: foreign skill before install, pin-bump review
+(references/pin-bump-review.md), installed sweep. Pinned routes
+only, nothing in the target executes:
+
+    python3 apps/skill-audit/cli.py --github owner/repo/path@<pin> --json
+    python3 apps/skill-audit/cli.py --path DIR --sarif out.sarif
+    python3 apps/skill-audit/cli.py --installed
+
+Exit codes: 0 clean / 1 risk at-or-above `--fail-on` / 3 usage or
+fetch error (verify against the pinned checkout; treat any other
+code as failure, not pass).
+
+Honest numbers (publisher's bench, v1.4.0): 51.4% of 1,500 unseen
+malicious packages caught, 0.7% false-flag on harmless skills —
+but 0/103 where harm is written as ordinary instructions, and
+5.8% false alarms on popular skills untuned. Static patterns are
+evadable by anyone who knows the rules. **Clean means "none of
+these shapes found", never "safe"**; human diff review on pin
+bumps still decides. Measured here 2026-12-27: kit canonical
+skills scan SAFE, 0 findings / 120 files (INFO only: broad
+`allowed-tools: Bash` pre-approval, already declared per KIT-102).
+
 ## Trigger evals, honestly
 
 `--trigger-evals` is a lexical TF-IDF proxy over evals/ EN trigger

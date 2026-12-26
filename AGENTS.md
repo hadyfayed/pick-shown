@@ -1,6 +1,6 @@
 # AGENTS.md — Pick Shown kit
 
-**Vision: idea→product; human decides** (e2e.md).
+**Vision: idea→product; human decides.**
 
 ## Bootstrap
 
@@ -132,7 +132,8 @@ RTL mirrors; code/URLs LTR islands. Single-source i18n (`tools/i18n.py`); separa
   where kit supersedes. Pins: `skills-lock.json`; reasoning:
   [LICENSES.md](LICENSES.md). Pin bumps: human diff review only
   (references/pin-bump-review.md).
-- Read actual `LICENSE` first; record in LICENSES.md.
+- Read `LICENSE`; record LICENSES.md. Foreign skill:
+  skill-audit (skill-budget.md).
 - **Qwen-Image 2.1: non-commercial/research — exploration only;**
   nothing it generates ships commercially without written per-project
   acceptance. 2512/Edit-2511 Apache-2.0; record model per image.
@@ -160,5 +161,5 @@ N/A+reason), then SHOW design/mark numbered, pick-by-number;
   **Stage pack:** current stage only:
   `tools/stage_load.py --path P --stage S --pack` (~7.7k tok peak);
   read pack, not whole skills/refs.
-- Search canonical; `detector.py TARGET --summary`.
+- `detector.py TARGET --summary`.
 - **Audit:** audit-recipe.md; checks.json, `--profile audit`, `--changed`/`--delta`.

@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 283,
+  "count": 282,
   "entries": [
     {
       "kind": "skill",
@@ -3217,18 +3217,6 @@
       "path": "tools/visual_diff.py",
       "extra": "",
       "next": "python3 tools/visual_diff.py --help"
-    },
-    {
-      "kind": "tool",
-      "name": "visual_qa",
-      "title": "visual_qa.py",
-      "desc": "Local visual-QA acceptance: boxed screenshot diff, journey->Playwright.",
-      "stage": "",
-      "job": "Other",
-      "url": "tools.html#visual_qa",
-      "path": "tools/visual_qa.py",
-      "extra": "",
-      "next": "python3 tools/visual_qa.py --help"
     },
     {
       "kind": "tool",
