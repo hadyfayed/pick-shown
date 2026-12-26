@@ -12,7 +12,7 @@ Diagram = text spec in git (`diagrams/<id>.json`), rendered
 everywhere; never whiteboard screenshot as source. Surfaces:
 Pages SVG, GitHub Mermaid, D2/DOT, table twin.
 
-Route: `tools/diagram.py decide <job>` (Mermaid/D2/DOT/LikeC4/PlantUML-legacy/Excalidraw-sketch/FigCraft). Pins: references/diagramming.md. Agent decides engine; human decides meaning.
+Route: `tools/diagram.py decide <job>` (Mermaid/D2/DOT/LikeC4/PlantUML-legacy/Excalidraw-sketch/FigCraft/svgdiagram-optional-EN-only). Pins: references/diagramming.md. Agent decides engine; human decides meaning.
 
 Kinds: flow/journey, architecture/c4, sequence, state, er.
 Every flow shows entry, decision, exit **and** error/gap path
