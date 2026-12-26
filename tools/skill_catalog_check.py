@@ -45,8 +45,8 @@ AGENTS_BYTE_BUDGET = 8500
 # Working-set budgets: a SKILL.md body is loaded whole when its skill
 # routes, so cap it and force conditional detail into references/
 # (progressive disclosure). ~4 chars/token, whole file.
-BODY_TOKEN_BUDGET = 2400        # per skill (largest: figcraft-design ~2221)
-TOTAL_BODY_TOKEN_BUDGET = 29500  # 38 skills (logo-design wrapper added), conditional routers on-demand; stage peak <=8000
+BODY_TOKEN_BUDGET = 2500        # per skill incl. standalone guard+allowed-tools
+TOTAL_BODY_TOKEN_BUDGET = 32000  # 38 skills + guard/permissions (~60 tok each, registry standalone installs); stage peak <=8000
 # Intentional standalone copies (skill folder travels alone) must not
 # drift from their tools/ canonical: (tools copy, skill copy) pairs.
 DUPLICATE_PAIRS = [
@@ -108,6 +108,21 @@ def check_skill(skill_dir: Path, all_names):
         elif m.group(1) != desc:
             errors.append(f"{skill_dir.name}: skill.yaml description drift "
                           f"from SKILL.md frontmatter (sync skill.yaml)")
+    # Standalone guard + declared permissions (registries install one
+    # SKILL.md alone; routers must point at the full kit, not improvise).
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import skill_guard as sg
+        if sg.GUARD not in text:
+            errors.append(f"{skill_dir.name}: standalone guard missing "
+                          "(run tools/skill_guard.py)")
+        declared = fm.get("allowed-tools", "")
+        if declared != sg.allowed_tools(skill_dir.name):
+            errors.append(f"{skill_dir.name}: allowed-tools {declared!r} != "
+                          f"declared {sg.allowed_tools(skill_dir.name)!r} "
+                          "(run tools/skill_guard.py)")
+    except Exception as exc:
+        errors.append(f"skill_guard check failed: {exc}")
     body_lines = len(body.splitlines())
     if body_lines >= 500:
         errors.append(f"{skill_dir.name}: body {body_lines} lines (limit <500)")

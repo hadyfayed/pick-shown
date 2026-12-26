@@ -2,7 +2,10 @@
 name: aso
 description: "Use when optimising app-store listing. Use launch for web SEO."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # aso (conditional router)
 

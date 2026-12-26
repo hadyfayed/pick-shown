@@ -1,7 +1,10 @@
 ---
 name: quality-gates
 description: "Pre-launch gates: a11y, RTL, perf, security, SEO, harness evidence. Use before launch. Use frontend-code-review for code."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Quality gates (thin router)
 

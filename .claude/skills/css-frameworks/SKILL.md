@@ -1,7 +1,10 @@
 ---
 name: css-frameworks
 description: "CSS router: Tailwind v4+shadcn default for React only; stack-router pick wins; tokens. Use when picking/theming CSS. Use frontend-code-review for code."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # CSS Frameworks — decision record + fetched framework skills
 

@@ -1,7 +1,10 @@
 ---
 name: copywriting-voice
 description: "Positioning, tone, copywriting/editing in client voice. Use before design when words/offer undecided. Use figcraft-design for canvas."
+allowed-tools: Read, Grep, Glob, Write, Edit
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Copywriting & Voice
 

@@ -1,7 +1,10 @@
 ---
 name: legal-privacy
 description: "Legal/privacy: privacy/terms/cookies, PDPL/GDPR data map. Use when collecting user data. Use security-threat-model for threats."
+allowed-tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Legal & privacy (thin router)
 

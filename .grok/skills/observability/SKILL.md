@@ -2,7 +2,10 @@
 name: observability
 description: "Use when adding logs/metrics/alerts/incident response. Use deploy for releases."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # observability (thin router)
 

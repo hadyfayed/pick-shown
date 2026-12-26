@@ -1,7 +1,10 @@
 ---
 name: security-threat-model
 description: "Threat model: assets, actors, boundaries, abuse cases. Use before auth/payments/data flows. Use quality-gates for launch checks."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Security threat model (thin router)
 

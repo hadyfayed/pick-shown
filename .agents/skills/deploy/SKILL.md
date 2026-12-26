@@ -1,7 +1,10 @@
 ---
 name: deploy
 description: "Deploy/hosting: host, env, preview-to-prod, DNS/TLS, rollback, smoke. Use when shipping. Use quality-gates for pre-launch checks."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Deploy (thin router, marketing-site first)
 

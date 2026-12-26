@@ -2,7 +2,10 @@
 name: i18n-qa
 description: "Use when QA-ing locales/RTL. Use copywriting-voice for copy."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # i18n-qa (conditional router)
 

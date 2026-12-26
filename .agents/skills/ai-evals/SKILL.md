@@ -2,7 +2,10 @@
 name: ai-evals
 description: "Use when AI features need evals. Use quality-gates for non-AI gates."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # ai-evals (conditional router)
 
