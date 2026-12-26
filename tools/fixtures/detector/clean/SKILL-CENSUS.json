@@ -86,7 +86,7 @@
       "skill": "quality-gates",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "a32df1045acd8325",
+      "kit_hash": "6b37410c4c0e2600",
       "existing_hash": null,
       "existing_path": null
     },

@@ -540,6 +540,17 @@
     }
    },
    "notes": "EN/Latin+CJK only, Arabic rejected by bundled fonts; Node >=20.6 (22+ install); ~187MB installed; never vendor, bundle, or host-embed; agent decides per diagram.py decide publication-template"
+  },
+  {
+   "id": "skill-audit",
+   "kind": "optional-tool",
+   "source": "github eltociear/skill-audit-mcp pinned commit f25b197fc4259de4304e3d618c5207f231a026c8 (v1.4.0; fetch tarball at pin, never marketplace/npx unpinned)",
+   "version": "1.4.0",
+   "pin": "f25b197fc4259de4304e3d618c5207f231a026c8",
+   "licence": "MIT",
+   "optIn": true,
+   "installPath": "apps/skill-audit",
+   "notes": "second-opinion pre-install scanner beside tools/skill_budget.py --gate, never instead; static patterns, clean != safe (0/103 instruction-shaped harm in published bench); references/skill-budget.md"
   }
  ]
 }
