@@ -1,0 +1,9 @@
+:root {
+  --brand: #0b5fff;
+  --brand-ink: #10233f;
+  --surface: #ffffff;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-card: 12px;
+}
+.dark { --brand: #7aa8ff; --surface: #101418; }

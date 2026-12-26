@@ -221,6 +221,13 @@ def _aria_targets(attrs, ids, emit, pos, spread):
                          "association is dangling, invisible to AT")
 
 
+def is_honeypot(text, m):
+    raw = m.group(0)
+    if re.search(r"honeypot|bot[-_]?(?:field|trap)|gotcha", raw, re.I):
+        return True
+    ctx = text[max(0, m.start()-200):m.start()] + raw
+    return bool(re.search(r'aria-hidden\s*=\s*(?:"true"|\{true\}|true)', ctx)) and bool(re.search(r'tabIndex\s*=\s*\{-1\}|tabindex\s*=\s*"-1"', raw))
+
 def check_file(f, text, referenced_ids, out, all_ids=None):
     text = _strip_comments(text)
     labels = labels_by_for(text)
@@ -297,7 +304,9 @@ def check_file(f, text, referenced_ids, out, all_ids=None):
         if low in ("input", "textarea", "select") or \
                 tag in ("Input", "TextInput", "TextField"):
             typ = attr(attrs, "type")
-            if typ and typ.lower() in ("hidden", "checkbox", "radio",
+            if is_honeypot(text, m):  # issue #39
+                pass
+            elif typ and typ.lower() in ("hidden", "checkbox", "radio",
                                        "submit", "button", "file",
                                        "range", "color", "image",
                                        "reset"):
@@ -460,6 +469,7 @@ GOOD = """<form role="search" action="/search">
  autocomplete="current-password">
 <label for="fn">Full name</label>
 <input id="fn" name="full_name" type="text" autocomplete="name">
+<div aria-hidden="true"><input name="website" type="text" tabIndex={-1} autoComplete="off"></div>
 <label for="pn">Product name</label>
 <input id="pn" name="product_name" type="text">
 <input name="email" type="email" {...register("email")}>

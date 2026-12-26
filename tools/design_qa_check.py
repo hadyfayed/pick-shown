@@ -18,12 +18,19 @@ never claims it.
          min-size and padding are accounted. Unknown size = silent.
   REFLEX display scale: h1 under 2x body font-size is bold body
          text, not a display scale (clamp() judged at its max).
+         Email .ts/.js builders/templates are excluded: mail
+         clients cap type sizes, so their h1/body pair is not a
+         page display scale and must not contaminate one.
   REFLEX spacer frame: empty spacer-named element (or empty
          fixed-height div) doing layout's job — use gap/margin/
          padding on the parent (divikwu structural-lint class,
          own code; references/artcraft-repos-adoption.md).
-  REFLEX elevation sprawl: >3 distinct box-shadow values in the
-         scanned set — elevation is a scale, not per-card taste.
+  REFLEX elevation sprawl: >3 distinct box-shadow values in one
+         file (CSS/inline, JS boxShadow, Tailwind shadow-*;
+         duplicates normalised, var(--shadow-*) tokens counted
+         once each) — elevation is a scale, not per-card taste.
+         Counted per file: three steps in each of two files is a
+         shared scale, not six steps of sprawl.
   REFLEX loading dimming: loading/busy state borrowing disabled
          dimming (opacity <0.9 tied to loading/aria-busy). Loading
          keeps full strength + spinner/label; disabled:opacity-*
@@ -433,6 +440,27 @@ def font_px(tag, files, style):
     return None
 
 
+EMAIL_SEGMENT = re.compile(
+    r"(?i)^(e-?mails?|mailer|mail-templates?|transactional)"
+    r"([-_.]|$)|([-_])(e-?mails?|mailer)([-_.]|$)")
+EMAIL_CONTENT = re.compile(
+    r"@react-email|react-email|build\w*email|emailhtml|"
+    r"emailtemplate|renderemail", re.I)
+
+
+def is_email_builder(f):
+    """Email .ts/.js builder/template: path segment (emails/,
+    welcome-email.ts, mailer.ts) or builder markers in content
+    (react-email, buildWelcomeEmail, welcomeEmailHtml). A plain
+    sendEmail API route is not a template and stays scanned."""
+    if f.suffix.lower() not in (".ts", ".tsx", ".js", ".jsx",
+                                 ".mjs", ".cjs"):
+        return False
+    if any(EMAIL_SEGMENT.search(part) for part in f.parts):
+        return True
+    return bool(EMAIL_CONTENT.search(f.read_text(errors="ignore")))
+
+
 def check_display(files, style, out):
     has_h1 = any(re.search(r"<h1\b", f.read_text(errors="ignore"), re.I)
                  or "h1" in style.elements for f in files)
@@ -455,6 +483,69 @@ SPACER = re.compile(
     r"|<(div)\b[^>]*class\s*=\s*[\"'][^\"']*\bh-\d+\b[^\"']*[\"']"
     r"[^>]*>\s*</\2>", re.I)
 SHADOW = re.compile(r"box-shadow\s*:\s*([^;}]+)", re.I)
+SHADOW_JS = re.compile(r"boxShadow\s*:\s*(['\"`])([^'\"`]+)\1")
+TW_SHADOW = re.compile(
+    r"(?<![\w-])(?:[a-z][\w-]*:)*shadow-"
+    r"(sm|md|lg|xl|2xl|inner|\[[^\]]+\])(?![\w-])")
+CLASS_ATTR = re.compile(
+    r"""class(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+
+
+def blank_comments(text):
+    """Blank /* */ and <!-- --> in place (offsets preserved) so a
+    shadow mentioned in a comment is not counted as shipped."""
+    def blank(m):
+        return "".join("\n" if c == "\n" else " " for c in m.group(0))
+    return re.sub(r"/\*.*?\*/|<!--.*?-->", blank, text, flags=re.S)
+
+
+def normalize_shadow(value):
+    """One elevation step, one key: 0px=0, .08=0.08, spacing and
+    rgb()/rgba() syntax, short hex expanded. A multi-layer shadow
+    stays one value; var(--shadow-x) is its token name."""
+    v = " ".join(value.strip().lower().split())
+    v = re.sub(r"!important$", "", v).strip()
+    v = re.sub(r"\s*,\s*", ",", v)
+    v = re.sub(r"\b0(?:px|rem|em)\b", "0", v)
+    v = re.sub(r"(?<![\d.])\.(\d)", r"0.\1", v)
+
+    def rgb(m):
+        parts = [p for p in re.split(r"[\s,/]+", m.group(1)) if p]
+        name = "rgba" if len(parts) > 3 else "rgb"
+        return f"{name}({','.join(parts)})"
+    v = re.sub(r"rgba?\(([^)]*)\)", rgb, v)
+
+    def hex_expand(m):
+        h = m.group(1)
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h)
+        return "#" + h
+    return re.sub(r"#([0-9a-f]{3,8})\b", hex_expand, v)
+
+
+def file_shadows(f, text):
+    """Distinct elevation steps declared in one file."""
+    blanked = blank_comments(text)
+    vals = set()
+    for m in SHADOW.finditer(blanked):
+        if allowed_at(text, m.start()):
+            continue
+        v = normalize_shadow(m.group(1))
+        if v not in ("none", "inherit", "initial", "unset"):
+            vals.add(v)
+    for m in SHADOW_JS.finditer(blanked):
+        if "${" in m.group(2) or allowed_at(text, m.start()):
+            continue
+        v = normalize_shadow(m.group(2))
+        if v not in ("none", "inherit", "initial", "unset"):
+            vals.add(v)
+    for m in CLASS_ATTR.finditer(blanked):
+        for tw in TW_SHADOW.finditer(m.group(1) or m.group(2) or ""):
+            step = tw.group(1)
+            vals.add("shadow-" + (normalize_shadow(
+                step[1:-1].replace("_", " "))
+                if step.startswith("[") else step))
+    return vals
 EMOJI = re.compile(
     "[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
 ICON_CTX = re.compile(
@@ -474,7 +565,6 @@ HEADING_BR = re.compile(r"<h[12]\b[^>]*>.*?<br\b", re.I | re.S)
 
 
 def check_structure(files, out):
-    shadows = {}
     for f in files:
         text = f.read_text(errors="ignore")
         if any(not allowed_at(text, m.start())
@@ -482,11 +572,13 @@ def check_structure(files, out):
             out.append(("REFLEX", "design-qa.spacer-frame",
                         "empty spacer element doing layout — use gap/"
                         "margin/padding on the parent", str(f)))
-        for m in SHADOW.finditer(text):
-            v = " ".join(m.group(1).split()).lower()
-            if v not in ("none", "inherit", "initial", "unset") \
-                    and "var(" not in v:
-                shadows.setdefault(v, str(f))
+        shadows = file_shadows(f, text)
+        if len(shadows) > 3:
+            out.append(("REFLEX", "design-qa.elevation-sprawl",
+                        f"{f.name}: {len(shadows)} distinct box-shadow "
+                        "values in one file — elevation is a scale "
+                        "(<=3 steps), not per-card taste: "
+                        + "; ".join(sorted(shadows)[:6]), str(f)))
         for m in ICON_CTX.finditer(text):
             if allowed_at(text, m.start()):
                 continue
@@ -521,11 +613,6 @@ def check_structure(files, out):
                         "<br> inside h1/h2 — forced break hides a "
                         "font-plan wrap mismatch; fix family/size/"
                         "measure", str(f)))
-    if len(shadows) > 3:
-        out.append(("REFLEX", "design-qa.elevation-sprawl",
-                    f"{len(shadows)} distinct box-shadow values — "
-                    "elevation is a scale (<=3 steps), not per-card "
-                    "taste", next(iter(shadows.values()))))
 
 
 def check(files):
@@ -537,7 +624,11 @@ def check(files):
     check_css_states(style, out, css_only=not any(
         f.suffix.lower() not in ('.css', '.scss') for f in files))
     if files:
-        check_display(files, style, out)
+        # display scale judges pages, not mail: email builders get
+        # their own Style so their h1/body cannot contaminate a page
+        display_files = [f for f in files if not is_email_builder(f)]
+        if display_files:
+            check_display(display_files, Style(display_files), out)
         check_structure(files, out)
     seen, dedup = set(), []
     for item in out:
@@ -656,6 +747,75 @@ def fixtures():
         cases.append(("arabic destructive green floored",
                       any(r == "design-qa.destructive-hue"
                           for _, r, _, _ in ar)))
+        # elevation sprawl is per file: 3 steps in each of two
+        # files is a shared scale, not 6 steps of sprawl
+        for name, vals in (("elev-a.html", (1, 2, 4)),
+                           ("elev-b.html", (3, 6, 12))):
+            (root / name).write_text("<style>" + "".join(
+                f".s{v}{{box-shadow:0 {v}px {v * 2}px #0003}}"
+                for v in vals) + "</style><p>x</p>")
+        cases.append(("elevation: 3+3 shadows across files, no sprawl",
+                      not any(r == "design-qa.elevation-sprawl"
+                              for _, r, _, _ in check(
+                                  [root / "elev-a.html",
+                                   root / "elev-b.html"]))))
+        (root / "elev-c.html").write_text(
+            "<style>.a{box-shadow:0 1px 2px #0003}"
+            ".b{box-shadow:0 2px 4px #0003}"
+            ".c{box-shadow:0 4px 8px #0003}"
+            ".d{box-shadow:0 8px 16px #0003}</style><p>x</p>")
+        sprawl = [x for x in check([root / "elev-a.html",
+                                     root / "elev-c.html"])
+                  if x[1] == "design-qa.elevation-sprawl"]
+        cases.append(("elevation: 4 in one file sprawls, that file only",
+                      len(sprawl) == 1
+                      and sprawl[0][3].endswith("elev-c.html")))
+        # duplicates normalised (0px=0, .08=0.08, spacing), a
+        # var(--shadow-*) token counted once, comment not counted
+        (root / "elev-d.html").write_text(
+            "<style>.a{box-shadow:0 1px 2px rgba(0,0,0,.08)}"
+            ".b{box-shadow:0px 1px 2px rgba(0, 0, 0, 0.08)}"
+            ".c{box-shadow:var(--shadow-card)}"
+            ".d{box-shadow:var(--shadow-card)}"
+            ".e{box-shadow:0 8px 24px #0003}"
+            "/* .f{box-shadow:0 99px 99px #000} */</style><p>x</p>")
+        cases.append(("elevation: normalised dupes + var token = 3 steps",
+                      not any(r == "design-qa.elevation-sprawl"
+                              for _, r, _, _ in
+                              check([root / "elev-d.html"]))))
+        # JS boxShadow style objects count too (TP preserved)
+        (root / "elev-e.tsx").write_text(
+            "export const C=()=>(<div>"
+            + "".join(f"<span style={{{{boxShadow:'0 {v}px {v}px #000'}}}}/>"
+                      for v in (1, 2, 4, 8)) + "</div>)")
+        cases.append(("elevation: 4 JS boxShadow values sprawl",
+                      any(r == "design-qa.elevation-sprawl"
+                          for _, r, _, _ in
+                          check([root / "elev-e.tsx"]))))
+        # display scale: email .ts builder excluded, page still judged
+        (root / "emails").mkdir()
+        (root / "emails" / "welcome.ts").write_text(
+            "export const welcomeEmailHtml = `<style>"
+            "body{font-size:16px}h1{font-size:24px}</style>"
+            "<h1>Welcome</h1>`;")
+        (root / "page.html").write_text(
+            "<style>body{font-size:16px}h1{font-size:40px}</style>"
+            "<h1>Page</h1>")
+        (root / "small.html").write_text(
+            "<style>body{font-size:16px}h1{font-size:24px}</style>"
+            "<h1>Small</h1>")
+        mail = root / "emails" / "welcome.ts"
+        cases.append(("display: email builder alone, no display-scale",
+                      not any(r == "design-qa.display-scale"
+                              for _, r, _, _ in check([mail]))))
+        cases.append(("display: email h1/body do not contaminate page",
+                      not any(r == "design-qa.display-scale"
+                              for _, r, _, _ in
+                              check([mail, root / "page.html"]))))
+        cases.append(("display: small page h1 still flagged beside email",
+                      any(r == "design-qa.display-scale"
+                          for _, r, _, _ in
+                          check([mail, root / "small.html"]))))
     ok = True
     for name, passed in cases:
         print(("ok  " if passed else "FAIL"), name)

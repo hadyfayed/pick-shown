@@ -2051,6 +2051,9 @@ def git_changed(dirs, ref):
             changed += [str(Path(d) / line) for line in out.splitlines() if line]
     return sorted(set(changed))
 
+AUDIT_SKIP = {"entry-state", "options", "stage", "routing", "brief",
+              "skill-census", "present", "completeness", "layout"}
+
 def main(argv):
     if "--fixtures" in argv:
         return fixtures()
@@ -2068,6 +2071,8 @@ def main(argv):
                     help="counts by checker/rule only (token-cheap agent default)")
     ap.add_argument("--full", action="store_true",
                     help="print every finding (default caps per rule)")
+    ap.add_argument("--profile", choices=["kit", "audit"], default="kit",
+                    help="audit: established non-kit repo, process gates skipped")
     ap.add_argument("--stage", choices=["axes", "design", "mark", "copy", "launch"],
                     help="stage profile: axes = lighter options rules (product checkers skipped)")
     ap.add_argument("--delta", metavar="PREV_JSON",
@@ -2136,6 +2141,8 @@ def main(argv):
     ROOTS.extend(dirs)
     if getattr(args, "stage", None) == "axes":
         skip |= PRODUCT_CHECKERS  # consultation boards are not product code
+    if getattr(args, "profile", "kit") == "audit":
+        skip |= AUDIT_SKIP  # issue #39: process gates, not product
     def wanted(name):
         return (only is None or name in only) and name not in skip
 
