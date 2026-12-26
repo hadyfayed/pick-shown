@@ -1,9 +1,15 @@
 {
-  "_comment": "FigCraft MCP (stdio) for Claude Code project scope and Grok compat loading. Run ./install.sh first (links ./figcraft/bin/figcraft-cli; tools/figcraft-mcp.sh derives absolute automation roots from its own location (never '.' \u2014 F-005 stale-folder roots)), accept the project-MCP approval/trust prompt, and RESTART the agent session after install: MCP tools register at session start. No MCP in session != blocked: use figcraft-cli + tools/fcbuild.py/fc_patch.py. Verify: python3 tools/agent_doctor.py",
+  "_comment": "FigCraft MCP (stdio) for Claude Code project scope and Grok compat loading. Run ./install.sh first (links ./figcraft/bin/figcraft-cli; tools/figcraft-mcp.sh derives absolute automation roots from its own location (never '.' — F-005 stale-folder roots)), accept the project-MCP approval/trust prompt, and RESTART the agent session after install: MCP tools register at session start. No MCP in session != blocked: use figcraft-cli + tools/fcbuild.py/fc_patch.py. Verify: python3 tools/agent_doctor.py",
   "mcpServers": {
     "figcraft": {
       "command": "./tools/figcraft-mcp.sh",
       "args": []
+    },
+    "kit-ui": {
+      "command": "python3",
+      "args": [
+        "./tools/kit_ui_mcp.py"
+      ]
     }
   }
 }

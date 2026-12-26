@@ -140,6 +140,41 @@ pair preview fits that files+CLI truth, own code in
   on this axis, pivot = re-deal in a new direction (notes say
   why), finish = build the pick and gate it.
 
+## MCP wrapper (tools/kit_ui_mcp.py)
+
+MCP-native harnesses present picks without shelling to `--wait`:
+stdlib stdio JSON-RPC server, declared as `kit-ui` beside
+`figcraft` in every shipped harness config (.mcp.json,
+.cursor/mcp.json, .gemini/settings.json, opencode.json,
+.codex/config.toml, .grok/config.toml; references/clients.md).
+Restart the session after install/update — MCP registers at
+session start. Tools:
+
+- `present_options(project, timeout_seconds=1800, since_seq?,
+  lang?)` — starts the same loopback picker (token/CSP/sandbox
+  unchanged), announces the URL via logging + progress
+  notifications, blocks on the same journal wait as `--wait`,
+  returns the pick event (picks/action/notes/seq) or
+  `{status: timeout}`. Never fabricates a pick.
+- `present_pair(project, axis, option_a?, ...)` — same, with the
+  pair actual preview opening on A vs next-in-axis (wrap);
+  preselect is presentation only, journal untouched until the
+  human Confirms. Sandboxed HTML stays sandboxed.
+- `pick_status(project)` — non-blocking progress/picks/seqs/
+  latest event + active presentation URL while a present call
+  is blocked (parallel call).
+- `ack_pick(project, seq)` — same ack/resume as `--ack`.
+
+Cancel (`notifications/cancelled`) stops the wait, sends no
+response for that request, leaves journal + manifest untouched.
+Timeout likewise records nothing; re-present, or chat only as
+recorded chat-fallback. Stale kit session refuses up front.
+Manifest must already declare numbered axes — the wrapper never
+authors options. Fixtures: `tools/kit_ui_mcp.py --fixtures`
+(handshake, tools/list, pair roundtrip, timeout, cancel,
+malformed input, real stdio subprocess). Host harness run
+UNVERIFIED (KIT-101).
+
 ## Later
 
 Held lane (12), proof compare slider (14/15), hash-chained pick

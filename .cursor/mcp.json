@@ -1,9 +1,15 @@
 {
-  "_comment": "FigCraft MCP over stdio. ./install.sh links ./figcraft/bin/figcraft-cli; tools/figcraft-mcp.sh derives absolute automation roots from its own location (never '.' \u2014 F-005 stale-folder roots) -> the extracted platform binary, so this path is stable; set FIGCRAFT_CLI only if you keep the CLI elsewhere (and update command if your Cursor version does not expand env vars). Open this folder as the workspace root. Exa intentionally not declared: exa-search skill helper with EXA_API_KEY is primary. ComfyUI: no MCP assumed (http://127.0.0.1:8188 if running).",
+  "_comment": "FigCraft MCP over stdio. ./install.sh links ./figcraft/bin/figcraft-cli; tools/figcraft-mcp.sh derives absolute automation roots from its own location (never '.' — F-005 stale-folder roots) -> the extracted platform binary, so this path is stable; set FIGCRAFT_CLI only if you keep the CLI elsewhere (and update command if your Cursor version does not expand env vars). Open this folder as the workspace root. Exa intentionally not declared: exa-search skill helper with EXA_API_KEY is primary. ComfyUI: no MCP assumed (http://127.0.0.1:8188 if running).",
   "mcpServers": {
     "figcraft": {
       "command": "./tools/figcraft-mcp.sh",
       "args": []
+    },
+    "kit-ui": {
+      "command": "python3",
+      "args": [
+        "./tools/kit_ui_mcp.py"
+      ]
     }
   }
 }
