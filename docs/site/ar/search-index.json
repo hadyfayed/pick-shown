@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 279,
+  "count": 280,
   "entries": [
     {
       "kind": "skill",
@@ -3001,6 +3001,18 @@
       "path": "tools/skill_census.py",
       "extra": "",
       "next": "python3 tools/skill_census.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "skill_guard",
+      "title": "skill_guard.py",
+      "desc": "Single-source standalone guard + declared permissions for core skills.",
+      "stage": "",
+      "job": "Other",
+      "url": "tools.html#skill_guard",
+      "path": "tools/skill_guard.py",
+      "extra": "",
+      "next": "python3 tools/skill_guard.py --help"
     },
     {
       "kind": "tool",
