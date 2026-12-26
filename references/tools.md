@@ -378,3 +378,4 @@ select fetches + catalog accounting; canonical skills always ship.
 
 - `tools/i18n.py init|check|render|--fixtures` — single-source i18n: one template + `_i18n/{en,ar}.json` dictionaries, parity/separate-page-drift gate, derived Arabic-Indic counts; skill i18n-qa, references/i18n.md, detector i18n.* (233 rules).
 - `tools/diagram.py check|render|emit|decide` — diagram spec EN/AR render SVG, emit Mermaid/D2/DOT/table, engine routing; skill diagramming, references/diagramming.md, detector diagram.* (233 rules).
+- `tools/checks_json.py [--check|--fixtures]` — per-skill checks.json + max_read_kb budgets (issue #40, audit-recipe.md).

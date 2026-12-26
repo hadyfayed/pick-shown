@@ -49,6 +49,8 @@ def build(skill_dir):
             "budget_rule": "report unverified: exceeded budget, do not sprawl",
             "checks": checks}
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__); return 0
     skills = sorted(p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists())
     if "--fixtures" in argv:
         ok = all(build(s)["checks"] and build(s)["max_read_kb"] for s in skills)
