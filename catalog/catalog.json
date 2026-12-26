@@ -28,7 +28,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 699,
+      "body_tokens_est": 751,
       "source": "skill.yaml",
       "path": "skills/admin-backoffice/SKILL.md"
     },
@@ -60,7 +60,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 708,
+      "body_tokens_est": 761,
       "source": "skill.yaml",
       "path": "skills/ai-evals/SKILL.md"
     },
@@ -90,7 +90,7 @@
         "desktop-tool"
       ],
       "has_evals": true,
-      "body_tokens_est": 202,
+      "body_tokens_est": 254,
       "source": "SKILL.md frontmatter",
       "path": "skills/analytics/SKILL.md"
     },
@@ -120,7 +120,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 717,
+      "body_tokens_est": 769,
       "source": "skill.yaml",
       "path": "skills/api-data/SKILL.md"
     },
@@ -143,7 +143,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1110,
+      "body_tokens_est": 1162,
       "source": "skill.yaml",
       "path": "skills/artcraft-production/SKILL.md"
     },
@@ -170,7 +170,7 @@
         "operate-growth"
       ],
       "has_evals": true,
-      "body_tokens_est": 694,
+      "body_tokens_est": 752,
       "source": "skill.yaml",
       "path": "skills/aso/SKILL.md"
     },
@@ -195,7 +195,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 697,
+      "body_tokens_est": 749,
       "source": "skill.yaml",
       "path": "skills/brand-assets/SKILL.md"
     },
@@ -222,7 +222,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1687,
+      "body_tokens_est": 1740,
       "source": "skill.yaml",
       "path": "skills/brand-identity/SKILL.md"
     },
@@ -251,7 +251,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1185,
+      "body_tokens_est": 1235,
       "source": "skill.yaml",
       "path": "skills/copywriting-voice/SKILL.md"
     },
@@ -276,7 +276,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1568,
+      "body_tokens_est": 1620,
       "source": "skill.yaml",
       "path": "skills/css-frameworks/SKILL.md"
     },
@@ -298,7 +298,7 @@
         "marketing-site"
       ],
       "has_evals": true,
-      "body_tokens_est": 579,
+      "body_tokens_est": 631,
       "source": "SKILL.md frontmatter",
       "path": "skills/deck-production/SKILL.md"
     },
@@ -324,7 +324,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 274,
+      "body_tokens_est": 331,
       "source": "SKILL.md frontmatter",
       "path": "skills/deploy/SKILL.md"
     },
@@ -355,7 +355,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1506,
+      "body_tokens_est": 1559,
       "source": "skill.yaml",
       "path": "skills/design-review/SKILL.md"
     },
@@ -378,7 +378,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 263,
+      "body_tokens_est": 315,
       "source": "skill.yaml",
       "path": "skills/diagramming/SKILL.md"
     },
@@ -406,7 +406,7 @@
         "marketing-site"
       ],
       "has_evals": true,
-      "body_tokens_est": 376,
+      "body_tokens_est": 428,
       "source": "SKILL.md frontmatter",
       "path": "skills/docs-help/SKILL.md"
     },
@@ -438,7 +438,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1179,
+      "body_tokens_est": 1236,
       "source": "skill.yaml",
       "path": "skills/exa-search/SKILL.md"
     },
@@ -464,7 +464,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 363,
+      "body_tokens_est": 415,
       "source": "SKILL.md frontmatter",
       "path": "skills/experimentation/SKILL.md"
     },
@@ -495,7 +495,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 2098,
+      "body_tokens_est": 2150,
       "source": "skill.yaml",
       "path": "skills/figcraft-design/SKILL.md"
     },
@@ -526,7 +526,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1506,
+      "body_tokens_est": 1558,
       "source": "skill.yaml",
       "path": "skills/frontend-code-review/SKILL.md"
     },
@@ -552,7 +552,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 664,
+      "body_tokens_est": 721,
       "source": "SKILL.md frontmatter",
       "path": "skills/gulf-commerce/SKILL.md"
     },
@@ -584,7 +584,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 960,
+      "body_tokens_est": 1012,
       "source": "skill.yaml",
       "path": "skills/i18n-qa/SKILL.md"
     },
@@ -612,7 +612,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 289,
+      "body_tokens_est": 347,
       "source": "SKILL.md frontmatter",
       "path": "skills/launch/SKILL.md"
     },
@@ -641,7 +641,7 @@
         "mobile-app"
       ],
       "has_evals": true,
-      "body_tokens_est": 670,
+      "body_tokens_est": 726,
       "source": "SKILL.md frontmatter",
       "path": "skills/legal-privacy/SKILL.md"
     },
@@ -668,7 +668,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 387,
+      "body_tokens_est": 439,
       "source": "SKILL.md frontmatter",
       "path": "skills/lifecycle-email/SKILL.md"
     },
@@ -699,7 +699,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 961,
+      "body_tokens_est": 1013,
       "source": "skill.yaml",
       "path": "skills/logo-design/SKILL.md"
     },
@@ -724,7 +724,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1243,
+      "body_tokens_est": 1295,
       "source": "skill.yaml",
       "path": "skills/motion-design/SKILL.md"
     },
@@ -749,7 +749,7 @@
         "marketing-site"
       ],
       "has_evals": true,
-      "body_tokens_est": 453,
+      "body_tokens_est": 511,
       "source": "skill.yaml",
       "path": "skills/naming-clearance/SKILL.md"
     },
@@ -776,7 +776,7 @@
         "mobile-app"
       ],
       "has_evals": true,
-      "body_tokens_est": 369,
+      "body_tokens_est": 421,
       "source": "SKILL.md frontmatter",
       "path": "skills/observability/SKILL.md"
     },
@@ -803,7 +803,7 @@
         "api-product"
       ],
       "has_evals": true,
-      "body_tokens_est": 387,
+      "body_tokens_est": 439,
       "source": "SKILL.md frontmatter",
       "path": "skills/onboarding/SKILL.md"
     },
@@ -832,7 +832,7 @@
         "mobile-app"
       ],
       "has_evals": true,
-      "body_tokens_est": 652,
+      "body_tokens_est": 708,
       "source": "SKILL.md frontmatter",
       "path": "skills/pricing-packaging/SKILL.md"
     },
@@ -858,7 +858,7 @@
         "operate-growth"
       ],
       "has_evals": true,
-      "body_tokens_est": 525,
+      "body_tokens_est": 577,
       "source": "skill.yaml",
       "path": "skills/product-discovery/SKILL.md"
     },
@@ -886,7 +886,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 276,
+      "body_tokens_est": 329,
       "source": "SKILL.md frontmatter",
       "path": "skills/quality-gates/SKILL.md"
     },
@@ -909,7 +909,7 @@
         "marketing-site"
       ],
       "has_evals": true,
-      "body_tokens_est": 410,
+      "body_tokens_est": 462,
       "source": "SKILL.md frontmatter",
       "path": "skills/recreate-loop/SKILL.md"
     },
@@ -934,7 +934,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 685,
+      "body_tokens_est": 738,
       "source": "SKILL.md frontmatter",
       "path": "skills/security-threat-model/SKILL.md"
     },
@@ -959,7 +959,7 @@
         "saas-typescript"
       ],
       "has_evals": true,
-      "body_tokens_est": 379,
+      "body_tokens_est": 436,
       "source": "SKILL.md frontmatter",
       "path": "skills/seo-content-ops/SKILL.md"
     },
@@ -988,7 +988,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 590,
+      "body_tokens_est": 648,
       "source": "SKILL.md frontmatter",
       "path": "skills/stack-router/SKILL.md"
     },
@@ -1014,7 +1014,7 @@
         "operate-growth"
       ],
       "has_evals": true,
-      "body_tokens_est": 445,
+      "body_tokens_est": 497,
       "source": "skill.yaml",
       "path": "skills/support-iteration/SKILL.md"
     },
@@ -1045,7 +1045,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 1742,
+      "body_tokens_est": 1794,
       "source": "skill.yaml",
       "path": "skills/svg-icon-logo/SKILL.md"
     }
