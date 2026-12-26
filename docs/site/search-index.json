@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/docs_site.py",
-  "count": 279,
+  "count": 280,
   "entries": [
     {
       "kind": "skill",
@@ -2365,6 +2365,18 @@
       "path": "tools/kit_ui.py",
       "extra": "",
       "next": "python3 tools/kit_ui.py --help"
+    },
+    {
+      "kind": "tool",
+      "name": "kit_ui_mcp",
+      "title": "kit_ui_mcp.py",
+      "desc": "Kit UI MCP wrapper: human picks over stdio JSON-RPC (MCP).",
+      "stage": "",
+      "job": "Design & layout",
+      "url": "tools.html#kit_ui_mcp",
+      "path": "tools/kit_ui_mcp.py",
+      "extra": "",
+      "next": "python3 tools/kit_ui_mcp.py --help"
     },
     {
       "kind": "tool",

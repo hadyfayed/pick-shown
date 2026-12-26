@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- Kit UI MCP wrapper (`tools/kit_ui_mcp.py`, stdlib stdio
+  JSON-RPC): MCP-native harnesses present options/pair and block
+  for the human pick without shelling to `--wait` —
+  present_options/present_pair reuse the same loopback picker,
+  journal and ack/resume (sandboxed HTML pair unchanged,
+  preselect is presentation only), pick_status non-blocking,
+  ack_pick records receipt; timeout/cancel record nothing and
+  never fabricate a pick. Declared as `kit-ui` in all six
+  harness configs. kit_ui_mcp fixtures 15/15, kit_ui 41/41.
+  Host harness run UNVERIFIED (KIT-101).
 
 ## v0.15.1 — 2026-12-25
 - Removed a competitor name from repo/docs/release notes;
