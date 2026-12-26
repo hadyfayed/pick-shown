@@ -77,6 +77,15 @@ in coverage/detector, so a fresh clone/CI passes pre-install. Exa is optional MC
 `exa-search` skill helper with `EXA_API_KEY` is the primary path.
 ComfyUI has no MCP assumed (local UI/API at http://127.0.0.1:8188).
 
+Kit UI picks MCP: every config above also declares `kit-ui`
+(`python3 ./tools/kit_ui_mcp.py`, stdlib, no install step) —
+`present_options`/`present_pair` block for the human Confirm in
+the loopback picker, `pick_status`/`ack_pick` read/ack the same
+journal as `kit_ui.py --wait`/`--ack` (references/kit-ui.md).
+Pass an absolute project path, or start the harness in the kit
+folder so relative paths resolve. Host run UNVERIFIED (KIT-101);
+CLI `--wait` remains the proven fallback.
+
 ## Hooks + plugins decision
 
 Decision (2026-12-21): yes to SessionStart stamp/banner hooks, no

@@ -666,10 +666,10 @@
    "name": "Kit UI numbered picker (localhost)",
    "name_ar": "منتقي واجهة الحزمة",
    "trigger": "Any human pick ready: design OPTIONS.md or generic CHOICE.md decision",
-   "first_step": "Serve tools/kit_ui.py projects/<name>, present screenshot+link, agent blocks on --wait (chat only as recorded chat-fallback)",
+   "first_step": "MCP kit-ui present_options/present_pair (blocks for human Confirm) or serve tools/kit_ui.py projects/<name>, present screenshot+link, agent blocks on --wait (chat only as recorded chat-fallback)",
    "flow": {
     "nodes": [
-     "serve-loopback",
+     "mcp-present-or-serve",
      "numbered-cards",
      "pick-or-none",
      "confirm",
@@ -678,7 +678,7 @@
     ],
     "edges": [
      [
-      "serve-loopback",
+      "mcp-present-or-serve",
       "numbered-cards"
      ],
      [
@@ -700,7 +700,7 @@
     ]
    },
    "exit": "Recorded pick event (ui-events.jsonl) the agent acts on",
-   "error_path": "Stale manifest: picks disabled / 409; timeout exit 3 = re-wait; pick without session evidence or recorded fallback floors choice.presentation",
+   "error_path": "Stale manifest: picks disabled / 409; timeout (exit 3 / MCP status timeout) or MCP cancel records nothing = re-present; pick without session evidence or recorded fallback floors choice.presentation",
    "owner_doc": "references/kit-ui.md"
   },
   {

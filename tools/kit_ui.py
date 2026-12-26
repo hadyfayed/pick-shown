@@ -377,7 +377,8 @@ def axis_label(axis, lang, axes=None):
         return row[4] if lang == "ar" else row[3]
     return axis
 
-def render(project, lang="en", token="", live=True, msg="", echo=None):
+def render(project, lang="en", token="", live=True, msg="", echo=None,
+           preselect=None):
     """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
     Atelier paper editorial cards + coal actual-preview pane.
     Preview shows the selected option's real image/content."""
@@ -405,8 +406,13 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
             sub = " · ".join(c for c in r["cells"]
                              if not re.search(r"\.(png|jpe?g|svg|webp|html?)$", c, re.I))
             is_rec = bool(re.search(rf"(?i)option\s*{r['n']}\b|^\s*{r['n']}\b", rec))
-            checked = s["picks"].get(axis) == str(r["n"])
-            if default is None and (checked or is_rec):
+            # preselect (axis, n): presentation only (pair preview
+            # opens on A vs next); never a pick until human Confirm.
+            checked = (preselect == (axis, r["n"])) if preselect else \
+                s["picks"].get(axis) == str(r["n"])
+            if preselect and checked:
+                default = (axis, label, r, sub, rows)
+            elif default is None and (checked or is_rec):
                 default = (axis, label, r, sub, rows)
             radio = (f'<input type="radio" name="{axis}" value="{r["n"]}"'
                      f'{" checked" if checked else ""} '
@@ -424,7 +430,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None):
                 + (f'<em>{s_["rec"].upper()}</em>' if is_rec else "")
                 + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
                 f'</label>{enlarge(r.get("html") or r["image"])}</div>')
-        none_checked = s["picks"].get(axis) == "none"
+        none_checked = not preselect and s["picks"].get(axis) == "none"
         if live:
             cards.append(
                 f'<div class="card none-card"><label>'
@@ -703,7 +709,7 @@ def heartbeat(project, waiting):
                 dict(agent_waiting=waiting, at=now_iso(),
                      at_epoch=time.time(), pid=os.getpid()))
 
-def wait_for_pick(project, timeout=0, since=None):
+def wait_for_pick(project, timeout=0, since=None, cancel=None):
     """Block for first event seq>since (default: first unacked).
     Returns (event_dict, exit_code): pick=0, timeout=3."""
     if since is None: since = acked_seq(project, default=-1)
@@ -718,6 +724,9 @@ def wait_for_pick(project, timeout=0, since=None):
                 if isinstance(legacy, dict) and legacy.get("picks"):
                     return dict(seq=0, id="legacy", type="pick", legacy=True,
                                 picks=legacy["picks"], notes=legacy.get("notes", "")), 0
+            if cancel is not None and cancel.is_set():
+                return dict(type="cancelled", since=since,
+                            last_seq=state(project)["last_seq"]), 4
             if deadline and time.time() >= deadline:
                 return dict(type="timeout", since=since,
                             last_seq=state(project)["last_seq"]), 3
@@ -744,7 +753,8 @@ def status_report(project):
                 progress=s["progress"], picks=s["picks"],
                 latest_event=s["latest_event"], stale=s["stale"])
 
-def serve(project, port=0, idle=1800, exit_on_pick=False):
+def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
+          preselect=None):
     token = secrets.token_urlsafe(24)
     last = [time.time()]
     class H(BaseHTTPRequestHandler):
@@ -800,7 +810,8 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
                 if q.get("picked", [""])[0].isdigit():
                     s_ = STR[lang]; pr = state(project)["progress"]
                     msg = s_["picked"] + ("" if pr["complete"] else " " + s_["partial"])
-                return self._send(200, render(project, lang, token, msg=msg))
+                return self._send(200, render(project, lang, token, msg=msg,
+                                              preselect=preselect))
             return self._send(404, "not found")
         def do_POST(self):
             last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
@@ -829,13 +840,15 @@ def serve(project, port=0, idle=1800, exit_on_pick=False):
             if exit_on_pick:
                 threading.Thread(target=srv.shutdown, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), H); srv.token = token
+    srv.url = f"http://127.0.0.1:{srv.server_address[1]}/?token={token}"
     def watchdog():
         while time.time() - last[0] < idle: time.sleep(5)
         srv.shutdown()
     threading.Thread(target=watchdog, daemon=True).start()
-    print(f"kit-ui: http://127.0.0.1:{srv.server_address[1]}/?token={token}", flush=True)
-    print("loopback only; Ctrl-C to stop. Agent: kit_ui.py PROJECT --wait "
-          "(blocks, prints pick JSON, exit 0; timeout exit 3), then --ack SEQ.", flush=True)
+    if not quiet:  # MCP wrapper: stdout is the protocol channel
+        print(f"kit-ui: {srv.url}", flush=True)
+        print("loopback only; Ctrl-C to stop. Agent: kit_ui.py PROJECT --wait "
+              "(blocks, prints pick JSON, exit 0; timeout exit 3), then --ack SEQ.", flush=True)
     return srv
 
 def _fixtures_pair(check, req, td, gev):

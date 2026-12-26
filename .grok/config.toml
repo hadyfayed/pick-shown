@@ -27,6 +27,13 @@ command = "./tools/figcraft-mcp.sh"
 args = []  # wrapper passes absolute roots = this kit folder (F-005); FIGCRAFT_CLI still overrides the binary
 enabled = true
 
+# Kit UI picks over MCP (present_options/present_pair block for the
+# human Confirm; references/kit-ui.md). Stdlib only, no install step.
+[mcp_servers.kit-ui]
+command = "python3"
+args = ["./tools/kit_ui_mcp.py"]
+enabled = true
+
 # Exa (web research) — OPTIONAL, deliberately commented out. The
 # primary path is the exa-search skill helper, which reads
 # EXA_API_KEY from the environment or .env. Only enable an Exa MCP

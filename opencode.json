@@ -8,6 +8,14 @@
           "./tools/figcraft-mcp.sh"
         ],
         "cwd": "."
+      },
+      "kit-ui": {
+        "type": "local",
+        "command": [
+          "python3",
+          "./tools/kit_ui_mcp.py"
+        ],
+        "cwd": "."
       }
     }
   }

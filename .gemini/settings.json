@@ -9,6 +9,12 @@
     "figcraft": {
       "command": "./tools/figcraft-mcp.sh",
       "args": []
+    },
+    "kit-ui": {
+      "command": "python3",
+      "args": [
+        "./tools/kit_ui_mcp.py"
+      ]
     }
   },
   "hooks": {

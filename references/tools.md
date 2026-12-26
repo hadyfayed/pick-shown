@@ -284,6 +284,11 @@ select fetches + catalog accounting; canonical skills always ship.
   EN+AR banner. `--status`/`--json` state, `--export` read-only
   snapshot, `--fixtures` self-test; page live-reloads via
   same-origin /app.js polling /state.
+- `tools/kit_ui_mcp.py [--fixtures]` — MCP wrapper over Kit UI
+  (stdlib stdio JSON-RPC): present_options/present_pair block for
+  the human pick on the same journal/ack machinery, pick_status
+  non-blocking read, ack_pick resume; declared as `kit-ui` in
+  every harness config (references/kit-ui.md).
 - `tools/engineering_check.py TARGET [--json]` — library-first/N+1/
   complexity/dependency-pinning gate (in detector; principles
   references/engineering-principles.md). `tools/stack_check.py` —
