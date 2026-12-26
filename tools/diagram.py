@@ -41,6 +41,7 @@ ENGINES = {
  "sketch-workshop": ("excalidraw", "human whiteboard sketch; MIT, export SVG then redraw/trace — not source of truth"),
  "sequence": ("mermaid", "sequence/state/ER native in Mermaid, GitHub-rendered"),
  "figcraft-canvas": ("figcraft", "diagram inside a designed screen: canvas frames + design2code, spec stays source"),
+ "publication-template": ("svgdiagram", "EN-only publication diagram (chart/matrix/timeline/funnel) matching a template shape: 1,073 templates, deterministic font-embedded SVG, output unrestricted; AGPL-3.0 tool fetched opt-in pinned, never vendored/hosted; NO Arabic (fonts reject it) — AR jobs stay own-svg/D2"),
 }
 
 def load(p):
