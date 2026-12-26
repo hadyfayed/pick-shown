@@ -524,6 +524,22 @@
    "licence": "MIT",
    "optIn": true,
    "installPath": "apps/excalidraw"
+  },
+  {
+   "id": "svgdiagram",
+   "kind": "optional-tool",
+   "source": "github tonyzedginidze/svgdiagram release v0.4.0 tarball svgdiagram-ai-0.4.0.tgz (not npm registry)",
+   "version": "0.4.0",
+   "licence": "AGPL-3.0-only engine/templates; Section 7 output grant: generated diagrams unrestricted",
+   "optIn": true,
+   "installPath": "apps/svgdiagram",
+   "assets": {
+    "tgz": {
+     "file": "svgdiagram-ai-0.4.0.tgz",
+     "sha256": "328708ef4b25603a0c38188fa89499020be53bcb1bcb55964e4ac7d91590b47f"
+    }
+   },
+   "notes": "EN/Latin+CJK only, Arabic rejected by bundled fonts; Node >=20.6 (22+ install); ~187MB installed; never vendor, bundle, or host-embed; agent decides per diagram.py decide publication-template"
   }
  ]
 }
