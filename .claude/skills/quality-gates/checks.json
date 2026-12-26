@@ -1,0 +1,147 @@
+{
+ "skill": "quality-gates",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "options.presentation",
+   "what_to_look_for": "Options gate: colors/schemas/typography/imagery consulted + options shown",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "options.presentation"
+  },
+  {
+   "id": "choice.presentation",
+   "what_to_look_for": "Choice presentation: Kit UI session record or recorded chat fallback",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "choice.presentation"
+  },
+  {
+   "id": "present.story",
+   "what_to_look_for": "Home story-first, not counts/catalog",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "present.story"
+  },
+  {
+   "id": "present.motion",
+   "what_to_look_for": "Motion/transitions present or waived",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "present.motion"
+  },
+  {
+   "id": "present.fidelity",
+   "what_to_look_for": "Exact fidelity to picked design",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "present.fidelity"
+  },
+  {
+   "id": "present.reference",
+   "what_to_look_for": "Reference comparison recorded",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "present.reference"
+  },
+  {
+   "id": "present.completeness",
+   "what_to_look_for": "Before-present completeness checklist",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "present.completeness"
+  },
+  {
+   "id": "complete.manifest",
+   "what_to_look_for": "Completeness manifest before present",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "complete.manifest"
+  },
+  {
+   "id": "story.arc",
+   "what_to_look_for": "Story arc grievance-method-proof-join",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "story.arc"
+  },
+  {
+   "id": "motion.inventory",
+   "what_to_look_for": "Motion/transitions present or human-waived",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "motion.inventory"
+  },
+  {
+   "id": "motion.reduced",
+   "what_to_look_for": "Reduced-motion honoured",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "motion.reduced"
+  },
+  {
+   "id": "fidelity.picked",
+   "what_to_look_for": "Exact fidelity to picked design",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "fidelity.picked"
+  },
+  {
+   "id": "reference.bar",
+   "what_to_look_for": "Reference comparison before present",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "reference.bar"
+  },
+  {
+   "id": "states.matrix",
+   "what_to_look_for": "Interactive states matrix",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "states.matrix"
+  },
+  {
+   "id": "surface.matrix",
+   "what_to_look_for": "Surface matrix responsive/dark/print",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "surface.matrix"
+  },
+  {
+   "id": "truth.derived",
+   "what_to_look_for": "Counts derived, not hardcoded drift",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "truth.derived"
+  },
+  {
+   "id": "proof.interactive",
+   "what_to_look_for": "Interactive proof, not screenshot only",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "proof.interactive"
+  },
+  {
+   "id": "quality.budgets",
+   "what_to_look_for": "A11y/perf budgets measured",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "quality.budgets"
+  },
+  {
+   "id": "launch.smoke",
+   "what_to_look_for": "Launch smoke forms/legal/deploy",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "launch.smoke"
+  },
+  {
+   "id": "release.freshness",
+   "what_to_look_for": "Release ships what site claims",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "release.freshness"
+  }
+ ]
+}

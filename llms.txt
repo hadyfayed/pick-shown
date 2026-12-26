@@ -226,3 +226,7 @@ provider accounts for payments/stores).
 - figcraft-plugins/ — FigCraft plugins, official and kit-built.
 - LICENSES.md — fetched/folded/excluded licences with reasons.
 - EVIDENCE.md — proof record, losses included.
+
+- Audit existing project: references/audit-recipe.md; per-skill
+  skills/<name>/checks.json (max_read_kb budget); detector
+  --profile audit; re-audit --changed <ref> / --delta prev.json.

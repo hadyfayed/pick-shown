@@ -1,0 +1,35 @@
+{
+ "skill": "gulf-commerce",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "gulf-commerce.human-decisions-stop-and-ask",
+   "what_to_look_for": "Human decisions (stop and ask)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "gulf-commerce.artefact-gulf-commerce-md-checkout-invoice-checklist",
+   "what_to_look_for": "Artefact: `GULF-COMMERCE.md` (+ checkout/invoice checklist)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "gulf-commerce.sama-boundary-floor",
+   "what_to_look_for": "SAMA boundary (floor)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "gulf-commerce.gates-floors",
+   "what_to_look_for": "Gates / floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

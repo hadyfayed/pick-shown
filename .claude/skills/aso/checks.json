@@ -1,0 +1,28 @@
+{
+ "skill": "aso",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "aso.human-decisions-stop-and-ask",
+   "what_to_look_for": "Human decisions (stop and ask)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "aso.artefact-aso-md",
+   "what_to_look_for": "Artefact: `ASO.md`",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "aso.gates-floors",
+   "what_to_look_for": "Gates / floors",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

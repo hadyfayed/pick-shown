@@ -1,0 +1,35 @@
+{
+ "skill": "artcraft-production",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "artcraft-production.routing",
+   "what_to_look_for": "Routing",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "artcraft-production.kit-overrides-win-over-fetched-rules",
+   "what_to_look_for": "Kit overrides (win over fetched rules)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "artcraft-production.folded-discipline-own-words-loom-mit-adobe-skill-recipes-2026-12-20",
+   "what_to_look_for": "Folded discipline (own words; loom MIT + Adobe-skill recipes, 2026-12-20)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "artcraft-production.free-assets-as-reference-cost-ops",
+   "what_to_look_for": "Free assets as reference + cost ops",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

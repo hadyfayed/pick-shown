@@ -4,7 +4,7 @@ Usage: engineering_check.py [--json] TARGET...  Exit 1 on Floor.
 Mechanical signals only (references/engineering-principles.md);
 SOLID/DRY/CLEAN/Big-O fitness stays reviewer judgement.
 Escape: `engineering-allow: <rule> <reason>` on the flagged line."""
-import json, re, sys
+import json, re, sys, tempfile
 from pathlib import Path
 
 CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".php", ".rb", ".java", ".kt", ".swift"}
@@ -67,6 +67,42 @@ def complexity(p, lines):
     return out
 
 
+JS_LOCKS = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock")
+WS_MARKERS = ("pnpm-workspace.yaml", "turbo.json", "nx.json", "lerna.json", "rush.json")
+
+
+def _is_workspace_root(d):
+    """Boundary for the lockfile walk: repo/workspace root, inclusive."""
+    if (d / ".git").exists() or any((d / m).exists() for m in WS_MARKERS):
+        return True
+    pkg = d / "package.json"
+    if pkg.is_file():
+        try:
+            if "workspaces" in json.loads(pkg.read_text(errors="ignore")):
+                return True
+        except Exception:
+            pass
+    cargo = d / "Cargo.toml"
+    return cargo.is_file() and "[workspace]" in cargo.read_text(errors="ignore")
+
+
+def _lockfile_up(root, locks, manifest):
+    """Lockfile beside the manifest, or at an ancestor workspace root
+    (monorepo: apps/web/package.json, lockfile at repo root). An
+    ancestor lockfile only counts if that ancestor looks like a
+    workspace root (manifest/marker/.git beside it), and the walk
+    stops at the first workspace/repo root so a lockfile outside the
+    repo never masks a missing one."""
+    root = Path(root)
+    for d in (root, *root.parents):
+        if any((d / f).is_file() for f in locks):
+            if d == root or (d / manifest).is_file() or _is_workspace_root(d):
+                return True
+        if _is_workspace_root(d):
+            break
+    return False
+
+
 def check_deps(root):
     out = []
     pkg = root / "package.json"
@@ -79,8 +115,8 @@ def check_deps(root):
             for name, ver in (data.get(sect) or {}).items():
                 if isinstance(ver, str) and re.match(r"^[\^~*]|latest", ver):
                     out.append(("REFLEX", f"eng.deps unpinned dependency {name}@{ver}: pin exact + lockfile", str(pkg)))
-        if not any((root / f).exists() for f in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb")):
-            out.append(("REFLEX", "eng.deps no JS lockfile beside package.json", str(pkg)))
+        if not _lockfile_up(root, JS_LOCKS, "package.json"):
+            out.append(("REFLEX", "eng.deps no JS lockfile beside package.json or at workspace root", str(pkg)))
     req = root / "requirements.txt"
     if req.exists():
         for line in req.read_text(errors="ignore").splitlines():
@@ -88,8 +124,8 @@ def check_deps(root):
             if s and not s.startswith(("#", "-")) and "==" not in s and "@" not in s:
                 out.append(("REFLEX", f"eng.deps unpinned requirement {s.split()[0]}: pin ==", str(req)))
     cargo = root / "Cargo.toml"
-    if cargo.exists() and not (root / "Cargo.lock").exists():
-        out.append(("REFLEX", "eng.deps no Cargo.lock beside Cargo.toml (commit it for binaries)", str(cargo)))
+    if cargo.exists() and not _lockfile_up(root, ("Cargo.lock",), "Cargo.toml"):
+        out.append(("REFLEX", "eng.deps no Cargo.lock beside Cargo.toml or at workspace root (commit it for binaries)", str(cargo)))
     return out
 
 
@@ -109,10 +145,60 @@ def collect(targets):
     return files, roots
 
 
+def fixtures():
+    ok = total = 0
+    def t(name, cond):
+        nonlocal ok, total
+        total += 1; ok += bool(cond)
+        print(("ok - " if cond else "FAIL ") + name)
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        # monorepo: lockfile + workspaces root above the package
+        ws = d / "ws"; web = ws / "apps" / "web"; web.mkdir(parents=True)
+        (ws / "package.json").write_text('{"workspaces":["apps/*"]}')
+        (ws / "package-lock.json").write_text("{}")
+        (web / "package.json").write_text('{"dependencies":{"a":"1.0.0"}}')
+        t("nested package, lockfile at workspace root: clean",
+          not check_deps(web))
+        # pnpm root without root package.json
+        ws2 = d / "ws2"; pkg2 = ws2 / "packages" / "ui"; pkg2.mkdir(parents=True)
+        (ws2 / "pnpm-workspace.yaml").write_text("packages: ['packages/*']")
+        (ws2 / "pnpm-lock.yaml").write_text("")
+        (pkg2 / "package.json").write_text('{"dependencies":{"a":"1.0.0"}}')
+        t("pnpm workspace lockfile walk-up: clean", not check_deps(pkg2))
+        # no lockfile anywhere up to repo root: still fires (TP)
+        repo = d / "repo"; sub = repo / "apps" / "web"; sub.mkdir(parents=True)
+        (repo / ".git").mkdir()
+        (d / "package-lock.json").write_text("{}")  # outside the repo
+        (d / "package.json").write_text("{}")
+        (sub / "package.json").write_text('{"dependencies":{"a":"^1.0.0"}}')
+        msgs = [m for _, m, _ in check_deps(sub)]
+        t("no lockfile inside repo root: fires, outside lock ignored",
+          any("no JS lockfile" in m for m in msgs))
+        t("unpinned dep still fires beside walk-up",
+          any("unpinned" in m for m in msgs))
+        # cargo workspace: Cargo.lock at workspace root
+        cw = d / "cw"; crate = cw / "crates" / "core"; crate.mkdir(parents=True)
+        (cw / "Cargo.toml").write_text('[workspace]\nmembers=["crates/core"]')
+        (cw / "Cargo.lock").write_text("")
+        (crate / "Cargo.toml").write_text('[package]\nname="core"')
+        t("nested crate, Cargo.lock at workspace root: clean",
+          not check_deps(crate))
+        lone = d / "lone"; lone.mkdir()
+        (lone / "Cargo.toml").write_text('[package]\nname="lone"')
+        (lone / ".git").mkdir()
+        t("lone crate, no Cargo.lock: fires",
+          any("no Cargo.lock" in m for _, m, _ in check_deps(lone)))
+    print(f"engineering_check fixtures: {ok}/{total} passed")
+    return 0 if ok == total else 1
+
+
 def main():
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__)
         return 0
+    if "--fixtures" in sys.argv:
+        return fixtures()
     args = [a for a in sys.argv[1:] if a != "--json"]
     if not args:
         print(__doc__)

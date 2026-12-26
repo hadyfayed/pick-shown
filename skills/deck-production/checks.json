@@ -1,0 +1,21 @@
+{
+ "skill": "deck-production",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "deck-production.routing",
+   "what_to_look_for": "Routing",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  },
+  {
+   "id": "deck-production.kit-overrides-win-over-fetched-rules",
+   "what_to_look_for": "Kit overrides (win over fetched rules)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

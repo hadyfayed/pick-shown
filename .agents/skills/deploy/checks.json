@@ -1,0 +1,14 @@
+{
+ "skill": "deploy",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "deploy.gate-checklist",
+   "what_to_look_for": "Gate checklist",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
+  }
+ ]
+}

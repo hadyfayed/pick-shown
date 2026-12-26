@@ -1,0 +1,245 @@
+{
+ "skill": "design-review",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "design-qa.destructive-hue",
+   "what_to_look_for": "Destructive control wears danger/neutral, not saturated brand hue",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design-qa.destructive-hue"
+  },
+  {
+   "id": "design-qa.target-size",
+   "what_to_look_for": "Static target size >=24px",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design-qa.target-size"
+  },
+  {
+   "id": "design-qa.display-scale",
+   "what_to_look_for": "Display type is a display scale (h1 >=2x body)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.display-scale"
+  },
+  {
+   "id": "design-qa.loading-dimming",
+   "what_to_look_for": "Loading keeps full strength, not disabled dimming",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.loading-dimming"
+  },
+  {
+   "id": "design-qa.spacer-frame",
+   "what_to_look_for": "No spacer frames; spacing lives on the parent",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.spacer-frame"
+  },
+  {
+   "id": "design-qa.elevation-sprawl",
+   "what_to_look_for": "Elevation is a scale (<=3 shadow steps)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.elevation-sprawl"
+  },
+  {
+   "id": "design-qa.emoji-icon",
+   "what_to_look_for": "Icons are SVG, never emoji",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design-qa.emoji-icon"
+  },
+  {
+   "id": "design-qa.raster-icon",
+   "what_to_look_for": "No raster/icon-font icons",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.raster-icon"
+  },
+  {
+   "id": "design-qa.screenshot-background",
+   "what_to_look_for": "Dominant asset is real DOM, not reference screenshot",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design-qa.screenshot-background"
+  },
+  {
+   "id": "design-qa.forced-break",
+   "what_to_look_for": "No forced <br> in h1/h2",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design-qa.forced-break"
+  },
+  {
+   "id": "slop.gradient",
+   "what_to_look_for": "No gradient/gradient-text default in shipped CSS",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.gradient"
+  },
+  {
+   "id": "slop.glass",
+   "what_to_look_for": "No glassmorphism default",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.glass"
+  },
+  {
+   "id": "slop.radius",
+   "what_to_look_for": "Radius is a scale, not sprawl/pill-heavy",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.radius"
+  },
+  {
+   "id": "slop.glow",
+   "what_to_look_for": "No glow/large soft shadow default",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.glow"
+  },
+  {
+   "id": "slop.badge-eyebrow",
+   "what_to_look_for": "No badge pill / tracked-uppercase eyebrow",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.badge-eyebrow"
+  },
+  {
+   "id": "slop.centered-hero",
+   "what_to_look_for": "Hero not centered by default",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.centered-hero"
+  },
+  {
+   "id": "slop.card-grid",
+   "what_to_look_for": "No identical 3-card grid default",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.card-grid"
+  },
+  {
+   "id": "slop.motion",
+   "what_to_look_for": "No generic motion (marquee/counter/parallax/fade-up)",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.motion"
+  },
+  {
+   "id": "slop.fake-proof",
+   "what_to_look_for": "No invented proof / fake dashboard",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "slop.fake-proof"
+  },
+  {
+   "id": "slop.copy",
+   "what_to_look_for": "No AI copy cluster EN+AR",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.copy"
+  },
+  {
+   "id": "slop.arabic",
+   "what_to_look_for": "No fake-italic Arabic",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "slop.arabic"
+  },
+  {
+   "id": "slop.cluster",
+   "what_to_look_for": "Slop cluster: >=5 unchosen defaults together",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "slop.cluster"
+  },
+  {
+   "id": "layout.text-density",
+   "what_to_look_for": "Marketing page not text everywhere",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.text-density"
+  },
+  {
+   "id": "layout.component-variety",
+   "what_to_look_for": ">=4 component types on marketing page",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.component-variety"
+  },
+  {
+   "id": "layout.repeated-section",
+   "what_to_look_for": "No repeated adjacent section component",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.repeated-section"
+  },
+  {
+   "id": "layout.no-media",
+   "what_to_look_for": "Media/diagram present",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.no-media"
+  },
+  {
+   "id": "layout.no-interactive",
+   "what_to_look_for": "Interactive element present",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.no-interactive"
+  },
+  {
+   "id": "layout.wall-of-text",
+   "what_to_look_for": "No paragraph wall",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.wall-of-text"
+  },
+  {
+   "id": "layout.page-inventory",
+   "what_to_look_for": "Standard pages per category/depth EN+AR",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.page-inventory"
+  },
+  {
+   "id": "layout.nav-default",
+   "what_to_look_for": "Navigation is a designed axis, not default header",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.nav-default"
+  },
+  {
+   "id": "layout.nav-lang",
+   "what_to_look_for": "Language switcher EN/AR present",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.nav-lang"
+  },
+  {
+   "id": "layout.footer-default",
+   "what_to_look_for": "Footer is a designed axis, not generic links+copyright",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "layout.footer-default"
+  },
+  {
+   "id": "layout.overflow",
+   "what_to_look_for": "Long strings wrap in-column, never overlap",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.overflow"
+  },
+  {
+   "id": "layout.page-variety",
+   "what_to_look_for": "Inner pages distinct archetypes, not one template",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "layout.page-variety"
+  }
+ ]
+}

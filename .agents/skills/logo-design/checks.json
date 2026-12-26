@@ -1,0 +1,63 @@
+{
+ "skill": "logo-design",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "svg.hygiene",
+   "what_to_look_for": "SVG path/node hygiene",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "svg.hygiene"
+  },
+  {
+   "id": "logo.live-text",
+   "what_to_look_for": "Logo master has no live text",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "logo.live-text"
+  },
+  {
+   "id": "logo.colours",
+   "what_to_look_for": "Logo colour count disciplined",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "logo.colours"
+  },
+  {
+   "id": "logo.small-size",
+   "what_to_look_for": "Nothing vanishes at 16px",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "logo.small-size"
+  },
+  {
+   "id": "logo.aspect",
+   "what_to_look_for": "Symbol aspect near-square",
+   "file_glob": "**/*",
+   "severity": "INFO",
+   "kit_rule_ref": "logo.aspect"
+  },
+  {
+   "id": "logo.title",
+   "what_to_look_for": "SVG has <title>",
+   "file_glob": "**/*",
+   "severity": "FINISH",
+   "kit_rule_ref": "logo.title"
+  },
+  {
+   "id": "logo.coords",
+   "what_to_look_for": "Coordinates rounded",
+   "file_glob": "**/*",
+   "severity": "FINISH",
+   "kit_rule_ref": "logo.coords"
+  },
+  {
+   "id": "logo.commands",
+   "what_to_look_for": "Path command count calibrated",
+   "file_glob": "**/*",
+   "severity": "INFO",
+   "kit_rule_ref": "logo.commands"
+  }
+ ]
+}

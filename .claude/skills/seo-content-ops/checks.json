@@ -1,0 +1,49 @@
+{
+ "skill": "seo-content-ops",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "seo.meta",
+   "what_to_look_for": "Title/description present, sized, unique-ish",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.meta"
+  },
+  {
+   "id": "seo.canonical-hreflang",
+   "what_to_look_for": "Canonical self + hreflang absolute both ways",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.canonical-hreflang"
+  },
+  {
+   "id": "seo.social",
+   "what_to_look_for": "OG + Twitter complete",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.social"
+  },
+  {
+   "id": "seo.sitemap-robots",
+   "what_to_look_for": "Sitemap covers pages, robots points to it",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.sitemap-robots"
+  },
+  {
+   "id": "seo.schema",
+   "what_to_look_for": "JSON-LD valid, truthful only",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.schema"
+  },
+  {
+   "id": "seo.structure",
+   "what_to_look_for": "One h1, img alt, internal links resolve",
+   "file_glob": "**/*.{html,tsx}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "seo.structure"
+  }
+ ]
+}

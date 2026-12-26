@@ -1,0 +1,28 @@
+{
+ "skill": "diagramming",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "diagram.spec",
+   "what_to_look_for": "Diagram specs valid EN/AR, no orphans/overflow",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "diagram.spec"
+  },
+  {
+   "id": "diagram.a11y-twin",
+   "what_to_look_for": "Diagram SVG a11y + table twin",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "diagram.a11y-twin"
+  },
+  {
+   "id": "diagram.engine-pin",
+   "what_to_look_for": "Diagram engines pinned, licence-fenced",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "diagram.engine-pin"
+  }
+ ]
+}

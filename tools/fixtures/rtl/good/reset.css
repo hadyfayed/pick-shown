@@ -1,0 +1,12 @@
+/* ml-4 margin-left in a comment is not code */
+.kicker{letter-spacing:.22em}
+[lang=ar] .kicker{letter-spacing:0}
+[lang=en] .latin-only{letter-spacing:.1em}
+.card{
+  margin-left:1rem;
+  margin-right:1rem;
+  padding-left:0;
+  padding-right:0px;
+}
+[dir=ltr] .mirror{margin-left:2rem;text-align:left}
+[dir=rtl] .mirror{margin-right:2rem;text-align:right}

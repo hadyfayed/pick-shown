@@ -6,6 +6,8 @@ Loop: references/continuous-improvement.md.
 
 | ID | Item | Source | Kind | Impact | Evidence | Cost | Score | Owner | Status | Next action | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| KIT-103 | Detector FP/crash on non-kit Next.js (issue #39) | GitHub issue #39 | defect | 5 | 5 | 1 | 25.0 | executor | done | action: done — all FP classes + crash fixed, fixtures, --profile audit | 2026-12-26 |
+| KIT-104 | Audit token cost checks.json/budgets/recipe (issue #40) | GitHub issue #40 | gap | 5 | 5 | 1 | 25.0 | executor | done | action: done — checks.json 38, max_read_kb, audit recipe | 2026-12-26 |
 | PR-001 | Both agents review each others PRs same-day with checklist | hady 2026-12-23 | pr-review | 4 | 4 | 1 | 16.0 | executor | done | action: done — no open PRs, PR decisions Sidra, CI 3 jobs green | 2026-12-24 |
 | KIT-102 | Registry lone-SKILL.md installs fragment routers, permissions not declared | registry audit 2026-12-26 | defect | 4 | 4 | 1 | 16.0 | executor | done | action: done — skill_guard standalone guard + allowed-tools all 38, catalog gate + fixture | 2026-12-26 |
 | HOST-001 | Host proof: Mac cold run latest, VC/PC GUI+wasm build, Giant host, axe, native Arabic UNVERIFIED | loop audit 2026-12-24 | audit | 5 | 5 | 2 | 12.5 | hady | open | action: paste host-proof brief to Grok on Mac, record PASS/FAIL/UNVERIFIED per item | 2026-12-24 |

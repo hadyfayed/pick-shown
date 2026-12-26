@@ -1,6 +1,6 @@
 # AGENTS.md — Pick Shown kit
 
-**Vision: idea→product e2e; human decides** (e2e.md).
+**Vision: idea→product; human decides** (e2e.md).
 
 ## Bootstrap
 
@@ -95,7 +95,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 - **Anti-self-repetition:** overlap ≥2 of {palette, skeleton,
   metaphor, voice} vs recent project = Floor. **Concept/kill test:**
   one sentence, try to kill it, record outcome.
-- **Evidence:** observed/inferred/substituted, labelled.
+- **Evidence:** observed/inferred/substituted labelled.
 - **Closure (hady):** no gap unclosed; research ends in action.
   Every finding → `FINDINGS.md` row → fixed+evidence,
   waived/waiting-human; open floor/high blocks READY.
@@ -121,7 +121,7 @@ slop cluster (`slop.*`); text-everywhere/default nav+footer (`layout.*`).
 - 
 ## Languages EN/AR
 
-EN/AR unless brief says else. Arabic authored, never
+EN/AR unless brief else. Arabic authored, never
 generated image text; no reviewer=`UNVERIFIED` (references/arabic.md).
 RTL mirrors; code/URLs LTR islands. Single-source i18n (`tools/i18n.py`); separate locale pages=Floor.
 
@@ -159,6 +159,6 @@ N/A+reason), then SHOW design/mark numbered, pick-by-number;
 - Read this + relevant skill; check `projects/<name>/` first.
   **Stage pack:** current stage only:
   `tools/stage_load.py --path P --stage S --pack` (~7.7k tok peak);
-  read the pack, not whole skills/refs. Secrets `.env` only.
-- Search canonical, never mirrors; one batched
-  `detector.py TARGET --summary`; install `--quiet`.
+  read pack, not whole skills/refs.
+- Search canonical; `detector.py TARGET --summary`.
+- **Audit:** audit-recipe.md; checks.json, `--profile audit`, `--changed`/`--delta`.

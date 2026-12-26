@@ -1,0 +1,56 @@
+{
+ "skill": "security-threat-model",
+ "max_read_kb": 96,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "eng.handroll",
+   "what_to_look_for": "No handrolled crypto/auth/sanitise",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "eng.handroll"
+  },
+  {
+   "id": "eng.n-plus-one",
+   "what_to_look_for": "No N+1 query/fetch in loop",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "eng.n-plus-one"
+  },
+  {
+   "id": "eng.complexity",
+   "what_to_look_for": "Function complexity disciplined",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "eng.complexity"
+  },
+  {
+   "id": "eng.deps",
+   "what_to_look_for": "Dependencies pinned + lockfile",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "eng.deps"
+  },
+  {
+   "id": "eng.swallowed",
+   "what_to_look_for": "Errors not swallowed",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "eng.swallowed"
+  },
+  {
+   "id": "eng.todo",
+   "what_to_look_for": "TODO has owner/issue",
+   "file_glob": "**/*",
+   "severity": "FINISH",
+   "kit_rule_ref": "eng.todo"
+  },
+  {
+   "id": "agent-config.security",
+   "what_to_look_for": "Agent harness config carries no secrets/bypass/pipe-to-shell",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "agent-config.security"
+  }
+ ]
+}

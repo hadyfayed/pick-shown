@@ -64,7 +64,12 @@ except Exception:  # pragma: no cover
     rc = None
 
 EXTS = {".html", ".htm", ".md", ".json"}
-SKIP_DIRS = {"node_modules", "vendor", "__pycache__", ".git", "proofs", "checks"}
+# tests/fixtures hold deliberately-broken Arabic (checker fixtures,
+# snapshots); they are not shipped copy and must not floor a project.
+# Exclusion is relative to the scan root: explicitly scanning the
+# tests/fixtures dir itself (or a file inside it) still checks it.
+SKIP_DIRS = {"node_modules", "vendor", "__pycache__", ".git", "proofs", "checks",
+             "tests", "test", "__tests__", "fixtures", "fixture", "__fixtures__"}
 AR_LETTER = re.compile(r"[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC\u06FF]")
 AR_ANY = re.compile(r"[\u0600-\u06FF]")
 LATIN_PH = re.compile(r"\b(PLACEHOLDER|UNVERIFIED|TODO|TBD)\b", re.I)
@@ -484,7 +489,7 @@ def scan(paths, glossary):
         if p.is_dir():
             files += sorted(x for x in p.rglob("*")
                             if x.is_file() and x.suffix.lower() in EXTS
-                            and not (set(x.parts) & SKIP_DIRS))
+                            and not (set(x.relative_to(p).parts[:-1]) & SKIP_DIRS))
         elif p.is_file():
             files.append(p)
         else:
@@ -534,10 +539,10 @@ def collect_arabic_samples(paths, limit=12):
     samples = []
     for p in paths:
         p = Path(p)
-        files = sorted(p.rglob("*.html")) if p.is_dir() else [p]
+        files = sorted(x for x in p.rglob("*.html")
+                       if not (set(x.relative_to(p).parts[:-1]) & SKIP_DIRS)) \
+            if p.is_dir() else [p]
         for path in files:
-            if set(path.parts) & SKIP_DIRS:
-                continue
             parser = _HTMLStrings()
             try:
                 parser.feed(path.read_text(errors="ignore"))
@@ -575,6 +580,13 @@ def fixtures():
         (d / "good.json").write_text(json.dumps(
             {"name": {"en": "Home", "ar": "الرئيسية"},
              "price_ar": "١١٥ ر.س"}, ensure_ascii=False), encoding="utf-8")
+        (d / "tests").mkdir(); (d / "fixtures").mkdir()
+        (d / "tests" / "bad.html").write_text(
+            '<html lang="ar"><body><p>[PLACEHOLDER] مرحبا</p></body></html>',
+            encoding="utf-8")
+        (d / "fixtures" / "bad.json").write_text(
+            json.dumps({"x_ar": "[TODO] مرحبا"}, ensure_ascii=False),
+            encoding="utf-8")
         (d / "good.md").write_text(
             "# دليل\n\n| EN | AR |\n|---|---|\n| Home | الرئيسية |\n",
             encoding="utf-8")
@@ -584,6 +596,10 @@ def fixtures():
             print(f.floors)
         t("good-placeholder-counted", f.stats["arabic_placeholders"] == 1)
         t("good-glossary-pair", f.stats["glossary_pairs"] >= 1)
+        t("tests-fixtures-excluded", not f.floors)
+        t("tests-explicit-scan-still-floors",
+          bool(scan([d / "tests"], glossary).floors)
+          and bool(scan([d / "fixtures" / "bad.json"], glossary).floors))
 
         bad = d / "bad"
         bad.mkdir()

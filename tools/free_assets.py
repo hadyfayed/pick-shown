@@ -67,7 +67,7 @@ def check_project(project, reg=None, template=False):
     root = Path(project); findings = []
     mpath = root / "assets-manifest.json"
     entries = []
-    if mpath.exists():
+    if mpath.is_file():
         try:
             entries = json.loads(mpath.read_text(encoding="utf-8")).get("assets", [])
         except Exception as ex:
@@ -95,9 +95,9 @@ def check_project(project, reg=None, template=False):
                 findings.append(("floor", "reference-missing-record", f"{f}: reference-only needs what_studied (composition/anatomy/palette/lighting/style)"))
             shipped = root / f
             # reference file present in a shipped tree (not under reference/ or refs/)
-            if shipped.exists() and not any(part in ("reference", "refs", "reference-board") for part in Path(f).parts):
+            if shipped.is_file() and not any(part in ("reference", "refs", "reference-board") for part in Path(f).parts):
                 findings.append(("floor", "reference-shipped-as-is", f"{f}: reference-only asset sits in shipped tree; move under reference/ or remove"))
-            if e.get("sha256") and shipped.exists() and _sha(shipped) == e["sha256"] and e.get("also_shipped_as"):
+            if e.get("sha256") and shipped.is_file() and _sha(shipped) == e["sha256"] and e.get("also_shipped_as"):
                 findings.append(("floor", "reference-shipped-as-is", f"{f}: shipped copy is byte-identical to reference"))
         if e.get("mode") == "derivative" and not (e.get("attribution") or e.get("share_alike")):
             findings.append(("floor", "derivative-unlabelled", f"{f}: derivative needs attribution and/or share_alike label"))
@@ -116,7 +116,9 @@ def check_project(project, reg=None, template=False):
             findings.append(("floor", "unlicensed-asset", f"{rel}: asset file with no manifest record"))
     # permanent hotlinks banned by Pixabay / deprecated Unsplash Source
     for p in sorted(root.rglob("*")):
-        if any(part in SKIP for part in p.parts) or p.suffix.lower() not in {".html", ".css", ".md", ".jsx", ".tsx", ".vue"}:
+        # skip non-files: a directory (or broken symlink) named e.g.
+        # index.md / page.html is not a readable source file
+        if any(part in SKIP for part in p.parts) or not p.is_file() or p.suffix.lower() not in {".html", ".css", ".md", ".jsx", ".tsx", ".vue"}:
             continue
         for m in HOTLINK.finditer(p.read_text(encoding="utf-8", errors="ignore")):
             findings.append(("floor", "permanent-hotlink", f"{p.relative_to(root)}: hotlinked stock URL {m.group(1)[:80]}; download+self-host with record (Unsplash API hotlink+attribution is the only exception, record it)"))
@@ -159,9 +161,17 @@ def fixtures():
                                   what_studied="composition,palette", similarity=0.31)]
         (root / "scene.svg").write_text("<svg/>")
         (root / "assets-manifest.json").write_text(json.dumps({"assets": entries}))
+        # non-files with source/asset suffixes must be skipped, not crash
+        (root / "index.md").mkdir(); (root / "page.html").mkdir()
+        (root / "img.svg").mkdir()
+        try:
+            (root / "broken.md").symlink_to(root / "nope.md")
+        except OSError:
+            pass
         f = check_project(root, reg)
         assert not f, f
         ok.append("clean project (own+attributed+reference) passes")
+        ok.append("directories/broken symlink named index.md/page.html/img.svg skipped, no crash")
         # reference shipped as-is + too-close mark + missing attribution
         entries[1]["attribution"] = ""
         entries.append(manifest_entry("pixabay", "copy.jpg", reg, mode="reference-only"))
@@ -177,6 +187,11 @@ def fixtures():
         codes = {c for _, c, _ in check_project(root, reg, template=True)}
         assert "redistribution-banned" in codes, codes
         ok.append("template redistribution floor fires (unDraw in template)")
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td); (root / "assets-manifest.json").mkdir()
+        (root / "index.md").mkdir()
+        assert check_project(root, reg) == []
+        ok.append("assets-manifest.json as directory skipped, no crash")
     assert abs(similarity_iou({(0, 0), (1, 0)}, {(0, 0), (2, 0)}) - 1/3) < 1e-9
     ok.append("similarity_iou exact on known masks")
     for line in ok:

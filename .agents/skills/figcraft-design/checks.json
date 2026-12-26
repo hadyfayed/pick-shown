@@ -1,0 +1,112 @@
+{
+ "skill": "figcraft-design",
+ "max_read_kb": 64,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "design.frontmatter",
+   "what_to_look_for": "DESIGN.md tokens machine-readable",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design.frontmatter"
+  },
+  {
+   "id": "design.sections",
+   "what_to_look_for": "Required DESIGN.md sections present",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design.sections"
+  },
+  {
+   "id": "design.contrast",
+   "what_to_look_for": "Token contrast meets WCAG AA 4.5:1",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design.contrast"
+  },
+  {
+   "id": "design.placeholder",
+   "what_to_look_for": "No placeholder copy in brief",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design.placeholder"
+  },
+  {
+   "id": "design.vanity",
+   "what_to_look_for": "No invented vanity stats",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "design.vanity"
+  },
+  {
+   "id": "design.gradient",
+   "what_to_look_for": "Gradient earns its place",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design.gradient"
+  },
+  {
+   "id": "design.palette-default",
+   "what_to_look_for": "Palette is not an AI default",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design.palette-default"
+  },
+  {
+   "id": "design.eyebrow",
+   "what_to_look_for": "No tracked-out all-caps eyebrows",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design.eyebrow"
+  },
+  {
+   "id": "design.radius",
+   "what_to_look_for": "Radius scale not pill-heavy",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design.radius"
+  },
+  {
+   "id": "design.generic-copy",
+   "what_to_look_for": "Copy is not generic filler",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "design.generic-copy"
+  },
+  {
+   "id": "design.finish",
+   "what_to_look_for": "Brief polish (name/mode/elevation/shapes)",
+   "file_glob": "**/*",
+   "severity": "FINISH",
+   "kit_rule_ref": "design.finish"
+  },
+  {
+   "id": "partials.drift",
+   "what_to_look_for": "Rendered pages match partials/sources",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "partials.drift"
+  },
+  {
+   "id": "partials.duplicated",
+   "what_to_look_for": "No duplicated chrome in page sources",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "partials.duplicated"
+  },
+  {
+   "id": "components.registry",
+   "what_to_look_for": "Component registry design->FigCraft->code in sync",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "components.registry"
+  },
+  {
+   "id": "components.provenance",
+   "what_to_look_for": "Shipped partials have canvas+design2code provenance or waiver; planned labelled planned",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "components.provenance"
+  }
+ ]
+}

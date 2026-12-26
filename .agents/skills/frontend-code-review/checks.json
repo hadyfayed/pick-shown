@@ -1,0 +1,119 @@
+{
+ "skill": "frontend-code-review",
+ "max_read_kb": 96,
+ "budget_rule": "report unverified: exceeded budget, do not sprawl",
+ "checks": [
+  {
+   "id": "frontend.label",
+   "what_to_look_for": "Form controls labelled",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "frontend.label"
+  },
+  {
+   "id": "frontend.alt",
+   "what_to_look_for": "Images have alt text",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "frontend.alt"
+  },
+  {
+   "id": "frontend.focus",
+   "what_to_look_for": "Visible focus styles",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "frontend.focus"
+  },
+  {
+   "id": "frontend.magic",
+   "what_to_look_for": "No magic colours/sizes",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "frontend.magic"
+  },
+  {
+   "id": "frontend.token",
+   "what_to_look_for": "Tokens defined before use",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "frontend.token"
+  },
+  {
+   "id": "frontend.div-soup",
+   "what_to_look_for": "Semantic structure, not div soup",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "frontend.div-soup"
+  },
+  {
+   "id": "frontend.absolute",
+   "what_to_look_for": "No absolute-positioning abuse",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "frontend.absolute"
+  },
+  {
+   "id": "frontend.absolute-density",
+   "what_to_look_for": "No canvas-coordinate transcription density",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "REFLEX",
+   "kit_rule_ref": "frontend.absolute-density"
+  },
+  {
+   "id": "frontend.states",
+   "what_to_look_for": "Interactive states present",
+   "file_glob": "**/*.{tsx,jsx,html,css}",
+   "severity": "FINISH",
+   "kit_rule_ref": "frontend.states"
+  },
+  {
+   "id": "frontend.component-a11y",
+   "what_to_look_for": "Component library a11y/RTL contract",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "frontend.component-a11y"
+  },
+  {
+   "id": "ux.autocomplete",
+   "what_to_look_for": "Known personal-data field carries its autocomplete token",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "ux.autocomplete"
+  },
+  {
+   "id": "ux.input-type",
+   "what_to_look_for": "Known field wears its input type",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "ux.input-type"
+  },
+  {
+   "id": "ux.error-association",
+   "what_to_look_for": "Error text programmatically associated",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "ux.error-association"
+  },
+  {
+   "id": "ux.search-form",
+   "what_to_look_for": "Search form is a landmark with submit",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": "ux.search-form"
+  },
+  {
+   "id": "ux.chart-alt",
+   "what_to_look_for": "Chart has a text alternative",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "ux.chart-alt"
+  },
+  {
+   "id": "ux.live-region",
+   "what_to_look_for": "Async loading state announced",
+   "file_glob": "**/*",
+   "severity": "FLOOR",
+   "kit_rule_ref": "ux.live-region"
+  }
+ ]
+}
