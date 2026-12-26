@@ -164,7 +164,8 @@ select fetches + catalog accounting; canonical skills always ship.
 - `tools/project_scan.py PATH|--url URL [--write|--check|--reference|--fixtures]` — existing-project entry-state scan+router: partial-state matrix (design-no-code, code-no-content, backend-only, stale site, messy handover…), reuse-vs-redo, entry stage, skipped-stage evidence, depth, first artefact; ENTRY-STATE.md, never overwrite (references/entry-states.md; detector `entry-state.scan`).
 - `tools/site_audit.py` — site inventory extractor.
 - `tools/style_extract.py URL|FILE [--width] [--out] [--shot]` — measured computed-style extraction (type/colours/radii/shadows/section proportions) for fidelity work; match system, never copy assets/text.
-- `tools/visual_diff.py REF OURS [--out] [--width]` — side-by-side sheet + pixel-diff metrics. `tools/arabic_render.py` — shaping-safe Arabic render (fail-closed).
+- `tools/visual_diff.py REF OURS [--out] [--width]` — side-by-side sheet + pixel-diff metrics.
+- `tools/visual_qa.py compare|compile|heal|proof|selftest` — local acceptance QA: perceptual (YIQ, AA-tolerant) screenshot diff with boxed changed regions, ignore regions (clocks/ads), diff-% budget + large-block fail; declarative journey JSON/YAML → Playwright `.spec.ts` with semantic locators; broken-selector healing ranked by unique testid/role/label (uncertain marked, never guessed); Playwright trace.zip/HAR root-cause (4xx/5xx, page/console errors, secrets masked) → `ACCEPTANCE.md`. 100% local, no uploads. `tools/arabic_render.py` — shaping-safe Arabic render (fail-closed).
 - `examples/`, `projects/` — local-only, gitignored, never archived.
 
 ## Unknown-unknowns gates (2026-12-20)
