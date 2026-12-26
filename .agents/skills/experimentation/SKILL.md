@@ -1,7 +1,10 @@
 ---
 name: experimentation
 description: "Use when running A/B tests/feature flags. Use analytics for event plans."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # experimentation (thin router)
 

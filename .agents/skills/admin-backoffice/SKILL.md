@@ -2,7 +2,10 @@
 name: admin-backoffice
 description: "Use when building admin/back-office tools. Use security-threat-model for threats."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # admin-backoffice (conditional router)
 

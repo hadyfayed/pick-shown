@@ -1,7 +1,10 @@
 ---
 name: svg-icon-logo
 description: "SVG icons/marks: primitive grid, render ladder 16-512, family/lint gates, tracing. Use when designing/cleaning a mark. Use brand-identity for strategy."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # SVG Icon & Logo
 

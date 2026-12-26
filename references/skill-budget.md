@@ -65,7 +65,7 @@ and the lexical trigger proxy re-run (below).
 `tools/skill_budget.py --check` (detector `skill.budget` FLOOR):
 L1 auto cap 1200, per-profile caps (core 300/design 550/marketing
 350/motion 350/all 1200/launch 1000/marketing-site 950), body cap
-2400/skill + 29500 total, trigger-collision FLOOR at TF-IDF cosine
+2500/skill + 32000 total (incl. standalone guard/allowed-tools, KIT-102), trigger-collision FLOOR at TF-IDF cosine
 >=0.45 (WARN >=0.30; kit max measured 0.209 css-frameworks/
 stack-router — neighbour-routing clauses stripped before scoring),
 CRITICAL security scan of canonical skills.

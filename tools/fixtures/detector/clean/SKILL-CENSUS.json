@@ -6,7 +6,7 @@
       "skill": "copywriting-voice",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "ff421f092c8074c4",
+      "kit_hash": "bd0362188d5b24ca",
       "existing_hash": null,
       "existing_path": null
     },
@@ -14,7 +14,7 @@
       "skill": "brand-identity",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "9e301888e71d9118",
+      "kit_hash": "2aae8537fa44a156",
       "existing_hash": null,
       "existing_path": null
     },
@@ -22,7 +22,7 @@
       "skill": "svg-icon-logo",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "3d5902d48204eeff",
+      "kit_hash": "135380ba329c8af5",
       "existing_hash": null,
       "existing_path": null
     },
@@ -30,7 +30,7 @@
       "skill": "logo-design",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "c33cfc4bb3721a76",
+      "kit_hash": "d17944cbe6486b17",
       "existing_hash": null,
       "existing_path": null
     },
@@ -38,7 +38,7 @@
       "skill": "figcraft-design",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "f827b658102130cd",
+      "kit_hash": "fd558f180b5f3132",
       "existing_hash": null,
       "existing_path": null
     },
@@ -46,7 +46,7 @@
       "skill": "css-frameworks",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "6b37088d1e072e31",
+      "kit_hash": "543703e53caf82b7",
       "existing_hash": null,
       "existing_path": null
     },
@@ -54,7 +54,7 @@
       "skill": "frontend-code-review",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "88dced293533c836",
+      "kit_hash": "0b37dc5877c92c55",
       "existing_hash": null,
       "existing_path": null
     },
@@ -62,7 +62,7 @@
       "skill": "motion-design",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "26e954631ce8982c",
+      "kit_hash": "7164a09846685026",
       "existing_hash": null,
       "existing_path": null
     },
@@ -70,7 +70,7 @@
       "skill": "brand-assets",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "aeddb05875663c72",
+      "kit_hash": "34f985677958043e",
       "existing_hash": null,
       "existing_path": null
     },
@@ -78,7 +78,7 @@
       "skill": "artcraft-production",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "59c2b371da871552",
+      "kit_hash": "6f47a8ad85fadd02",
       "existing_hash": null,
       "existing_path": null
     },
@@ -86,7 +86,7 @@
       "skill": "quality-gates",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "939febfd476273d3",
+      "kit_hash": "6b37410c4c0e2600",
       "existing_hash": null,
       "existing_path": null
     },
@@ -94,7 +94,7 @@
       "skill": "deploy",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "8b3f715539f5ae7c",
+      "kit_hash": "83bce4a2a03144fc",
       "existing_hash": null,
       "existing_path": null
     },
@@ -102,7 +102,7 @@
       "skill": "analytics",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "a1f47f0d5e59b3c2",
+      "kit_hash": "5e1174462531a1d7",
       "existing_hash": null,
       "existing_path": null
     },
@@ -110,7 +110,7 @@
       "skill": "launch",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "06c4080090e239fe",
+      "kit_hash": "101088409fdae4e7",
       "existing_hash": null,
       "existing_path": null
     }

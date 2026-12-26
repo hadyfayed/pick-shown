@@ -1,7 +1,10 @@
 ---
 name: figcraft-design
 description: "Design web/mobile screens in FigCraft: DESIGN.md to PNG proof. Use when asked for design/mockup/app screen. Use design-review for critique."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # FigCraft Design
 

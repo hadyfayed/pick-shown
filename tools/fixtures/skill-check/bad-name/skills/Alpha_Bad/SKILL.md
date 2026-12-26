@@ -1,6 +1,9 @@
 ---
 name: Alpha_Bad
 description: "Alpha. Use when x; use beta for y."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # A

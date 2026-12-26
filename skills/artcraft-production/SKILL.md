@@ -1,7 +1,10 @@
 ---
 name: artcraft-production
 description: "Vector/raster production: VectorCraft trace, PhotoCraft layers/masks. Use for illustration/trace/retouch. Use svg-icon-logo for marks."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # ArtCraft Production (kit wrapper — community skills fetched at install)
 

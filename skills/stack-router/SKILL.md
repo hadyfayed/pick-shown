@@ -1,7 +1,10 @@
 ---
 name: stack-router
 description: "Use when choosing/adapting any stack. Use deploy for hosting."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Stack router (generic, thousands of stacks)
 

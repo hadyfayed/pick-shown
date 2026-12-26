@@ -2,7 +2,10 @@
 name: api-data
 description: "Use when designing APIs/data/migrations. Use stack-router for stack."
 disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # api-data (conditional router)
 

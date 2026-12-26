@@ -1,7 +1,10 @@
 ---
 name: motion-design
 description: "UI motion direction/polish; Emil + LottieFiles rules fetched pinned, kit overrides. Use when designing/reviewing animation. Use design-review for review."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Motion Design (kit wrapper — Emil Kowalski rules fetched at install)
 

@@ -1,7 +1,10 @@
 ---
 name: deck-production
 description: "Decks/editable PPTX/PDF from kit copy/tokens, facts-first. Use for decks/slides. Use copywriting-voice for words."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Deck Production (kit wrapper — trial, opt-in fetch)
 

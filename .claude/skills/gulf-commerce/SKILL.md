@@ -1,7 +1,10 @@
 ---
 name: gulf-commerce
 description: "Gulf commerce: ZATCA, VAT, mada/STC Pay/BNPL, SAMA boundary. Use for Saudi/Gulf checkout. Use legal-privacy for PDPL."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # Gulf commerce (thin router)
 

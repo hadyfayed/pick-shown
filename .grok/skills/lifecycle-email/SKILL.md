@@ -1,7 +1,10 @@
 ---
 name: lifecycle-email
 description: "Use when planning transactional/lifecycle email. Use legal-privacy for consent law."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # lifecycle-email (thin router)
 

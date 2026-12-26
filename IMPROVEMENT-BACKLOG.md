@@ -7,6 +7,7 @@ Loop: references/continuous-improvement.md.
 | ID | Item | Source | Kind | Impact | Evidence | Cost | Score | Owner | Status | Next action | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | PR-001 | Both agents review each others PRs same-day with checklist | hady 2026-12-23 | pr-review | 4 | 4 | 1 | 16.0 | executor | done | action: done — no open PRs, PR decisions Sidra, CI 3 jobs green | 2026-12-24 |
+| KIT-102 | Registry lone-SKILL.md installs fragment routers, permissions not declared | registry audit 2026-12-26 | defect | 4 | 4 | 1 | 16.0 | executor | done | action: done — skill_guard standalone guard + allowed-tools all 38, catalog gate + fixture | 2026-12-26 |
 | HOST-001 | Host proof: Mac cold run latest, VC/PC GUI+wasm build, Giant host, axe, native Arabic UNVERIFIED | loop audit 2026-12-24 | audit | 5 | 5 | 2 | 12.5 | hady | open | action: paste host-proof brief to Grok on Mac, record PASS/FAIL/UNVERIFIED per item | 2026-12-24 |
 | CI-001 | PR #3 red CI: snapshot push stripped exec bits, install.sh 100644 | PR #3 CI | ci-fix | 5 | 5 | 2 | 12.5 | executor | done | action: done — no open PRs, PR decisions Sidra, CI 3 jobs green | 2026-12-24 |
 | KIT-081 | Receiving agent ignores pulling kit skills; forced pull duplicates a skill it already has (skill census shipped, host-pending) | FINDINGS.md | defect | 5 | 4 | 2 | 10.0 | executor | open | action: host run showing use-existing dedupe closes KIT-081; census before every stage until then | 2026-12-23 |

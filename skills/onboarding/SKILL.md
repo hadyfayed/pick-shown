@@ -1,7 +1,10 @@
 ---
 name: onboarding
 description: "Use when designing first-run/activation. Use analytics for funnel measurement."
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
+
+> **Pick Shown router** — needs kit helpers/tools/fetched rules; full kit: https://github.com/hadyfayed/pick-shown. Missing pieces? Say so, don't improvise.
 
 # onboarding (thin router)
 
