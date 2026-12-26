@@ -15,7 +15,6 @@ on Flows page, no skill/tool/gate. Now: own `diagramming` skill +
 | Excalidraw | MIT | npm @excalidraw/excalidraw@0.18.1 | human sketch only, redraw to spec | optional |
 | PlantUML | multi; MIT jar only | plantuml-mit-1.2026.10.jar | legacy .puml only, Java | legacy opt-in |
 | Structurizr | Apache-2.0 + server licence | — | C4 | rejected: EOL CLI, Java/Playwright, server trap |
-| svgdiagram | AGPL-3.0-only + §7 output grant | v0.4.0 tarball + SHA-256 in skills-lock apps[] | EN-only publication templates (chart/matrix/timeline/funnel) | optional for kit users, NOT kit core |
 | Kroki | MIT gateway, engines own licences | — | render API | rejected: server weight, RCE CVE ≤0.34.0, public service leak |
 
 Pulled skills: d2lang/d2 `skills/d2/` MPL-2.0 at v0.12.0 and
@@ -38,30 +37,3 @@ Flows redo: 6 entry-flow diagrams as specs (install-session,
 project-entry, design-cycle, vcpc-decision agent-decided fix,
 release-proof, pages-conversion) rendered EN/AR SVG on Flows
 pages + Mermaid emitted for GitHub from same spec.
-
-## svgdiagram v0.4.0 evaluation (2026-12-27, tested locally)
-
-Verdict: adopt as an **optional lane for kit users**, not for the kit
-itself. 1,073 templates / 27 categories, CLI + stdio MCP (4 tools) +
-JS SDK + skill, deterministic font-embedded SVG from JSON, zero
-network/API key. Tested: tarball SHA-256 verified against release,
-install 40s / ~187MB / 95 packages (Node 24), architecture render
-846x714 in 2.7s, schema errors name the fix.
-
-Why not kit core: (1) **No Arabic** — 15 languages, none Arabic;
-rendering Arabic content fails explicitly ("fonts cannot draw" U+0645),
-so EN/AR parity jobs stay own renderer/D2. (2) **AGPL-3.0** engine +
-templates vs kit MIT — the Section 7 output grant makes generated
-diagrams unrestricted (commercial, no attribution), but vendoring,
-bundling, modifying, or host-embedding the renderer would copyleft
-the kit; fetch-on-install as a separate opt-in tool, outputs free.
-(3) Weight/maturity: 17MB tarball, ~187MB installed, Node 22+ install
-path via release tarball (not npm registry), repo created 2026-12-14 —
-pin exactly, expect schema movement. (4) Template look is theirs;
-kit Pages/docs keep own spec/theme/a11y gates (output text is largely
-paths, aria-label only — table twin still owed).
-
-Agent decides: `tools/diagram.py decide publication-template` when an
-EN-only (or Latin/CJK) publication diagram matches a template shape
-better than own/Mermaid/D2; human picks still govern meaning/style.
-Never default, never for Arabic, never hosted as a service.

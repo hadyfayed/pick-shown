@@ -1,8 +1,11 @@
 # Changelog
 
 ## Unreleased
-
-- Diagramming: svgdiagram v0.4.0 evaluated/tested — optional EN-only publication-template lane for kit users (AGPL tool, outputs unrestricted, no Arabic), pinned in skills-lock; not kit core.
+- Visual-QA acceptance (`tools/visual_qa.py`): perceptual boxed
+  screenshot diff with ignore regions + budget, journey→Playwright
+  compiler (semantic locators), selector healing (unique or
+  uncertain, never guessed), trace/HAR root-cause ACCEPTANCE.md.
+  Local only; wired into quality-gates. Selftest 9/9.
 
 ## v0.16.0 — 2026-12-26
 - Audit token cost (issue #40): per-skill machine-readable
