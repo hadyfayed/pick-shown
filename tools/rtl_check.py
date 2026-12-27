@@ -149,6 +149,67 @@ def bidi_placeholder_errors(path, text):
     return errors
 
 
+HTML_TAG = re.compile(r"<html\b[^>]*>", re.I | re.S)
+INPUT_TAG = re.compile(r"<input\b[^>]*>", re.I | re.S)
+DIR_ATTR = re.compile(r"\bdir\s*=\s*(?:[\"']|\{)", re.I)
+LTR_INPUT = re.compile(r"\btype\s*=\s*[\"'](tel|email|url)[\"']", re.I)
+# U+FFFD, Arabic Presentation Forms (disconnected glyphs), and
+# UTF-8-as-Latin-1 mojibake runs — broken text that renders but
+# reads as garbage; never intentional in shipped copy.
+BROKEN_TEXT = re.compile(
+    "\ufffd|[\ufb50-\ufdff\ufe70-\ufefe]"
+    "|(?:[\u00d8\u00d9\u00c3\u00c2]"
+    "[\u0080-\u00ff\u2018-\u201e\u2020-\u2026]){2,}")
+
+
+def structure_errors(path, text):
+    """rtl.missing-dir / rtl.ltr-input / rtl.broken-text floors:
+    <html> without dir flips whole pages; tel/email/url inputs
+    without dir=ltr scramble in RTL context; mojibake, U+FFFD and
+    Arabic Presentation Forms ship broken Arabic silently.
+    rtl-allow: <reason> on the line escapes, as elsewhere."""
+    if Path(path).suffix.lower() not in EXTS:
+        return []
+    stripped = strip_comments(text, Path(path).suffix)
+    orig_lines = text.splitlines()
+    rtl_context = bool(ARABIC.search(text) or re.search(
+        r"\bdir=[\"']rtl[\"']|\blang=[\"']ar", text, re.I))
+    errors = []
+
+    def report(pos, msg):
+        line = stripped.count("\n", 0, pos) + 1
+        orig = orig_lines[line - 1] if line <= len(orig_lines) else ""
+        allow = ALLOW.search(orig)
+        if allow and len(allow.group(1).strip()) >= 8:
+            return
+        if "rtl-allow" in orig:
+            errors.append(f"{path}:{line}: rtl-allow needs a real reason")
+        else:
+            errors.append(f"{path}:{line}: {msg}")
+
+    for m in HTML_TAG.finditer(stripped):
+        if not DIR_ATTR.search(m.group(0)):
+            report(m.start(),
+                   "rtl.missing-dir: <html> has no dir attribute \u2014 "
+                   "set dir from the locale (rtl for ar, ltr for en) "
+                   "or rtl-allow: <reason>")
+    if rtl_context:
+        for m in INPUT_TAG.finditer(stripped):
+            t = LTR_INPUT.search(m.group(0))
+            if t and not DIR_ATTR.search(m.group(0)):
+                report(m.start(),
+                       f"rtl.ltr-input: <input type={t.group(1)!r}> "
+                       "in RTL context has no dir \u2014 add dir=\"ltr\" "
+                       "so the value does not scramble, or "
+                       "rtl-allow: <reason>")
+    for m in BROKEN_TEXT.finditer(stripped):
+        report(m.start(),
+               "rtl.broken-text: mojibake / U+FFFD / Arabic "
+               "Presentation Form in shipped text \u2014 re-encode as "
+               "UTF-8 Arabic, or rtl-allow: <reason>")
+    return errors
+
+
 LS = re.compile(r"letter-spacing\s*:\s*(-?[\d.]+(?:px|em|rem|%)?|normal|var\([^)]*\))|letterSpacing\s*:\s*['\"]?(-?[\d.]+(?:px|em|rem|%)?|normal)|(?<![\w-])tracking-(?!normal\b)([a-z]+|\[[^\]]+\])")
 AR_CONTEXT = re.compile(r"lang=[\"']ar|dir=[\"']rtl|\[lang=[\"']?ar|\[dir=[\"']?rtl", re.I)
 AR_CTX_SEL = re.compile(
@@ -514,6 +575,7 @@ def physical_errors(path, text):
 def check_file(path):
     text = Path(path).read_text(errors="replace")
     errors = bidi_placeholder_errors(path, text)
+    errors += structure_errors(path, text)
     errors += arabic_letter_spacing_errors(path, text)
     errors += physical_errors(path, text)
     return errors

@@ -138,6 +138,9 @@ RULES = [
     ("rtl.arabic-letter-spacing", "rtl", "FLOOR", "No letter-spacing on Arabic text", "Tracking breaks Arabic letter joining: letter-spacing:0/normal on AR, tracking-* only on latin; rtl-allow: <reason> escape."),
     ("rtl.bidi-placeholder", "rtl", "FLOOR", "No mixed latin placeholder in RTL text", "Arabic-only [مؤقت: … — بانتظار مراجعة عربية أصيلة], or isolate latin token (<bdi>/dir=ltr/U+2066…U+2069)."),
     # copy
+    ("rtl.missing-dir", "rtl", "FLOOR", "<html> declares dir from locale", "tools/rtl_check.py: <html> without dir flips whole pages; set dir=rtl for ar, dir=ltr for en; rtl-allow: <reason> escape."),
+    ("rtl.ltr-input", "rtl", "FLOOR", "tel/email/url inputs dir=ltr in RTL", "tools/rtl_check.py: unisolated tel/email/url input scrambles in RTL context; add dir=ltr; rtl-allow: <reason> escape."),
+    ("rtl.broken-text", "rtl", "FLOOR", "No mojibake / U+FFFD / presentation forms", "tools/rtl_check.py: UTF-8-as-Latin-1 mojibake, replacement chars and Arabic Presentation Forms ship broken Arabic; re-encode UTF-8; rtl-allow: <reason> escape."),
     ("copy.placeholder-writing", "copy", "FLOOR", "No placeholder writing (headline/meta/feature)", "Route copy through copywriting-voice before build; labelled fact placeholders (price/quote/rating) stay."),
     ("routing.missing", "routing", "FLOOR", "ROUTING.md present for site/project", "Stamp templates/ROUTING.md (project_init/scaffold do) and route every canonical skill before build — recreate/benchmark builds included."),
     ("routing.blank", "routing", "FLOOR", "No blank/undecided routing rows", "Each skill: used+evidence, not-applicable+reason, or deferred-human+named decision. Blank = silently skipped. Used must bind to SKILL-CENSUS.json: census decision (use-existing/use-kit/pull-missing) + evidence citing its kit/existing hash — backfilled used floors (KIT-081 A2)."),
@@ -890,7 +893,7 @@ def check_design_code(ctx):
             fnd = []
             if rc != 0:
                 for line in out.splitlines():
-                    if re.search(r"ml-|mr-|pl-|pr-|left|right|physical|banned|letter-spacing|tracking|bidi", line, re.I) and "ok" not in line.lower():
+                    if re.search(r"ml-|mr-|pl-|pr-|left|right|physical|banned|letter-spacing|tracking|bidi|rtl\.|mojibake", line, re.I) and "ok" not in line.lower():
                         fnd.append(finding("rtl", "FLOOR", line))
                 if not fnd:
                     fnd.append(finding("rtl", "FLOOR", out.strip().splitlines()[-1] if out.strip() else "rtl check failed"))

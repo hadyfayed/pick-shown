@@ -25,6 +25,27 @@
    "kit_rule_ref": "rtl.bidi-placeholder"
   },
   {
+   "id": "rtl.missing-dir",
+   "what_to_look_for": "<html> declares dir from locale",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.missing-dir"
+  },
+  {
+   "id": "rtl.ltr-input",
+   "what_to_look_for": "tel/email/url inputs dir=ltr in RTL",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.ltr-input"
+  },
+  {
+   "id": "rtl.broken-text",
+   "what_to_look_for": "No mojibake / U+FFFD / presentation forms",
+   "file_glob": "**/*.{tsx,css,html}",
+   "severity": "FLOOR",
+   "kit_rule_ref": "rtl.broken-text"
+  },
+  {
    "id": "arabic.qa",
    "what_to_look_for": "Arabic deterministic machine-QA",
    "file_glob": "**/*",

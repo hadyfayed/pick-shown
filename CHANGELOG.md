@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Feed watch 2026-12-27: RTL structure floors in rtl_check
+  (rtl.missing-dir, rtl.ltr-input, rtl.broken-text — <html> dir,
+  tel/email/url dir=ltr in RTL context, mojibake/U+FFFD/Arabic
+  Presentation Forms; detector 233→236 rules, counts re-derived,
+  fixtures per rule). Kit UI picks now bind to the referenced
+  preview files' bytes too: a preview changed or deleted since
+  the page rendered refuses the pick (409, re-ask) instead of
+  authorizing an artifact the human never saw; fixture covers
+  change + restore.
+
 - Skill supply chain: skill-audit v1.4.0 adopted as optional
   second-opinion pre-install scanner beside skill_budget --gate
   (pinned commit in skills-lock apps[], MIT, fetch-on-install;
