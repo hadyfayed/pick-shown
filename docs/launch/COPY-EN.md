@@ -20,7 +20,7 @@ install `npx skills add hadyfayed/pick-shown` or clone + `./install.sh --profile
 
 - Name: `Pick Shown`
 - Tagline: `Your agent shows options. You pick. It builds.`
-- Description (≤500 chars): `Pick Shown is an open-source kit your coding agent loads to take a product from a one-line brief to launch — discovery, copy EN/AR, identity, design, code, deploy. At every gate the agent shows numbered options with actual previews and you pick; it does not pick for you. 38 core routers, 104 pinned pulled-in skills, a 233-rule detector, Kit UI pick surface. MIT, multi-harness.`
+- Description (≤500 chars): `Pick Shown is an open-source kit your coding agent loads to take a product from a one-line brief to launch — discovery, copy EN/AR, identity, design, code, deploy. At every gate the agent shows numbered options with actual previews and you pick; it does not pick for you. 38 core routers, 104 pinned pulled-in skills, a 236-rule detector, Kit UI pick surface. MIT, multi-harness.`
 - Topics: Developer Tools, Artificial Intelligence, Open Source
 - Maker first comment (<200 words, ends with a real question):
 
@@ -32,7 +32,7 @@ install `npx skills add hadyfayed/pick-shown` or clone + `./install.sh --profile
 > Pick Shown is the kit I built against that. Your agent loads it —
 > skills, checkers, templates, FigCraft plugins — and at every gate
 > (path, copy, identity, design, launch) it deals numbered options
-> with actual previews in Kit UI. You pick. A 233-rule detector
+> with actual previews in Kit UI. You pick. A 236-rule detector
 > floors the failures I kept catching by hand: stale counts, template
 > pages, overflow, skills claimed but never used.
 >
@@ -69,7 +69,7 @@ Title: `I built a kit that stops my agent picking the design for me`
 > Pick Shown is a kit the agent loads: intake options with
 > trade-offs, copy approved before layout, identity/design options
 > shown numbered with actual previews in a local Kit UI, you pick,
-> then code via design2code, then a 233-rule detector floors stale
+> then code via design2code, then a 236-rule detector floors stale
 > counts, overflow, template-only pages, claimed-but-unused skills.
 > EN/AR from one template + dictionaries. Works in Claude Code,
 > Cursor, Codex, Grok Build, OpenCode.
@@ -90,7 +90,7 @@ and limits. Rewrite, do not cross-post identical text same day.
 1. (video <20s: options dealt → preview → pick → build)
    `My agent kept picking the design for me. So I built a kit where it has to show numbered options — and I pick.`
 2. `It also kept skipping its own skills. Now a census + completeness gates floor that before anything is presented.`
-3. `38 core routers. 104 pinned pulled-in skills. 233 detector rules. EN/AR single-source. MIT.`
+3. `38 core routers. 104 pinned pulled-in skills. 236 detector rules. EN/AR single-source. MIT.`
 4. `Honest status: no external users yet. Host proof on a clean Mac is the top gap. That's why I'm posting — I want first users to break it.`
 5. (first reply carries the repo link + install command)
 
