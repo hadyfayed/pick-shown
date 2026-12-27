@@ -118,16 +118,31 @@ def project_axes(project):
     return axes, texts
 
 def manifests_sha(project):
-    """Stale-binding hash over present manifests. Single
-    OPTIONS.md keeps its plain file sha (back-compat)."""
+    """Stale-binding hash over present manifests AND the preview
+    files their rows reference: a pick authorizes the exact
+    artifact shown, so a preview changed (or deleted) since the
+    page rendered invalidates the pick even when the manifest
+    text is untouched. Single OPTIONS.md with no referenced
+    previews keeps its plain file sha (back-compat)."""
     present = [n for n in MANIFESTS if (project / n).exists()]
-    if present == ["OPTIONS.md"]:
-        return sha(project / "OPTIONS.md")
     if not present:
         return None
+    axes, _ = project_axes(project)
+    previews = sorted({r[k] for a in axes for r in a["rows"]
+                       for k in ("image", "html") if r.get(k)})
+    if present == ["OPTIONS.md"] and not previews:
+        return sha(project / "OPTIONS.md")
     h = hashlib.sha256()
     for n in present:
         h.update(n.encode()); h.update((project / n).read_bytes())
+    root = project.resolve()
+    for ref in previews:
+        h.update(b"\0preview\0"); h.update(ref.encode())
+        f = (project / ref).resolve()
+        if root in f.parents and f.is_file():
+            h.update(f.read_bytes())
+        else:
+            h.update(b"\0missing\0")
     return h.hexdigest()
 
 STR = {
@@ -888,7 +903,7 @@ def _fixtures_pair(check, req, td, gev):
           and "أفضّل أ" in render(h, "ar", token="t")
           and "انتهى — ابنِ هذا" in render(h, "ar", token="t"))
     code, hdrs, _ = req(f"{base3}/pick?token={srv3.token}", dict(
-        design="2", action="pivot", options_sha=sha(h / "OPTIONS.md"),
+        design="2", action="pivot", options_sha=manifests_sha(h),
         lang="en", submit_id="pair-1"))
     hev = events(h)
     check("action pivot recorded event + manifest line",
@@ -897,17 +912,17 @@ def _fixtures_pair(check, req, td, gev):
     ev_w, code_w = wait_for_pick(h, timeout=1, since=0)
     check("--wait JSON carries action", code_w == 0 and ev_w["action"] == "pivot")
     srv3.shutdown(); t3.join(5)
-    code, _, ev_c = apply_pick(h, {"design": "1"}, "", sha(h / "OPTIONS.md"),
+    code, _, ev_c = apply_pick(h, {"design": "1"}, "", manifests_sha(h),
                                _stale=False, action="continue")
     check("action continue recorded, line replaced",
           code == 200 and ev_c["action"] == "continue"
           and "kit-ui-action: continue" in (h / "OPTIONS.md").read_text()
           and "kit-ui-action: pivot" not in (h / "OPTIONS.md").read_text())
-    code, _, _ = apply_pick(h, {"design": "1"}, "", sha(h / "OPTIONS.md"),
+    code, _, _ = apply_pick(h, {"design": "1"}, "", manifests_sha(h),
                             _stale=False, action="ship-it")
     check("invalid action refused 400, no event",
           code == 400 and len(events(h)) == 2)
-    code, _, ev_f = apply_pick(h, {"design": "3"}, "", sha(h / "OPTIONS.md"),
+    code, _, ev_f = apply_pick(h, {"design": "3"}, "", manifests_sha(h),
                                _stale=False)
     check("default action finish (back-compat)",
           code == 200 and ev_f["action"] == "finish"
@@ -990,11 +1005,11 @@ def fixtures():
               st["options"]["colors"][0]["name"] == "Olive"
               and st["findings"] == {"open": 1, "waiting-human": 1}
               and st["progress"] == dict(settled=1, total=2, remaining=["design"], complete=False))
-        code, _, ev2 = apply_pick(p, {"design": "none"}, "", sha(p / "OPTIONS.md"), _stale=False)
+        code, _, ev2 = apply_pick(p, {"design": "none"}, "", manifests_sha(p), _stale=False)
         check("second pick seq2 complete + OPTIONS line", code == 200 and ev2["seq"] == 2
               and ev2["complete"] and "design-pick: none" in (p / "OPTIONS.md").read_text())
         check("none radio rechecked", 'value="none" checked' in render(p, "en", token="x"))
-        code, _, _ = apply_pick(p, {"colors": "99"}, "", sha(p / "OPTIONS.md"), _stale=False)
+        code, _, _ = apply_pick(p, {"colors": "99"}, "", manifests_sha(p), _stale=False)
         check("invalid 400", code == 400)
         ack(p, 2)
         check("ack recorded", acked_seq(p) == 2 and status_report(p)["last_seq"] == 2)
@@ -1004,7 +1019,7 @@ def fixtures():
         wt.start(); time.sleep(0.4)
         check("presence heartbeat while waiting", agent_waiting(p) is True
               and "Agent is waiting" in render(p, "en", token="x"))
-        apply_pick(p, {"colors": "1"}, "changed mind", sha(p / "OPTIONS.md"), _stale=False)
+        apply_pick(p, {"colors": "1"}, "changed mind", manifests_sha(p), _stale=False)
         wt.join(5)
         check("--wait wakes with one event exit 0", result["code"] == 0
               and result["ev"]["seq"] == 3 and result["ev"]["picks"] == {"colors": "1"})
@@ -1038,10 +1053,20 @@ def fixtures():
         t2 = threading.Thread(target=srv2.serve_forever, daemon=True); t2.start()
         base2 = f"http://127.0.0.1:{srv2.server_address[1]}"
         code, _, _ = req(f"{base2}/pick?token={srv2.token}", dict(
-            colors="2", options_sha=sha(p / "OPTIONS.md"), lang="en",
+            colors="2", options_sha=manifests_sha(p), lang="en",
             submit_id="exit-test"))
         t2.join(5)
         check("--exit-on-pick shuts server", code == 303 and not t2.is_alive())
+        # preview-bound pick: changing a shown preview invalidates
+        bound = manifests_sha(p)
+        (p / "design" / "c1.png").write_bytes(b"\x89PNG-changed")
+        code, _, _ = apply_pick(p, {"colors": "1"}, "", bound,
+                                _stale=False)
+        check("changed preview refuses pick 409 (re-ask)",
+              code == 409 and manifests_sha(p) != bound)
+        (p / "design" / "c1.png").write_bytes(b"\x89PNG")
+        check("restored preview restores binding",
+              manifests_sha(p) == bound)
         # generic-axis CHOICE.md: non-design pick, no OPTIONS.md
         g = Path(td) / "generic"; g.mkdir()
         (g / "CHOICE.md").write_text(

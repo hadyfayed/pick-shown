@@ -488,7 +488,7 @@ def chrome(lang: str, page_id: str, title: str, body: str, *,
         "https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900"
         "&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@450;600;700&display=swap"
     )
-    dir_attr = ' dir="rtl"' if is_ar else ""
+    dir_attr = ' dir="rtl"' if is_ar else ' dir="ltr"'
     logo = f"{base}assets/logo.svg"
     favicon = f"{base}assets/favicon.svg"
     return f"""<!DOCTYPE html>

@@ -378,7 +378,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 315,
+      "body_tokens_est": 322,
       "source": "skill.yaml",
       "path": "skills/diagramming/SKILL.md"
     },
