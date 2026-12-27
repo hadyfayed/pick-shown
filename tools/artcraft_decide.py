@@ -30,7 +30,7 @@ Guide: references/artcraft-ops.md; skill: artcraft-production.
 import argparse, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-PIN = {"vectorcraft": "0.26.0", "photocraft": "0.24.6"}
+PIN = {"vectorcraft": "0.27.0", "photocraft": "0.24.6"}
 KIT = Path(__file__).resolve().parent.parent
 
 # job -> (default use, why, fallback tool, ops command, criteria note)
@@ -288,7 +288,7 @@ def fixtures():
                      which=nowhich)["use"] == "fallback")
         # Present pinned CLI via env: use-app, no fetch.
         fake = root / "vectorcraft-cli"; fake.write_text("#!/bin/sh\n")
-        class R: stdout, stderr = "vectorcraft 0.26.0", ""
+        class R: stdout, stderr = "vectorcraft 0.27.0", ""
         d = decide("pathfinder", root,
                    environ={"VECTORCRAFT_CLI": str(fake)},
                    which=nowhich, runner=lambda c: R())

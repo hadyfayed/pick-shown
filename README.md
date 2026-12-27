@@ -126,7 +126,7 @@ the kit cannot replace.
 | App | Pinned | Job | Get it |
 |---|---|---|---|
 | FigCraft | 0.21.0 | Canvas, screens, design system, editable `.figcraft`, PNG proof, plugins | Default: `./install.sh` fetches it |
-| VectorCraft | 0.26.0 | Live image-trace, Pathfinder, mark cleanup, SVG export | Optional, agent-decided: `--artcraft=vectorcraft` |
+| VectorCraft | 0.27.0 | Live image-trace, Pathfinder, mark cleanup, SVG export | Optional, agent-decided: `--artcraft=vectorcraft` |
 | PhotoCraft | 0.24.6 | Layered raster, masks, PSD round-trip, batch OG/favicon | Optional, agent-decided: `--artcraft=photocraft` |
 
 Binaries are not in this repo: `install.sh` downloads the pinned

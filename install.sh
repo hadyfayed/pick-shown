@@ -82,7 +82,7 @@ for arg in "$@"; do
       echo "fetches from official GitHub releases; see README 'Apps'):"
       echo "  FigCraft ${VERSION}     canvas/screens/design system — fetched by"
       echo "                        default into ./figcraft/"
-      echo "  VectorCraft 0.26.0    vector live-trace/Pathfinder/SVG — OPTIONAL"
+      echo "  VectorCraft 0.27.0    vector live-trace/Pathfinder/SVG — OPTIONAL"
       echo "                        (agent-decided): --artcraft=vectorcraft"
       echo "                        -> ./apps/vectorcraft/"
       echo "  PhotoCraft 0.24.6     layered raster/masks/PSD/batch — OPTIONAL"

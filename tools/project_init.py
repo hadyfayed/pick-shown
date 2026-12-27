@@ -295,7 +295,7 @@ def stamp_product(dest, name, path_label, recreate=False, dry_run=False, full=Fa
  print(f"census first (delta, not blind pull): python3 tools/skill_census.py {display} --profile={_prof} (delta report; then --stage S --write per stage); install consults the same delta")
  print(f"install command (exact, from intake): {cmd}")
  print("apps (agent decides VC/PC, record decision in ROUTING.md): "
-       "FigCraft 0.21.0 fetched by default; VectorCraft 0.26.0 "
+       "FigCraft 0.21.0 fetched by default; VectorCraft 0.27.0 "
        "(vector live-trace) + PhotoCraft 0.24.6 (layered raster) are "
        "optional alpha apps — not in a default profile, binaries not "
        "in the zip, but kit provides everything they need (pinned "

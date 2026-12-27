@@ -60,9 +60,9 @@ for app in $APPS; do IFS="$OLDIFS"
   case "$app" in
     vectorcraft)
       case "$OS/$ARCH" in
-        Darwin/*) fetch_app vectorcraft 0.26.0 vectorcraft vectorcraft-cli-0.26.0-macos-universal.zip 10a773d0fe76f002b8636823c1a4b1018235e650273530e0c2fe3c782de72b0e vectorcraft-0.26.0-macos-universal.dmg 45f16c11365922be0c412cbf7203aec4b8730dd5a0d0d83664ed3ad3bd7e44fb;;
-        Linux/x86_64) fetch_app vectorcraft 0.26.0 vectorcraft vectorcraft-0.26.0-linux-x86_64.AppImage 91aafaa78d57a5bf69d249981e6bb2ab3c0e4796fe278945694ab2cdf649c558;;
-        Linux/aarch64|Linux/arm64) fetch_app vectorcraft 0.26.0 vectorcraft vectorcraft-0.26.0-linux-aarch64.AppImage 9829352f1dec617d99e179c55bb21d657f7b0cebead2c5f8c5aaeb0d4c0e711e;;
+        Darwin/*) fetch_app vectorcraft 0.27.0 vectorcraft vectorcraft-cli-0.27.0-macos-universal.zip b9ec8f70eeb06ce7f3cab01f6018d52cab72d0b0c2f3839ab284138ab82b3329 vectorcraft-0.27.0-macos-universal.dmg 7a6e45b3fe405626eedc7410525520034ab9d38d00c7cbfc7d8f9a8445737f52;;
+        Linux/x86_64) fetch_app vectorcraft 0.27.0 vectorcraft vectorcraft-0.27.0-linux-x86_64.AppImage 1f99cde635864649b166400591ef5a98af1617a879666b5a85f359b090fc5f25;;
+        Linux/aarch64|Linux/arm64) fetch_app vectorcraft 0.27.0 vectorcraft vectorcraft-0.27.0-linux-aarch64.AppImage 2c0b291e2a383297cfddca3b6db10f19ba1466b3106a49f825319fd6232eeec9;;
         *) echo "error: no pinned VectorCraft asset for $OS/$ARCH" >&2; exit 1;;
       esac;;
     photocraft)

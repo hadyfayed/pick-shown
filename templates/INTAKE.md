@@ -15,7 +15,7 @@ Date: {{DATE}} · Path options presented / recommendation / **human pick**: [PLA
 | Brief upscale (BRIEF-UPSCALED.md corrected?) | | |
 | ENTRY-STATE scan (tools/project_scan.py --write): state/tags, entry stage, reuse/redo human-confirmed? | | |
 | Decision maker + checkpoint cadence | | |
-| Apps offered — FigCraft 0.21.0 (default fetch); VectorCraft 0.26.0 vector live-trace + PhotoCraft 0.24.6 layered raster (opt-in `--artcraft=vectorcraft,photocraft`, not in zip, alpha) — human pick / decline + reason | | |
+| Apps offered — FigCraft 0.21.0 (default fetch); VectorCraft 0.27.0 vector live-trace + PhotoCraft 0.24.6 layered raster (opt-in `--artcraft=vectorcraft,photocraft`, not in zip, alpha) — human pick / decline + reason | | |
 
 Install command emitted by intake (exact): `{{INSTALL_COMMAND}}`
 Checkpoint batching: group owner decisions (direction, glyphs,

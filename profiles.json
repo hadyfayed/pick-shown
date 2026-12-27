@@ -220,7 +220,7 @@
   "optionalApps": {
     "$comment": "Optional = agent-decided, in NO default profile: agent fetches via ./install.sh --artcraft=vectorcraft,photocraft when tools/artcraft_decide.py criteria met, records ROUTING. Pinned+checksum in tools/fetch-artcraft-apps.sh, lockfile apps[], LICENSES.md.",
     "vectorcraft": {
-      "version": "0.26.0",
+      "version": "0.27.0",
       "role": "svg-icon-logo live-trace helper route"
     },
     "photocraft": {

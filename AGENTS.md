@@ -24,7 +24,7 @@
    language/budget; path options+trade-offs (any stack; e2e.md+
    `stack-router`), user picks, stamp `tools/project_init.py <name>
    --path <pick>` (emits install command). Profiles follow path,
-   never all-on. FigCraft 0.21.0 default; VectorCraft 0.26.0/PhotoCraft 0.24.6 **optional=agent-decided**
+   never all-on. FigCraft 0.21.0 default; VectorCraft 0.27.0/PhotoCraft 0.24.6 **optional=agent-decided**
    (fetch unasked per `artcraft_decide.py`, ROUTING).
    Thin brief: brief_upscale.py; gaps=labelled placeholders. **Census first:** `skill_census.py <proj> --stage S --write` (delta only). **Stage gates:**
    stop, evidence+options, human decides; run

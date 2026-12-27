@@ -42,7 +42,7 @@ Success = great SVG from a prompt/request, using whatever tools help.
 Tool abstinence is not a virtue; measured quality is. Route by intent:
 
 **VectorCraft route (optional, when fetched — `--artcraft=vectorcraft`):**
-VectorCraft 0.26.0 live trace is first try for trace-own-exploration
+VectorCraft 0.27.0 live trace is first try for trace-own-exploration
 and recreate tasks when installed. Bake-off 2026-12-20 vs VTracer:
 mantis IoU 0.987 vs 0.960, cobra 0.996 vs 0.953, banner 0.951 with
 all six ring hexes exact (VTracer 0.911). Use Flat Logo / Auto Color

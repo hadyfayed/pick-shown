@@ -1,6 +1,6 @@
 # vectorcraft commands cheatsheet (generated, do not hand-edit)
 
-Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 bytes — never dump it into context. Regenerate: `tools/vc_ops.py commands --out references/vc-commands.md`. Params for one command: `commands --id ID`; search: `commands --filter TEXT`. One-call jobs: references/artcraft-ops.md.
+Pin: vectorcraft 0.27.0 pinned. 1740 commands; raw catalogue JSON is 1444742 bytes — never dump it into context. Regenerate: `tools/vc_ops.py commands --out references/vc-commands.md`. Params for one command: `commands --id ID`; search: `commands --filter TEXT`. One-call jobs: references/artcraft-ops.md.
 
 ## action (1)
 - `action.batch` — Batch…
@@ -8,7 +8,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 ## actionSet (1)
 - `actionSet.read` — Read Action Set File
 
-## addon (112)
+## addon (113)
 - `addon.arrange.artboardGuides` — Add Artboard Guides
 - `addon.arrange.grid` — Arrange in Grid
 - `addon.arrange.groupOverlapping` — Group Overlapping Objects
@@ -71,6 +71,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `addon.pathtools.boundingCircle` — Add Bounding Circle
 - `addon.pathtools.boundingRectangle` — Add Bounding Rectangle
 - `addon.pathtools.bridge` — Smooth Bridge
+- `addon.pathtools.centerline` — Centerline…
 - `addon.pathtools.close` — Close Path
 - `addon.pathtools.commonTangents` — Common Tangents
 - `addon.pathtools.corner` — Make Corner
@@ -324,14 +325,21 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 ## docInfo (1)
 - `docInfo.save` — Save Document Info…
 
-## document (47)
+## document (56)
 - `document.activate` — Activate Document
+- `document.addGlyphArtboard` — Add Glyph Artboard
+- `document.addGlyphArtboards` — Add Glyph Artboards
+- `document.assignFontGlyphs` — Assign Glyph Artboards
+- `document.auditFontOutlines` — Audit Font Outlines
 - `document.compare` — Compare with Image
 - `document.dxfInfo` — DXF Info
+- `document.editSvgSource` — Edit SVG Source
 - `document.export` — Export Document
 - `document.exportDxf` — Export DXF
 - `document.exportEps` — Export EPS
 - `document.exportFont` — Export Font
+- `document.exportFontCollection` — Export Font Collection
+- `document.exportFontSpecimen` — Export Font Specimen
 - `document.exportForOffice` — Save for Office Documents…
 - `document.exportForScreens` — Export for Screens
 - `document.exportForWeb` — Save for Web
@@ -346,6 +354,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `document.exportSelection` — Export Selection…
 - `document.exportSettings` — Export for Screens Settings
 - `document.find` — Find Objects
+- `document.fontCharacterSetCoverage` — Character Set Coverage
 - `document.fontCoverage` — Font Coverage
 - `document.formats` — File Formats
 - `document.groupKerning` — Group Kerning
@@ -371,6 +380,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `document.setUnits` — Units
 - `document.setup` — Document Setup
 - `document.suggestKerning` — Suggest Kerning
+- `document.svgSource` — SVG Source
 - `document.switchUnits` — Switch Units
 
 ## edit (36)
@@ -433,7 +443,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 ## eyedropper (1)
 - `eyedropper.setOptions` — Eyedropper Options
 
-## file (88)
+## file (89)
 - `file.cancelExport` — Cancel Export
 - `file.cancelOpen` — Cancel Opening
 - `file.cancelPlace` — Cancel Place
@@ -521,6 +531,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `file.saveForWeb` — Save for Web (Legacy)…
 - `file.saveForWeb.browser` — Preview in Browser
 - `file.saveInBackground` — Continue in Background
+- `file.saveToFileAutomatically` — Save Changes to File Automatically
 - `file.showPackage` — Show Package
 
 ## flattener (6)
@@ -716,7 +727,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 ## node (1)
 - `node.move` — Reorder
 
-## object (170)
+## object (178)
 - `object.align` — Align
 - `object.arrange.bringForward` — Bring Forward
 - `object.arrange.bringToFront` — Bring to Front
@@ -796,6 +807,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `object.mesh.movePoint` — Move Mesh Point
 - `object.mesh.movePoints` — Move Mesh Points
 - `object.mesh.setPointColor` — Set Mesh Point Color
+- `object.mesh.slidePoint` — Slide Mesh Point
 - `object.move` — Move…
 - `object.newGroup` — Group
 - `object.nudge` — Nudge
@@ -841,9 +853,16 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `object.repeat.options` — Options…
 - `object.repeat.radial` — Radial
 - `object.repeat.release` — Release
+- `object.repeater.editSources` — Edit Repeater Sources
+- `object.repeater.geometry.apply` — Apply Repeater Geometry
+- `object.repeater.geometry.copy` — Copy Repeater Geometry
+- `object.repeater.geometry.list` — List Repeater Geometry
+- `object.repeater.geometry.paste` — Paste Repeater Geometry
+- `object.repeater.geometry.save` — Save Repeater Geometry
 - `object.repeater.info` — Repeater Info
 - `object.repeater.make` — Repeater
 - `object.repeater.options` — Repeater Options
+- `object.repeater.sources` — Repeater Sources
 - `object.repeater.tool` — Repeater Tool
 - `object.resetBoundingBox` — Reset Bounding Box
 - `object.rotate` — Rotate…
@@ -1179,10 +1198,11 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `select.typePath` — Select Type Path
 - `select.update` — Update Selection
 
-## shape (14)
+## shape (15)
 - `shape.arc` — Arc
 - `shape.circleThroughPoints` — Circle Through Points
 - `shape.curvatureCircle` — Curvature Circle
+- `shape.drawTrail` — Draw Shape Trail
 - `shape.editFlare` — Edit Flare
 - `shape.ellipse` — Ellipse
 - `shape.flare` — Flare
@@ -1223,7 +1243,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 ## slice (1)
 - `slice.list` — List Slices
 
-## stroke (17)
+## stroke (18)
 - `stroke.arrowheads.edit` — Edit Arrowheads
 - `stroke.arrowheads.list` — Arrowheads
 - `stroke.arrowheads.reload` — Reload Arrowheads
@@ -1241,6 +1261,7 @@ Pin: vectorcraft 0.26.0 pinned. 1719 commands; raw catalogue JSON is 1400637 byt
 - `stroke.widthProfile.rename` — Rename Profile
 - `stroke.widthProfile.reset` — Reset Profiles
 - `stroke.widthProfile.set` — Width Profile
+- `stroke.widthProfile.setStart` — Width Profile Start
 
 ## svgFilter (5)
 - `svgFilter.apply` — Apply SVG Filter

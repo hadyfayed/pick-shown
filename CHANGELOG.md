@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Upstream pins: VectorCraft 0.26.0 -> 0.27.0 (data-recovery
+  folder-deletion fix; asset SHA-256s from release SHA256SUMS.txt,
+  verified against downloaded assets, CLI smoke-tested, command
+  catalogue regenerated: 1740 commands) and D2 v0.12.0 -> v0.12.1
+  (patch fixes; asset SHA-256s recorded from downloaded tarballs,
+  Arabic-label render smoke-tested). Weekly upstream watch
+  2026-12-27.
+
 - Skill supply chain: skill-audit v1.4.0 adopted as optional
   second-opinion pre-install scanner beside skill_budget --gate
   (pinned commit in skills-lock apps[], MIT, fetch-on-install;
