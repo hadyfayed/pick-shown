@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+## v0.17.0 — 2026-12-27
 - Upstream pins: VectorCraft 0.26.0 -> 0.27.0 (data-recovery
   folder-deletion fix; asset SHA-256s from release SHA256SUMS.txt,
   verified against downloaded assets, CLI smoke-tested, command
@@ -9,12 +10,30 @@
   (patch fixes; asset SHA-256s recorded from downloaded tarballs,
   Arabic-label render smoke-tested). Weekly upstream watch
   2026-12-27.
+- Feed watch 2026-12-27: RTL structure floors in rtl_check
+  (rtl.missing-dir, rtl.ltr-input, rtl.broken-text — <html> dir,
+  tel/email/url dir=ltr in RTL context, mojibake/U+FFFD/Arabic
+  Presentation Forms; detector 233→236 rules, counts re-derived,
+  fixtures per rule). Kit UI picks now bind to the referenced
+  preview files' bytes too: a preview changed or deleted since
+  the page rendered refuses the pick (409, re-ask) instead of
+  authorizing an artifact the human never saw; fixture covers
+  change + restore.
 
 - Skill supply chain: skill-audit v1.4.0 adopted as optional
   second-opinion pre-install scanner beside skill_budget --gate
   (pinned commit in skills-lock apps[], MIT, fetch-on-install;
   clean != safe, 0/103 instruction-shaped harm). Kit skills
   measured SAFE 0 findings/120 files. references/skill-budget.md.
+
+- Visual-QA acceptance (tools/visual_qa.py, generic, local-only):
+  perceptual screenshot compare with boxed changed regions +
+  ignore areas + diff budget, journey JSON/YAML -> Playwright
+  spec with semantic locators, selector healing (unique match or
+  marked uncertain, never guessed), trace.zip/HAR proof with
+  secrets masked -> ACCEPTANCE.md. Wired into quality-gates;
+  selftest 9/9. No MCP wrapper/studio UI yet (CLI only); compare
+  needs Pillow (UNVERIFIED exit if absent); Mac host UNVERIFIED.
 
 - Diagramming: svgdiagram v0.4.0 evaluated/tested — optional EN-only publication-template lane for kit users (AGPL tool, outputs unrestricted, no Arabic), pinned in skills-lock; not kit core.
 

@@ -149,7 +149,7 @@ def render_html(entries):
             f'{html.escape(", ".join(e["bundles"] + [b + " (cond.)" for b in e["conditional_in_bundles"]]) or "—")}'
             f"</p></article>")
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skill catalog — Pick Shown</title>
 <style>
