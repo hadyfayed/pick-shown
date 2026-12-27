@@ -55,7 +55,7 @@ Intake first, then the exact command it emits:
 Profiles (profiles.json): core (default), design, marketing, motion,
 marketing-site, launch, all (explicit opt-in only). Apps (binaries
 not in the zip; pinned + checksum-verified fetches, README "Apps"):
-FigCraft 0.21.0 canvas, fetched by default; VectorCraft 0.26.0
+FigCraft 0.21.0 canvas, fetched by default; VectorCraft 0.27.0
 vector live-trace and PhotoCraft 0.24.6 layered raster, opt-in only
 via --artcraft=vectorcraft,photocraft, in no default profile —
 intake offers them, human picks. Trial extras via

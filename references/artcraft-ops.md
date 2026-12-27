@@ -41,7 +41,7 @@ options + budget/licence acceptance only.
 
 ## Pins/fallbacks
 
-- Pins: VectorCraft **0.26.0** (1719 commands), PhotoCraft **0.24.6**
+- Pins: VectorCraft **0.27.0** (1740 commands), PhotoCraft **0.24.6**
   (1040 commands), pinned fetch `tools/fetch-artcraft-apps.sh
   --apps=vectorcraft,photocraft` (or `./install.sh
   --artcraft=vectorcraft,photocraft`) into `apps/` (gitignored),

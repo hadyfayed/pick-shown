@@ -9,7 +9,7 @@ on Flows page, no skill/tool/gate. Now: own `diagramming` skill +
 |---|---|---|---|---|
 | Own SVG renderer | MIT (kit) | in-repo | Pages/docs, EN/AR, a11y gates | core |
 | Mermaid | MIT | CLI 12.2.0 / Mermaid 12.4.1 (hold vs 13.0.0 rewrite) | Markdown/GitHub, sequence/state/ER | core, opt-in fetch |
-| D2 | MPL-2.0 | v0.12.0 binary + SHA-256 in skills-lock apps[] | architecture/flow polish, browserless | core, opt-in fetch |
+| D2 | MPL-2.0 | v0.12.1 binary + SHA-256 in skills-lock apps[] | architecture/flow polish, browserless | core, opt-in fetch |
 | Graphviz | EPL-2.0 | system `dot` detect, never fetch | generated dense graphs | optional |
 | LikeC4 | MIT | npm likec4@1.62.0 | C4 model, SVG via D2 codegen | optional |
 | Excalidraw | MIT | npm @excalidraw/excalidraw@0.18.1 | human sketch only, redraw to spec | optional |
@@ -18,7 +18,7 @@ on Flows page, no skill/tool/gate. Now: own `diagramming` skill +
 | svgdiagram | AGPL-3.0-only + §7 output grant | v0.4.0 tarball + SHA-256 in skills-lock apps[] | EN-only publication templates (chart/matrix/timeline/funnel) | optional for kit users, NOT kit core |
 | Kroki | MIT gateway, engines own licences | — | render API | rejected: server weight, RCE CVE ≤0.34.0, public service leak |
 
-Pulled skills: d2lang/d2 `skills/d2/` MPL-2.0 at v0.12.0 and
+Pulled skills: d2lang/d2 `skills/d2/` MPL-2.0 at v0.12.1 and
 likec4 skills MIT at v1.62.0 are pull candidates at fetch time
 (pinned, never committed); coleam00 excalidraw skill rejected
 (no licence). Until fetch wiring lands, own skill rules govern —

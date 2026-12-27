@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """VectorCraft cost-reduction ops: one quiet call per job instead of
-catalogue dumps (1719 cmds / ~1.4MB JSON), per-file info and per-size
+catalogue dumps (1740 cmds / ~1.4MB JSON), per-file info and per-size
 convert calls an agent would otherwise read. Stdlib census/palette/
 recolour need no app; raster/trace/simplify use the PINNED CLI only
 (kit apps/ agent-decided fetch, $VECTORCRAFT_CLI, or PATH) after a --version
-pin check (0.26.0) — never downloads, never runs unpinned upstream.
+pin check (0.27.0) — never downloads, never runs unpinned upstream.
 Absent app = labelled fallback or fail-closed, never silent.
 
   vc_ops.py census|palette FILE...        compact SVG census / colours
@@ -30,7 +30,7 @@ import argparse, collections, hashlib, json, os, re, shutil, subprocess
 import sys, tempfile, time
 import xml.etree.ElementTree as ET
 
-PIN = {"vectorcraft": "0.26.0", "photocraft": "0.24.6"}
+PIN = {"vectorcraft": "0.27.0", "photocraft": "0.24.6"}
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")
 RGBF = re.compile(r"rgb\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)\s*\)")

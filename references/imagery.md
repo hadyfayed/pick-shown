@@ -36,7 +36,7 @@ placeholder yes/no). Dashboard mocks in components are placeholders
 until step 1–3 replaces them.
 
 Proof (2026-12-20, sofax recreate): 19 own-geometry SVGs round-tripped
-through VectorCraft 0.26.0 (shipped SVG = VC export, exact palette
+through VectorCraft 0.27.0 (shipped SVG = VC export, exact palette
 hexes preserved, 19 native sources kept); 4 PhotoCraft 0.24.6
 composites (hero/OG + 3 thumbs, layered PSDs verified: gradient fill
 + Smart Object + adjustment); all imagery placeholders replaced in

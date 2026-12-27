@@ -78,7 +78,7 @@
       "skill": "artcraft-production",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "6f47a8ad85fadd02",
+      "kit_hash": "bdad8491d2ddce6b",
       "existing_hash": null,
       "existing_path": null
     },
