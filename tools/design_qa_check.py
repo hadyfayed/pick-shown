@@ -16,6 +16,12 @@ never claims it.
          width/height (CSS, inline, Tailwind h-/w-/size-) under
          24px on either axis (WCAG 2.2 SC 2.5.8 minimum), after
          min-size and padding are accounted. Unknown size = silent.
+         Visually-hidden elements (.visually-hidden/.sr-only/clip
+         pattern — the label is the real target) are waived.
+Generated dirs (dist/build/out/target/.next/.nuxt/coverage/.turbo/
+.svelte-kit/.output/.cache) and *.min.js/*.min.css bundles under a
+scanned root are skipped: build output is not source. Naming such a
+dir/file explicitly as the target still scans it.
   REFLEX display scale: h1 under 2x body font-size is bold body
          text, not a display scale (clamp() judged at its max).
          Email .ts/.js builders/templates are excluded: mail
@@ -68,7 +74,12 @@ from pathlib import Path
 
 EXTS = {".html", ".htm", ".tsx", ".jsx", ".ts", ".js", ".vue",
         ".svelte", ".css", ".scss"}
-SKIP = {".git", "node_modules", "vendor", "__pycache__"}
+# Generated/build output is not source: scanning dist/ bundles floors
+# minified code nobody authored (issue #57). Aligned with
+# frontend-lint SKIP_DIRS, plus framework output dirs.
+SKIP = {".git", "node_modules", "vendor", "__pycache__",
+        "dist", "build", "out", "target", ".next", ".nuxt",
+        "coverage", ".turbo", ".svelte-kit", ".output", ".cache"}
 DESTRUCTIVE = re.compile(
     r"(?i)\b(delete|remove|destroy|erase|wipe|revoke|terminate|"
     r"cancel\s+(subscription|plan|membership|account)|"
@@ -103,8 +114,13 @@ def collect(targets):
         p = Path(t).expanduser()
         if p.is_dir():
             for f in sorted(p.rglob("*")):
+                # Skip generated dirs BELOW the target; a target that
+                # is itself dist/ was named explicitly, so scan it.
+                rel_parts = f.relative_to(p).parts[:-1]
                 if f.is_file() and f.suffix.lower() in EXTS \
-                        and not (set(f.parts) & SKIP):
+                        and not (set(rel_parts) & SKIP) \
+                        and not f.name.lower().endswith(
+                            (".min.js", ".min.css")):
                     files.append(f)
         elif p.is_file():
             files.append(p)
@@ -336,6 +352,24 @@ def allowed_at(text, pos):
     return allowed(text[prev_start:prev_end])
 
 
+VISUALLY_HIDDEN_CLASSES = {"visually-hidden", "visuallyhidden",
+                           "sr-only", "screen-reader-only",
+                           "a11y-hidden"}
+
+
+def visually_hidden(cls, decls):
+    """Standard visually-hidden pattern (1px clipped input operated
+    through its label/button): the rendered label is the target, so
+    static 1px width/height is not a hit-area failure (issue #57)."""
+    if set(cls.split()) & VISUALLY_HIDDEN_CLASSES:
+        return True
+    clip = (decls.get("clip", "") + " "
+            + decls.get("clip-path", "")).lower()
+    return bool(re.search(
+        r"rect\(\s*0(px)?[\s,]+0(px)?[\s,]+0(px)?[\s,]+0(px)?\s*\)"
+        r"|inset\(\s*(50%|100%)\s*\)", clip))
+
+
 def check_markup(f, text, style, out):
     for m in TAG_RE.finditer(text):
         tag = (m.group(1) or m.group(4)).lower()
@@ -360,7 +394,8 @@ def check_markup(f, text, style, out):
                             f"{label[:40]!r} filled saturated non-danger "
                             f"hue {hue[0]:.0f}deg — danger variant or "
                             "neutral/outline", str(f)))
-        for axis, v in target_dims(cls, decls, style).items():
+        for axis, v in ({} if visually_hidden(cls, decls) else
+                        target_dims(cls, decls, style)).items():
             if v < 24:
                 out.append(("FLOOR", "design-qa.target-size",
                             f"{f.name}:{line} <{tag}> {axis} {v:g}px "
@@ -404,7 +439,9 @@ def check_css_states(style, out, css_only=False):
         # with markup the element check already covers it)
         if css_only and re.search(
                 r"(^|[\s>+~.])(button|btn|icon-btn)\b|\[role=.?button",
-                sel) and not re.search(r":(hover|focus|active)", sel):
+                sel) and not re.search(r":(hover|focus|active)", sel) \
+                and not visually_hidden(
+                    " ".join(re.findall(r"\.([\w-]+)", sel)), decls):
             for axis in ("width", "height"):
                 v = px(decls.get(axis, ""), style)
                 if v is not None and v < 24 and \
@@ -816,6 +853,39 @@ def fixtures():
                       any(r == "design-qa.display-scale"
                           for _, r, _, _ in
                           check([mail, root / "small.html"]))))
+        # issue #57: generated dirs + minified bundles are not source;
+        # visually-hidden file input is not a 1px target
+        app = root / "app"
+        (app / "src").mkdir(parents=True)
+        (app / "dist" / "assets").mkdir(parents=True)
+        (app / ".next").mkdir()
+        tiny = ('<style>.visually-hidden{width:1px;height:1px;'
+                'clip:rect(0 0 0 0);position:absolute}'
+                '.sr-only{width:1px;height:1px;'
+                'clip-path:inset(50%)}</style>'
+                '<label>Upload<input class="visually-hidden" '
+                'type="file"></label>'
+                '<input class="sr-only" type="file">'
+                '<button style="width:12px;height:12px">x</button>')
+        (app / "src" / "Compare.svelte").write_text(tiny)
+        (app / "dist" / "assets" / "index-AbC123.js").write_text(
+            '<button style="width:12px">bundled</button>')
+        (app / ".next" / "chunk.js").write_text(
+            '<button style="width:12px">bundled</button>')
+        (app / "src" / "vendor.min.js").write_text(
+            '<button style="width:12px">minified</button>')
+        collected = collect([str(app)])
+        cases.append(("collect skips dist/.next/*.min.js under root",
+                      [f.name for f in collected]
+                      == ["Compare.svelte"]))
+        cases.append(("collect scans dist/ when named explicitly",
+                      [f.name for f in collect([str(app / "dist")])]
+                      == ["index-AbC123.js"]))
+        src_findings = check(collected)
+        cases.append(("visually-hidden/sr-only inputs waived, "
+                      "real 12px button still floors",
+                      sum(r == "design-qa.target-size"
+                          for _, r, _, _ in src_findings) == 2))
     ok = True
     for name, passed in cases:
         print(("ok  " if passed else "FAIL"), name)

@@ -50,6 +50,10 @@ the design/mark pick —
   Per axis: colors-pick/schemas-pick: N (human pick recorded) OR
   colors-recommendation/schemas-recommendation: Option N
   (recommendation only). pick-prompt asks color + schema numbers.
+  '<axis>-pick: none' (Kit UI "None of these — deal again") is a
+  valid settled answer on any axis: the axis re-deals next round.
+  It is not a shipped pick — status: picked still requires a
+  numbered design/mark (or generic-axis) pick.
 Missing consultation = FLOOR: palette/schema are user decisions,
 never agent defaults baked into design options unseen.
 
@@ -152,6 +156,15 @@ def _pick_num(value):
         return None
     m = re.match(r"\s*(?:option\s*)?([A-Za-z]?\d+)\b", value, re.I)
     return m.group(1) if m else None
+
+
+def _is_none_pick(value):
+    """Kit UI's 'None of these — deal again' answer, recorded as
+    '<axis>-pick: none'. A valid settled state for the round (the
+    axis re-deals next round), never a shipped pick: status: picked
+    still needs a numbered option on design/mark (issue #56)."""
+    return bool(value) and bool(
+        re.match(r"\s*none\b", value, re.I))
 
 
 def _image_info(path):
@@ -376,9 +389,11 @@ def _consultation(text, sections, accepted, floor):
         axis_rec = _field(text, f"{prefix}-recommendation") or \
             _field(text, f"{axis}-recommendation") or ""
         if pick:
-            if _pick_num(pick) not in [r[0] for r in rows]:
+            if not _is_none_pick(pick) and \
+                    _pick_num(pick) not in [r[0] for r in rows]:
                 floor(f"{prefix}-pick {pick!r} is not among the "
-                      f"presented {axis} options")
+                      f"presented {axis} options (or 'none' — "
+                      f"none of these, deal again)")
         elif "recommendation only" in axis_rec.lower():
             m = re.search(r"option\s*([A-Za-z]?\d+)", axis_rec, re.I)
             if not m or m.group(1) not in [r[0] for r in rows]:
@@ -415,8 +430,8 @@ def _choice_gate(project, text, status, floor,
         raw = _field(text, f"{axis}-pick")
         if not raw or _placeholder(raw):
             continue
-        picks[axis] = "none" if raw.strip().lower().startswith(
-            "none") else (_pick_num(raw) or raw.strip())
+        picks[axis] = "none" if _is_none_pick(raw) else (
+            _pick_num(raw) or raw.strip())
     if not picks and status != "picked":
         return  # no human pick yet: nothing to evidence
     fallback = _field(text, "chat-fallback") or ""
@@ -654,7 +669,13 @@ def _options_findings(project):
             floor(f"status: picked but no {axis_name}-pick recorded "
                   "— picked means the human picked design AND mark "
                   "by number")
-        elif pick and _pick_num(pick) not in [r[0] for r in rows]:
+        elif status == "picked" and _is_none_pick(pick):
+            floor(f"status: picked but {axis_name}-pick is 'none' "
+                  "— none means deal again, not a shipped pick; "
+                  "re-deal the axis and record a numbered pick "
+                  "before status: picked")
+        elif pick and not _is_none_pick(pick) and \
+                _pick_num(pick) not in [r[0] for r in rows]:
             floor(f"{axis_name}-pick {pick!r} is not among the "
                   f"presented {axis_name} options "
                   f"{[r[0] for r in rows]}")
@@ -786,7 +807,12 @@ def _choice_manifest_findings(project):
         pick = _field(text, f"{slug}-pick")
         if status == "picked" and not pick:
             floor(f"status: picked but no {slug}-pick recorded")
-        elif pick and not pick.strip().lower().startswith("none") \
+        elif status == "picked" and _is_none_pick(pick):
+            floor(f"status: picked but {slug}-pick is 'none' — "
+                  "none means deal again, not a shipped pick; "
+                  "re-deal the axis and record a numbered pick "
+                  "before status: picked")
+        elif pick and not _is_none_pick(pick) \
                 and _pick_num(pick) not in [r[0] for r in rows]:
             floor(f"{slug}-pick {pick!r} is not among the "
                   f"presented {slug} options")
@@ -951,6 +977,29 @@ def _fixture_cases_extra(td):
     cases.append(("picked numbers not presented floor",
                   sum("is not among" in f["message"]
                       for f in findings(bad_pick)) >= 2))
+    # Kit UI 'None of these' records '<axis>-pick: none' (issue #56):
+    # settled for the round on consultation + design/mark axes alike
+    none_pick = _fixture(
+        Path(td) / "np",
+        GOOD.replace("colors-recommendation: Option 1 "
+                     "(recommendation only)",
+                     "colors-pick: none")
+        + "\ndesign-pick: none\nmark-pick: none\n")
+    with open(none_pick / "ui-events.jsonl", "a") as fh:
+        fh.write(json.dumps(dict(
+            seq=2, id="fixture-event-2", type="pick",
+            picks={"colors": "none", "design": "none",
+                   "mark": "none"})) + "\n")
+    cases.append(("'none' picks (deal again) pass awaiting-pick",
+                  findings(none_pick) == []))
+    picked_none = _fixture(
+        Path(td) / "pn",
+        GOOD.replace("status: awaiting-pick", "status: picked")
+        + "\ndesign-pick: none\nmark-pick: 1\n")
+    cases.append(("status picked + design-pick none floors "
+                  "(re-deal, not shipped)",
+                  any("deal again" in f["message"]
+                      for f in findings(picked_none))))
     dup_img = _fixture(
         Path(td) / "dup",
         GOOD.replace("design/option-2.png", "design/option-1.png"))
@@ -1146,6 +1195,20 @@ def _fixture_cases_generic(td):
                                .replace("runtime-pick: 2\n", ""))
     cases.append(("generic awaiting-pick passes pre-pick",
                   findings(awaiting) == []))
+    none_await = _choice_fixture(
+        Path(td) / "gen-none", CHOICE_GOOD
+        .replace("status: picked", "status: awaiting-pick")
+        .replace("runtime-pick: 2", "runtime-pick: none"),
+        {"runtime": "none"})
+    cases.append(("generic 'none' pick passes awaiting-pick",
+                  findings(none_await) == []))
+    none_picked = _choice_fixture(
+        Path(td) / "gen-none-picked", CHOICE_GOOD
+        .replace("runtime-pick: 2", "runtime-pick: none"),
+        {"runtime": "none"})
+    cases.append(("generic status picked + none floors",
+                  any("deal again" in f["message"]
+                      for f in findings(none_picked))))
     return cases
 
 
