@@ -11,6 +11,15 @@ allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 Run, don't assert. Evidence in projects/<name>/checks/.
 - Visual/a11y/RTL: tests/ Playwright+axe matrix EN/AR x theme x
   viewport; baselines from pinned env only; contrast floors.
+- Visual acceptance (`tools/visual_qa.py`, local only): `compare`
+  baseline vs candidate (boxed regions, ignore clocks/ads, diff
+  budget); text over photo/gradient heroes measured with
+  `contrast IMAGE --fg #rrggbb` on the background region before a
+  pick (p5 ratio, not the mean); journeys as JSON/YAML compiled to
+  Playwright specs with semantic locators (`compile`); broken
+  selectors healed to unique testid/role/label or marked uncertain
+  (`heal`); failed runs explained from trace.zip/HAR root cause
+  into ACCEPTANCE.md (`proof`) — a 5xx is not a flaky locator.
 - Perf: budget stated at intake (e.g. LCP/CLS/JS KB), measured on
   preview URL, mobile profile; regressions block launch gate.
   Static sites: `tools/axe_perf.py SITE PAGES...` (axe WCAG A/AA +
