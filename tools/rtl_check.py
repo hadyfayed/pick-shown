@@ -586,8 +586,13 @@ def scan(paths):
     for p in paths:
         p = Path(p)
         if p.is_dir():
+            # Minified bundles under a scanned root are vendored/
+            # generated code, not authored CSS (same rule as
+            # design_qa_check, issue #57); naming one explicitly
+            # still scans it.
             files += sorted(f for f in p.rglob("*")
-                            if f.is_file() and f.suffix in EXTS)
+                            if f.is_file() and f.suffix in EXTS
+                            and not f.name.endswith((".min.js", ".min.css")))
         elif p.is_file():
             files.append(p)
         else:
@@ -601,7 +606,14 @@ def run_fixtures():
     base = ROOT / "tools" / "fixtures" / "rtl"
     good, _ = scan([base / "good"])
     bad, _ = scan([base / "bad"])
-    ok = not good and bool(bad)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        bundle = Path(td) / "vendor.min.js"
+        bundle.write_text(".x{left:0;margin-right:4px}")
+        skipped, _ = scan([Path(td)])
+        explicit, _ = scan([bundle])
+    ok = not good and bool(bad) and not skipped and bool(explicit)
+    print(f"fixture rtl/min-bundle: {'PASS (skipped in tree, scanned explicit)' if not skipped and explicit else 'FAIL'}")
     print(f"fixture rtl/good: {'PASS (clean)' if not good else 'FAIL ' + str(good)}")
     print(f"fixture rtl/bad: {'PASS (rejected ' + str(len(bad)) + ' hits)' if bad else 'FAIL (accepted)'}")
     return 0 if ok else 1

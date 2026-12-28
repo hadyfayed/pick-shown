@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Kit UI navigation 2+3 mix (hady pick 2026-12-28: "Ui kit is
+  hard to navigate... add alpine.js"; options 2 command rail +
+  3 focus stage, both "very good ideas"): sidebar is now a
+  command rail (axis table of contents with settled/open marks,
+  `/` jump search, scrollspy), settled axes collapse to a
+  summary line (heading/rail reopens), a sticky confirm bar
+  names the next open axis from anywhere on the page, and the
+  preview pane is a focus stage (axis tabs, options filmstrip
+  with actual thumbnails, arrow keys flip the A/B pair, RTL
+  aware). Driven by the Alpine.js **CSP build** 3.17.6 (MIT),
+  vendored pinned offline in `tools/assets/` (sha256 in
+  `tools/assets/README.md`, licence alongside) and served
+  same-origin — no CDN, no `unsafe-eval`, page CSP unchanged.
+  The server-rendered form still works with JS off; Alpine
+  enhances navigation, never gates the pick. Fixtures 61/61
+  (was 52/52); headless-Chromium proof EN/AR/mobile (settled
+  collapse, next-open bar, filmstrip); Mac host UNVERIFIED.
 - Host-session issue fixes (#55/#56/#57, reported against v0.17.0):
   a Kit UI page rendered while the session stamp is stale now
   reloads itself once the session is re-stamped (banner carries a

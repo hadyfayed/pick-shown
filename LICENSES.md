@@ -24,6 +24,24 @@ non-opt-in entries against it, opt-in hashes recorded for the same
 check). Pin-bump process:
 `references/pin-bump-review.md`.
 
+## Vendored runtime (committed, pinned — the one exception)
+
+### Alpine.js CSP build 3.17.6 — MIT (Kit UI navigation)
+
+`tools/assets/alpine-csp-3.17.6.min.js` is the `@alpinejs/csp`
+3.17.6 `dist/cdn.min.js`, committed because Kit UI must work
+offline on loopback with no CDN and no install-time fetch in
+the pick path (hady direction 2026-12-28). CSP build only: the
+standard build needs `unsafe-eval`, which would weaken the
+picker CSP. Source: npm registry tarball, integrity verified
+against the registry sha512; file sha256 + provenance in
+`tools/assets/README.md`; licence text in
+`tools/assets/LICENSE-alpine.md` (MIT, Caleb Porzio and
+contributors). Pin bumps are human-diff-reviewed like every
+other pin; the fixture suite pins the sha256 so a silent swap
+floors. This exception is for a runtime library the kit itself
+executes, not for third-party skills (fetched, never committed).
+
 ## Fetched at install time — third-party skill rules (not in git)
 
 `tools/fetch-third-party-skills.sh` (run by `install.sh`) clones each

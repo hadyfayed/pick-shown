@@ -2153,6 +2153,7 @@ def main(argv):
     design_mds = [f for f in files if f.name == "DESIGN.md"]
     svgs = [f for f in files if f.suffix.lower() == ".svg"]
     code = [f for f in files if f.suffix.lower() in CODE_EXT
+            and not f.name.lower().endswith((".min.js", ".min.css"))  # vendored bundles, #57
             and "generated" not in f.parts and not is_proof(f)]
     sites = [d for d in dirs if has_index(d)
              and not is_proof(d)]

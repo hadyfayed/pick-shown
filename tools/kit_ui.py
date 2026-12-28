@@ -37,6 +37,14 @@ first-class via CHOICE.md (templates/CHOICE.md): any
 rows is a pickable axis beside the six fixed design axes in
 OPTIONS.md; both manifests may coexist, picks write back to
 the manifest that declared the axis, one journal for both.
+Navigation (hady pick 2026-12-28, options 2+3 mix): command
+rail (axis TOC in the sidebar, `/` jump search, scrollspy,
+settled axes collapse) + focus stage (axis tabs and an options
+filmstrip on the preview pane, arrow keys flip the pair) +
+sticky confirm bar naming the next open axis. Driven by the
+vendored Alpine.js CSP build (tools/assets/, MIT, pinned,
+offline, no unsafe-eval); the server-rendered form still works
+with JS off — Alpine enhances, never gates the pick.
 Pair preview: selected option vs next in its axis (wrap), real
 image or sandboxed live HTML iframe (sandbox=allow-scripts,
 no allow-same-origin) when the row cell is an .html file;
@@ -186,7 +194,9 @@ STR = {
    axis_of="Axis", no_preview="No image for this option — its exact name and details are shown.",
    pair="Side by side", prefer_a="Prefer A", prefer_b="Prefer B",
    next_batch="Next batch", pivot="Pivot direction",
-   done_build="Done — build this"),
+   done_build="Done — build this", jump="Jump to axis",
+   next_open="Next open", reopen="click heading to reopen",
+   stage_keys="←/→ flip pair · / jump search"),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -212,8 +222,148 @@ STR = {
    axis_of="المحور", no_preview="لا صورة لهذا الخيار — يظهر اسمه وتفاصيله بالضبط.",
    pair="جنبًا إلى جنب", prefer_a="أفضّل أ", prefer_b="أفضّل ب",
    next_batch="الدفعة التالية", pivot="تغيير الاتجاه",
-   done_build="انتهى — ابنِ هذا")}
-APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty),
+   done_build="انتهى — ابنِ هذا", jump="الانتقال إلى محور",
+   next_open="التالي المفتوح", reopen="انقر العنوان لإعادة الفتح",
+   stage_keys="←/→ لتبديل الزوج · / للبحث والانتقال")}
+APP_JS = """// Kit UI navigation (options 2+3 mix): Alpine CSP component.
+// Registered before /alpine.js loads; CSP build = no eval, the
+// page CSP (script-src 'self') is unchanged. State only enhances
+// navigation — picks remain the server-rendered form POST.
+document.addEventListener("alpine:init",function(){
+ Alpine.data("kitUi",function(){return{
+  query:"", active:"", nextLabel:"",
+  sections:function(){return Array.prototype.slice.call(
+    document.querySelectorAll("section[data-axis]"));},
+  settledAxes:function(){var out=[];
+    this.sections().forEach(function(sec){
+      if(sec.querySelector('input[type="radio"]:checked'))
+        out.push(sec.dataset.axis);});
+    return out;},
+  refreshBar:function(){
+    var bar=document.getElementById("confirm-bar"); if(!bar)return;
+    var secs=this.sections(), done=this.settledAxes();
+    var next=secs.filter(function(s){
+      return done.indexOf(s.dataset.axis)<0;})[0];
+    this.nextLabel=done.length+"/"+secs.length+" "+bar.dataset.settledWord
+      +(next?" · "+bar.dataset.nextWord+": "+next.getAttribute("aria-label")
+             :" · "+bar.dataset.allWord);
+    document.querySelectorAll("[data-rail-axis]").forEach(function(a){
+      var mark=a.querySelector("[data-rail-mark]");
+      if(mark)mark.textContent=
+        done.indexOf(a.dataset.railAxis)>=0?"✓":"○";});
+  },
+  film:function(axis){
+    var strip=document.getElementById("filmstrip"); if(!strip)return;
+    var sec=document.querySelector('section[data-axis="'+axis+'"]');
+    if(!sec)return;
+    strip.innerHTML="";
+    sec.querySelectorAll(".card").forEach(function(card){
+      var r=card.querySelector('input[type="radio"]'); if(!r)return;
+      var b=document.createElement("button");
+      b.type="button"; b.className="film-item";
+      b.dataset.filmAxis=axis; b.dataset.filmValue=r.value;
+      b.setAttribute("x-on:click","filmPick");
+      var thumb=card.querySelector(".thumb");
+      if(thumb){var im=document.createElement("img");
+        im.src=thumb.src; im.alt=""; b.appendChild(im);}
+      var cap=document.createElement("span");
+      var name=card.querySelector("b,.none-label");
+      cap.textContent=(r.value==="none"?"—":r.value)+" "+
+        (name?name.textContent:"");
+      b.appendChild(cap);
+      if(r.checked)b.classList.add("on");
+      strip.appendChild(b);
+    });
+    document.querySelectorAll("[data-stage-axis]").forEach(function(tab){
+      tab.classList.toggle("on",tab.dataset.stageAxis===axis);});
+  },
+  select:function(axis,value,focus){
+    var r=document.querySelector('input[type="radio"][name="'+axis+
+      '"][value="'+value+'"]');
+    if(!r)return;
+    r.checked=true;
+    r.dispatchEvent(new Event("change",{bubbles:true}));
+    if(focus)r.focus();
+  },
+  jumpTo:function(axis){
+    var sec=document.querySelector('section[data-axis="'+axis+'"]');
+    if(!sec)return;
+    sec.classList.remove("collapsed");
+    this.active=axis; this.film(axis);
+    sec.scrollIntoView({behavior:"smooth",block:"start"});
+    sec.focus({preventScroll:true});
+  },
+  jump:function(e){e.preventDefault();
+    this.jumpTo(e.currentTarget.dataset.railAxis||
+                e.currentTarget.dataset.stageAxis);},
+  toggle:function(e){
+    var sec=e.currentTarget.closest("section[data-axis]");
+    if(sec){sec.classList.toggle("collapsed");
+      this.active=sec.dataset.axis; this.film(sec.dataset.axis);}},
+  filter:function(){
+    var q=this.query.trim().toLowerCase();
+    document.querySelectorAll("[data-rail-axis]").forEach(function(a){
+      a.hidden=!!q&&a.textContent.toLowerCase().indexOf(q)<0;});
+  },
+  filmPick:function(e){
+    var b=e.currentTarget;
+    this.select(b.dataset.filmAxis,b.dataset.filmValue,false);
+    this.film(b.dataset.filmAxis);},
+  nextOpen:function(){
+    var done=this.settledAxes();
+    var next=this.sections().filter(function(s){
+      return done.indexOf(s.dataset.axis)<0;})[0];
+    if(next)this.jumpTo(next.dataset.axis);},
+  keys:function(e){
+    var t=e.target;
+    if(t.tagName==="TEXTAREA"||t.tagName==="SELECT")return;
+    if(e.key==="/"&&!(t.tagName==="INPUT"&&t.type!=="radio")){
+      var s=document.getElementById("rail-search");
+      if(s){e.preventDefault();s.focus();s.select();} return;}
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    if(t.tagName==="INPUT"&&t.type!=="radio")return;
+    var prefer=document.querySelector("[data-prefer-a]");
+    var axis=this.active||(prefer&&prefer.dataset.axis);
+    if(!axis)return;
+    var radios=Array.prototype.slice.call(document.querySelectorAll(
+      'input[type="radio"][name="'+axis+'"]'))
+      .filter(function(r){return r.value!=="none";});
+    if(radios.length<2)return;
+    var i=radios.findIndex(function(r){return r.checked;});
+    var dir=(e.key==="ArrowRight"?1:-1)*
+      (document.documentElement.dir==="rtl"?-1:1);
+    var nxt=radios[(i+dir+radios.length)%radios.length];
+    e.preventDefault();
+    this.select(axis,nxt.value,true); this.film(axis);
+  },
+  init:function(){
+    var self=this;
+    // Settled axes collapse on load (server render stays expanded
+    // so no-JS still shows every card); rail/heading reopens.
+    this.sections().forEach(function(sec){
+      if(sec.dataset.settled==="1")sec.classList.add("collapsed");});
+    var first=this.sections()[0];
+    if(first){this.active=first.dataset.axis;
+      this.film(first.dataset.axis);}
+    this.refreshBar();
+    document.addEventListener("change",function(e){
+      if(e.target.type==="radio"){self.active=e.target.name;
+        self.film(e.target.name); self.refreshBar();}});
+    if("IntersectionObserver" in window){
+      var spy=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(!en.isIntersecting)return;
+          var axis=en.target.dataset.axis;
+          document.querySelectorAll("[data-rail-axis]").forEach(
+            function(a){a.classList.toggle("on",
+              a.dataset.railAxis===axis);});
+        });},{rootMargin:"-20% 0px -70% 0px"});
+      this.sections().forEach(function(sec){spy.observe(sec);});
+    }
+  }
+ };});
+});
+// Kit UI live loop: poll /state, reload on change (banner if dirty),
 // presence dot, keyboard picks. Token read from the page URL only.
 (function(){
  var q=new URLSearchParams(location.search), token=q.get("token")||"";
@@ -468,6 +618,33 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
     pair = (f'<p class="axis amber">{esc(s_["pair"].upper())}</p>'
             f'<div class=pv-pair data-pv-pair>{figure(dr, "A", "a")}'
             f'{figure(nxt, "B", "b")}</div>')
+    # Focus stage: axis tabs + options filmstrip for the default
+    # axis (Alpine rebuilds the strip per axis live; export keeps
+    # the static strip so the actual options stay visible).
+    tabs = "".join(
+        f'<button type="button" class="stage-tab'
+        f'{" on" if default and m["axis"] == default[0] else ""}" '
+        f'data-stage-axis="{esc(m["axis"])}"'
+        + (' x-on:click="jump"' if live and not s["stale"] else "")
+        + f'>{esc(m["ar"] if lang == "ar" else m["en"])}'
+        f'{" ✓" if s["picks"].get(m["axis"]) else ""}</button>'
+        for m in s["axes"] if s["options"].get(m["axis"]))
+    film_items = ""
+    if default:
+        for r in default[4]:
+            th = (f'<img src="{esc(img_src(shown_ref(r["image"])))}" alt="">'
+                  if shown_ref(r["image"]) else "")
+            film_items += (
+                f'<button type="button" class="film-item'
+                f'{" on" if dr and r["n"] == dr["n"] else ""}" '
+                f'data-film-axis="{esc(default[0])}" '
+                f'data-film-value="{r["n"]}"'
+                + (' x-on:click="filmPick"' if live and not s["stale"] else "")
+                + f'>{th}<span>{r["n"]} {esc(r["name"])}</span></button>')
+    stage = (f'<nav class=stage-tabs aria-label="{esc(s_["jump"])}">{tabs}</nav>'
+             f'<div class=filmstrip id="filmstrip">{film_items}</div>'
+             f'<span class=keys>{s_["stage_keys"]}</span>') if tabs else ""
+
     meta = (f'<div class=meta>'
             f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
             f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
@@ -487,9 +664,52 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
         confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
     preview = (f'<aside class=preview id=preview aria-live="polite">'
                f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
-               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pair}'
+               f'<h2 data-pv-title>{esc(pv_title)}</h2>{stage}{pair}'
                f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
     return preview
+
+def _nav_chrome(s, s_, lang, live, sections, pr):
+    """Command rail (option 2) + sticky confirm bar: sidebar axis
+    TOC with jump search, and the next-open bar. Split from
+    render() for the complexity floor."""
+    esc = html.escape
+    confirm_bar = ""
+    if live and not s["stale"] and sections:
+        nxt_axis = next((m for m in s["axes"]
+                         if not s["picks"].get(m["axis"])), None)
+        nxt_label = (f'{pr["settled"]}/{pr["total"]} {s_["settled"]}'
+                     + (f' · {s_["next_open"]}: '
+                        f'{esc(nxt_axis["ar"] if lang == "ar" else nxt_axis["en"])}'
+                        if nxt_axis else f' · {s_["all_settled"]}'))
+        confirm_bar = (
+            f'<div class=confirm-bar id="confirm-bar" '
+            f'data-settled-word="{esc(s_["settled"])}" '
+            f'data-next-word="{esc(s_["next_open"])}" '
+            f'data-all-word="{esc(s_["all_settled"])}">'
+            f'<span x-text="nextLabel">{nxt_label}</span>'
+            f'<button type="button" class="btn alt dark" '
+            f'x-on:click="nextOpen">{s_["next_open"]} ↓</button>'
+            f'<button class=btn name="action" value="finish">'
+            f'{s_["confirm"]}</button></div>')
+    rail = ""
+    if sections:
+        links = "".join(
+            f'<a class=rail-link href="#axis-{esc(m["axis"])}" '
+            f'data-rail-axis="{esc(m["axis"])}"'
+            + (' x-on:click="jump"' if live and not s["stale"] else "")
+            + f'><span data-rail-mark>'
+            f'{"✓" if s["picks"].get(m["axis"]) else "○"}</span> '
+            f'{i + 1}. {esc(m["ar"] if lang == "ar" else m["en"])}</a>'
+            for i, m in enumerate(s["axes"]) if s["options"].get(m["axis"]))
+        search = ""
+        if live and not s["stale"]:
+            search = (f'<input id="rail-search" class=rail-search '
+                      f'type="search" x-model="query" x-on:input="filter" '
+                      f'placeholder="{esc(s_["jump"])}…  /" '
+                      f'aria-label="{esc(s_["jump"])}">')
+        rail = (f'<nav class=rail aria-label="{esc(s_["jump"])}">'
+                f'{search}{links}</nav>')
+    return rail, confirm_bar
 
 def render(project, lang="en", token="", live=True, msg="", echo=None,
            preselect=None):
@@ -569,10 +789,27 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
             prev = esc((latest.get("axis_notes") or {}).get(axis, ""))
             note = (f'<label class=axis-note>{s_["axis_notes"]}'
                     f'<textarea name="notes-{axis}" rows="1">{prev}</textarea></label>')
+        pick_val = s["picks"].get(axis)
+        picked_name = next((r["name"] for r in rows
+                            if str(r["n"]) == pick_val), None)
+        settled_line = ""
+        if pick_val:
+            settled_line = (
+                f'<p class=settled-line>✓ {esc(label)} — '
+                f'{esc(picked_name or s_["none"])} '
+                f'<span>({s_["reopen"]})</span></p>')
+        heading = (
+            f'<button type="button" class="axis axis-toggle" '
+            f'data-axis-toggle="{axis}"'
+            + (' x-on:click="toggle"' if live and not s["stale"] else "")
+            + f'>{s_["axis_of"]} {idx + 1}/{len(s["axes"])} — '
+            f'{esc(label.upper())}'
+            f'{" ✓" if pick_val else ""}</button>')
         sections.append(
-            f'<section data-axis="{axis}" tabindex="0" aria-label="{esc(label)}">'
-            f'<p class=axis>{s_["axis_of"]} {idx + 1}/{len(s["axes"])} — {esc(label.upper())}</p>'
-            + "".join(cards) + note + "</section>")
+            f'<section data-axis="{axis}" id="axis-{axis}" tabindex="0" '
+            f'data-settled="{"1" if pick_val else "0"}" '
+            f'aria-label="{esc(label)}">'
+            + heading + settled_line + "".join(cards) + note + "</section>")
     if default is None and s["axes"] and s["options"][s["axes"][0]["axis"]]:
         m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
         default = (m0["axis"], m0["ar"] if lang == "ar" else m0["en"], r0,
@@ -616,24 +853,27 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
     if live and not s["stale"] and sections:
         notes_field = (f'<label class=notes>{s_["notes"]}'
                        f'<textarea name="notes" rows="2">{esc(latest.get("notes", ""))}</textarea></label>')
+    rail, confirm_bar = _nav_chrome(s, s_, lang, live, sections, pr)
     main = (f'<main><h1>{s_["dealt"]}<br><i>{s_["chosen"]}</i></h1>'
             f'<p class=lede>{s_["select"]}</p>{banner}{agent_status}'
             f'{f"<p class=msg role=status>{esc(msg)}</p>" if msg else ""}{echo_html}'
             f'<p id="live-banner" hidden>{s_["changed"]} '
             f'<button id="live-reload" type="button" data-reload>{s_["reload_now"]}</button></p>'
-            + ("".join(sections) or "<p>—</p>") + notes_field + "</main>")
+            + ("".join(sections) or "<p>—</p>") + notes_field
+            + confirm_bar + "</main>")
     sidebar = (f'<aside class=side><h2 class=brand>{s_["title"]}</h2>'
                f'<p>{s_["project"].upper()}<br>{esc(Path(s["project"]).name)}</p>'
                f'<p>{s_["status"].upper()}<br>{esc(str(s["status"] or s_["waiting"]))}</p>'
                f'<p>{s_["settled"].upper()} {pr["settled"]}/{pr["total"]}</p>'
                f'<div class=bar role=progressbar aria-valuenow="{pct}" '
                f'aria-valuemin="0" aria-valuemax="100"><i style="width:{pct}%"></i></div>'
-               f'{presence}<p class=lang>EN · عربي {lang_link}</p>'
+               f'{presence}{rail}<p class=lang>EN · عربي {lang_link}</p>'
                f'<p class=side-meta>v{esc(s["version"])} · {esc(str(s["fingerprint"]))}<br>'
                f'{s_["findings"]}: {s["findings"].get("open", 0)} {s_["open_"]}, '
                f'{s["findings"].get("waiting-human", 0)} {s_["waiting"]}</p></aside>')
     if live and not s["stale"] and sections:
-        body = (f'<div class=shell>{sidebar}'
+        body = (f'<div class=shell x-data="kitUi" '
+                f'x-on:keydown.window="keys">{sidebar}'
                 f'<form class=work method="post" action="/pick?token={token}">'
                 f'<input type="hidden" name="options_sha" value="{s["options_sha"]}">'
                 f'<input type="hidden" name="lang" value="{lang}">'
@@ -641,7 +881,12 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                 f'{main}{preview}</form></div>')
     else:
         body = f'<div class=shell>{sidebar}<div class=work>{main}{preview}</div></div>'
-    script = f'<script src="/app.js?token={token}" defer></script>' if live else ""
+    # app.js first (registers the Alpine component on alpine:init),
+    # then the vendored Alpine CSP build; both same-origin, defer
+    # preserves order. Export stays script-free read-only.
+    script = (f'<script src="/app.js?token={token}" defer></script>'
+              f'<script src="/alpine.js?token={token}" defer></script>'
+              if live else "")
     return f"""<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{s_['title']} — {esc(Path(s['project']).name)}</title><style>
@@ -706,6 +951,40 @@ main section{{animation:rise .35s ease both}}
 @media (max-width:1100px){{.work{{grid-template-columns:minmax(0,1fr) 400px}}}}
 @media (max-width:820px){{.shell{{grid-template-columns:1fr}} .work{{grid-template-columns:1fr}}
 .side{{padding:18px 22px}} main{{padding:22px}} .preview{{order:2}}}}
+.rail{{margin:16px 0;display:grid;gap:2px}}
+.rail-search{{width:100%;padding:9px 10px;margin-bottom:8px;background:#1c2027;
+color:#f6f1e7;border:1px solid #444;font:inherit}}
+.rail-search:focus-visible{{outline:3px solid #e8a33d;outline-offset:1px}}
+.side .rail-link{{display:block;color:#d8d4c8;text-decoration:none;padding:8px 10px;
+font-size:14px;border-inline-start:3px solid transparent}}
+.side .rail-link:hover{{background:#1c2027}} .side .rail-link.on{{background:#e63b2e;
+color:#fff;border-inline-start-color:#e8a33d}}
+.rail-link:focus-visible{{outline:3px solid #e8a33d;outline-offset:1px}}
+.axis-toggle{{background:none;border:0;padding:6px 0;cursor:pointer;text-align:start}}
+.axis-toggle:focus-visible{{outline:3px solid #0969da;outline-offset:2px}}
+section.collapsed .card,section.collapsed .axis-note{{display:none}}
+.settled-line{{display:none;color:#2e7d32;font-weight:700}}
+.settled-line span{{color:#777;font-weight:400;font-size:13px}}
+section.collapsed .settled-line{{display:block}}
+.confirm-bar{{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;
+align-items:center;flex-wrap:wrap;background:#111418;color:#f6f1e7;
+padding:12px 16px;margin-top:18px;box-shadow:0 -8px 24px rgba(0,0,0,.18)}}
+.confirm-bar span{{margin-inline-end:auto;font:13px ui-monospace,monospace}}
+.btn.alt.dark{{border-color:#f6f1e7}}
+.stage-tabs{{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}}
+.stage-tab{{background:transparent;color:#d8d4c8;border:1px solid #555;
+border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}}
+.stage-tab.on{{background:#e63b2e;border-color:#e63b2e;color:#fff;font-weight:700}}
+.stage-tab:focus-visible,.film-item:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
+.filmstrip{{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));
+gap:8px;margin:10px 0}}
+.film-item{{background:#1c2027;color:#f6f1e7;border:1px solid #444;padding:8px;
+cursor:pointer;text-align:start;font:inherit;font-size:12px;overflow-wrap:anywhere}}
+.film-item img{{width:100%;height:56px;object-fit:cover;display:block;margin-bottom:6px}}
+.film-item.on{{outline:2px solid #e63b2e;border-color:#e63b2e}}
+.preview{{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
+.pv-fig iframe{{height:340px}}
+@media (max-width:820px){{.preview{{position:static;max-height:none}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
 </style></head><body data-options-sha="{s['options_sha'] or ''}" data-stale="{'1' if s['stale'] else '0'}">{body}{script}
 </body></html>"""
@@ -863,6 +1142,16 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
             if lang not in STR: lang = "en"
             if u.path == "/app.js":
                 return self._send(200, APP_JS, "text/javascript; charset=utf-8")
+            if u.path == "/alpine.js":
+                # Vendored Alpine.js CSP build (MIT, pinned 3.17.6,
+                # tools/assets/ + LICENSE-alpine.md): same-origin,
+                # offline, no unsafe-eval. Missing file = picker
+                # still works server-rendered, navigation unenhanced.
+                f = KIT / "tools" / "assets" / "alpine-csp-3.17.6.min.js"
+                if not f.is_file():
+                    return self._send(404, "not found")
+                return self._send(200, f.read_bytes(),
+                                  "text/javascript; charset=utf-8")
             if u.path == "/state":
                 s = state(project)
                 return self._send(200, json.dumps(dict(
@@ -1026,6 +1315,38 @@ def _fixtures_pair(check, req, td, gev):
         "| # | name | preview |\n|---|---|---|\n| 1 | Only |  |\n")
     check("single-option axis hides pair figure B",
           "data-pv-fig-b hidden" in render(one, "en", token="t"))
+    nav = render(h, "en", token="t")
+    check("command rail + jump search + scrollspy hooks (option 2)",
+          'data-rail-axis="design"' in nav and 'id="rail-search"' in nav
+          and 'x-model="query"' in nav and 'href="#axis-design"' in nav
+          and 'id="axis-design"' in nav and "IntersectionObserver" in APP_JS)
+    check("focus stage tabs + filmstrip + arrow flip (option 3)",
+          'data-stage-axis="design"' in nav and 'id="filmstrip"' in nav
+          and 'data-film-value="2"' in nav and "ArrowRight" in APP_JS
+          and "filmPick" in nav)
+    check("sticky confirm bar names next open axis",
+          'id="confirm-bar"' in nav and "Next open" in nav
+          and 'x-text="nextLabel"' in nav
+          and "position:sticky" in nav)
+    check("Alpine CSP vendored, no eval, script order app->alpine",
+          'x-data="kitUi"' in nav and 'alpine:init' in APP_JS
+          and nav.index("/app.js") < nav.index("/alpine.js")
+          and "unsafe-eval" not in nav)
+    alpine_file = KIT / "tools" / "assets" / "alpine-csp-3.17.6.min.js"
+    check("vendored alpine file pinned sha256 + licence present",
+          alpine_file.is_file()
+          and sha(alpine_file) ==
+          "4f1fac7f289fcd8ef4d00f8d0d99a002afe0bcc98c8807bc585b0992bf7fc892"
+          and b"eval(" not in alpine_file.read_bytes()
+          and (KIT / "tools" / "assets" / "LICENSE-alpine.md").is_file())
+    check("settled axis collapsible + summary line, no-JS expanded",
+          'data-settled="1"' in nav and "settled-line" in nav
+          and "section.collapsed .card" in nav
+          and 'class="card" hidden' not in nav)
+    check("nav EN/AR strings",
+          "Jump to axis" in nav
+          and "الانتقال إلى محور" in render(h, "ar", token="t")
+          and "التالي المفتوح" in render(h, "ar", token="t"))
 
 def fixtures():
     import urllib.request, urllib.error
@@ -1082,6 +1403,11 @@ def fixtures():
         code, _, js = req(f"{base}/app.js?token={srv.token}")
         check("/app.js poll, token not in JS", code == 200 and "/state" in js
               and srv.token not in js and "setInterval(poll,2000)" in js)
+        code, _, alp = req(f"{base}/alpine.js?token={srv.token}")
+        check("/alpine.js vendored CSP build served same-origin",
+              code == 200 and len(alp) > 50000 and srv.token not in alp)
+        code, _, _ = req(f"{base}/alpine.js")
+        check("/alpine.js no-token 403", code == 403)
         code, _, stj = req(f"{base}/state?token={srv.token}")
         sj = json.loads(stj)
         check("/state JSON", code == 200 and sj["progress"]["total"] == 2
