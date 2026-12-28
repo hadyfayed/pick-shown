@@ -165,7 +165,7 @@ STR = {
    options="Options — your pick", proof="Proof", confirm="Confirm picks",
    none="None of these", notes="Notes (optional)", rec="Recommendation only",
    axis_notes="Note on this axis (optional)", enlarge="Enlarge",
-   stale="STALE: session stamp does not match this kit — restart in the kit folder. Picks disabled.",
+   stale="STALE: session stamp does not match this kit — picks disabled. Re-stamp the session (session_start.py --stamp) and this page reloads itself with the picker; or reload manually.",
    stale_options="OPTIONS.md changed since this page loaded — your picks were NOT saved. They are echoed below; reload and pick again on the fresh options.",
    invalid="That pick is not one of the shown options — nothing was saved.",
    readonly="Read-only snapshot — picks happen in the live viewer or chat.",
@@ -191,7 +191,7 @@ STR = {
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
    axis_notes="ملاحظة على هذا المحور (اختياري)", enlarge="تكبير",
-   stale="قديم: ختم الجلسة لا يطابق هذه العدة — أعد البدء في مجلد العدة. الاختيار معطّل.",
+   stale="قديم: ختم الجلسة لا يطابق هذه العدة — الاختيار معطّل. أعد ختم الجلسة (session_start.py --stamp) وستعيد هذه الصفحة تحميل نفسها مع أداة الاختيار؛ أو أعد التحميل يدويًا.",
    stale_options="تغيّر ملف OPTIONS.md منذ تحميل الصفحة — لم يُحفظ اختيارك. اختيارك معروض أدناه؛ أعد التحميل واختر من جديد.",
    invalid="هذا الاختيار ليس من الخيارات المعروضة — لم يُحفظ شيء.",
    readonly="لقطة للقراءة فقط — الاختيار في العارض الحي أو المحادثة.",
@@ -218,12 +218,13 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
 (function(){
  var q=new URLSearchParams(location.search), token=q.get("token")||"";
  var sha=document.body.dataset.optionsSha||"", dirty=false;
+ var renderedStale=document.body.dataset.stale==="1";
  var banner=document.getElementById("live-banner");
  var dot=document.getElementById("presence-dot"), ptxt=document.getElementById("presence-text");
  document.addEventListener("change",function(){dirty=true;});
  document.addEventListener("input",function(e){if(e.target.tagName==="TEXTAREA")dirty=true;});
- var rb=document.getElementById("live-reload");
- if(rb)rb.addEventListener("click",function(){location.reload();});
+ document.querySelectorAll("[data-reload]").forEach(function(b){
+   b.addEventListener("click",function(){location.reload();});});
  document.addEventListener("keydown",function(e){
    var t=e.target; if(t.tagName==="TEXTAREA"||t.tagName==="INPUT"&&t.type==="text")return;
    var sec=t.closest?t.closest("section[data-axis]"):null; if(!sec)return;
@@ -236,6 +237,11 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
    .then(function(s){
      if(dot&&ptxt){dot.className="dot "+(s.agent_waiting?"ok":"amber");
        ptxt.textContent=s.agent_waiting?ptxt.dataset.waiting:ptxt.dataset.absent;}
+     // A page rendered stale has no form/Confirm at all: once the
+     // session is re-stamped it must reload itself, not sit read-only
+     // forever looking like a picker with no submission (issue #55).
+     if(renderedStale&&s.stale===false){location.reload();return;}
+     if(!renderedStale&&s.stale===true&&!dirty){location.reload();return;}
      if(s.options_sha&&sha&&s.options_sha!==sha){
        if(dirty){if(banner)banner.hidden=false;}else{location.reload();}
      }
@@ -535,7 +541,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                      f'data-image="{esc(img_src(shown_ref(r["image"]))) if shown_ref(r["image"]) else ""}" '
                      f'data-html="{esc(img_src(shown_ref(r.get("html")))) if shown_ref(r.get("html")) else ""}" '
                      f'data-confirm="{esc(s_["confirm_pick"])} {r["n"]} →">'
-                     if live else "")
+                     if live and not s["stale"] else "")
             thumb = (f'<img class=thumb loading="lazy" '
                      f'src="{esc(img_src(shown_ref(r["image"])))}" '
                      f'alt="{esc(r["name"])}">'
@@ -549,7 +555,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                 + thumb
                 + f'</label>{enlarge(shown_ref(r.get("html")) or shown_ref(r["image"]))}</div>')
         none_checked = not preselect and s["picks"].get(axis) == "none"
-        if live:
+        if live and not s["stale"]:
             cards.append(
                 f'<div class="card none-card"><label>'
                 f'<input type="radio" name="{axis}" value="none"'
@@ -585,7 +591,11 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
     other = "ar" if lang == "en" else "en"
     lang_link = (f'<a href="/?token={token}&lang={other}">'
                  f'{"عربي" if other == "ar" else "EN"}</a>') if live else ""
-    banner = f'<p class=stale role=alert>{s_["stale"]}</p>' if s["stale"] else ""
+    banner = (f'<p class=stale role=alert>{s_["stale"]} '
+              f'<button type="button" data-reload>{s_["reload_now"]}'
+              f'</button></p>') if s["stale"] and live else (
+              f'<p class=stale role=alert>{s_["stale"]}</p>'
+              if s["stale"] else "")
     agent_status = ""
     st = s["agent_status"]
     if isinstance(st, dict) and st.get("state"):
@@ -610,7 +620,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
             f'<p class=lede>{s_["select"]}</p>{banner}{agent_status}'
             f'{f"<p class=msg role=status>{esc(msg)}</p>" if msg else ""}{echo_html}'
             f'<p id="live-banner" hidden>{s_["changed"]} '
-            f'<button id="live-reload" type="button">{s_["reload_now"]}</button></p>'
+            f'<button id="live-reload" type="button" data-reload>{s_["reload_now"]}</button></p>'
             + ("".join(sections) or "<p>—</p>") + notes_field + "</main>")
     sidebar = (f'<aside class=side><h2 class=brand>{s_["title"]}</h2>'
                f'<p>{s_["project"].upper()}<br>{esc(Path(s["project"]).name)}</p>'
@@ -697,7 +707,7 @@ main section{{animation:rise .35s ease both}}
 @media (max-width:820px){{.shell{{grid-template-columns:1fr}} .work{{grid-template-columns:1fr}}
 .side{{padding:18px 22px}} main{{padding:22px}} .preview{{order:2}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
-</style></head><body data-options-sha="{s['options_sha'] or ''}">{body}{script}
+</style></head><body data-options-sha="{s['options_sha'] or ''}" data-stale="{'1' if s['stale'] else '0'}">{body}{script}
 </body></html>"""
 
 
@@ -1139,6 +1149,14 @@ def fixtures():
         globals()["stale"] = lambda: False
         check("stale session banner + picks disabled",
               "STALE" in stale_page and "<form" not in stale_page)
+        check("stale page: no stray radios, reload button + hint, "
+              "auto-reload on re-stamp (issue #55)",
+              'type="radio"' not in stale_page
+              and 'data-stale="1"' in stale_page
+              and "data-reload" in stale_page
+              and "reloads itself" in stale_page
+              and 'data-stale="0"' in render(p, "en", token="t")
+              and "renderedStale&&s.stale===false" in APP_JS)
         # legacy ui-picks (pre-journal) resume + ack suppresses replay
         q = Path(td) / "legacy"; q.mkdir()
         (q / "OPTIONS.md").write_text("status: awaiting-pick\n")

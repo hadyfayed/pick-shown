@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- Host-session issue fixes (#55/#56/#57, reported against v0.17.0):
+  a Kit UI page rendered while the session stamp is stale now
+  reloads itself once the session is re-stamped (banner carries a
+  Reload button + re-stamp hint EN/AR, no stray radios while stale;
+  fixtures 52/52). `options_check` accepts `<axis>-pick: none`
+  (Kit UI "None of these — deal again") as a settled round answer on
+  consultation, design/mark and generic axes — `status: picked`
+  still requires a numbered pick, with a re-deal message instead of
+  "not among the presented options" (fixtures 48/48).
+  `design_qa_check` skips generated dirs (dist/build/out/target/
+  .next/.nuxt/coverage/.turbo/.svelte-kit/.output/.cache) and
+  `*.min.js`/`*.min.css` bundles under a scanned root (naming one
+  explicitly still scans it), and waives visually-hidden/sr-only/
+  clip-pattern elements from the target-size floor — the label is
+  the real target (fixtures 25/25).
 - Kit UI preview fix: preview references in every form agents write
   (bare path, backticked, markdown image/link, gif) now
   parse, preview and hash-bind — before, only a bare path did, so a
