@@ -76,7 +76,7 @@ neither Kit UI session/event evidence nor a recorded fallback.
    root, re-serve. A pick can never land on unseen evidence.
 
 Security: bind 127.0.0.1 only, random port + token (never in JS
-source; `/app.js` reads it from the page URL), Host check, CSP
+source; `/app.js` reads it from the page URL), Host + Origin/Sec-Fetch-Site check (cross-site and opaque `null` origins refused 403 even with the token; headerless clients still need the token), CSP
 `default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'` (sandboxed HTML previews, opaque origin),
 path containment, 64KB POST cap, atomic writes + fsync journal,
 idle shutdown (state polling is the heartbeat), no external

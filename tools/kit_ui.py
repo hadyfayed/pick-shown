@@ -16,7 +16,7 @@ replays acked picks. `--status` / `--set-status` expose/post the
 waiting-next banner (ui-status.json). Page live-reloads via
 same-origin /app.js polling GET /state (sha changed + untouched =
 reload, dirty = banner). No DB/build/CDN/fonts/telemetry, loopback
-only, per-run token (never in JS source), Host check, CSP,
+only, per-run token (never in JS source), Host + Origin check, CSP,
 containment. EN/AR authored, dir=rtl. references/kit-ui.md.
 
 Usage:
@@ -775,8 +775,21 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _ok(self, q):
-            return (self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
-                    and secrets.compare_digest(q.get("token", [""])[0], token))
+            host = self.headers.get("Host", "")
+            if host.split(":")[0] not in ("127.0.0.1", "localhost"):
+                return False
+            # Localhost is not trust: a cross-site page (or sandboxed
+            # iframe, Origin: null) must not reach the picker even if it
+            # somehow learned the URL. Browsers always send Origin on
+            # POST; headerless non-browser clients still need the token.
+            origin = self.headers.get("Origin")
+            if origin is not None and origin not in (
+                    f"http://{host}", f"http://127.0.0.1:{srv.server_address[1]}",
+                    f"http://localhost:{srv.server_address[1]}"):
+                return False
+            if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                return False
+            return secrets.compare_digest(q.get("token", [""])[0], token)
         def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None,
                   csp=None):
             b = body if isinstance(body, bytes) else body.encode()
@@ -936,9 +949,11 @@ def fixtures():
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *a, **k): return None
     opener = urllib.request.build_opener(NoRedirect)
-    def req(url, data=None):
+    def req(url, data=None, headers=None):
         try:
-            r = opener.open(url, data=urlencode(data).encode() if data else None)
+            rq = urllib.request.Request(url, data=urlencode(data).encode() if data else None,
+                                        headers=headers or {})
+            r = opener.open(rq)
             return r.status, dict(r.headers), r.read().decode()
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), e.read().decode()
@@ -967,6 +982,15 @@ def fixtures():
               ":has(:checked)" in page and "Enlarge" in page
               and 'name="notes-colors"' in page and "1–9" in page)
         code, _, _ = req(f"{base}/"); check("no-token 403", code == 403)
+        for label, hdrs in (("cross-site Origin 403", {"Origin": "https://evil.example"}),
+                            ("opaque null Origin 403", {"Origin": "null"}),
+                            ("cross-site Sec-Fetch 403", {"Sec-Fetch-Site": "cross-site"})):
+            code, _, _ = req(f"{base}/pick?token={srv.token}",
+                             dict(colors="1", options_sha="x"), headers=hdrs)
+            check(label, code == 403)
+        code, _, _ = req(f"{base}/?token={srv.token}",
+                         headers={"Origin": base, "Sec-Fetch-Site": "same-origin"})
+        check("same-origin Origin ok", code == 200)
         code, _, _ = req(f"{base}/asset?token={srv.token}&path=../OPTIONS.md")
         check("traversal 404", code == 404)
         code, _, js = req(f"{base}/app.js?token={srv.token}")

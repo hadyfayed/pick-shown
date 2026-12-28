@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- Feed watch 2026-12-28: Kit UI now refuses cross-site and opaque
+  (`null`) Origin / cross-site Sec-Fetch-Site requests with 403 even
+  when the per-run token is present — localhost is not trust, a
+  sandboxed preview or foreign page must not reach the pick endpoint
+  (fixtures 47/47). Restored `tools/visual_qa.py` + its quality-gates
+  wiring, dropped by a parallel-branch merge after v0.17.0 notes
+  claimed it shipped, and added `visual_qa.py contrast`: text colour
+  measured against the actual rendered background pixels
+  (photo/gradient), verdict on the p5 ratio at a 4.5:1 floor, since
+  token-pair contrast cannot see a bright corner (selftest 13/13;
+  Pillow absent = UNVERIFIED exit 2; Mac host UNVERIFIED).
 
 ## v0.17.0 — 2026-12-27
 - Upstream pins: VectorCraft 0.26.0 -> 0.27.0 (data-recovery
