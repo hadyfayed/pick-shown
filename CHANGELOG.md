@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v0.17.1 — 2026-12-28
 - Feed watch 2026-12-28: Kit UI now refuses cross-site and opaque
   (`null`) Origin / cross-site Sec-Fetch-Site requests with 403 even
   when the per-run token is present — localhost is not trust, a

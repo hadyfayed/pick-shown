@@ -886,7 +886,7 @@
       ],
       "conditional_in_bundles": [],
       "has_evals": true,
-      "body_tokens_est": 329,
+      "body_tokens_est": 473,
       "source": "SKILL.md frontmatter",
       "path": "skills/quality-gates/SKILL.md"
     },
