@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Kit UI preview fix: preview references in every form agents write
+  (bare path, backticked, markdown image/link, gif) now
+  parse, preview and hash-bind — before, only a bare path did, so a
+  markdown-image row silently showed no preview and its pick was not
+  bound to the shown bytes. Cards carry the option's actual image as
+  a thumbnail (Mix A otherwise unchanged), hidden preview media no
+  longer displays through the `[hidden]` override, a missing preview
+  file reads as no-preview instead of a broken-image icon, and a
+  single-option axis hides the empty pair figure B (fixtures 51/51).
 
 ## v0.17.1 — 2026-12-28
 - Feed watch 2026-12-28: Kit UI now refuses cross-site and opaque

@@ -128,6 +128,12 @@ pair preview fits that files+CLI truth, own code in
   opened directly — preview code can run but can never reach
   the picker page or its token. **Prefer A / Prefer B** sets
   the corresponding radio and updates the preview. EN/AR.
+  Preview refs parse in every form agents write (bare path,
+  backticked, markdown image/link, gif) — a non-bare ref previously
+  showed no preview and escaped the preview-bytes hash binding
+  (KIT-106). Cards also carry the option's actual image as a
+  thumbnail; a referenced-but-missing preview file renders as
+  no-preview, never a broken image.
 - **Confirm actions:** three submit actions — `continue`
   (Next batch), `pivot` (Pivot direction), `finish`
   (Done — build this). The action is validated server-side
