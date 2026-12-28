@@ -198,3 +198,17 @@ pane: selecting an option swaps its real image/content, meta
 (layout/changes/states/risk) and confirm label live. Motion
 reveal/preview, prefers-reduced-motion, EN/AR RTL, stacks
 <=820px. Provenance: components/proof/kitui-mix-a/.
+Navigation 2+3 mix (hady pick 2026-12-28, after "Ui kit is hard
+to navigate... add alpine.js"): command rail in the sidebar
+(axis TOC, settled/open marks, `/` jump search, scrollspy) +
+focus stage on the preview pane (axis tabs, options filmstrip
+with actual thumbnails, arrow keys flip the pair, RTL-aware) +
+sticky confirm bar naming the next open axis; settled axes
+collapse to a summary line. Alpine.js CSP build 3.17.6 (MIT)
+vendored pinned in `tools/assets/`, served same-origin
+`/alpine.js` behind the same token/Host/Origin checks — no CDN,
+no `unsafe-eval`, CSP unchanged. No-JS fallback: rail links are
+anchors, sections render expanded, the form POST is untouched;
+Alpine enhances navigation, never gates the pick. Export stays
+script-free (static tabs/filmstrip). Fixtures 61/61.
+
