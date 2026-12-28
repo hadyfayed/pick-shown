@@ -66,16 +66,31 @@ GENERIC_AXIS = re.compile(
     r"(?ims)^##\s+Axis:\s*([a-z][a-z0-9-]*)\s*[—-]\s*([^/\n]+?)"
     r"(?:\s*/\s*([^\n]+?))?\s*$(.*?)(?=^##\s|\Z)")
 
+IMG_EXTS = ("png", "jpe?g", "svg", "webp", "gif")
+def _ref(cell, exts):
+    """Preview path from a manifest cell in any form agents write:
+    bare path, `backticked`, ![alt](path), [label](path),
+    ![alt](<path with spaces>), path "title". Bare-path-only parsing
+    silently dropped the preview (and its hash binding) for every
+    other form. Returns the decoded relative path or None."""
+    c = cell.strip().strip("`").strip()
+    m = re.search(r"\]\(\s*<([^>]+)>", c) or \
+        re.search(r"\]\(\s*([^)\s]+)", c)
+    if m:
+        c = m.group(1)
+    else:
+        c = c.split()[0].strip("<>`'\"") if c.split() else ""
+    c = unquote(c)
+    return c if re.search(r"\.(" + "|".join(exts) + r")$", c, re.I) else None
+
 def _rows(body):
     rows = []
     for line in body.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) >= 2 and cells[0].isdigit():
-            img = next((c for c in cells
-                        if re.search(r"\.(png|jpe?g|svg|webp)$", c, re.I)),
-                       None)
-            page = next((c for c in cells
-                         if re.search(r"\.html?$", c, re.I)), None)
+            img = next((r for c in cells if (r := _ref(c, IMG_EXTS))), None)
+            page = next((r for c in cells if (r := _ref(c, ("html?",)))),
+                        None)
             rows.append(dict(n=int(cells[0]), name=cells[1],
                              cells=cells[2:], image=img, html=page))
     return rows
@@ -256,14 +271,16 @@ APP_JS = """// Kit UI live loop: poll /state, reload on change (banner if dirty)
      figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
      figure(pair.querySelector("[data-pv-fig-b]"),nxt.dataset,"B");
      var pa=pair.querySelector("[data-prefer-a]"), pb=pair.querySelector("[data-prefer-b]");
-     if(pa){pa.dataset.axis=r.name;pa.dataset.value=r.value;}
-     if(pb){pb.dataset.axis=r.name;pb.dataset.value=nxt.value;}
+     if(pa){pa.hidden=false;pa.dataset.axis=r.name;pa.dataset.value=r.value;}
+     if(pb){pb.hidden=false;pb.dataset.axis=r.name;pb.dataset.value=nxt.value;}
    }else if(pair){
      pair.hidden=false;
      figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
-     var figB=pair.querySelector("[data-pv-fig-b]"); if(figB)figB.hidden=i<0;
-     var pa2=pair.querySelector("[data-prefer-a]");
-     if(pa2){pa2.dataset.axis=r.name;pa2.dataset.value=r.value;}
+     var figB=pair.querySelector("[data-pv-fig-b]"); if(figB)figB.hidden=true;
+     var pa2=pair.querySelector("[data-prefer-a]"),
+         pb2=pair.querySelector("[data-prefer-b]");
+     if(pa2){pa2.hidden=i<0;pa2.dataset.axis=r.name;pa2.dataset.value=r.value;}
+     if(pb2)pb2.hidden=true;
    }
    var btn=pv.querySelector("[data-pv-confirm]");
    if(btn)btn.textContent=d.confirm||btn.textContent;
@@ -392,6 +409,82 @@ def axis_label(axis, lang, axes=None):
         return row[4] if lang == "ar" else row[3]
     return axis
 
+def _preview_pane(project, s, s_, lang, live, token, default, rec,
+                  has_sections):
+    """Coal actual-preview pane (Mix A): pair A/B figures, meta,
+    confirm actions. Split from render() for the complexity floor."""
+    esc = html.escape
+    pr = s["progress"]
+    def img_src(rel):
+        return f"/asset?token={token}&path={quote(rel)}" if live else esc(quote(rel))
+    def shown_ref(rel):
+        return rel if rel and (project / rel).is_file() else None
+    # preview pane: pair actual preview (selected vs next, wrap);
+    # each figure is the real image or a sandboxed live HTML iframe
+    # (allow-scripts only, never allow-same-origin) for .html rows.
+    def figure(row, letter, which):
+        title = f'{row["name"]}, {s_["as_ship"]}' if row else "—"
+        if row and shown_ref(row.get("html")):
+            media = (f'<iframe data-pv-frame sandbox="allow-scripts" '
+                     f'src="{esc(img_src(row["html"]))}" '
+                     f'title="{esc(title)}"></iframe>'
+                     '<img data-pv-img hidden alt="">')
+            none_hidden = " hidden"
+        elif row and shown_ref(row["image"]):
+            media = (f'<img data-pv-img src="{esc(img_src(row["image"]))}" '
+                     f'alt="{esc(row["name"])}">'
+                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+            none_hidden = " hidden"
+        else:
+            media = ('<img data-pv-img hidden alt="">'
+                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+            none_hidden = ""
+        prefer = ""
+        if live and not s["stale"] and row:
+            prefer = (f'<button type="button" class=prefer data-prefer-{which} '
+                      f'data-axis="{esc(_ax)}" data-value="{row["n"]}">'
+                      f'{s_["prefer_a"] if which == "a" else s_["prefer_b"]}</button>')
+        return (f'<figure class=pv-fig data-pv-fig-{which}'
+                f'{" hidden" if row is None else ""}>{media}'
+                f'<p class=pv-none data-pv-none{none_hidden}>{s_["no_preview"]}</p>'
+                f'<figcaption data-pv-cap>{letter} — {esc(title)}</figcaption>'
+                f'{prefer}</figure>')
+    if default:
+        _ax, _lab, dr, dsub, drows = default
+        pv_kicker = f'{s_["actual"]} — {dr["n"]}'
+        pv_title = f'{dr["name"]}, {s_["as_ship"]}'
+        nxt = drows[(drows.index(dr) + 1) % len(drows)] if len(drows) > 1 else None
+        pv_confirm = f'{s_["confirm_pick"]} {dr["n"]} →'
+    else:
+        _ax, dr, nxt = "", None, None
+        pv_kicker, pv_title, dsub = s_["actual"], "—", ""
+        pv_confirm = s_["confirm"]
+    pair = (f'<p class="axis amber">{esc(s_["pair"].upper())}</p>'
+            f'<div class=pv-pair data-pv-pair>{figure(dr, "A", "a")}'
+            f'{figure(nxt, "B", "b")}</div>')
+    meta = (f'<div class=meta>'
+            f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
+            f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
+            f'<div><b>{s_["states"].upper()}</b>{s_["settled"]} {pr["settled"]}/{pr["total"]}</div>'
+            f'<div><b>{s_["risk"].upper()}</b>{s_["findings"]}: '
+            f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
+    confirm_btn = ""
+    if live and not s["stale"] and has_sections:
+        confirm_btn = (
+            f'<div class=actions>'
+            f'<button class="btn alt" name="action" value="continue">{s_["next_batch"]}</button>'
+            f'<button class="btn alt" name="action" value="pivot">{s_["pivot"]}</button>'
+            f'<button class=btn name="action" value="finish">{s_["done_build"]} · '
+            f'<span data-pv-confirm>{esc(pv_confirm)}</span></button></div>'
+            f'<span class=keys>{s_["keys"]}</span>')
+    elif not live:
+        confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
+    preview = (f'<aside class=preview id=preview aria-live="polite">'
+               f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
+               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pair}'
+               f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
+    return preview
+
 def render(project, lang="en", token="", live=True, msg="", echo=None,
            preselect=None):
     """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
@@ -403,7 +496,12 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
     latest = s["latest_event"] or {}
     rec = str(s["recommendation"] or "")
     def img_src(rel):
-        return f"/asset?token={token}&path={quote(rel)}" if live else esc(rel)
+        return f"/asset?token={token}&path={quote(rel)}" if live else esc(quote(rel))
+    def shown_ref(rel):
+        # A referenced-but-missing preview must read as no preview,
+        # never a broken-image icon; hash binding still covers the
+        # ref (manifests_sha hashes the missing marker).
+        return rel if rel and (project / rel).is_file() else None
     def enlarge(rel):
         if not (live and rel): return ""
         return (f'<a class=enlarge target="_blank" rel="noopener" '
@@ -419,7 +517,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
         cards = []
         for r in rows:
             sub = " · ".join(c for c in r["cells"]
-                             if not re.search(r"\.(png|jpe?g|svg|webp|html?)$", c, re.I))
+                             if not _ref(c, IMG_EXTS + ("html?",)))
             is_rec = bool(re.search(rf"(?i)option\s*{r['n']}\b|^\s*{r['n']}\b", rec))
             # preselect (axis, n): presentation only (pair preview
             # opens on A vs next); never a pick until human Confirm.
@@ -434,17 +532,22 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                      f'data-kicker="{esc(s_["actual"])} — {r["n"]}" '
                      f'data-title="{esc(r["name"])}, {esc(s_["as_ship"])}" '
                      f'data-sub="{esc(sub)}" '
-                     f'data-image="{esc(img_src(r["image"])) if r["image"] else ""}" '
-                     f'data-html="{esc(img_src(r["html"])) if r.get("html") else ""}" '
+                     f'data-image="{esc(img_src(shown_ref(r["image"]))) if shown_ref(r["image"]) else ""}" '
+                     f'data-html="{esc(img_src(shown_ref(r.get("html")))) if shown_ref(r.get("html")) else ""}" '
                      f'data-confirm="{esc(s_["confirm_pick"])} {r["n"]} →">'
                      if live else "")
+            thumb = (f'<img class=thumb loading="lazy" '
+                     f'src="{esc(img_src(shown_ref(r["image"])))}" '
+                     f'alt="{esc(r["name"])}">'
+                     if shown_ref(r["image"]) else "")
             cards.append(
                 f'<div class="card"><label>{radio}<span class=num>{r["n"]}</span>'
                 f'<span class=card-body><b>{esc(r["name"])}</b>'
                 f'<span class=sub>{esc(sub)}</span></span>'
                 + (f'<em>{s_["rec"].upper()}</em>' if is_rec else "")
                 + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
-                f'</label>{enlarge(r.get("html") or r["image"])}</div>')
+                + thumb
+                + f'</label>{enlarge(shown_ref(r.get("html")) or shown_ref(r["image"]))}</div>')
         none_checked = not preselect and s["picks"].get(axis) == "none"
         if live:
             cards.append(
@@ -468,7 +571,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
         m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
         default = (m0["axis"], m0["ar"] if lang == "ar" else m0["en"], r0,
                    " · ".join(c for c in r0["cells"]
-                              if not re.search(r"\.(png|jpe?g|svg|webp|html?)$", c, re.I)),
+                              if not _ref(c, IMG_EXTS + ("html?",))),
                    s["options"][m0["axis"]])
     pr = s["progress"]
     pct = int(100 * pr["settled"] / pr["total"]) if pr["total"] else 0
@@ -497,69 +600,8 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                         [echo.get("notes", "")] + list((echo.get("axis_notes") or {}).values()) if n)
         echo_html = (f'<div class=echo><b>{s_["echo"]}</b><ul>{items}</ul>{notes}'
                      f'<a href="/?token={token}&lang={lang}">{s_["reload"]}</a></div>')
-    # preview pane: pair actual preview (selected vs next, wrap);
-    # each figure is the real image or a sandboxed live HTML iframe
-    # (allow-scripts only, never allow-same-origin) for .html rows.
-    def figure(row, letter, which):
-        title = f'{row["name"]}, {s_["as_ship"]}' if row else "—"
-        if row and row.get("html"):
-            media = (f'<iframe data-pv-frame sandbox="allow-scripts" '
-                     f'src="{esc(img_src(row["html"]))}" '
-                     f'title="{esc(title)}"></iframe>'
-                     '<img data-pv-img hidden alt="">')
-            none_hidden = " hidden"
-        elif row and row["image"]:
-            media = (f'<img data-pv-img src="{esc(img_src(row["image"]))}" '
-                     f'alt="{esc(row["name"])}">'
-                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
-            none_hidden = " hidden"
-        else:
-            media = ('<img data-pv-img hidden alt="">'
-                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
-            none_hidden = ""
-        prefer = ""
-        if live and not s["stale"] and row:
-            prefer = (f'<button type="button" class=prefer data-prefer-{which} '
-                      f'data-axis="{esc(_ax)}" data-value="{row["n"]}">'
-                      f'{s_["prefer_a"] if which == "a" else s_["prefer_b"]}</button>')
-        return (f'<figure class=pv-fig data-pv-fig-{which}>{media}'
-                f'<p class=pv-none data-pv-none{none_hidden}>{s_["no_preview"]}</p>'
-                f'<figcaption data-pv-cap>{letter} — {esc(title)}</figcaption>'
-                f'{prefer}</figure>')
-    if default:
-        _ax, _lab, dr, dsub, drows = default
-        pv_kicker = f'{s_["actual"]} — {dr["n"]}'
-        pv_title = f'{dr["name"]}, {s_["as_ship"]}'
-        nxt = drows[(drows.index(dr) + 1) % len(drows)] if len(drows) > 1 else None
-        pv_confirm = f'{s_["confirm_pick"]} {dr["n"]} →'
-    else:
-        _ax, dr, nxt = "", None, None
-        pv_kicker, pv_title, dsub = s_["actual"], "—", ""
-        pv_confirm = s_["confirm"]
-    pair = (f'<p class="axis amber">{esc(s_["pair"].upper())}</p>'
-            f'<div class=pv-pair data-pv-pair>{figure(dr, "A", "a")}'
-            f'{figure(nxt, "B", "b")}</div>')
-    meta = (f'<div class=meta>'
-            f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
-            f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
-            f'<div><b>{s_["states"].upper()}</b>{s_["settled"]} {pr["settled"]}/{pr["total"]}</div>'
-            f'<div><b>{s_["risk"].upper()}</b>{s_["findings"]}: '
-            f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
-    confirm_btn = ""
-    if live and not s["stale"] and sections:
-        confirm_btn = (
-            f'<div class=actions>'
-            f'<button class="btn alt" name="action" value="continue">{s_["next_batch"]}</button>'
-            f'<button class="btn alt" name="action" value="pivot">{s_["pivot"]}</button>'
-            f'<button class=btn name="action" value="finish">{s_["done_build"]} · '
-            f'<span data-pv-confirm>{esc(pv_confirm)}</span></button></div>'
-            f'<span class=keys>{s_["keys"]}</span>')
-    elif not live:
-        confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
-    preview = (f'<aside class=preview id=preview aria-live="polite">'
-               f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
-               f'<h2 data-pv-title>{esc(pv_title)}</h2>{pair}'
-               f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
+    preview = _preview_pane(project, s, s_, lang, live, token,
+                            default, rec, bool(sections))
     notes_field = ""
     if live and not s["stale"] and sections:
         notes_field = (f'<label class=notes>{s_["notes"]}'
@@ -593,7 +635,9 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
     return f"""<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{s_['title']} — {esc(Path(s['project']).name)}</title><style>
-*{{box-sizing:border-box}} body{{margin:0;background:#f6f1e7;color:#111418;
+*{{box-sizing:border-box}} [hidden]{{display:none!important}}
+.card .thumb{{grid-column:1/-1;width:100%;max-height:240px;object-fit:contain;
+background:#111418;border:1px solid #e5ddcb;display:block}} body{{margin:0;background:#f6f1e7;color:#111418;
 font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5}}
 .shell{{display:grid;grid-template-columns:230px 1fr;min-height:100vh}}
 .work{{display:grid;grid-template-columns:minmax(0,1fr) 520px;min-height:100vh}}
@@ -822,7 +866,7 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
                 if project.resolve() not in p.parents or not p.is_file():
                     return self._send(404, "not found")
                 types = {".png": "image/png", ".jpg": "image/jpeg",
-                         ".jpeg": "image/jpeg", ".webp": "image/webp",
+                         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
                          ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8",
                          ".htm": "text/html; charset=utf-8"}
                 # Live HTML preview: sandboxed opaque origin even when
@@ -940,6 +984,38 @@ def _fixtures_pair(check, req, td, gev):
     check("default action finish (back-compat)",
           code == 200 and ev_f["action"] == "finish"
           and gev["action"] == "finish")
+    # preview refs in every form agents write must preview + bind
+    q = Path(td) / "refs"; (q / "design").mkdir(parents=True)
+    for n in ("a.png", "b.png", "d.gif"):
+        (q / "design" / n).write_bytes(b"\x89PNG")
+    (q / "design" / "c.html").write_text("<h1>C</h1>")
+    (q / "OPTIONS.md").write_text(
+        "status: awaiting-pick\n\n## Design options\n"
+        "| # | name | preview |\n|---|---|---|\n"
+        "| 1 | Md image | ![one](design/a.png) |\n"
+        "| 2 | Backtick | `design/b.png` |\n"
+        "| 3 | Link html | [preview](design/c.html) |\n"
+        "| 4 | Gif | design/d.gif |\n"
+        "| 5 | Missing | design/nope.png |\n")
+    rows = project_axes(q)[0][0]["rows"]
+    check("preview refs markdown/backtick/link/gif parsed",
+          [r["image"] or r["html"] for r in rows[:4]] ==
+          ["design/a.png", "design/b.png", "design/c.html", "design/d.gif"])
+    qpage = render(q, "en", token="t")
+    check("card thumbnails + hidden-media CSS + missing=no broken img",
+          qpage.count("class=thumb") == 3
+          and "[hidden]{display:none!important}" in qpage
+          and "nope.png" not in qpage.split("data-pv-pair")[0].split("Missing")[1][:400])
+    sha_before = manifests_sha(q)
+    (q / "design" / "a.png").write_bytes(b"changed")
+    check("markdown-ref preview bytes hash-bound",
+          manifests_sha(q) != sha_before)
+    one = Path(td) / "one"; one.mkdir()
+    (one / "OPTIONS.md").write_text(
+        "status: awaiting-pick\n\n## Design options\n"
+        "| # | name | preview |\n|---|---|---|\n| 1 | Only |  |\n")
+    check("single-option axis hides pair figure B",
+          "data-pv-fig-b hidden" in render(one, "en", token="t"))
 
 def fixtures():
     import urllib.request, urllib.error
