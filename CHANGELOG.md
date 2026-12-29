@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Kit UI Alpine foundation (hady 2026-12-29: add ALL Alpine
-  improvements, slice A non-design): the split Alpine-nav +
+  improvements, slice A non-design, KIT-114): the split Alpine-nav +
   vanilla-IIFE page is now ONE Alpine CSP component owning all
   state — pair preview/Prefer, presence, dirty/stale, `x-for`
   axis tabs + filmstrip (no innerHTML rebuild; static stage kept
