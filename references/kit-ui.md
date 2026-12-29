@@ -288,3 +288,66 @@ persisted in localStorage. Alpine CSP forbids expressions on
 component state. Fixtures 77/77; headless-Chromium proof
 18/18 EN/AR/mobile; Mac host UNVERIFIED.
 
+Design picks (hady 2026-12-29, "go with recommendations",
+KIT-124; Mix A coal `#14161a` / paper `#f3efe6` / red
+`#d63a2f`, Georgia serif + red italic):
+
+- **A1 confirm bottom sheet.** Any Confirm (preview actions,
+  confirm bar, mix tray) opens a bottom sheet over the dimmed
+  stage first: per axis the pick(s), axis + verdict notes,
+  short preview hashes, Reopen (jumps to that axis). An open
+  axis is named and **Done (`finish`) is blocked** until it
+  settles; `continue`/`pivot` partial confirms stay allowed.
+  Esc/back records nothing — only the sheet's confirm submits
+  the same hash-bound POST. No-JS submits directly as before.
+- **B1+B2 lightbox.** Enlarge (card link or pair button) opens
+  the lightbox on the current A/B pair. Default **B1 drag
+  wipe** (pointer drag, ←/→, range slider; B revealed from
+  inline-end, RTL-aware). Toggle **B2 synced side-by-side**:
+  synced zoom (−/+) and pan, hold Space (or press-hold Blink)
+  to blink-compare. Actual-size and backdrop toggles, Prefer
+  A/B, focus trap + return, Esc closes. Live HTML previews
+  stay sandboxed iframes painted from state.
+- **C2 loser tray + verdicts.** A sticky coal tray under each
+  axis asks once, for every non-picked option: verdict chips
+  (keep/kill/pin/none) + a note ≤280 chars; stamps appear on
+  the cards (KEEP·PICKED / KEPT / KILLED / PINNED FOR NEXT
+  BATCH) and notes are shown back in the A1 sheet and the F3
+  export. Verdicts are **written on confirm only** (never on
+  click/hover; unconfirmed axes stay draft) as journal rows
+  `{axis_id, option_id, verdict: picked|keep|kill|pin|none,
+  note≤280, preview_hash, batch_id, ts}` for every option of
+  each confirmed axis; picked options are forced `picked`,
+  a note over 280 or a verdict for an unshown option refuses
+  the whole confirm (400, nothing saved). Agent semantics:
+  **`kill` + note ⇒ do not re-deal that direction next batch
+  without addressing the note; `pin` ⇒ carry that option into
+  the next batch / B pair verbatim (same preview hash), do
+  not regenerate it; `keep` (not picked) ⇒ survives as an
+  alternate; `none` = unjudged, draw no inference.** Empty
+  note is valid. Latest verdict per option wins across
+  batches for stamps/export.
+- **D2+D1 mobile (≤820px).** Coal top bar with hamburger;
+  the preview becomes a bottom sheet (grab handle expands to
+  full) above the sticky filmstrip + fixed confirm bar, so
+  confirm never scrolls away. ☰ opens the command rail as a
+  drawer from inline-start (left EN, right AR) with search,
+  axis TOC and settled state; backdrop/Esc/link closes it,
+  focus returns to the hamburger.
+- **F3 export (default).** `--export FILE.html [--lang en|ar]`
+  is native `<details>` per axis + print stylesheet, **0 KB
+  script**, pair shown stacked, verdicts/notes/hashes frozen
+  from the journal, all text escaped. **F1** inline-Alpine
+  read-only snapshot (expand/collapse-all + wipe) exists only
+  behind the explicit `--interactive` flag: the vendored
+  Alpine CSP build + a static component are inlined, no
+  user/agent text ever enters the script (a note containing
+  `</script>` stays escaped in the body, fixture-proven),
+  no submit, no network.
+
+EN/AR authored strings, RTL logical properties,
+reduced-motion, aria-expanded/selected/pressed throughout.
+Server POST, hash-bound picks, Origin checks, CSP
+`script-src 'self'` and the no-JS expanded form are
+unchanged. Fixtures kit_ui 100/100; Mac host + native Arabic
+UNVERIFIED.
