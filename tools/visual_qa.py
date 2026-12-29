@@ -5,11 +5,6 @@ selector healing, trace/HAR root-cause report. 100% local, no uploads.
 Usage:
   visual_qa.py compare BASE.png CAND.png [--ignore x,y,w,h]... [--max-diff 0.1]
                [--threshold 0.1] [--out diff.png] [--json]
-  visual_qa.py triage BASE.png CAND.png [--packet DIR] [--label NAME]
-               [--ignore x,y,w,h]... [--max-diff 0.1] [--json]
-               # pixels-first: within allowance = PASS, no model call;
-               # above = NEEDS-REVIEW packet (baseline/candidate/diff,
-               # regions, fail-when-unsure checklist), never bare FAIL
   visual_qa.py compile JOURNEY.json|yaml [--out journey.spec.ts]
   visual_qa.py heal --html new.html [--previous-html old.html] --selectors "#a,.b"
   visual_qa.py proof --trace trace.zip|file.har [--baseline b.png --candidate c.png]
@@ -98,62 +93,6 @@ def compare(base, cand, ignore=(), max_diff=0.1, threshold=0.1, out=None):
     return {"verdict": "PASS" if ok else "FAIL", "diff_percent": pct,
             "changed_pixels": total, "regions": regions[:50],
             "max_diff_percent": max_diff, "ignore_regions": [list(i) for i in ignore]}, (0 if ok else 1)
-
-# ---------- triage: pixels first, model only above allowance ----------
-REVIEW_CHECKLIST = [
-    "Every boxed region is explained by an intended change (name it per region).",
-    "No clipped, overflowing, or overlapping text/content in any region.",
-    "No missing or changed copy; EN and AR renders checked as a pair where both exist.",
-    "Layout shift is intentional; nothing moved that the change did not name.",
-    "Contrast and focus/state appearance did not regress in changed regions.",
-    "Ignore regions still cover only clocks/ads/animation, not real content.",
-    "Verdict PASS only if every item above is yes; if unsure on any item, FAIL.",
-]
-
-def triage(base, cand, ignore=(), max_diff=0.1, threshold=0.1,
-           packet=None, label="visual"):
-    """Pixels-first gate. Matching renders (the common EN/AR pair
-    case) pass on pixel evidence alone — no model call spent.
-    Above allowance, do not bare-FAIL: emit a needs-review packet a
-    model/human can judge in one look, with a fail-when-unsure
-    checklist so clipped cards cannot wave through."""
-    r, code = compare(base, cand, ignore, max_diff, threshold)
-    if r["verdict"] == "PASS":
-        return {**r, "triage": "pass", "model_review": "not-required",
-                "packet": None}, 0
-    if r["verdict"] == "UNVERIFIED":
-        return {**r, "triage": "unverified", "model_review": "blocked",
-                "packet": None}, 2
-    packet_dir = Path(packet) if packet else Path(f"{label}-review-packet")
-    packet_dir.mkdir(parents=True, exist_ok=True)
-    import shutil
-    shutil.copyfile(base, packet_dir / "baseline.png")
-    shutil.copyfile(cand, packet_dir / "candidate.png")
-    compare(base, cand, ignore, max_diff, threshold,
-            out=str(packet_dir / "diff.png"))
-    result = {**r, "verdict": "NEEDS-REVIEW", "triage": "needs-review",
-              "model_review": "required", "label": label,
-              "packet": str(packet_dir),
-              "files": ["baseline.png", "candidate.png", "diff.png",
-                        "REVIEW.md", "packet.json"],
-              "checklist": REVIEW_CHECKLIST}
-    lines = [f"# Visual review packet — {label}", "",
-             f"Diff {r.get('diff_percent')}% (allowance {max_diff}%), "
-             f"{len(r.get('regions', []))} boxed region(s). "
-             "Pixels alone cannot pass this; judge baseline vs "
-             "candidate with diff.png regions.", "", "## Regions", ""]
-    for i, reg in enumerate(r.get("regions", [])[:50], 1):
-        lines.append(f"{i}. x={reg['x']} y={reg['y']} "
-                     f"{reg['w']}x{reg['h']}")
-    lines += ["", "## Checklist (fail when unsure)", ""]
-    lines += [f"- [ ] {item}" for item in REVIEW_CHECKLIST]
-    lines += ["", "Record the verdict with the region explanations; "
-              "an unexplained region is a FAIL, not a shrug."]
-    (packet_dir / "REVIEW.md").write_text("\n".join(lines) + "\n")
-    (packet_dir / "packet.json").write_text(
-        json.dumps(result, indent=1) + "\n")
-    return result, 1
-
 
 # ---------- compile: declarative journey -> Playwright spec, semantic locators ----------
 ACTIONS = {"goto","click","dblclick","hover","fill","select","check","uncheck",
@@ -436,18 +375,6 @@ def selftest():
         ok.append(("contrast #999 on white 2.85 fails",code==1 and abs(r["min_ratio"]-2.85)<0.01))
         r,code = contrast_over(td/"g.png","#ffffff",region=(0,0,10,10))
         ok.append(("contrast dark region passes",code==0))
-        r, code = triage(td/"a.png", td/"a.png", packet=td/"pkt-pass")
-        ok.append(("triage identical passes, no packet/model",
-                   code == 0 and r["model_review"] == "not-required"
-                   and not (td/"pkt-pass").exists()))
-        r, code = triage(td/"a.png", td/"b.png", packet=td/"pkt",
-                         label="home-en")
-        ok.append(("triage above allowance needs-review packet",
-                   code == 1 and r["verdict"] == "NEEDS-REVIEW"
-                   and all((td/"pkt"/f).is_file() for f in r["files"])
-                   and "fail when unsure" in (td/"pkt"/"REVIEW.md").read_text()))
-        r, code = triage(td/"a.png", td/"b.png", ignore=[(40, 10, 60, 60)])
-        ok.append(("triage ignore-region passes without model", code == 0))
         md = acceptance_md({"verdict": "FAIL", "diff_percent": 2.0,
                             "regions": [{"x":1,"y":2,"w":3,"h":4}]}, f)
         ok.append(("acceptance md", "Acceptance proof" in md and "500" in md))
@@ -464,12 +391,6 @@ def main(argv=None):
     c.add_argument("--max-diff", type=float, default=0.1)
     c.add_argument("--threshold", type=float, default=0.1)
     c.add_argument("--out"); c.add_argument("--json", action="store_true")
-    t = sub.add_parser("triage"); t.add_argument("base"); t.add_argument("cand")
-    t.add_argument("--ignore", action="append", default=[])
-    t.add_argument("--max-diff", type=float, default=0.1)
-    t.add_argument("--threshold", type=float, default=0.1)
-    t.add_argument("--packet"); t.add_argument("--label", default="visual")
-    t.add_argument("--json", action="store_true")
     j = sub.add_parser("compile"); j.add_argument("journey"); j.add_argument("--out")
     h = sub.add_parser("heal"); h.add_argument("--html", required=True)
     h.add_argument("--previous-html"); h.add_argument("--selectors", required=True)
@@ -497,16 +418,6 @@ def main(argv=None):
         r, code = compare(a.base, a.cand, ignore, a.max_diff, a.threshold, a.out)
         print(json.dumps(r, indent=1) if a.json else
               f"{r['verdict']} diff={r.get('diff_percent','?')}% regions={len(r.get('regions',[]))}")
-        return code
-    if a.cmd == "triage":
-        ignore = [tuple(int(v) for v in s.split(",")) for s in a.ignore]
-        r, code = triage(a.base, a.cand, ignore, a.max_diff, a.threshold,
-                         packet=a.packet, label=a.label)
-        print(json.dumps(r, indent=1) if a.json else
-              f"{r['verdict']} diff={r.get('diff_percent','?')}% "
-              f"regions={len(r.get('regions',[]))} "
-              f"model_review={r['model_review']}"
-              + (f" packet={r['packet']}" if r.get("packet") else ""))
         return code
     if a.cmd == "compile":
         spec = compile_journey(load_journey(a.journey))

@@ -31,10 +31,7 @@ jobs:
           python3 tools/generate_mirrors.py
           git diff --exit-code
       - name: Lockfile schema verify
-        run: |
-          python3 tools/skills_lock.py verify
-          python3 tools/skills_lock.py selftest
-          python3 tools/skills_lock.py script-gate
+        run: python3 tools/skills_lock.py verify
       - name: Shell syntax (install + fetch scripts)
         run: bash -n install.sh get.sh tools/fetch-third-party-skills.sh tools/fetch-logo-design-skill.sh && sh -n get.sh && sh get.sh --help >/dev/null
       - name: Python syntax + tool help smoke

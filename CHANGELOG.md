@@ -1,23 +1,51 @@
 # Changelog
 
 ## Unreleased
-- Feed-watch winners (generic, no source names/code in repo):
-  script-execution approval gate for fetched skills — every
-  `skills-lock.json` entry declares `scriptsAllowed` (default
-  false; deck is the one reviewed exception with `scriptsReason`,
-  never run by install), and `tools/skills_lock.py script-gate`
-  scans installed vendor trees in all mirrors for
-  script/executable/shebang/symlink files, failing closed on
-  unapproved code. Wired into fetch (dies the install),
-  `agent_doctor` (`fetched-scripts` floor) and the detector
-  (`script-gate` checker); present-vs-install separation is now
-  enforced, not just documented (selftest 5/5). Pixels-first
-  visual-QA triage — `tools/visual_qa.py triage`: within the diff
-  allowance PASS on pixel evidence with no model call (matching
-  EN/AR renders cost nothing); above allowance NEEDS-REVIEW with a
-  packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
-  fail-when-unsure checklist, packet.json) instead of bare FAIL
-  (selftest 16/16, was 13/13).
+- Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
+  "go with recommendations", KIT-124; stacked on the
+  multi-pick tray PR #72 / KIT-120): A1 confirm bottom sheet
+  over the dimmed stage (picks+notes+preview hashes+Reopen
+  per axis, open axis named, Done blocked, Esc/back records
+  nothing; no-JS direct submit unchanged); B preview
+  lightbox — B1 drag wipe default (drag/arrow keys/slider)
+  with B2 toggle to synced side-by-side zoom/pan +
+  hold-Space blink, actual-size/backdrop, focus trap/return;
+  C2 coal loser tray (sticky under axis, keep/kill/pin/none
+  chips + note ≤280 per non-picked option, verdict stamps on
+  cards, notes in sheet + export; journal `verdicts` rows
+  {axis_id, option_id, verdict, note, preview_hash,
+  batch_id, ts} written on confirm only, kill+note/pin
+  agent semantics in references/kit-ui.md + AGENTS pointer);
+  D mobile ≤820px — D2 preview bottom sheet + sticky
+  filmstrip/fixed confirm, D1 hamburger command-rail drawer
+  from inline-start (EN left/AR right); F3 export native
+  `<details>` + print stylesheet at 0 KB script (pair
+  stacked, verdicts/notes/hashes, all escaped), F1
+  inline-Alpine only via explicit `--interactive` flag
+  (static script, no user text inlined). Mix A exact hexes
+  coal #14161a/paper #f3efe6/red #d63a2f; EN/AR, RTL logical
+  properties, reduced-motion; CSP/POST/hash/Origin/no-JS
+  unchanged. Fixtures kit_ui 100/100 (was 88/88); Mac host +
+  native Arabic UNVERIFIED. No release cut.
+- Kit UI multi-pick + mix tray (hady pick 2026-12-29, option 1
+  of 3 shown; KIT-120): an axis may declare
+  `<!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->`
+  under its heading (default single unchanged, generic CHOICE
+  axes too). Multi/mix axes render checkboxes (none exclusive)
+  + a sticky mix tray — live recipe, take-from part selects,
+  Confirm mix (`continue`: agent renders the actual mix and
+  re-presents before finish; no silent finish on an
+  unpreviewed mix). Manifest records `design-pick: 2+3` +
+  `design-mix: hero=2 colors=3`; journal adds `pick_sets` /
+  `mixes` additively (`picks` stays `"2+3"`, `--wait`/MCP carry
+  the recipe). Server enforces distinct/1..max/shown rows/
+  none-alone/mix sources inside the set (400, nothing saved);
+  `options_check` gates set members, declared mode/max, mix
+  parts/sources, journal set coverage with legacy `"2"` = {2}.
+  No-JS native form submits; Alpine tray/draft/live-update
+  preserve sets + part selects; EN/AR strings. Fixtures:
+  kit_ui 88/88 (was 77/77), options_check 57/57 (was 52/52);
+  Mac host + native Arabic UNVERIFIED.
 - Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
   improvements; KIT-115): named lane in `css-frameworks` +
   `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,

@@ -12,8 +12,9 @@ patterns only, no code copied.
   version + fingerprint header, project status, findings counts
   (open / waiting-human), recommendation labelled only.
 - OPTIONS axes (colors/schemas/typography/imagery) + design/mark
-  as numbered cards with images, per-axis radio pick, **none of
-  these** as a first-class answer, notes, explicit **Confirm**.
+  as numbered cards with images, per-axis radio pick (or
+  multi/mix checkboxes + tray, below), **none of these** as a
+  first-class answer, notes, explicit **Confirm**.
 - **Generic axes:** `CHOICE.md` `## Axis: slug — EN / AR`
   sections are pickable cards beside the six design axes; both
   manifests may coexist, one journal, picks write back to the
@@ -152,6 +153,51 @@ pair preview fits that files+CLI truth, own code in
   on this axis, pivot = re-deal in a new direction (notes say
   why), finish = build the pick and gate it.
 
+## Multi-pick / mix tray (hady pick 2026-12-29, option 1; KIT-120)
+
+A user may like 2 or 3 options, or a mix (hero of 2, colors of
+3). Opt in per axis with a declaration under its heading —
+default single is unchanged:
+
+```markdown
+## Design options
+<!-- kit-ui: mode=mix max=3 parts=hero,navigation,colors,typography -->
+```
+
+`mode=multi` = checkboxes, pick a set; `mode=mix` adds parts.
+The axis renders checkboxes (none stays exclusive) + a sticky
+**mix tray**: live recipe (`2 + 3`), take-from selects per
+declared part, Confirm mix (action `continue` — the agent
+renders/merges the actual mix and re-presents before `finish`;
+an image mix cannot recompose in-browser, so finishing on an
+unpreviewed mix is never the silent default). No-JS form still
+submits (native checkboxes/selects); Alpine enhances the tray
+(recipe, max toast, part options limited to the picked set,
+draft/live-update preserve sets + part selects). EN/AR strings.
+
+Manifest + journal (additive, old consumers keep working):
+
+```
+design-pick: 2+3
+design-mix: hero=2 colors=3 typography=2
+{"picks": {"design": "2+3"}, "pick_sets": {"design": [2, 3]},
+ "mixes": {"design": {"hero": 2, "colors": 3}}}
+```
+
+Server validates: distinct, 1..max, every member a shown row,
+none alone, mix parts declared and sources inside the picked
+set — invalid = 400, nothing recorded. Hash binding already
+covers every row's preview bytes, so a mix authorizes exactly
+the artifacts shown. Gates (`options_check`): set members,
+declared mode/max, mix sources/parts floor; journal coverage
+compares sets (`pick_sets`, legacy `"2"` = `{2}`, pre-multi
+journals and the #61 legacy path keep passing). Generic
+CHOICE.md axes declare the same comment under `## Axis: slug`.
+Themes/colors/typography by configuration stays cross-axis:
+each axis picks (or mixes) independently and writes its own
+pick line — no duplicate config state. Fixtures: kit_ui 88/88,
+options_check 57/57; Mac host + native Arabic UNVERIFIED.
+
 ## MCP wrapper (tools/kit_ui_mcp.py)
 
 MCP-native harnesses present picks without shelling to `--wait`:
@@ -164,9 +210,10 @@ session start. Tools:
 
 - `present_options(project, timeout_seconds=1800, since_seq?,
   lang?)` — starts the same loopback picker (token/CSP/sandbox
-  unchanged), announces the URL via logging + progress
-  notifications, blocks on the same journal wait as `--wait`,
-  returns the pick event (picks/action/notes/seq) or
+  unchanged; multi/mix axes included), announces the URL via
+  logging + progress notifications, blocks on the same journal
+  wait as `--wait`, returns the pick event
+  (picks/pick_sets/mixes/action/notes/seq) or
   `{status: timeout}`. Never fabricates a pick.
 - `present_pair(project, axis, option_a?, ...)` — same, with the
   pair actual preview opening on A vs next-in-axis (wrap);
@@ -241,3 +288,66 @@ persisted in localStorage. Alpine CSP forbids expressions on
 component state. Fixtures 77/77; headless-Chromium proof
 18/18 EN/AR/mobile; Mac host UNVERIFIED.
 
+Design picks (hady 2026-12-29, "go with recommendations",
+KIT-124; Mix A coal `#14161a` / paper `#f3efe6` / red
+`#d63a2f`, Georgia serif + red italic):
+
+- **A1 confirm bottom sheet.** Any Confirm (preview actions,
+  confirm bar, mix tray) opens a bottom sheet over the dimmed
+  stage first: per axis the pick(s), axis + verdict notes,
+  short preview hashes, Reopen (jumps to that axis). An open
+  axis is named and **Done (`finish`) is blocked** until it
+  settles; `continue`/`pivot` partial confirms stay allowed.
+  Esc/back records nothing — only the sheet's confirm submits
+  the same hash-bound POST. No-JS submits directly as before.
+- **B1+B2 lightbox.** Enlarge (card link or pair button) opens
+  the lightbox on the current A/B pair. Default **B1 drag
+  wipe** (pointer drag, ←/→, range slider; B revealed from
+  inline-end, RTL-aware). Toggle **B2 synced side-by-side**:
+  synced zoom (−/+) and pan, hold Space (or press-hold Blink)
+  to blink-compare. Actual-size and backdrop toggles, Prefer
+  A/B, focus trap + return, Esc closes. Live HTML previews
+  stay sandboxed iframes painted from state.
+- **C2 loser tray + verdicts.** A sticky coal tray under each
+  axis asks once, for every non-picked option: verdict chips
+  (keep/kill/pin/none) + a note ≤280 chars; stamps appear on
+  the cards (KEEP·PICKED / KEPT / KILLED / PINNED FOR NEXT
+  BATCH) and notes are shown back in the A1 sheet and the F3
+  export. Verdicts are **written on confirm only** (never on
+  click/hover; unconfirmed axes stay draft) as journal rows
+  `{axis_id, option_id, verdict: picked|keep|kill|pin|none,
+  note≤280, preview_hash, batch_id, ts}` for every option of
+  each confirmed axis; picked options are forced `picked`,
+  a note over 280 or a verdict for an unshown option refuses
+  the whole confirm (400, nothing saved). Agent semantics:
+  **`kill` + note ⇒ do not re-deal that direction next batch
+  without addressing the note; `pin` ⇒ carry that option into
+  the next batch / B pair verbatim (same preview hash), do
+  not regenerate it; `keep` (not picked) ⇒ survives as an
+  alternate; `none` = unjudged, draw no inference.** Empty
+  note is valid. Latest verdict per option wins across
+  batches for stamps/export.
+- **D2+D1 mobile (≤820px).** Coal top bar with hamburger;
+  the preview becomes a bottom sheet (grab handle expands to
+  full) above the sticky filmstrip + fixed confirm bar, so
+  confirm never scrolls away. ☰ opens the command rail as a
+  drawer from inline-start (left EN, right AR) with search,
+  axis TOC and settled state; backdrop/Esc/link closes it,
+  focus returns to the hamburger.
+- **F3 export (default).** `--export FILE.html [--lang en|ar]`
+  is native `<details>` per axis + print stylesheet, **0 KB
+  script**, pair shown stacked, verdicts/notes/hashes frozen
+  from the journal, all text escaped. **F1** inline-Alpine
+  read-only snapshot (expand/collapse-all + wipe) exists only
+  behind the explicit `--interactive` flag: the vendored
+  Alpine CSP build + a static component are inlined, no
+  user/agent text ever enters the script (a note containing
+  `</script>` stays escaped in the body, fixture-proven),
+  no submit, no network.
+
+EN/AR authored strings, RTL logical properties,
+reduced-motion, aria-expanded/selected/pressed throughout.
+Server POST, hash-bound picks, Origin checks, CSP
+`script-src 'self'` and the no-JS expanded form are
+unchanged. Fixtures kit_ui 100/100; Mac host + native Arabic
+UNVERIFIED.

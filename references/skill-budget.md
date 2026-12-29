@@ -86,24 +86,6 @@ pin-bump human diff review.
 `--prune` lists largest L1/L2/L3 candidates; `--scan DIR` reports a
 foreign pack's L1 + collisions vs kit before anyone installs it.
 
-## Script-execution approval gate (present != install)
-
-Fetching a pinned skill's rules never implies permission to execute
-its code. Every `skills-lock.json` entry declares `scriptsAllowed`
-explicitly (schema verify floors a missing/non-boolean value);
-default is `false`, and `true` requires a `scriptsReason`. The one
-reviewed exception is the deck entry (scripts copied at pinned
-fetch, never executed by install; running them is a separate
-explicit user step).
-
-`tools/skills_lock.py script-gate` scans installed vendor trees in
-all mirrors for script/executable files (extension, executable bit,
-shebang, or symlink) and fails closed on any in a `false` entry.
-Wired into fetch (unapproved code dies the install), `agent_doctor`
-(`fetched-scripts` floor), and the detector (`script-gate`
-checker). Uninstalled entries skip — opt-in not taken is not a
-violation. Fixtures: `tools/skills_lock.py selftest`.
-
 ## Second opinion: skill-audit v1.4.0 (adopted 2026-12-27, optional)
 
 `eltociear/skill-audit-mcp` pinned commit

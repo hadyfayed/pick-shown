@@ -149,6 +149,10 @@ commit after pick; bare glyphs, then treatments.
 primary for EVERY pick — screenshot+link, session record;
 chat = recorded fallback only.
 Generic: `CHOICE.md`.
+**Verdicts (KIT-124):** Kit UI loser-tray journal rows — `kill`+note
+= never re-deal that direction without addressing the note; `pin`
+= carry verbatim (same hash) into next batch; semantics in
+references/kit-ui.md.
 **Presentation+consultation (Floor):** consult colors/schemas/
 typography/imagery FIRST (swatches+contrast, schema, type
 EN+AR+licence, art-direction; pick/labelled recommendation;

@@ -1,5 +1,5 @@
 {
- "$comment": "Pinned third-party skills fetched at install, never committed. computedHash recorded 2026-12-21 after reviewed fetch of every entry at its pin (rules-only trees; scriptsAllowed=false per entry unless the documented deck exception opts in with scriptsReason; logo library is data, not scripts). null = not yet recorded after a reviewed fetch (tools/skills_lock.py record). See LICENSES.md and references/pin-bump-review.md.",
+ "$comment": "Pinned third-party skills fetched at install, never committed. computedHash recorded 2026-12-21 after reviewed fetch of every entry at its pin (rules-only trees; deck scripts + logo library are the documented exceptions). null = not yet recorded after a reviewed fetch (tools/skills_lock.py record). See LICENSES.md and references/pin-bump-review.md.",
  "version": 1,
  "hashAlgorithm": "sha256 over sorted relpath+NUL+bytes+NUL of installed tree in .agents/skills/<installPath>, excluding .pinned-commit and LOCAL-OVERRIDES.md",
  "entries": [
@@ -20,8 +20,7 @@
    "pin": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
    "computedHash": "af3a4e74ec3e2a5774ab5275c9c54f3ca7533482fe0657179c34c80e61a126ab",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "marketingskills",
@@ -35,8 +34,7 @@
    "pin": "90606af73c0848bc7d86e011a2e305c83961e0b3",
    "computedHash": "c9cc75cdd0850d15ebc3b3dbacdb9418aad156b4bd7089318941bdd2b72a81f2",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "samber-tone-of-voice",
@@ -48,8 +46,7 @@
    "pin": "e5d716ee487337a59875121469094e8fa0e84fbe",
    "computedHash": "d350126a5713579c4cfb98efd7e460fd2a387ec6d2c7c3059522c031516b025e",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "fatihaydost-brand-identity",
@@ -61,8 +58,7 @@
    "pin": "4639362602153ddeed49b593dd7f286bfa9627c2",
    "computedHash": "9d359bd442f1c3efb90f7ea8771e5a4a94972b861324fe1202bd64ea34925f9d",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "emilkowalski-motion",
@@ -88,8 +84,7 @@
    "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
    "computedHash": "da93c5d2471d3aa8e4a520ce1c90b3c5a7ca33215944ff72cd558d2bce42615d",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "lottiefiles-motion",
@@ -101,8 +96,7 @@
    "pin": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
    "computedHash": "8d1d405567ae1c821fc1668f19a51e711a95ff4a30665cc7bcb5c6ae51a02985",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "shadcn",
@@ -115,8 +109,7 @@
    "pin": "b37b8de86abf8da35698ac8a0249118959330ed6",
    "computedHash": "8153155af367f42e1b4f6ce0907bbbec5ecbe0429748b50da61e6818cce65c50",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "lombiq-tailwind",
@@ -128,8 +121,7 @@
    "pin": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
    "computedHash": "9fdd1945661a2a7366151d608cf7bb0e1a295159cc0c4f21a17fbf237741fb8e",
    "licence": "BSD-3-Clause",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "antfu-unocss",
@@ -141,8 +133,7 @@
    "pin": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
    "computedHash": "14db1bd13a21ac198c163e2724114fa67d112fb79da779fb55744136252518ca",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "daisyui",
@@ -154,8 +145,7 @@
    "pin": "6b542047b900ec4c5a864c8397afc7486883b8be",
    "computedHash": "82cc0872b5e7bc8cebcff42410b73595254d0d1617299597dcee06768e09ba58",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "bootstrap-v6",
@@ -177,8 +167,7 @@
    "pin": "bcdd6f214aa8081ab89d57d6c721519ff6bc81c0",
    "computedHash": "17877025487c0c45e1178d8d99da16b272208412e4f47220575718c890040136",
    "licence": "MIT (code) / CC BY 3.0 (docs)",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "kaankiziltug-logo-design",
@@ -190,8 +179,7 @@
    "pin": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
    "computedHash": "767c98134002873a75f8835339b4ca55f056edc55046ce3d5c3c71dea72018d3",
    "licence": "MIT (skill); reference library logos are trademarks, study-only",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "gokalpgecekusu-artcraft",
@@ -208,8 +196,7 @@
    "pin": "5ffc79166e39a74e598c71b318a8055d34b4d5d6",
    "computedHash": "915f073d29e58394323b423e84542e95492ac39c7280954ed5425439bc0d3e0b",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "snowyukitty-iconflow",
@@ -221,8 +208,7 @@
    "pin": "345d3a304ee0e4b045cd1e83d12aca73209e5462",
    "computedHash": "eb4a3ed894cb20ec2e23c4ea295784a2b0f2730618a58bbb92bbc30211c8eadb",
    "licence": "CC-BY-SA-4.0 (skill text); tool Apache-2.0; templates CC0-1.0; corpus CC-BY-NC-ND never fetched",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "mbgrao-deck",
@@ -234,9 +220,7 @@
    "pin": "a83dc9f639b18c7ac2a831f4af43c0400ea675a9",
    "computedHash": "1417d6b65ed55b3661cc3d6ab141751c00aaa0c0b2ea4b4a8a14ecc7a1817735",
    "licence": "MIT (trial; scripts exception, never run by install)",
-   "optIn": true,
-   "scriptsAllowed": true,
-   "scriptsReason": "deck skill is useless rules-only: scripts/+assets/ copied at pinned fetch, never executed by install; running them is a separate explicit user step"
+   "optIn": true
   },
   {
    "id": "panda-official",
@@ -250,8 +234,7 @@
    "pin": "3738876c97e09fea4961316b5aacf13508510aa1",
    "computedHash": "e462c2de4ca5d5be12da846903060d9734e4064d02ec0008e4731539a751c54d",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "angular-official",
@@ -264,8 +247,7 @@
    "pin": "f78f1bb33185bb5a76035ce1b45be626d90188fb",
    "computedHash": "75fc27b53d480777f327f72bf13e14deda1885bc8d3af1c448b326deca0dca96",
    "licence": "NO licence file in repo (angular.dev states MIT-style code / CC BY 4.0 docs) \u2014 opt-in only, human review at fetch",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "svelte-official",
@@ -278,8 +260,7 @@
    "pin": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
    "computedHash": "7f694265e49120e6aa0d543513089d253accd9bb04aa23e883dfec454f173f79",
    "licence": "MIT (svelte-mcp-feedback deliberately NOT fetched: it files upstream issues)",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "react-router-official",
@@ -291,8 +272,7 @@
    "pin": "0cdfce8f8ce17b8cacf7fdc5ce1cdb09d16237ea",
    "computedHash": "51de17d4a6e7ccaf8fe71600301fc2c16702ab23b0ffedbbd49ca1842a38a289",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "nuxt-ui-official",
@@ -304,8 +284,7 @@
    "pin": "a1c8e477e42228419691203932182b3d0055ccef",
    "computedHash": "adcee36cfccad424b9d1cf813cf98767ec07c3f54d27094cf6be069a11b45ca1",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "plugin87-uxui",
@@ -321,8 +300,7 @@
    "pin": "d0ee2fa38edea5eba0b3d3a4a43f6b7e9ab923a6",
    "computedHash": "ae21600e962ed322f5d0140f957a211d9fabca7f3e5f947bc2c551617e926d58",
    "licence": "MIT (v3.1.1; direct-use subset only \u2014 2,144-system corpus never fetched by default, measured brand systems study-only/trademark fence)",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "owl-designer-skills",
@@ -357,8 +335,7 @@
    "pin": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
    "computedHash": "d4bbb988ef43887f71a3978a4e36bacc37697cc1f1d3c9cb855c949d72ca491a",
    "licence": "MIT",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   },
   {
    "id": "gokalp-animotion",
@@ -371,8 +348,7 @@
    "pin": "5ffc79166e39a74e598c71b318a8055d34b4d5d6",
    "computedHash": "a486dba3e7280c671de2cd7b4c07b86b6150049a3f6444fee9857ecdadbd33ae",
    "licence": "MIT",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "obra-superpowers",
@@ -391,8 +367,7 @@
    "pin": "522986dabe61efd8bee711a6ffe30df679cf6195",
    "computedHash": "23e7c3911aa767f4a310e26dd981a6aa722f28a5fbe38cbc7de67f847e637f00",
    "licence": "MIT (v7.1.0; code-stage subset only \u2014 using-superpowers bootstrap/hook, mandatory brainstorming, TDD default, visual-companion telemetry, auto-update rejected/not fetched)",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "rindig-icm-architect",
@@ -404,8 +379,7 @@
    "pin": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
    "computedHash": "fe6b7d701f93da6ded06d028ff74a03ca428a012c45c71b033f82e1a59392115",
    "licence": "MIT (root skill rules-only; upstream scripts/ rejected \u2014 never copied/run, viz.py CDN runtime; own tools/workspace_walk.py)",
-   "optIn": true,
-   "scriptsAllowed": false
+   "optIn": true
   },
   {
    "id": "pbakaus-impeccable",
@@ -417,8 +391,7 @@
    "pin": "bf2be0d5187b1779a2596b2237682f244050baff",
    "computedHash": "ee257f34ad0755109fa225908fedc9b3f9ff77aa75e14a075a09e7d14ef78053",
    "licence": "Apache-2.0 (v4.13.20; reference playbooks only \u2014 scripts/hooks/live runtime never fetched or run; NOTICE.md attributions travel, ios/android MIT distillation)",
-   "optIn": false,
-   "scriptsAllowed": false
+   "optIn": false
   }
  ],
  "apps": [

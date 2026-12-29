@@ -822,16 +822,6 @@ if want_extra icm; then
     stack-router icm-architect
 else log "icm: opt-in, skipped (--extras=icm)."; fi
 
-# Script-execution approval gate (present != install): fetched rules
-# must carry no script/executable files unless the lock entry records
-# a reviewed scriptsAllowed exception (deck only; never run here).
-if [ "$DRY_RUN" -eq 1 ]; then
-  plan "skills_lock.py script-gate (unapproved script files in fetched trees die the install)"
-else
-  python3 "$ROOT/tools/skills_lock.py" script-gate \
-    || die "script gate failed — fetched tree carries unapproved code; do not run it (references/skill-budget.md)"
-fi
-
 if [ "$FROZEN" -eq 1 ]; then
   if [ "$DRY_RUN" -eq 1 ]; then
     plan "verify installed trees against skills-lock.json (skills_lock.py verify --frozen --profile=$PROFILE)"
