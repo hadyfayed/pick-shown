@@ -1,7 +1,26 @@
 <a class="skip" href="#main">{{t:skip}}</a>
 <div class="util"><div class="wrap"><span>MIT · v{{version}}</span><span>{{t:util_counts}}</span><span>{{t:tagline}}</span></div></div>
-<header class="nav"><div class="nav-in">
+<header class="nav" x-data="psNav"><div class="nav-in">
 <a class="logo" href="index.html"{{current:index}}>{{> logo}} Pick&nbsp;Shown</a>
 <nav class="links" aria-label="Main"><a href="index.html">{{t:home}}</a><a href="catalog.html"{{current:catalog}}>{{t:catalog}}</a><a href="{{root}}skills.html"{{current:skills}}>{{t:skills}}</a><a href="pulled.html"{{current:pulled}}>{{t:pulled}}</a><a href="{{root}}tools.html"{{current:tools}}>{{t:tools}}</a><a href="{{root}}search.html"{{current:search}}>{{t:search}}</a><a href="proof.html"{{current:proof}}>{{t:proof}}</a><a href="{{root}}gallery.html"{{current:gallery}}>{{t:gallery}}</a><a href="{{alt_home}}">{{t:other_lang}}</a><a href="{{root}}plugins.html"{{current:plugins}}>{{t:plugins}}</a><a href="flows.html"{{current:flows}}>{{t:flows}}</a></nav>
 <button class="cmdk" data-open-palette aria-haspopup="dialog">{{t:search_pages}} <kbd>Ctrl K</kbd></button>
+<a class="nav-lang" href="{{alt_home}}">{{t:other_lang}}</a>
+<button class="nav-toggle" type="button" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="{{t:menu}}" x-bind:aria-expanded="expanded" x-on:click="toggle"><span aria-hidden="true">☰</span></button>
+</div>
+<div class="takeover" id="mobile-nav" role="dialog" aria-modal="true" aria-label="{{t:menu}}" data-nav-panel x-bind:class="panelClass" x-on:keydown="keys">
+<div class="take-head"><a class="logo" href="index.html">{{> logo}} Pick&nbsp;Shown</a><a class="take-lang" href="{{alt_home}}">{{t:other_lang}}</a><button class="take-close" type="button" data-nav-close aria-label="{{t:menu_close}}" x-on:click="close"><span aria-hidden="true">✕</span></button></div>
+<nav class="take-links" aria-label="{{t:menu}}">
+<a href="index.html"{{current:index}}><span class="take-label">{{t:home}}</span><span class="take-desc">{{t:desc_home}}</span></a>
+<a href="catalog.html"{{current:catalog}}><span class="take-label">{{t:catalog}}</span><span class="take-desc">{{t:desc_catalog}}</span></a>
+<a href="{{root}}skills.html"{{current:skills}}><span class="take-label">{{t:skills}}</span><span class="take-desc">{{t:desc_skills}}</span></a>
+<a href="pulled.html"{{current:pulled}}><span class="take-label">{{t:pulled}}</span><span class="take-desc">{{t:desc_pulled}}</span></a>
+<a href="{{root}}tools.html"{{current:tools}}><span class="take-label">{{t:tools}}</span><span class="take-desc">{{t:desc_tools}}</span></a>
+<a href="{{root}}search.html"{{current:search}}><span class="take-label">{{t:search}}</span><span class="take-desc">{{t:desc_search}}</span></a>
+<a href="proof.html"{{current:proof}}><span class="take-label">{{t:proof}}</span><span class="take-desc">{{t:desc_proof}}</span></a>
+<a href="{{root}}gallery.html"{{current:gallery}}><span class="take-label">{{t:gallery}}</span><span class="take-desc">{{t:desc_gallery}}</span></a>
+<a href="{{root}}plugins.html"{{current:plugins}}><span class="take-label">{{t:plugins}}</span><span class="take-desc">{{t:desc_plugins}}</span></a>
+<a href="flows.html"{{current:flows}}><span class="take-label">{{t:flows}}</span><span class="take-desc">{{t:desc_flows}}</span></a>
+<a href="https://github.com/hadyfayed/pick-shown"><span class="take-label">{{t:github}}</span><span class="take-desc">hadyfayed/pick-shown</span></a>
+</nav>
+<a class="take-cta" href="{{root}}index.html#install">{{t:install_kit}}</a>
 </div></header>

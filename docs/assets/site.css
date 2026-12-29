@@ -374,3 +374,38 @@ mark{background:#f7d774;color:inherit;border-radius:3px;padding:0 1px}
 .fcount:empty{display:none}
 .log-line{display:block}
 [hidden]{display:none!important}
+
+/* E1 mobile nav takeover (hady pick 2026-12-29): coal full-screen,
+   serif links + one-line descriptors, install CTA. Desktop (>960px)
+   unchanged: toggle/lang/takeover never render there. No-JS: the
+   takeover is a static link list under a non-sticky header, so every
+   destination stays reachable; with JS it slides from inline-start. */
+.nav-toggle,.nav-lang,.takeover{display:none}
+@media(max-width:960px){
+  .cmdk{display:none}
+  .util{font-size:11px}
+  .util .wrap{flex-wrap:nowrap;justify-content:center;gap:0;padding:6px 12px}
+  .util .wrap span:not(:nth-child(2)){display:none}
+  .util .wrap span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-in{flex-wrap:nowrap;gap:10px;padding:10px 16px}
+  .nav-lang{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:auto;padding:10px 4px;color:#d9d5c9;font-size:14px;text-decoration:none;white-space:nowrap}
+  html.js .nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;background:transparent;border:1px solid var(--line-d);border-radius:12px;color:#f5f1e6;font-size:20px;line-height:1}
+  html:not(.js) header.nav{position:static}
+  .takeover{display:flex;flex-direction:column;background:var(--coal);color:#f5f1e6;padding:20px 24px 24px}
+  html.js .takeover{position:fixed;inset:0;z-index:90;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-102%);visibility:hidden;transition:transform .32s var(--ease-out),visibility 0s linear .32s}
+  html[dir=rtl].js .takeover{transform:translateX(102%)}
+  html.js .takeover.open{transform:none;visibility:visible;transition:transform .32s var(--ease-out)}
+  html.nav-open,html.nav-open body{overflow:hidden}
+  .take-head{display:flex;align-items:center;gap:12px}
+  .take-lang{margin-inline-start:auto;display:inline-flex;align-items:center;min-height:44px;padding:10px 4px;color:#d9d5c9;font-size:13px;text-decoration:none;white-space:nowrap}
+  .take-close{display:none}
+  html.js .take-close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;background:transparent;border:0;color:#f5f1e6;font-size:24px;line-height:1}
+  .take-links{margin-top:22px;display:flex;flex-direction:column}
+  .take-links a{display:block;padding:13px 0;border-bottom:1px solid var(--line-d);color:#eee;text-decoration:none}
+  .take-label{display:block;font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:400;line-height:1.15}
+  .take-desc{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--mut-d)}
+  .take-links a:hover .take-label{color:#fff}
+  .take-links a[aria-current] .take-label{color:#ff8a7d;font-style:italic}
+  .take-cta{display:block;margin-top:24px;padding:15px 20px;background:var(--red);color:#fff;font-size:15px;font-weight:800;text-align:center;text-decoration:none}
+  html.js .take-cta{position:sticky;bottom:0;box-shadow:0 -14px 24px var(--coal)}
+}

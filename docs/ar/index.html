@@ -12,14 +12,33 @@
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "خيارات تُختار، لا تُفترض — Pick Shown", "description": "Pick Shown بالعربية: الوكيل يعرض خيارات حقيقية، أنت تختار، ثم يبني ويثبت — مسودة بانتظار مراجعة ناطق أصلي.", "url": "https://hadyfayed.github.io/pick-shown/ar/index.html", "inLanguage": "ar", "isPartOf": {"@type": "WebSite", "name": "Pick Shown", "url": "https://hadyfayed.github.io/pick-shown/"}, "about": {"@type": "SoftwareApplication", "name": "Pick Shown", "applicationCategory": "DeveloperApplication", "operatingSystem": "Cross-platform", "softwareVersion": "0.17.2", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}</script>
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script></head>
+<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script></head>
 <body x-data="psPage">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <div class="util"><div class="wrap"><span>MIT · v0.17.2</span><span>٣٨ موجّهاً أساسياً · ١٠٤ مهارة مجلوبة · ٢٤١ قاعدة كشف</span><span>الإنسان يختار. الوكيل يبني.</span></div></div>
-<header class="nav"><div class="nav-in">
+<header class="nav" x-data="psNav"><div class="nav-in">
 <a class="logo" href="index.html" aria-current="page"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#111418"/><g transform="translate(5.76 5.76) scale(0.82)"><rect x="7" y="18" width="14" height="32" rx="2" fill="none" stroke="#f6f1e7" stroke-width="4"/><rect x="43" y="18" width="14" height="32" rx="2" fill="none" stroke="#f6f1e7" stroke-width="4"/><rect x="24" y="10" width="16" height="44" rx="2" fill="#e63b2e"/><path d="M28 33 L31 37 L37 27" fill="none" stroke="#111418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg> Pick&nbsp;Shown</a>
 <nav class="links" aria-label="Main"><a href="index.html">الرئيسية</a><a href="catalog.html">الكتالوج</a><a href="../skills.html">المهارات</a><a href="pulled.html">المجلوبة</a><a href="../tools.html">الأدوات</a><a href="../search.html">البحث</a><a href="proof.html">الإثبات</a><a href="../gallery.html">المعرض</a><a href="../index.html">English</a><a href="../plugins.html">الإضافات</a><a href="flows.html">التدفقات</a></nav>
 <button class="cmdk" data-open-palette aria-haspopup="dialog">ابحث في الصفحات <kbd>Ctrl K</kbd></button>
+<a class="nav-lang" href="../index.html">English</a>
+<button class="nav-toggle" type="button" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="القائمة" x-bind:aria-expanded="expanded" x-on:click="toggle"><span aria-hidden="true">☰</span></button>
+</div>
+<div class="takeover" id="mobile-nav" role="dialog" aria-modal="true" aria-label="القائمة" data-nav-panel x-bind:class="panelClass" x-on:keydown="keys">
+<div class="take-head"><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#111418"/><g transform="translate(5.76 5.76) scale(0.82)"><rect x="7" y="18" width="14" height="32" rx="2" fill="none" stroke="#f6f1e7" stroke-width="4"/><rect x="43" y="18" width="14" height="32" rx="2" fill="none" stroke="#f6f1e7" stroke-width="4"/><rect x="24" y="10" width="16" height="44" rx="2" fill="#e63b2e"/><path d="M28 33 L31 37 L37 27" fill="none" stroke="#111418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg> Pick&nbsp;Shown</a><a class="take-lang" href="../index.html">English</a><button class="take-close" type="button" data-nav-close aria-label="إغلاق القائمة" x-on:click="close"><span aria-hidden="true">✕</span></button></div>
+<nav class="take-links" aria-label="القائمة">
+<a href="index.html" aria-current="page"><span class="take-label">الرئيسية</span><span class="take-desc">المشكلة ← الطريقة ← الدليل</span></a>
+<a href="catalog.html"><span class="take-label">الكتالوج</span><span class="take-desc">كل مهارة وأداة في قائمة واحدة</span></a>
+<a href="../skills.html"><span class="take-label">المهارات</span><span class="take-desc">٣٨ أساسية + ١٠٤ مستوردة</span></a>
+<a href="pulled.html"><span class="take-label">المجلوبة</span><span class="take-desc">١٠٤ تُجلب عند التثبيت، بتراخيصها</span></a>
+<a href="../tools.html"><span class="take-label">الأدوات</span><span class="take-desc">بوابات وفحوص وأدوات بناء</span></a>
+<a href="../search.html"><span class="take-label">البحث</span><span class="take-desc">انتقل إلى أي صفحة أو مهارة</span></a>
+<a href="proof.html"><span class="take-label">الإثبات</span><span class="take-desc">اختبارات وبصمات وتشغيل مضيف</span></a>
+<a href="../gallery.html"><span class="take-label">المعرض</span><span class="take-desc">خيارات معروضة محفوظة كدليل</span></a>
+<a href="../plugins.html"><span class="take-label">الإضافات</span><span class="take-desc">حزمة FigCraft منشورة</span></a>
+<a href="flows.html"><span class="take-label">التدفقات</span><span class="take-desc">مسارات الدخول مرسومة</span></a>
+<a href="https://github.com/hadyfayed/pick-shown"><span class="take-label">GitHub ↗</span><span class="take-desc">hadyfayed/pick-shown</span></a>
+</nav>
+<a class="take-cta" href="../index.html#install">ثبّت الحزمة ←</a>
 </div></header>
 <main id="main" data-layout="story">
 <div class="hero"><div class="wrap">

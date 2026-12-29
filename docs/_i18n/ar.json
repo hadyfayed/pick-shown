@@ -40,5 +40,19 @@
  "all": "الكل",
  "skills_only": "المهارات فقط",
  "tools_only": "الأدوات فقط",
- "skills_and_tools": "المهارات + الأدوات"
+ "skills_and_tools": "المهارات + الأدوات",
+ "menu": "القائمة",
+ "menu_close": "إغلاق القائمة",
+ "install_kit": "ثبّت الحزمة ←",
+ "github": "GitHub ↗",
+ "desc_home": "المشكلة ← الطريقة ← الدليل",
+ "desc_catalog": "كل مهارة وأداة في قائمة واحدة",
+ "desc_skills": "{{core_ar}} أساسية + {{pulled_ar}} مستوردة",
+ "desc_pulled": "{{pulled_ar}} تُجلب عند التثبيت، بتراخيصها",
+ "desc_tools": "بوابات وفحوص وأدوات بناء",
+ "desc_search": "انتقل إلى أي صفحة أو مهارة",
+ "desc_proof": "اختبارات وبصمات وتشغيل مضيف",
+ "desc_gallery": "خيارات معروضة محفوظة كدليل",
+ "desc_plugins": "حزمة FigCraft منشورة",
+ "desc_flows": "مسارات الدخول مرسومة"
 }
