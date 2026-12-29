@@ -12,8 +12,9 @@ patterns only, no code copied.
   version + fingerprint header, project status, findings counts
   (open / waiting-human), recommendation labelled only.
 - OPTIONS axes (colors/schemas/typography/imagery) + design/mark
-  as numbered cards with images, per-axis radio pick, **none of
-  these** as a first-class answer, notes, explicit **Confirm**.
+  as numbered cards with images, per-axis radio pick (or
+  multi/mix checkboxes + tray, below), **none of these** as a
+  first-class answer, notes, explicit **Confirm**.
 - **Generic axes:** `CHOICE.md` `## Axis: slug — EN / AR`
   sections are pickable cards beside the six design axes; both
   manifests may coexist, one journal, picks write back to the
@@ -152,6 +153,51 @@ pair preview fits that files+CLI truth, own code in
   on this axis, pivot = re-deal in a new direction (notes say
   why), finish = build the pick and gate it.
 
+## Multi-pick / mix tray (hady pick 2026-12-29, option 1)
+
+A user may like 2 or 3 options, or a mix (hero of 2, colors of
+3). Opt in per axis with a declaration under its heading —
+default single is unchanged:
+
+```markdown
+## Design options
+<!-- kit-ui: mode=mix max=3 parts=hero,navigation,colors,typography -->
+```
+
+`mode=multi` = checkboxes, pick a set; `mode=mix` adds parts.
+The axis renders checkboxes (none stays exclusive) + a sticky
+**mix tray**: live recipe (`2 + 3`), take-from selects per
+declared part, Confirm mix (action `continue` — the agent
+renders/merges the actual mix and re-presents before `finish`;
+an image mix cannot recompose in-browser, so finishing on an
+unpreviewed mix is never the silent default). No-JS form still
+submits (native checkboxes/selects); Alpine enhances the tray
+(recipe, max toast, part options limited to the picked set,
+draft/live-update preserve sets + part selects). EN/AR strings.
+
+Manifest + journal (additive, old consumers keep working):
+
+```
+design-pick: 2+3
+design-mix: hero=2 colors=3 typography=2
+{"picks": {"design": "2+3"}, "pick_sets": {"design": [2, 3]},
+ "mixes": {"design": {"hero": 2, "colors": 3}}}
+```
+
+Server validates: distinct, 1..max, every member a shown row,
+none alone, mix parts declared and sources inside the picked
+set — invalid = 400, nothing recorded. Hash binding already
+covers every row's preview bytes, so a mix authorizes exactly
+the artifacts shown. Gates (`options_check`): set members,
+declared mode/max, mix sources/parts floor; journal coverage
+compares sets (`pick_sets`, legacy `"2"` = `{2}`, pre-multi
+journals and the #61 legacy path keep passing). Generic
+CHOICE.md axes declare the same comment under `## Axis: slug`.
+Themes/colors/typography by configuration stays cross-axis:
+each axis picks (or mixes) independently and writes its own
+pick line — no duplicate config state. Fixtures: kit_ui 88/88,
+options_check 57/57; Mac host + native Arabic UNVERIFIED.
+
 ## MCP wrapper (tools/kit_ui_mcp.py)
 
 MCP-native harnesses present picks without shelling to `--wait`:
@@ -164,9 +210,10 @@ session start. Tools:
 
 - `present_options(project, timeout_seconds=1800, since_seq?,
   lang?)` — starts the same loopback picker (token/CSP/sandbox
-  unchanged), announces the URL via logging + progress
-  notifications, blocks on the same journal wait as `--wait`,
-  returns the pick event (picks/action/notes/seq) or
+  unchanged; multi/mix axes included), announces the URL via
+  logging + progress notifications, blocks on the same journal
+  wait as `--wait`, returns the pick event
+  (picks/pick_sets/mixes/action/notes/seq) or
   `{status: timeout}`. Never fabricates a pick.
 - `present_pair(project, axis, option_a?, ...)` — same, with the
   pair actual preview opening on A vs next-in-axis (wrap);

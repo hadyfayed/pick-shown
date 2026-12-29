@@ -163,6 +163,114 @@ def _pick_num(value):
     return m.group(1) if m else None
 
 
+def _pick_set(value):
+    """Pick value as a set: '2' -> ['2'], '2+3' -> ['2','3'],
+    'none' -> [], 'Option 2+3' -> ['2','3']. None = malformed
+    (none+number, duplicates, non-numeric member). Multi/mix
+    picks (KIT-118) record every member; gates check them all."""
+    if value and re.search(r"\+\s*none\b|\bnone\s*\+",
+                           value, re.I):
+        return None
+    if not value or _is_none_pick(value):
+        return []
+    m = re.match(r"\s*(?:option\s*)?([A-Za-z]?\d+(?:\s*\+\s*"
+                 r"[A-Za-z]?\d+)*)\b", value, re.I)
+    if not m:
+        return None
+    vals = [v.strip() for v in m.group(1).split("+")]
+    if len(set(vals)) != len(vals):
+        return None
+    if re.search(r"\+\s*none\b|\bnone\s*\+", value, re.I):
+        return None
+    return vals
+
+
+def _axis_configs(raw_text):
+    """{axis-or-heading-slug: {mode,max,parts}} from
+    <!-- kit-ui: mode=mix max=3 parts=hero,colors --> comments
+    under axis headings (comments are stripped elsewhere, so
+    read the raw manifest). Keyed by fixed axis slug and by
+    generic slug; heading text also mapped for OPTIONS axes."""
+    out = {}
+    heads = list(re.finditer(
+        r"(?im)^##\s+(.+?)\s*$", raw_text))
+    for i, h in enumerate(heads):
+        body = raw_text[h.end(): heads[i + 1].start()
+                        if i + 1 < len(heads) else len(raw_text)]
+        m = re.search(r"<!--\s*kit-ui:\s*([^>]*?)-->", body)
+        if not m:
+            continue
+        kv = dict(re.findall(r"(mode|max|parts)=([^\s]+)",
+                             m.group(1)))
+        if kv.get("mode") not in ("multi", "mix"):
+            continue
+        try:
+            mx = max(1, int(kv.get("max", 3)))
+        except ValueError:
+            mx = 3
+        cfg = dict(mode=kv["mode"], max=mx,
+                   parts=[x for x in kv.get("parts", "").split(",")
+                          if re.fullmatch(r"[a-z][a-z0-9-]*", x)])
+        title = h.group(1).strip().lower()
+        out[title] = cfg
+        gm = re.match(r"axis:\s*([a-z][a-z0-9-]*)", title)
+        if gm:
+            out[gm.group(1)] = cfg
+        for axis, heading in (
+                ("colors", "color options"),
+                ("schemas", "schema options"),
+                ("typography", "typography options"),
+                ("imagery", "imagery options"),
+                ("design", "design options"),
+                ("mark", "mark options")):
+            if title == heading:
+                out[axis] = cfg
+    return out
+
+
+def _check_pick_set(floor, axis, pick, rows, cfg, mix_value=None):
+    """Floor a pick set: malformed, member not shown, multi on a
+    single axis, over max, mix source outside the set / part
+    undeclared. Returns the set (or [])."""
+    vals = _pick_set(pick)
+    if vals is None:
+        floor(f"{axis}-pick {pick!r} is not among the presented "
+              f"{axis} options / malformed — record one "
+              "number, a set like '2+3' on a declared multi/mix "
+              "axis, or 'none' alone (never none+number or "
+              "duplicates)")
+        return []
+    shown = [r[0] for r in rows]
+    bad = [v for v in vals if v not in shown]
+    if bad:
+        floor(f"{axis}-pick {pick!r}: member(s) {bad} is not among "
+              f"the presented {axis} options {shown}")
+    if len(vals) > 1 and not cfg:
+        floor(f"{axis}-pick {pick!r} picks {len(vals)} options "
+              "but the axis declares no multi/mix mode — add "
+              "'<!-- kit-ui: mode=multi max=3 -->' under the "
+              "axis heading or record a single pick")
+    if cfg and len(vals) > cfg["max"]:
+        floor(f"{axis}-pick {pick!r} exceeds declared "
+              f"max={cfg['max']} for this axis")
+    if mix_value:
+        chosen = set(vals)
+        for part, src in re.findall(
+                r"([a-z][a-z0-9-]*)=(\d+)", mix_value):
+            if cfg and cfg.get("parts") and \
+                    part not in cfg["parts"]:
+                floor(f"{axis}-mix part {part!r} not declared "
+                      f"in parts={','.join(cfg['parts'])}")
+            if src not in chosen:
+                floor(f"{axis}-mix {part}={src} takes from an "
+                      f"option outside the picked set {pick!r} "
+                      "— mix sources must be picked options")
+        if not vals:
+            floor(f"{axis}-mix recorded with no numbered "
+                  f"{axis}-pick set to take parts from")
+    return vals
+
+
 def _is_none_pick(value):
     """Kit UI's 'None of these — deal again' answer, recorded as
     '<axis>-pick: none'. A valid settled state for the round (the
@@ -301,7 +409,7 @@ def gate_evidence(project):
     return None
 
 
-def _consultation(text, sections, accepted, floor):
+def _consultation(text, sections, accepted, floor, configs=None):
     """Axis consultation floors; returns ask list."""
     ask = []  # axes the pick-prompt must ask numbers for
     for prefix, axis, names, prompt_rx, na_ok in AXES:
@@ -394,11 +502,13 @@ def _consultation(text, sections, accepted, floor):
         axis_rec = _field(text, f"{prefix}-recommendation") or \
             _field(text, f"{axis}-recommendation") or ""
         if pick:
-            if not _is_none_pick(pick) and \
-                    _pick_num(pick) not in [r[0] for r in rows]:
-                floor(f"{prefix}-pick {pick!r} is not among the "
-                      f"presented {axis} options (or 'none' — "
-                      f"none of these, deal again)")
+            if _pick_set(pick) != []:
+                _check_pick_set(
+                    floor, prefix, pick, rows,
+                    (configs or {}).get(prefix)
+                    or (configs or {}).get(axis),
+                    _field(text, f"{prefix}-mix")
+                    or _field(text, f"{axis}-mix"))
         elif "recommendation only" in axis_rec.lower():
             m = re.search(r"option\s*([A-Za-z]?\d+)", axis_rec, re.I)
             if not m or m.group(1) not in [r[0] for r in rows]:
@@ -435,8 +545,9 @@ def _choice_gate(project, text, status, floor,
         raw = _field(text, f"{axis}-pick")
         if not raw or _placeholder(raw):
             continue
+        vals = _pick_set(raw)
         picks[axis] = "none" if _is_none_pick(raw) else (
-            _pick_num(raw) or raw.strip())
+            "+".join(vals) if vals else raw.strip())
     if not picks and status != "picked":
         return  # no human pick yet: nothing to evidence
     fallback = _field(text, "chat-fallback") or ""
@@ -473,7 +584,14 @@ def _choice_gate(project, text, status, floor,
     for e in events:
         if isinstance(e, dict):
             for axis, val in (e.get("picks") or {}).items():
-                covered[axis] = str(val)
+                vals = _pick_set(str(val))
+                covered[axis] = ("none" if _is_none_pick(str(val))
+                                 else "+".join(vals or [])
+                                 or str(val))
+            # pick_sets (KIT-118) is authoritative when present;
+            # legacy journals without it compare via picks above.
+            for axis, vals in (e.get("pick_sets") or {}).items():
+                covered[axis] = "+".join(str(v) for v in vals)
     uncovered = [f"{a}-pick {v}" for a, v in picks.items()
                  if covered.get(a) != str(v)]
     # Legacy (pre-kit-ui-* fields, issue #61): a project picked
@@ -600,8 +718,9 @@ def _options_findings(project):
     out = []
     floor = _floor_fn(out)
     manifest = project / "OPTIONS.md"
-    text = _strip_comments_fences(
-        manifest.read_text(errors="ignore"))
+    raw_text = manifest.read_text(errors="ignore")
+    text = _strip_comments_fences(raw_text)
+    configs = _axis_configs(raw_text)
     # Duplicate manifest fields are ambiguous (first-field parsing
     # would silently keep the earlier status:/pick:); floor them.
     for fname in ("status", "round", "shown", "shown-evidence",
@@ -610,7 +729,8 @@ def _options_findings(project):
                   *(f"{a}-{k}" for a in ("colors", "schemas",
                                          "typography", "imagery",
                                          "design", "mark")
-                    for k in ("consulted", "recommendation", "pick"))):
+                    for k in ("consulted", "recommendation", "pick",
+                              "mix"))):
         hits = re.findall(rf"(?im)^\s*{re.escape(fname)}\s*:", text)
         if len(hits) > 1:
             floor(f"{fname}: recorded {len(hits)} times — one "
@@ -753,12 +873,11 @@ def _options_findings(project):
                   "— none means deal again, not a shipped pick; "
                   "re-deal the axis and record a numbered pick "
                   "before status: picked")
-        elif pick and not _is_none_pick(pick) and \
-                _pick_num(pick) not in [r[0] for r in rows]:
-            floor(f"{axis_name}-pick {pick!r} is not among the "
-                  f"presented {axis_name} options "
-                  f"{[r[0] for r in rows]}")
-    ask = _consultation(text, sections, accepted, floor)
+        elif pick and _pick_set(pick) != []:
+            _check_pick_set(floor, axis_name, pick, rows,
+                            configs.get(axis_name),
+                            _field(text, f"{axis_name}-mix"))
+    ask = _consultation(text, sections, accepted, floor, configs)
     missing_ask = [prefix for prefix, rx in ask
                    if prompt and not re.search(rx, prompt, re.I)]
     if missing_ask:
@@ -788,14 +907,16 @@ def _choice_manifest_findings(project):
     base_floor = _floor_fn(out)
     def floor(msg, file="CHOICE.md", rule="choice.presentation"):
         base_floor(msg, file=file, rule=rule)
-    text = _strip_comments_fences(
-        (project / "CHOICE.md").read_text(errors="ignore"))
+    raw_text = (project / "CHOICE.md").read_text(errors="ignore")
+    text = _strip_comments_fences(raw_text)
+    configs = _axis_configs(raw_text)
     axes = GENERIC_AXIS.findall(text)
     slugs = [a[0] for a in axes]
     for fname in ("status", "decision", "shown", "shown-evidence",
                   "shown-at", "sheet", "recommendation",
                   "pick-prompt", *CHOICE_FIELDS,
-                  *(f"{s}-pick" for s in slugs)):
+                  *(f"{s}-{k}" for s in slugs
+                    for k in ("pick", "mix"))):
         if len(re.findall(rf"(?im)^\s*{re.escape(fname)}\s*:",
                           text)) > 1:
             floor(f"{fname}: recorded more than once in CHOICE.md "
@@ -891,10 +1012,10 @@ def _choice_manifest_findings(project):
                   "none means deal again, not a shipped pick; "
                   "re-deal the axis and record a numbered pick "
                   "before status: picked")
-        elif pick and not _is_none_pick(pick) \
-                and _pick_num(pick) not in [r[0] for r in rows]:
-            floor(f"{slug}-pick {pick!r} is not among the "
-                  f"presented {slug} options")
+        elif pick and _pick_set(pick) != []:
+            _check_pick_set(floor, slug, pick, rows,
+                            configs.get(slug),
+                            _field(text, f"{slug}-mix"))
     _choice_gate(project, text, status, floor,
                  pick_axes=slugs, file="CHOICE.md")
     return out
@@ -1131,6 +1252,56 @@ def _fixture_cases_extra(td):
     (jpg / "design/option-1.jpg").write_bytes(sof)
     cases.append(("valid JPEG header+size passes",
                   findings(jpg) == []))
+    # Multi/mix picks (KIT-118): set + recipe, journal pick_sets.
+    def multi_manifest(declare=True, pick="1+2",
+                       mix="hero=1 colors=2", maxv=2):
+        text = GOOD.replace("status: awaiting-pick",
+                            "status: picked").replace(
+            "kit-ui-event: seq 1 id fixture-event-1",
+            "kit-ui-event: seq 2 id fixture-event-2")
+        if declare:
+            text = text.replace(
+                "## Design options\n",
+                "## Design options\n<!-- kit-ui: mode=mix "
+                f"max={maxv} parts=hero,colors -->\n")
+        return text + f"\ndesign-pick: {pick}\n" + \
+            (f"design-mix: {mix}\n" if mix else "") + \
+            "mark-pick: 1\n"
+    def multi_fixture(name, manifest):
+        proj = _fixture(Path(td) / name, manifest)
+        with open(proj / "ui-events.jsonl", "a") as fh:
+            fh.write(json.dumps(dict(
+                seq=2, id="fixture-event-2", type="pick",
+                picks={"design": "1+2", "mark": "1"},
+                pick_sets={"design": [1, 2], "mark": [1]},
+                mixes={"design": {"hero": 1, "colors": 2}}))
+                + "\n")
+        return proj
+    cases.append(("multi/mix pick + recipe + journal set passes",
+                  findings(multi_fixture(
+                      "multi-good", multi_manifest())) == []))
+    cases.append(("multi pick without declared mode floors",
+                  any("declares no multi/mix" in f["message"]
+                      for f in findings(multi_fixture(
+                          "multi-undeclared",
+                          multi_manifest(declare=False))))))
+    cases.append(("multi pick over declared max floors",
+                  any("exceeds declared max" in f["message"]
+                      for f in findings(multi_fixture(
+                          "multi-over",
+                          multi_manifest(maxv=1))))))
+    cases.append(("mix source outside picked set floors",
+                  any("outside the picked set" in f["message"]
+                      for f in findings(multi_fixture(
+                          "multi-outside",
+                          multi_manifest(pick="1",
+                                         mix="hero=2"))))))
+    cases.append(("none+number pick floors",
+                  any("none" in f["message"]
+                      for f in findings(multi_fixture(
+                          "multi-none",
+                          multi_manifest(pick="none+2",
+                                         mix=""))))))
     return cases
 
 
