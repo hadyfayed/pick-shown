@@ -14,6 +14,29 @@ function digits(n) {
   return AR ? s.replace(/[0-9]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[+c]; }) : s;
 }
 function fmt(tpl, label) { return tpl.replace("{label}", label); }
+/* E1 mobile nav takeover helpers (shared Alpine + vanilla paths) */
+function navFocusable(panel) {
+  return Array.prototype.filter.call(
+    panel.querySelectorAll("a[href],button:not([disabled])"),
+    function (el) { return el.offsetParent !== null; });
+}
+function navTrap(panel, e) {
+  if (!panel || e.key !== "Tab") return;
+  var f = navFocusable(panel);
+  if (!f.length) return;
+  var first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault(); first.focus();
+  } else if (f.indexOf(document.activeElement) < 0) {
+    e.preventDefault(); first.focus();
+  }
+}
+function paletteOpen() {
+  var p = document.querySelector(".palette.open");
+  return !!p;
+}
 function revealAll() {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) {
@@ -145,6 +168,40 @@ document.addEventListener("alpine:init", function () {
       } else if (e.key === "Escape") { e.preventDefault(); this.closePal(); }
       var el = document.getElementById(this.activeId);
       if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    }
+  }; });
+
+  A.data("psNav", function () { return {
+    open: false,
+    get expanded() { return String(this.open); },
+    get panelClass() { return this.open ? "takeover open" : "takeover"; },
+    toggle: function () { this.open ? this.close() : this.openNav(); },
+    openNav: function () {
+      this.open = true;
+      document.documentElement.classList.add("nav-open");
+      var close = this.$root.querySelector("[data-nav-close]");
+      if (close) setTimeout(function () { close.focus(); }, 0);
+    },
+    close: function () {
+      if (!this.open) return;
+      this.open = false;
+      document.documentElement.classList.remove("nav-open");
+      var toggle = this.$root.querySelector("[data-nav-toggle]");
+      if (toggle && matchMedia("(max-width: 960px)").matches) toggle.focus();
+    },
+    keys: function (e) {
+      if (e.key === "Escape" && !paletteOpen()) {
+        e.preventDefault(); this.close();
+      } else navTrap(this.$root.querySelector("[data-nav-panel]"), e);
+    },
+    init: function () {
+      var self = this;
+      var mq = matchMedia("(max-width: 960px)");
+      var onChange = function () { if (!mq.matches) self.close(); };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && self.open && !paletteOpen()) self.close();
+      });
     }
   }; });
 
@@ -324,6 +381,38 @@ document.addEventListener("alpine:init", function () {
 /* ---------------- Vanilla fallback (no Alpine) ---------------- */
 function vanilla() {
   revealAll();
+  /* E1 mobile nav takeover (same behaviour as psNav) */
+  var navToggle = document.querySelector("[data-nav-toggle]"),
+      navPanel = document.querySelector("[data-nav-panel]"),
+      navClose = document.querySelector("[data-nav-close]"),
+      navOpen = false;
+  function setNav(open) {
+    if (!navPanel || !navToggle) return;
+    navOpen = open;
+    navPanel.classList.toggle("open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    document.documentElement.classList.toggle("nav-open", open);
+    if (open && navClose) navClose.focus();
+    else if (!open && matchMedia("(max-width: 960px)").matches)
+      navToggle.focus();
+  }
+  if (navToggle && navPanel) {
+    navToggle.addEventListener("click", function () { setNav(!navOpen); });
+    if (navClose) navClose.addEventListener("click", function () {
+      setNav(false);
+    });
+    navPanel.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !paletteOpen()) {
+        e.preventDefault(); setNav(false);
+      } else navTrap(navPanel, e);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navOpen && !paletteOpen()) setNav(false);
+    });
+    var navMq = matchMedia("(max-width: 960px)");
+    var navMqChange = function () { if (!navMq.matches && navOpen) setNav(false); };
+    if (navMq.addEventListener) navMq.addEventListener("change", navMqChange);
+  }
   /* palette: keyboard + aria-activedescendant, text-bound rows */
   var pal = document.getElementById("palette"),
       input = document.getElementById("pal-input"),
