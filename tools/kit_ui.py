@@ -2137,7 +2137,7 @@ def _fixtures_pair(check, req, td, gev):
           and "التالي المفتوح" in render(h, "ar", token="t"))
 
 def _fixtures_alpine(check, td):
-    """Alpine foundation (KIT-113): unified state, draft, live
+    """Alpine foundation (KIT-114): unified state, draft, live
     update, palette/filters, a11y, motion, progress, notes,
     toast/density/backdrop. Static + JS-source assertions here;
     behaviour proven in headless Chromium (see FINDINGS)."""

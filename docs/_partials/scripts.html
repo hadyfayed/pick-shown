@@ -1,5 +1,6 @@
-<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="{{t:page_search}}">
-<div class="pal-box"><input id="pal-input" type="search" placeholder="{{t:jump}}" aria-label="{{t:jump}}">
-<ul id="pal-list"></ul></div></div>
-<script>window.PS_PAGES={{{palette}}};</script>
-<script src="{{root}}assets/site.js"></script>
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="{{t:page_search}}" x-data="psPalette" x-bind:class="palClass" x-on:click="backdrop">
+<div class="pal-box"><input id="pal-input" type="search" placeholder="{{t:jump}}" aria-label="{{t:jump}}" role="combobox" aria-expanded="false" aria-controls="pal-list" aria-autocomplete="list" x-model="q" x-bind:aria-expanded="expanded" x-bind:aria-activedescendant="activeId" x-on:keydown="keys">
+<ul id="pal-list" role="listbox" aria-label="{{t:page_search}}"><template x-for="p in hits" x-bind:key="p.h"><li role="option" x-bind:id="p.domId" x-bind:aria-selected="p.selected" x-bind:class="p.cls" x-bind:data-h="p.h" x-on:mouseenter="hover"><a x-bind:href="p.h" tabindex="-1"><span x-text="p.t"></span><span class="hint" x-text="p.h"></span></a></li></template><template x-if="noHits"><li class="pal-none" role="option" aria-selected="false" x-text="strNoMatch"></li></template></ul></div></div>
+<button class="back-top" type="button" x-data="psTop" x-bind:class="topClass" x-on:click="top" aria-label="{{t:back_to_top}}" title="{{t:back_to_top}}">↑</button>
+<script>window.PS_PAGES={{{palette}}};window.PS_STR={{{js_strings}}};</script>
+<script src="{{root}}assets/site.js"></script>{{{alpine_script}}}
