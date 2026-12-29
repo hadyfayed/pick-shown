@@ -1250,7 +1250,7 @@ document.addEventListener("alpine:init", function () {
     this.sections().forEach(function (sec) { spy.observe(sec); });
   },
 
-  // --- A1 confirm bottom sheet ---
+  // --- A1 confirm bottom sheet (review before it ships) ---
   confirmGate: function (e) {
     // JS only: review sheet first; Esc/back records nothing.
     // No-JS form submits directly exactly as before.
