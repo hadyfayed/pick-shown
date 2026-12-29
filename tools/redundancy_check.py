@@ -55,6 +55,9 @@ ALLOW_GROUPS = [
     {"brand/favicon.svg", "docs/assets/favicon.svg"},
     {"brand/logo.svg", "docs/assets/logo.svg"},
     {"brand/mark.svg", "docs/assets/mark.svg"},
+    # served copy of the vendored Alpine pin: build_site.py copies
+    # tools/assets -> docs/assets at build, hash-drift floors there
+    {"tools/assets/alpine-csp-3.17.6.min.js", "docs/assets/alpine-csp-3.17.6.min.js"},
     {"scaffolds/marketing-site/assets/tokens.css", "tokens/generated/tokens.css"},
 ]
 
