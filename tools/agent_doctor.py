@@ -241,22 +241,33 @@ def workspace_walk_check(root):
 def gate_rows(root):
     """Tree-state gate rows [(name, ok, detail)]: options gates
     under projects/ (sheet/manifest must exist, options SHOWN —
-    Grok v5 presentation failure) + kit workspace walk."""
+    Grok v5 presentation failure) + kit workspace walk. Untouched
+    template/example projects (placeholder manifest, shown: no,
+    no pick/journal) are skipped, not floored (issue #59): doctor
+    FAIL set is actionable for a started gate; gate.py/detector
+    on the project itself still floor its template."""
     sys.path.insert(0, str(Path(root) / "tools"))
+    skipped = []
     try:
         import options_check
         gate_floors = []
         proj = Path(root) / "projects"
         if proj.is_dir():
             for d in sorted(x for x in proj.iterdir() if x.is_dir()):
+                if not options_check.gate_started(d):
+                    skipped.append(d.name)
+                    continue
                 gate_floors += [f"{d.name}: {f['message']}"
                                 for f in options_check.findings(d)]
     except Exception as e:
         gate_floors = [f"options_check failed: {e}"]
     walk_ok, walk_detail = workspace_walk_check(root)
-    return [("options-gates", not gate_floors,
-             "no unshown options gate under projects/"
-             if not gate_floors else "; ".join(gate_floors)),
+    detail = ("no unshown options gate under projects/"
+              if not gate_floors else "; ".join(gate_floors))
+    if skipped:
+        detail += (f" (skipped untouched template/example: "
+                   f"{', '.join(skipped)})")
+    return [("options-gates", not gate_floors, detail),
             ("workspace-walk", walk_ok, walk_detail)]
 
 
@@ -327,7 +338,8 @@ def census_row(root, harness):
         shown = "; ".join(f"{x['skill']} in {', '.join(x['roots'])}"
                           for x in dup[:3])
         return ("duplicate-loaded-roots", False,
-                f"WARN {len(dup)} identical skill(s) in >1 loaded "
+                f"info only, not a doctor floor: "
+                f"{len(dup)} identical skill(s) in >1 loaded "
                 f"root{' for harness ' + harness if harness else ' (no --harness named: all mirrors counted)'}"
                 f": {shown}{' …' if len(dup) > 3 else ''} — listing/"
                 "trigger paid per root; load one root where the "
@@ -350,7 +362,13 @@ def check(root, do_handshake=True, workspace=None,
     rows, floors = [], []
 
     def row(name, ok, detail, floor=False):
-        rows.append({"check": name, "ok": bool(ok), "detail": detail})
+        # FAIL is reserved for floors that drive NOT READY; a
+        # non-floor problem (duplicate loaded roots, mirror
+        # shortfall, handshake) is WARN/info, never a FAIL line
+        # beside a READY verdict (issue #59).
+        level = "ok" if ok else ("fail" if floor else "warn")
+        rows.append({"check": name, "ok": bool(ok),
+                     "level": level, "detail": detail})
         if not ok and floor:
             floors.append(name)
 
@@ -626,6 +644,36 @@ def fixtures():
         cases.append(("duplicate loaded roots: cursor cross-load "
                       "warned, claude single root clean",
                       bool(dup_cursor) and dup_claude == []))
+    with tempfile.TemporaryDirectory() as td:
+        # Issue #59: untouched template/example project under
+        # projects/ must not floor doctor options-gates; a started
+        # gate (shown claimed, placeholders left) still floors.
+        root = Path(td)
+        (root / "tools").mkdir()
+        import shutil
+        for tool in ("options_check.py", "workspace_walk.py"):
+            shutil.copy(Path(__file__).resolve().parent / tool,
+                        root / "tools" / tool)
+        ex = root / "projects/example"
+        ex.mkdir(parents=True)
+        (ex / "OPTIONS.md").write_text(
+            "status: awaiting-pick\nshown: no\n"
+            "shown-evidence: <sheet sha256>\n"
+            "design-pick: <number>\n")
+        rows = dict((n, (ok, d)) for n, ok, d in gate_rows(root))
+        cases.append(("options-gates: untouched template example "
+                      "skipped, not floored (#59)",
+                      rows["options-gates"][0]
+                      and "skipped untouched" in
+                      rows["options-gates"][1]))
+        (ex / "OPTIONS.md").write_text(
+            "status: awaiting-pick\nshown: yes — inline\n"
+            "shown-evidence: <sheet sha256>\n")
+        rows = dict((n, (ok, d)) for n, ok, d in gate_rows(root))
+        cases.append(("options-gates: started gate with "
+                      "placeholders still floors",
+                      not rows["options-gates"][0]
+                      and "example:" in rows["options-gates"][1]))
     for name, passed in cases:
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
     print(f"agent_doctor fixtures: "
@@ -665,7 +713,10 @@ def main(argv):
         print(json.dumps(result, indent=2))
     else:
         for r in result["checks"]:
-            print(f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']}: {r['detail']}")
+            tag = {"ok": "ok  ", "warn": "WARN",
+                   "fail": "FAIL"}[r.get("level") or
+                                   ("ok" if r["ok"] else "fail")]
+            print(f"{tag} {r['check']}: {r['detail']}")
         h = result.get("harness")
         if h and "error" not in h:
             print(f"harness {h['name']} ({h['label']}, {h['status']}): "

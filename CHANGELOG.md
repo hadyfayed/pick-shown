@@ -25,6 +25,21 @@
   fixtures, SEO/overflow/components/RTL 0 floor, Pages crawl
   43 visited/0 errors, headless-Chromium 33/33 interaction checks
   EN/AR/mobile with 0 console errors.
+- Host-session issue fixes (#59/#61, reported against v0.17.0):
+  `agent_doctor` FAIL lines are now only floors driving NOT
+  READY — duplicate loaded skill roots (kit mirrors / global
+  copies a harness cross-loads) print WARN/info, never FAIL, and
+  untouched template/example projects under `projects/`
+  (placeholder manifest, `shown: no`, no pick/journal) are
+  skipped by the doctor options-gates scan instead of flooring
+  bootstrap; a started gate still floors, and gate.py/detector
+  on the project itself still floor its template (fixtures
+  16/16). `options_check` accepts a legacy pre-`kit-ui-*`-fields
+  project whose existing `ui-events.jsonl` pick events cover
+  every recorded pick as the session evidence — no manual
+  OPTIONS.md backfill after upgrade; a manifest recording any
+  `kit-ui-*` field must record all of them, and a journal not
+  covering a pick still floors (fixtures 52/52).
 
 ## v0.17.2 — 2026-12-29
 - Kit UI recommendation label (issue #60, reported against v0.17.0):
