@@ -63,6 +63,21 @@
   packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
   fail-when-unsure checklist, packet.json) instead of bare FAIL
   (selftest 16/16, was 13/13).
+- Pages mobile nav takeover (hady design pick E1, 2026-12-29;
+  KIT-125): at <=960px the hidden link row + wrapping Ctrl-K button
+  become a hamburger opening the picked coal full-screen takeover —
+  Georgia serif links with one-line descriptors for the full roster
+  (EN + authored AR/RTL, derived counts incl. Arabic-Indic, slides
+  from inline-start), GitHub row, sticky install CTA, language link
+  in the bar and the takeover head, utility bar one counts row
+  (closes the KIT-113 AR header-wrap remainder). Single-source nav
+  partial + `_i18n` descriptors; Alpine `psNav` where the vendored
+  CSP build already loads, identical vanilla fallback on plain
+  pages (Alpine still load-where-needed only, no CDN), static link
+  list with no JS. `aria-expanded`/dialog semantics, focus
+  trap/return, Esc closes, scroll lock, reduced-motion honoured;
+  desktop unchanged. CDP proof 17/17 EN/AR/mobile/vanilla/no-JS;
+  native Arabic UNVERIFIED.
 - Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
   improvements; KIT-115): named lane in `css-frameworks` +
   `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,
