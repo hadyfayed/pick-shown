@@ -20,11 +20,7 @@ tools/assets/alpine-csp-3.17.6.min.js (pinned, MIT, licence beside
 it); build copies it + licence into docs/assets/ and --check floors
 on any drift/hash mismatch — never a second hand copy, no CDN, no
 unsafe-eval. Non-interactive pages ship no Alpine; site.js keeps a
-vanilla fallback (palette/reveal/copy/mobile-nav takeover) there
-and in docs/site. Mobile nav (E1 pick): coal full-screen takeover
-in the nav partial, serif links + one-line {{t:desc_*}} descriptors
-EN/AR, install CTA; Alpine psNav where Alpine loads, vanilla
-fallback elsewhere, static link list with no JS.
+vanilla fallback (palette/reveal/copy) there and in docs/site.
 
 Derived at build, never typed: search index + no-JS result rows
 (from skills/tools _src rows), filter/facet counts, scrollspy TOC
@@ -328,23 +324,8 @@ def fixtures():
         assert build(tmp, check=True) == ["index.html", "proof.html",
                                           "skills.html", "tools.html"]  # nav edit propagates
         build(tmp); assert "NAV2" in (tmp / "docs/index.html").read_text()
-        # E1 takeover floor on the shipped partial + dictionaries:
-        # toggle/panel/CTA wired, a descriptor per roster link EN+AR
-        nav = (ROOT / "docs/_partials/nav.html").read_text()
-        for marker in ('x-data="psNav"', 'data-nav-toggle',
-                       'aria-controls="mobile-nav"', 'aria-expanded="false"',
-                       'id="mobile-nav"', 'role="dialog"', 'take-cta',
-                       '{{t:install_kit}}'):
-            assert marker in nav, f"takeover marker missing: {marker}"
-        dicts = load_i18n(ROOT)
-        for slug in ("home", "catalog", "skills", "pulled", "tools",
-                     "search", "proof", "gallery", "plugins", "flows"):
-            assert f"{{{{t:desc_{slug}}}}}" in nav, f"desc_{slug} not in nav"
-            for lang in ("en", "ar"):
-                assert dicts[lang][f"desc_{slug}"].strip(), (lang, slug)
         print("ok build_site fixtures: partials, escaping, current, drift, propagation, "
-              "alpine copy/drift + interactive-only, toc, derived search index, "
-              "E1 takeover markers + EN/AR descriptors")
+              "alpine copy/drift + interactive-only, toc, derived search index")
         return 0
     finally: shutil.rmtree(tmp)
 

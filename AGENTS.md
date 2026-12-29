@@ -11,8 +11,8 @@
   **Upgrade (terminal):** SHA-256 out-of-band only (own-zip hash
   proves nothing): `python3 kit-upgrade.py apply --archive ZIP
   --sha256 <hash> --target <live>`; install+restart after.
-  **Doctor FLOOR = restart in kit root only, no intake;** CLI
-  fallback `UNVERIFIED`. Kit UI picks; paths≠shown.
+  **Doctor FLOOR = restart in kit root only;** CLI fallback
+  `UNVERIFIED`. Kit UI picks; paths≠shown.
 
 ## Process (backwards on gate failure)
 
@@ -55,10 +55,10 @@
 
 ## Routing
 
-Load `SKILL.md` first.
-**No silent skips:** every project carries `ROUTING.md` — each skill
-`used`+evidence+census hash / `not-applicable`+reason / `deferred-human`+decision
-before build; blank/missing = Floor (`tools/routing_check.py`).
+Load `SKILL.md` first. **No silent skips:** every project carries
+`ROUTING.md` — each skill `used`+evidence+census hash /
+`not-applicable`+reason / `deferred-human`+decision before build;
+blank/missing = Floor (`tools/routing_check.py`).
 
 | Situation | Skill |
 |---|---|
@@ -93,11 +93,11 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
   readiness; Reflex (AI-default) needs written client-tied
   justification; Finish never compensates for Floor.
 - **Anti-self-repetition:** overlap ≥2 of {palette, skeleton,
-  metaphor, voice} vs recent project = Floor. **Concept/kill test:**
+  metaphor, voice} vs recent = Floor. **Concept/kill test:**
   one sentence, try to kill it, record outcome.
-- **Evidence:** observed/inferred/substituted labelled.
+- **Evidence:** observed/inferred/substituted, labelled.
 - **Closure (hady):** no gap unclosed; research ends in action.
-  Every finding → `FINDINGS.md` row → fixed+evidence,
+  Every finding → `FINDINGS.md` row → fixed+evidence or
   waived/waiting-human; open floor/high blocks READY.
 - **Improvement/PR/CI duties:** continuous-improvement.md;
   `improvement_loop.py rank`; same-day PR review; red CI
@@ -118,11 +118,10 @@ slop cluster (`slop.*`); text-everywhere/default nav+footer (`layout.*`).
 - Never invent metrics/clients/results/status/pricing/dates/team.
   Not in inventory = substituted+labelled, or out.
 - Preserve client voice; unclear=ask or mark substituted.
-- 
 ## Languages EN/AR
 
-EN/AR unless brief else. Arabic authored, never
-generated image text; no reviewer=`UNVERIFIED` (references/arabic.md).
+EN/AR unless brief else. Arabic authored, never generated
+image text; no reviewer=`UNVERIFIED` (references/arabic.md).
 RTL mirrors; code/URLs LTR islands. Single-source i18n (`tools/i18n.py`); separate locale pages=Floor.
 
 ## Licences/supply chain (fences)
@@ -137,18 +136,18 @@ RTL mirrors; code/URLs LTR islands. Single-source i18n (`tools/i18n.py`); separa
 - **Qwen-Image 2.1: non-commercial/research — exploration only;**
   nothing it generates ships commercially without written per-project
   acceptance. 2512/Edit-2511 Apache-2.0; record model per image.
-- No opaque installers/telemetry; official+checksum; read scripts
-  first; `curl|sh` only own pinned `get.sh`; upstream code never run.
+- No opaque installers/telemetry; official+checksum; read
+  scripts first; `curl|sh` only own pinned `get.sh`.
 - Fonts: Inter+host Arabic default; Plex opt-in install only.
 
 ## Selection (hady, 2026-12-20)
 
 User's eye decides: numbered variants, labelled recommendation,
 commit after pick; bare glyphs, then treatments.
-**Choice contract (Floor):** Kit UI
-primary for EVERY pick — screenshot+link, session record;
-chat = recorded fallback only.
+**Choice contract (Floor):** Kit UI primary for EVERY pick —
+screenshot+link, session record; chat = recorded fallback only.
 Generic: `CHOICE.md`.
+**Verdicts:** kill/pin — references/kit-ui.md.
 **Presentation+consultation (Floor):** consult colors/schemas/
 typography/imagery FIRST (swatches+contrast, schema, type
 EN+AR+licence, art-direction; pick/labelled recommendation;
@@ -157,9 +156,9 @@ N/A+reason), then SHOW design/mark numbered, pick-by-number;
 
 ## Token economy
 
-- Read this + relevant skill; check `projects/<name>/` first.
+- Read this + skill; check `projects/<name>/` first.
   **Stage pack:** current stage only:
   `tools/stage_load.py --path P --stage S --pack` (~7.7k tok peak);
-  read pack, not whole skills/refs.
-- `detector.py TARGET --summary`.
+  read pack, not whole skills.
+- `detector.py TARGET --summary` first.
 - **Audit:** audit-recipe.md; checks.json, `--profile audit`, `--changed`/`--delta`.

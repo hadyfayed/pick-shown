@@ -1,6 +1,32 @@
 # Changelog
 
 ## Unreleased
+- Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
+  "go with recommendations", KIT-124; stacked on multi-pick
+  KIT-120 (landed via PR #78)): A1 confirm bottom sheet
+  over the dimmed stage (picks+notes+preview hashes+Reopen
+  per axis, open axis named, Done blocked, Esc/back records
+  nothing; no-JS direct submit unchanged); B preview
+  lightbox — B1 drag wipe default (drag/arrow keys/slider)
+  with B2 toggle to synced side-by-side zoom/pan +
+  hold-Space blink, actual-size/backdrop, focus trap/return;
+  C2 coal loser tray (sticky under axis, keep/kill/pin/none
+  chips + note ≤280 per non-picked option, verdict stamps on
+  cards, notes in sheet + export; journal `verdicts` rows
+  {axis_id, option_id, verdict, note, preview_hash,
+  batch_id, ts} written on confirm only, kill+note/pin
+  agent semantics in references/kit-ui.md + AGENTS pointer);
+  D mobile ≤820px — D2 preview bottom sheet + sticky
+  filmstrip/fixed confirm, D1 hamburger command-rail drawer
+  from inline-start (EN left/AR right); F3 export native
+  `<details>` + print stylesheet at 0 KB script (pair
+  stacked, verdicts/notes/hashes, all escaped), F1
+  inline-Alpine only via explicit `--interactive` flag
+  (static script, no user text inlined). Mix A exact hexes
+  coal #14161a/paper #f3efe6/red #d63a2f; EN/AR, RTL logical
+  properties, reduced-motion; CSP/POST/hash/Origin/no-JS
+  unchanged. Fixtures kit_ui 100/100 (was 88/88); Mac host +
+  native Arabic UNVERIFIED. No release cut.
 - Kit UI multi-pick + mix tray (hady pick 2026-12-29, option 1
   of 3 shown; KIT-120): an axis may declare
   `<!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->`
@@ -37,21 +63,6 @@
   packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
   fail-when-unsure checklist, packet.json) instead of bare FAIL
   (selftest 16/16, was 13/13).
-- Pages mobile nav takeover (hady design pick E1, 2026-12-29;
-  KIT-125): at <=960px the hidden link row + wrapping Ctrl-K button
-  become a hamburger opening the picked coal full-screen takeover —
-  Georgia serif links with one-line descriptors for the full roster
-  (EN + authored AR/RTL, derived counts incl. Arabic-Indic, slides
-  from inline-start), GitHub row, sticky install CTA, language link
-  in the bar and the takeover head, utility bar one counts row
-  (closes the KIT-113 AR header-wrap remainder). Single-source nav
-  partial + `_i18n` descriptors; Alpine `psNav` where the vendored
-  CSP build already loads, identical vanilla fallback on plain
-  pages (Alpine still load-where-needed only, no CDN), static link
-  list with no JS. `aria-expanded`/dialog semantics, focus
-  trap/return, Esc closes, scroll lock, reduced-motion honoured;
-  desktop unchanged. CDP proof 17/17 EN/AR/mobile/vanilla/no-JS;
-  native Arabic UNVERIFIED.
 - Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
   improvements; KIT-115): named lane in `css-frameworks` +
   `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,

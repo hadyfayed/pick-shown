@@ -24,7 +24,8 @@ Usage:
   kit_ui.py PROJECT --wait [--timeout N] [--since SEQ]
   kit_ui.py PROJECT --ack SEQ | --status
   kit_ui.py PROJECT --set-status STATE [--message-en S] [--message-ar S]
-  kit_ui.py PROJECT --export FILE.html | --json | --fixtures
+  kit_ui.py PROJECT --export FILE.html [--interactive] [--lang en|ar]
+  kit_ui.py PROJECT --json | --fixtures
 Agent flow: build options -> proof -> shown evidence -> serve
 (background) -> --wait (blocks, prints pick JSON) -> --ack SEQ ->
 gate.py -> --set-status working/done. UI never gates/commits.
@@ -69,6 +70,22 @@ Prefer A/B sets the radio. Confirm carries an action:
 continue (next batch) / pivot (pivot direction) / finish
 (done — build this; default, back-compat) recorded in the
 event + manifest kit-ui-action line, carried by --wait JSON.
+Design picks (hady 2026-12-29, KIT-124): A1 confirm bottom
+sheet over the dimmed stage (picks+notes+preview hashes+
+Reopen per axis, open axis named, Done blocked, Esc/back
+records nothing; no-JS submits directly as before) + B1/B2
+preview lightbox (drag wipe default with arrow keys, toggle
+to synced side-by-side zoom/pan with hold-Space blink,
+actual-size + backdrop, focus trap/return) + C2 coal loser
+tray (sticky under the axis, verdict chips + note<=280 per
+non-picked option, stamps on cards; journal verdicts written
+on confirm only — kill+note/pin semantics in
+references/kit-ui.md) + D2/D1 mobile <=820px (preview bottom
+sheet + sticky filmstrip/confirm, hamburger opens the command
+rail as a drawer from inline-start) + F3 export (native
+<details>, print stylesheet, 0KB script default; F1 inline
+Alpine only via explicit --interactive, static script only,
+all text escaped).
 """
 import argparse, hashlib, html, json, os, re, secrets, sys, tempfile
 import threading, time, uuid
@@ -197,6 +214,18 @@ def parse_mix(value):
         out[part] = src
     return out
 
+VERDICTS = ("picked", "keep", "kill", "pin", "none")
+
+def preview_hash(project, row):
+    """sha256 of the exact preview file shown for a row (image
+    or live HTML), None when the row has no preview on disk."""
+    for k in ("image", "html"):
+        rel = row.get(k)
+        if rel and (project / rel).is_file():
+            return hashlib.sha256(
+                (project / rel).read_bytes()).hexdigest()
+    return None
+
 def project_axes(project):
     axes, texts = [], {}
     for name in MANIFESTS:
@@ -279,7 +308,29 @@ STR = {
    multi_hint="Pick up to {max} — mix them", mix_tray="Mix tray",
    recipe="Recipe", take_from="Take {part} from",
    confirm_mix="Confirm mix", max_reached="Max {max} for this axis",
-   mix_empty="Tick options to build the mix"),
+   mix_empty="Tick options to build the mix",
+   review_kicker="Review before it ships",
+   confirm_n="Confirm {n} picks", axis_open_n="{n} axis still open",
+   all_ready="every axis settled", still_open="— still open —",
+   reopen_word="Reopen", back_to="Back to {axis} (next open)",
+   back="Back", sheet_hint="Hash-bound to the previews you saw. Esc closes, nothing recorded yet.",
+   done_blocked="Done is blocked until {axis} is settled.",
+   loser_tray="Loser tray — notes the agent must read",
+   verdict_keep="Keep", verdict_kill="Kill", verdict_pin="Pin",
+   verdict_none="No verdict", verdict_picked="Picked",
+   stamp_keep="KEPT", stamp_kill="KILLED", stamp_pin="PINNED FOR NEXT BATCH",
+   stamp_picked="KEEP · PICKED",
+   vnote_ph="Why did it lose? (optional, ≤280)",
+   wipe="Wipe", side_by_side="Side by side", blink="Blink: hold Space",
+   zoom="Zoom", actual_size="Actual size", lightbox="Preview lightbox",
+   wipe_hint="Drag / ← → keys move the wipe. Same pixels, same scale — difference is only the design.",
+   blink_hint="hold Space to blink-compare", pan_synced="pan synced",
+   menu="Menu", expand_preview="Full preview", shrink_preview="Shrink preview",
+   export_kicker="Exported pick session", export_title="Chosen by a human.",
+   export_title_i="Recorded exactly.", journal="Journal",
+   export_hint="Collapse/expand + print stylesheet, still 0 KB script. No wipe/slider — pair shown stacked.",
+   preview_note_hash="Preview, note & hash {hash} — native <details>, expands with zero JavaScript",
+   interactive_hint="Interactive export — read-only, picks frozen, no submit, no network."),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -322,7 +373,29 @@ STR = {
    multi_hint="اختر حتى {max} — وامزج بينها", mix_tray="صينية المزج",
    recipe="الوصفة", take_from="خذ {part} من",
    confirm_mix="تأكيد المزج", max_reached="الحد الأقصى {max} لهذا المحور",
-   mix_empty="علّم على الخيارات لبناء المزج")}
+   mix_empty="علّم على الخيارات لبناء المزج",
+   review_kicker="راجع قبل أن يُشحن",
+   confirm_n="تأكيد {n} اختيارات", axis_open_n="{n} محور ما زال مفتوحًا",
+   all_ready="حُسمت كل المحاور", still_open="— ما زال مفتوحًا —",
+   reopen_word="إعادة فتح", back_to="عودة إلى {axis} (التالي المفتوح)",
+   back="عودة", sheet_hint="مرتبط ببصمات المعاينات التي رأيتها. Esc يغلق، ولا يُسجَّل شيء بعد.",
+   done_blocked="«انتهى» محظور حتى يُحسم {axis}.",
+   loser_tray="صينية الخاسرين — ملاحظات يجب أن يقرأها الوكيل",
+   verdict_keep="إبقاء", verdict_kill="استبعاد", verdict_pin="تثبيت",
+   verdict_none="بلا حكم", verdict_picked="مُختار",
+   stamp_keep="أُبقي", stamp_kill="استُبعد", stamp_pin="مثبّت للدفعة التالية",
+   stamp_picked="إبقاء · مُختار",
+   vnote_ph="لماذا خسر؟ (اختياري، ≤280)",
+   wipe="مسح", side_by_side="جنبًا إلى جنب", blink="وميض: اضغط المسافة مطولًا",
+   zoom="تكبير", actual_size="الحجم الفعلي", lightbox="عارض المعاينة",
+   wipe_hint="اسحب / مفاتيح ← → تحرّك المسح. نفس البكسلات ونفس المقياس — الفرق هو التصميم فقط.",
+   blink_hint="اضغط المسافة مطولًا للمقارنة بالوميض", pan_synced="تحريك متزامن",
+   menu="القائمة", expand_preview="معاينة كاملة", shrink_preview="تصغير المعاينة",
+   export_kicker="جلسة اختيار مُصدَّرة", export_title="اختارها إنسان.",
+   export_title_i="وسُجّلت بالضبط.", journal="السجل",
+   export_hint="طيّ/توسيع + ورقة طباعة، وبلا أي سكربت. لا مسح/منزلق — الزوج معروض مكدّسًا.",
+   preview_note_hash="المعاينة والملاحظة والبصمة {hash} — عنصر <details> أصلي، يتوسع بلا جافاسكربت",
+   interactive_hint="تصدير تفاعلي — للقراءة فقط، الاختيارات مجمّدة، بلا إرسال ولا شبكة.")}
 APP_JS = """// Kit UI: ONE Alpine CSP component owns all page state (nav 2+3,
 // pair preview + Prefer, presence, dirty/stale, draft autosave,
 // live update, Cmd-K palette, filters, keyboard/a11y, notes,
@@ -354,6 +427,15 @@ document.addEventListener("alpine:init", function () {
   hideRejected: false, onlyUnsettled: false,
   densityCompact: false, densityPressed: "false",
   backdropLight: false, backdropPressed: "false",
+  sheetOpen: false, sheetItems: [], sheetTitle: "", sheetBlocked: "",
+  pendingAction: "finish", sheetConfirmDisabled: false,
+  sheetBackLabel: "", confirmLabel: "",
+  lbOpen: false, lbMode: "wipe", lbTitle: "", lbKicker: "",
+  wipe: 58, wipeStyle: "", wipeHandleStyle: "", lbZoom: 100,
+  lbZoomStyle: "", blink: false, lbActual: false,
+  lbActualPressed: "false", wipePressed: "true", sidePressed: "false",
+  railOpen: false, railExpanded: "false", pvFull: false,
+  pvExpanded: "false", dragging: false,
   settledCount: 0, totalCount: 0, progressStyle: "width:0%",
   progressAria: 0, settledLabel: "",
   sha: "", token: "", renderedStale: false, updating: false,
@@ -373,8 +455,7 @@ document.addEventListener("alpine:init", function () {
     var self = this;
     this.axes = this.sections().map(function (sec) {
       var options = Array.prototype.slice.call(
-        sec.querySelectorAll(
-          'input[type="radio"],input[type="checkbox"]')).map(function (r) {
+        sec.querySelectorAll("input[data-kicker]")).map(function (r) {
         var card = r.closest(".card");
         var name = card && card.querySelector("b,.none-label");
         var thumb = card && card.querySelector(".thumb");
@@ -382,10 +463,11 @@ document.addEventListener("alpine:init", function () {
           thumb: thumb ? thumb.src : null, kicker: r.dataset.kicker || "",
           title: r.dataset.title || "", sub: r.dataset.sub || "",
           image: r.dataset.image || "", html: r.dataset.html || "",
+          hash: r.dataset.hash || "", optName: r.dataset.name || "",
           confirm: r.dataset.confirm || "" };
       });
       var checkedVals = Array.prototype.slice.call(
-        sec.querySelectorAll('input:checked')).map(function (r) {
+        sec.querySelectorAll("input[data-kicker]:checked")).map(function (r) {
         return r.value; });
       var note = sec.querySelector("textarea");
       return { axis: sec.dataset.axis,
@@ -519,6 +601,10 @@ document.addEventListener("alpine:init", function () {
     this.axes.forEach(function (a) { self.refreshTray(a.axis); });
   },
   onChange: function (e) {
+    if (e.target.name && e.target.name.indexOf("verdict-") === 0) {
+      this.dirty = true; this.refreshVerdicts();
+      this.saveDraftSoon(); return;
+    }
     if (e.target.tagName === "SELECT" &&
         e.target.dataset.mixPart) {
       this.dirty = true; this.saveDraftSoon(); return;
@@ -552,9 +638,13 @@ document.addEventListener("alpine:init", function () {
     this.previewFor(axis, e.target.value);
     this.buildTabs(); this.buildFilm(); this.refreshTray(axis);
     this.refreshProgress(); this.refreshRail(); this.applyFilters();
+    this.refreshVerdicts();
     this.saveDraftSoon();
   },
   onInput: function (e) {
+    if (e.target.name && e.target.name.indexOf("vnote-") === 0) {
+      this.dirty = true; this.saveDraftSoon(); return;
+    }
     if (e.target.tagName !== "TEXTAREA") return;
     this.dirty = true;
     this.autogrow(e.target);
@@ -622,6 +712,7 @@ document.addEventListener("alpine:init", function () {
   },
   jump: function (e) {
     e.preventDefault();
+    if (this.railOpen) this.closeRail();
     this.jumpTo(e.currentTarget.dataset.railAxis ||
       e.currentTarget.dataset.stageAxis);
   },
@@ -716,9 +807,14 @@ document.addEventListener("alpine:init", function () {
     document.querySelectorAll("select[data-mix-part]").forEach(
       function (sel) {
         if (sel.value) mixes[sel.name] = sel.value; });
+    var verdicts = {}, vnotes = {};
+    document.querySelectorAll("input[name^='verdict-']:checked")
+      .forEach(function (r) { verdicts[r.name] = r.value; });
+    document.querySelectorAll("input[name^='vnote-']")
+      .forEach(function (r) { if (r.value) vnotes[r.name] = r.value; });
     return { picks: this.picks, mixes: mixes,
-      notes: notes ? notes.value : "",
-      axisNotes: axisNotes, at: Date.now() };
+      notes: notes ? notes.value : "", verdicts: verdicts,
+      vnotes: vnotes, axisNotes: axisNotes, at: Date.now() };
   },
   saveDraftSoon: function () {
     var self = this;
@@ -791,6 +887,16 @@ document.addEventListener("alpine:init", function () {
     if (notes && draft.notes && notes.value !== draft.notes) {
       notes.value = draft.notes; changed = true;
     }
+    Object.keys(draft.verdicts || {}).forEach(function (name) {
+      var r = document.querySelector('input[name="' + name +
+        '"][value="' + draft.verdicts[name] + '"]');
+      if (r && !r.checked) { r.checked = true; changed = true; }
+    });
+    Object.keys(draft.vnotes || {}).forEach(function (name) {
+      var r = document.querySelector('input[name="' + name + '"]');
+      if (r && r.value !== draft.vnotes[name]) {
+        r.value = draft.vnotes[name]; changed = true; }
+    });
     if (changed) { this.dirty = true; this.toast(this.str.draft); }
     return changed;
   },
@@ -910,10 +1016,26 @@ document.addEventListener("alpine:init", function () {
       return;
     }
     if (e.key === "Escape") {
+      if (this.lbOpen) { this.closeLightbox(); return; }
+      if (this.sheetOpen) { this.closeSheet(); return; }
+      if (this.railOpen) { this.closeRail(); return; }
       if (this.helpOpen) { this.closeHelp(); return; }
       if (this.paletteOpen) { this.closePalette(); return; }
     }
-    if (this.paletteOpen || this.helpOpen) return;
+    if (e.key === "Tab") this.trapTab(e);
+    if (this.lbOpen) {
+      if (e.key === " " && this.lbMode === "side") {
+        e.preventDefault(); this.blink = true; return; }
+      if (this.lbMode === "wipe" &&
+          (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        var rtlW = document.documentElement.dir === "rtl";
+        var dW = (e.key === "ArrowRight" ? 2 : -2) * (rtlW ? -1 : 1);
+        this.setWipe(this.wipe + dW); return;
+      }
+      return;
+    }
+    if (this.sheetOpen || this.paletteOpen || this.helpOpen) return;
     var typing = t.tagName === "TEXTAREA" || t.tagName === "SELECT" ||
       (t.tagName === "INPUT" && t.type !== "radio" &&
        t.type !== "checkbox");
@@ -1052,6 +1174,15 @@ document.addEventListener("alpine:init", function () {
           });
         var notesEl = document.querySelector('textarea[name="notes"]');
         if (notesEl && keepNotes.notes) notesEl.value = keepNotes.notes;
+        Object.keys(keepNotes.verdicts || {}).forEach(function (name) {
+          var r = document.querySelector('input[name="' + name +
+            '"][value="' + keepNotes.verdicts[name] + '"]');
+          if (r) r.checked = true;
+        });
+        Object.keys(keepNotes.vnotes || {}).forEach(function (name) {
+          var r = document.querySelector('input[name="' + name + '"]');
+          if (r) r.value = keepNotes.vnotes[name];
+        });
         Object.keys(keepNotes.axisNotes).forEach(function (axis) {
           var t = document.querySelector(
             'textarea[name="notes-' + axis + '"]');
@@ -1082,7 +1213,7 @@ document.addEventListener("alpine:init", function () {
         if (act) self.previewFor(self.active,
           (act.pick || "").split("+")[0] || (act.options[0] && act.options[0].value));
         self.refreshProgress(); self.refreshRail();
-        self.refreshTrays();
+        self.refreshTrays(); self.refreshVerdicts();
         self.applyFilters(); self.autogrowAll(); self.spy();
         window.scrollTo(0, keepScroll);
         self.changedBanner = false; self.pendingSha = "";
@@ -1119,6 +1250,259 @@ document.addEventListener("alpine:init", function () {
     this.sections().forEach(function (sec) { spy.observe(sec); });
   },
 
+  // --- A1 confirm bottom sheet (review before it ships) ---
+  confirmGate: function (e) {
+    // JS only: review sheet first; Esc/back records nothing.
+    // No-JS form submits directly exactly as before.
+    e.preventDefault();
+    this.pendingAction = e.currentTarget.value || "finish";
+    this.openSheet();
+  },
+  openSheet: function () {
+    this.scan();
+    this.lastFocus = document.activeElement;
+    var self = this, open = [];
+    this.sheetItems = this.axes.map(function (a, i) {
+      var vals = a.pick ? a.pick.split("+") : [];
+      var names = vals.map(function (v) {
+        var o = a.options.filter(function (x) {
+          return x.value === v; })[0];
+        return o ? (v === "none" ? o.name : v + " " + o.optName) : v;
+      });
+      var hashes = vals.map(function (v) {
+        var o = a.options.filter(function (x) {
+          return x.value === v; })[0];
+        return o && o.hash ? o.hash.slice(0, 4) + "…" +
+          o.hash.slice(-4) : "—";
+      }).join(" ");
+      var vnotes = [];
+      a.options.forEach(function (o) {
+        if (o.value === "none") return;
+        var vn = document.querySelector(
+          'input[name="vnote-' + a.axis + "-" + o.value + '"]');
+        var vr = document.querySelector(
+          'input[name="verdict-' + a.axis + "-" + o.value +
+          '"]:checked');
+        if (vn && vn.value)
+          vnotes.push(o.value + " " + o.optName +
+            (vr && vr.value !== "none" ? " [" + vr.value + "]" : "") +
+            ": “" + vn.value + "”");
+      });
+      if (!a.pick) open.push(a);
+      return { axis: a.axis, num: i + 1, label: a.label,
+        pickLabel: a.pick ? names.join(" + ") : self.str.stillOpen,
+        note: [a.note ? "“" + a.note + "”" : ""].concat(vnotes)
+          .filter(Boolean).join(" · "),
+        hash: a.pick ? hashes : "—", open: !a.pick };
+    });
+    var settled = this.axes.length - open.length;
+    this.sheetTitle = (this.str.confirmN || "")
+      .replace("{n}", settled) + " — " + (open.length
+        ? (this.str.axisOpenN || "").replace("{n}", open.length)
+        : this.str.allReady);
+    this.sheetBlocked = (this.pendingAction === "finish" && open.length)
+      ? (this.str.doneBlocked || "").replace("{axis}", open[0].label)
+      : "";
+    this.sheetConfirmDisabled = !!this.sheetBlocked;
+    this.sheetBackLabel = open.length
+      ? (this.str.backTo || "").replace("{axis}", open[0].label)
+      : this.str.back;
+    this.confirmLabel = e2label(this.pendingAction);
+    function e2label(act) {
+      var b = document.querySelector(
+        ".actions button[value='" + act + "']") ||
+        document.querySelector("button[name='action'][value='" +
+          act + "']");
+      return b ? b.textContent.trim() : act;
+    }
+    this.sheetOpen = true;
+    this.$nextTick(function () {
+      var el = document.getElementById("sheet-confirm");
+      if (el && !el.disabled) el.focus();
+      else {
+        var back = document.getElementById("sheet-back");
+        if (back) back.focus();
+      }
+    });
+  },
+  closeSheet: function () {
+    this.sheetOpen = false;
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  },
+  sheetBack: function () {
+    this.closeSheet(); this.nextOpen();
+  },
+  sheetReopen: function (e) {
+    var axis = e.currentTarget.dataset.sheetAxis;
+    this.sheetOpen = false;
+    this.jumpTo(axis);
+  },
+
+  // --- C2 loser tray verdicts + stamps ---
+  refreshVerdicts: function () {
+    var self = this;
+    this.sections().forEach(function (sec) {
+      var a = self.axisObj(sec.dataset.axis);
+      var picked = a && a.pick ? a.pick.split("+") : [];
+      sec.querySelectorAll("[data-verdict-row]").forEach(function (row) {
+        row.hidden = picked.indexOf(row.dataset.verdictRow) >= 0;
+      });
+      sec.querySelectorAll("[data-stamp]").forEach(function (st) {
+        var v = st.dataset.stamp;
+        var r = sec.querySelector('input[name="verdict-' +
+          sec.dataset.axis + "-" + v + '"]:checked');
+        var verdict = picked.indexOf(v) >= 0 ? "picked"
+          : (r ? r.value : "none");
+        var text = { picked: self.str.stampPicked,
+          keep: self.str.stampKeep, kill: self.str.stampKill,
+          pin: self.str.stampPin }[verdict] || "";
+        st.textContent = text;
+        st.hidden = !text;
+        st.className = "stamp stamp-" + verdict;
+      });
+    });
+  },
+
+  // --- B1/B2 lightbox ---
+  openLightbox: function (e) {
+    if (e) e.preventDefault();
+    var d = e && e.currentTarget.dataset;
+    if (d && d.lbAxis) {
+      this.active = d.lbAxis;
+      this.previewFor(d.lbAxis, d.lbValue);
+      this.buildTabs(); this.buildFilm();
+    }
+    this.lastFocus = document.activeElement;
+    var a = this.axisObj(this.active);
+    this.lbKicker = (a ? a.label : "");
+    this.lbTitle = this.pvATitle + "  ·  " + this.pvBTitle;
+    this.lbMode = "wipe"; this.wipePressed = "true";
+    this.sidePressed = "false"; this.blink = false;
+    this.setWipe(58); this.setZoom(100);
+    this.lbOpen = true;
+    var self = this;
+    this.$nextTick(function () {
+      var el = document.getElementById("lb-close");
+      if (el) el.focus();
+      self.paintLightbox();
+    });
+  },
+  closeLightbox: function () {
+    this.lbOpen = false; this.blink = false;
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  },
+  lbSetMode: function (e) {
+    this.lbMode = e.currentTarget.dataset.lbMode;
+    this.wipePressed = this.lbMode === "wipe" ? "true" : "false";
+    this.sidePressed = this.lbMode === "side" ? "true" : "false";
+    var self = this;
+    this.$nextTick(function () { self.paintLightbox(); });
+  },
+  paintLightbox: function () {
+    // Iframes get no Alpine expressions (CSP): paint src here,
+    // sandbox attrs stay server-rendered, like the pair pane.
+    var self = this;
+    document.querySelectorAll("[data-lb-frame]").forEach(function (f) {
+      var side = f.dataset.lbFrame;
+      var html = side === "a" ? self.pvAHtml : self.pvBHtml;
+      if (html) {
+        if (f.getAttribute("src") !== html) f.src = html;
+        f.hidden = false;
+      } else { f.removeAttribute("src"); f.hidden = true; }
+    });
+  },
+  setWipe: function (v) {
+    this.wipe = Math.max(0, Math.min(100, Math.round(v)));
+    var rtl = document.documentElement.dir === "rtl";
+    // B revealed from inline-end; clip-path is physical.
+    this.wipeStyle = rtl
+      ? "clip-path:inset(0 " + this.wipe + "% 0 0)"
+      : "clip-path:inset(0 0 0 " + this.wipe + "%)";
+    this.wipeHandleStyle = (rtl ? "right:" : "left:") + this.wipe + "%";
+  },
+  wipeInput: function (e) { this.setWipe(parseFloat(e.target.value)); },
+  wipePointer: function (e) {
+    if (e.type === "pointerdown") this.dragging = true;
+    if (e.type === "pointerup" || e.type === "pointercancel")
+      this.dragging = false;
+    if (!this.dragging && e.type !== "pointerdown") return;
+    var stage = e.currentTarget;
+    var r = stage.getBoundingClientRect();
+    var pct = (e.clientX - r.left) / r.width * 100;
+    if (document.documentElement.dir === "rtl") pct = 100 - pct;
+    this.setWipe(pct);
+  },
+  setZoom: function (z) {
+    this.lbZoom = Math.max(50, Math.min(300, z));
+    this.lbZoomStyle = "transform:scale(" + (this.lbZoom / 100) +
+      ");transform-origin:top " +
+      (document.documentElement.dir === "rtl" ? "right" : "left");
+  },
+  zoomIn: function () { this.setZoom(this.lbZoom + 50); },
+  zoomOut: function () { this.setZoom(this.lbZoom - 50); },
+  syncPan: function (e) {
+    if (this._syncing) return;
+    this._syncing = true;
+    var src = e.currentTarget;
+    document.querySelectorAll("[data-lb-pane]").forEach(function (p) {
+      if (p !== src) { p.scrollLeft = src.scrollLeft;
+        p.scrollTop = src.scrollTop; }
+    });
+    this._syncing = false;
+  },
+  blinkOn: function () { this.blink = true; },
+  blinkOff: function () { this.blink = false; },
+  toggleActual: function () {
+    this.lbActual = !this.lbActual;
+    this.lbActualPressed = this.lbActual ? "true" : "false";
+  },
+  lbPreferA: function () { this.preferA(); this.refreshVerdicts(); },
+  lbPreferB: function () { this.preferB(); this.refreshVerdicts(); },
+
+  // --- D1 rail drawer + D2 preview sheet (mobile) ---
+  toggleRail: function () {
+    if (this.railOpen) this.closeRail(); else this.openRail();
+  },
+  openRail: function () {
+    this.lastFocus = document.activeElement;
+    this.railOpen = true; this.railExpanded = "true";
+    document.querySelector(".shell").classList.add("rail-open");
+    this.$nextTick(function () {
+      var s = document.getElementById("rail-search");
+      if (s) s.focus();
+    });
+  },
+  closeRail: function () {
+    this.railOpen = false; this.railExpanded = "false";
+    document.querySelector(".shell").classList.remove("rail-open");
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  },
+  togglePvSheet: function () {
+    this.pvFull = !this.pvFull;
+    this.pvExpanded = this.pvFull ? "true" : "false";
+    document.querySelector(".preview").classList.toggle(
+      "pv-full", this.pvFull);
+  },
+
+  trapTab: function (e) {
+    var dlg = null;
+    if (this.lbOpen) dlg = document.getElementById("lightbox");
+    else if (this.sheetOpen) dlg = document.getElementById("confirm-sheet");
+    else if (this.paletteOpen || this.helpOpen)
+      dlg = document.querySelector(".overlay:not([style*='none']) .palette");
+    if (!dlg) return;
+    var items = Array.prototype.slice.call(dlg.querySelectorAll(
+      "button:not([disabled]),input,select,textarea,a[href],[tabindex]"))
+      .filter(function (el) { return el.offsetParent !== null; });
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  },
+
   init: function () {
     var q = new URLSearchParams(location.search);
     this.token = q.get("token") || "";
@@ -1128,7 +1512,13 @@ document.addEventListener("alpine:init", function () {
     this.str = { settled: d.strSettled || "", next: d.strNext || "",
       all: d.strAll || "", waiting: d.strWaiting || "",
       absent: d.strAbsent || "", draft: d.strDraft || "",
-      updated: d.strUpdated || "", updatedLost: d.strUpdatedLost || "" };
+      updated: d.strUpdated || "", updatedLost: d.strUpdatedLost || "",
+      confirmN: d.strConfirmN || "", axisOpenN: d.strAxisOpenN || "",
+      allReady: d.strAllReady || "", stillOpen: d.strStillOpen || "",
+      backTo: d.strBackTo || "", back: d.strBack || "",
+      doneBlocked: d.strDoneBlocked || "",
+      stampKeep: d.strStampKeep || "", stampKill: d.strStampKill || "",
+      stampPin: d.strStampPin || "", stampPicked: d.strStampPicked || "" };
     this.presenceText = this.str.absent;
     this.$el.classList.add("js-on");
     try {
@@ -1168,7 +1558,10 @@ document.addEventListener("alpine:init", function () {
     if (act) this.previewFor(this.active,
       (act.pick || "").split("+")[0] || (act.options[0] && act.options[0].value));
     this.refreshProgress(); this.refreshRail(); this.refreshTrays();
+    this.refreshVerdicts(); this.setWipe(this.wipe);
     this.applyFilters(); this.autogrowAll(); this.spy();
+    document.addEventListener("keyup", function (e) {
+      if (e.key === " ") self.blink = false; });
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden" && self.dirty)
         self.saveDraft();
@@ -1276,6 +1669,10 @@ def state(project):
                 proof=proof, progress=progress(options, picks),
                 agent_waiting=agent_waiting(project),
                 agent_status=read_json(project / "ui-status.json"),
+                verdicts=list({(v.get("axis_id"),
+                                str(v.get("option_id"))): v
+                               for e in ev
+                               for v in e.get("verdicts") or []}.values()),
                 last_seq=ev[-1]["seq"] if ev else 0,
                 acked_seq=acked_seq(project),
                 latest_event=ev[-1] if ev else None)
@@ -1364,7 +1761,10 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
         pv_confirm = s_["confirm"]
     pair = (f'<p class="axis amber">{esc(s_["pair"].upper())}</p>'
             f'<div class=pv-pair data-pv-pair>{figure(dr, "A", "a")}'
-            f'{figure(nxt, "B", "b")}</div>')
+            f'{figure(nxt, "B", "b")}</div>'
+            + (f'<button type="button" class="prefer lb-open" '
+               f'x-on:click="openLightbox">{s_["enlarge"]} ⤢ '
+               f'{esc(s_["lightbox"])}</button>' if bound else ""))
     # Focus stage: axis tabs + options filmstrip for the default
     # axis (Alpine rebuilds the strip per axis live; export keeps
     # the static strip so the actual options stay visible).
@@ -1437,9 +1837,9 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
     if live and not s["stale"] and has_sections:
         confirm_btn = (
             f'<div class=actions>'
-            f'<button class="btn alt" name="action" value="continue">{s_["next_batch"]}</button>'
-            f'<button class="btn alt" name="action" value="pivot">{s_["pivot"]}</button>'
-            f'<button class=btn name="action" value="finish">{s_["done_build"]} · '
+            f'<button class="btn alt" name="action" value="continue" x-on:click="confirmGate">{s_["next_batch"]}</button>'
+            f'<button class="btn alt" name="action" value="pivot" x-on:click="confirmGate">{s_["pivot"]}</button>'
+            f'<button class=btn name="action" value="finish" x-on:click="confirmGate">{s_["done_build"]} · '
             f'<span data-pv-confirm x-text="pvConfirm">'
             f'{esc(pv_confirm)}</span></button></div>'
             f'<span class=keys>{s_["keys"]}</span>')
@@ -1449,7 +1849,13 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
     bt = ' x-text="pvTitle"' if bound else ""
     bs = ' x-text="pvSub"' if bound else ""
     preview = (f'<aside class=preview id=preview aria-live="polite">'
-               f'<p class="axis amber" data-pv-kicker{bk}>'
+               + (f'<button type="button" class=pv-sheet-toggle '
+                  f'x-on:click="togglePvSheet" '
+                  f'x-bind:aria-expanded="pvExpanded" '
+                  f'aria-controls="preview">'
+                  f'<span class=pv-grab aria-hidden="true"></span>'
+                  f'{esc(s_["expand_preview"])}</button>' if bound else "")
+               + f'<p class="axis amber" data-pv-kicker{bk}>'
                f'{esc(pv_kicker.upper())}</p>'
                f'<h2 data-pv-title{bt}>{esc(pv_title)}</h2>{stage}{pair}'
                f'<p class=pv-sub data-pv-sub{bs}>{esc(dsub)}</p>'
@@ -1479,7 +1885,8 @@ def _nav_chrome(s, s_, lang, live, sections, pr):
             f'● {esc(s_["unsaved"])}</span>' 
             f'<button type="button" class="btn alt dark" '
             f'x-on:click="nextOpen">{s_["next_open"]} ↓</button>'
-            f'<button class=btn name="action" value="finish">'
+            f'<button class=btn name="action" value="finish" '
+            f'x-on:click="confirmGate">'
             f'{s_["confirm"]}</button></div>')
     rail = ""
     if sections:
@@ -1525,8 +1932,12 @@ def _nav_chrome(s, s_, lang, live, sections, pr):
                       f'x-on:click="toggleBackdrop" '
                       f'x-bind:aria-pressed="backdropPressed">'
                       f'{esc(s_["backdrop"])}</button></div>')
+        rail_close = ""
+        if live and not s["stale"]:
+            rail_close = (f'<button type="button" class="rail-btn rail-close" '
+                          f'x-on:click="closeRail">{esc(s_["close"])} ✕</button>')
         rail = (f'<nav class=rail id="kit-rail" '
-                f'aria-label="{esc(s_["jump"])}">{search}{links}</nav>')
+                f'aria-label="{esc(s_["jump"])}">{rail_close}{search}{links}</nav>')
     return rail, confirm_bar
 
 def _overlays(s_):
@@ -1566,10 +1977,127 @@ def _overlays(s_):
         f'</div></div>'
         f'<div class=toast role="status" aria-live="polite" '
         f'x-show="toastOpen" x-cloak x-transition '
-        f'x-text="toastText"></div>')
+        f'x-text="toastText"></div>'
+        + _sheet_lightbox(s_))
+
+def _lb_media(letter, which):
+    """Lightbox media layer for pair side A/B: image bound to the
+    pair state, or sandboxed iframe painted by paintLightbox()
+    (Alpine CSP forbids expressions on <iframe>)."""
+    return (
+        f'<img class=lb-img alt="" x-bind:src="pv{letter}Image" '
+        f'x-bind:alt="pv{letter}Title" x-show="pv{letter}ShowImg">'
+        f'<iframe class=lb-frame data-lb-frame="{which}" '
+        f'sandbox="allow-scripts" hidden></iframe>'
+        f'<p class=pv-none x-show="pv{letter}ShowNone">—</p>'
+        f'<span class=lb-tag>{letter}</span>')
+
+def _sheet_lightbox(s_):
+    """A1 confirm bottom sheet + B1/B2 lightbox + D1 rail backdrop
+    (live only). Sheet confirm is the form submit; opening the
+    sheet records nothing, Esc/back records nothing."""
+    esc = html.escape
+    sheet = (
+        f'<div class="overlay sheet-overlay" x-show="sheetOpen" x-cloak '
+        f'x-transition.opacity>'
+        f'<div class=sheet id="confirm-sheet" role="dialog" '
+        f'aria-modal="true" aria-label="{esc(s_["review_kicker"])}">'
+        f'<span class=sheet-grab aria-hidden="true"></span>'
+        f'<p class=axis>{esc(s_["review_kicker"].upper())}</p>'
+        f'<h2 class=sheet-title x-text="sheetTitle"></h2>'
+        f'<template x-for="item in sheetItems" x-bind:key="item.axis">'
+        f'<div class=sheet-row>'
+        f'<span class=sheet-axis x-text="item.num + \' · \' + item.label"></span>'
+        f'<span class=sheet-pick><b x-text="item.pickLabel"></b>'
+        f'<span class=sheet-note x-text="item.note"></span></span>'
+        f'<span class=sheet-hash x-text="item.hash"></span>'
+        f'<button type="button" class=sheet-reopen '
+        f'x-bind:data-sheet-axis="item.axis" x-on:click="sheetReopen">'
+        f'{esc(s_["reopen_word"])}</button></div></template>'
+        f'<p class=sheet-blocked role="alert" x-show="sheetBlocked" '
+        f'x-text="sheetBlocked"></p>'
+        f'<div class=sheet-actions>'
+        f'<button class=btn id="sheet-confirm" name="action" '
+        f'x-bind:value="pendingAction" '
+        f'x-bind:disabled="sheetConfirmDisabled" '
+        f'x-text="confirmLabel"></button>'
+        f'<button type="button" class="btn sheet-back" id="sheet-back" '
+        f'x-on:click="sheetBack" x-text="sheetBackLabel"></button>'
+        f'<span class=sheet-hint>{esc(s_["sheet_hint"])}</span>'
+        f'</div></div></div>')
+    lightbox = (
+        f'<div class="overlay lb-overlay" x-show="lbOpen" x-cloak '
+        f'x-transition.opacity>'
+        f'<div class=lightbox id="lightbox" role="dialog" '
+        f'aria-modal="true" aria-label="{esc(s_["lightbox"])}">'
+        f'<div class=lb-head><div>'
+        f'<p class="axis amber">{esc(s_["lightbox"].upper())} · '
+        f'<span x-text="lbKicker"></span></p>'
+        f'<h2 class=lb-title x-text="lbTitle"></h2></div>'
+        f'<div class=lb-tools role="group" aria-label="{esc(s_["lightbox"])}">'
+        f'<button type="button" class=lb-btn data-lb-mode="wipe" '
+        f'x-on:click="lbSetMode" x-bind:aria-pressed="wipePressed">'
+        f'{esc(s_["wipe"])}</button>'
+        f'<button type="button" class=lb-btn data-lb-mode="side" '
+        f'x-on:click="lbSetMode" x-bind:aria-pressed="sidePressed">'
+        f'{esc(s_["side_by_side"])}</button>'
+        f'<button type="button" class=lb-btn x-on:click="toggleActual" '
+        f'x-bind:aria-pressed="lbActualPressed">'
+        f'{esc(s_["actual_size"])}</button>'
+        f'<button type="button" class=lb-btn x-on:click="toggleBackdrop" '
+        f'x-bind:aria-pressed="backdropPressed">'
+        f'{esc(s_["backdrop"])}</button>'
+        f'<button type="button" class=lb-btn id="lb-close" '
+        f'x-on:click="closeLightbox">{esc(s_["close"])} ✕</button>'
+        f'</div></div>'
+        # B1 drag wipe (default)
+        f'<div class=lb-stage x-show="lbMode === \'wipe\'" '
+        f'x-on:pointerdown="wipePointer" x-on:pointermove="wipePointer" '
+        f'x-on:pointerup="wipePointer" x-on:pointercancel="wipePointer">'
+        f'<div class=lb-layer>{_lb_media("A", "a")}</div>'
+        f'<div class="lb-layer lb-layer-b" x-bind:style="wipeStyle">'
+        f'{_lb_media("B", "b")}</div>'
+        f'<div class=lb-handle x-bind:style="wipeHandleStyle" '
+        f'aria-hidden="true"><span>↔</span></div></div>'
+        f'<div class=lb-wipe-row x-show="lbMode === \'wipe\'">'
+        f'<input type="range" min="0" max="100" step="1" '
+        f'x-bind:value="wipe" x-on:input="wipeInput" '
+        f'aria-label="{esc(s_["wipe"])}">'
+        f'<span class=keys>{esc(s_["wipe_hint"])}</span></div>'
+        # B2 synced side-by-side + blink
+        f'<div class=lb-side x-show="lbMode === \'side\'">'
+        f'<div class=lb-pane data-lb-pane x-on:scroll="syncPan">'
+        f'<div class=lb-zoom x-bind:style="lbZoomStyle">'
+        f'{_lb_media("A", "a")}'
+        f'<div class="lb-layer lb-blink" x-show="blink">'
+        f'{_lb_media("B", "b")}</div></div></div>'
+        f'<div class=lb-pane data-lb-pane x-on:scroll="syncPan">'
+        f'<div class=lb-zoom x-bind:style="lbZoomStyle">'
+        f'{_lb_media("B", "b")}</div></div></div>'
+        f'<div class=lb-foot x-show="lbMode === \'side\'">'
+        f'<span class=lb-zoomctl>{esc(s_["zoom"])} '
+        f'<button type="button" class=lb-btn x-on:click="zoomOut" '
+        f'aria-label="{esc(s_["zoom"])} −">−</button> '
+        f'<span x-text="lbZoom + \'%\'"></span> '
+        f'<button type="button" class=lb-btn x-on:click="zoomIn" '
+        f'aria-label="{esc(s_["zoom"])} +">+</button> · '
+        f'{esc(s_["pan_synced"])}</span>'
+        f'<button type="button" class=lb-btn x-on:pointerdown="blinkOn" '
+        f'x-on:pointerup="blinkOff" x-on:pointerleave="blinkOff">'
+        f'{esc(s_["blink"])}</button>'
+        f'<span class=keys>{esc(s_["blink_hint"])}</span></div>'
+        f'<div class=lb-actions>'
+        f'<button type="button" class="btn alt" x-on:click="lbPreferB" '
+        f'x-show="showPreferB">{esc(s_["prefer_b"])}</button>'
+        f'<button type="button" class=btn x-on:click="lbPreferA" '
+        f'x-show="showPreferA">{esc(s_["prefer_a"])} ✓</button>'
+        f'</div></div></div>')
+    backdrop = (f'<div class=rail-backdrop x-show="railOpen" x-cloak '
+                f'x-on:click="closeRail" aria-hidden="true"></div>')
+    return backdrop + sheet + lightbox
 
 def _axis_sections(s, s_, lang, live, latest, rec, preselect,
-                   img_src, shown_ref, enlarge):
+                   img_src, shown_ref, enlarge, project=None):
     """Axis sections + default preview row. Split from render()
     for the complexity floor."""
     esc = html.escape
@@ -1605,12 +2133,27 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
                      f'data-sub="{esc(sub)}" '
                      f'data-image="{esc(img_src(shown_ref(r["image"]))) if shown_ref(r["image"]) else ""}" '
                      f'data-html="{esc(img_src(shown_ref(r.get("html")))) if shown_ref(r.get("html")) else ""}" '
+                     f'data-name="{esc(r["name"])}" '
+                     f'data-hash="{preview_hash(project, r) or ""}" '
                      f'data-confirm="{esc(s_["confirm_pick"])} {r["n"]} →">'
                      if live and not s["stale"] else "")
             thumb = (f'<img class=thumb loading="lazy" '
                      f'src="{esc(img_src(shown_ref(r["image"])))}" '
                      f'alt="{esc(r["name"])}">'
                      if shown_ref(r["image"]) else "")
+            prev_v = next((v for v in s.get("verdicts") or []
+                           if v.get("axis_id") == axis
+                           and str(v.get("option_id")) == str(r["n"])),
+                          {})
+            stamp_text = {"picked": s_["stamp_picked"],
+                          "keep": s_["stamp_keep"],
+                          "kill": s_["stamp_kill"],
+                          "pin": s_["stamp_pin"]}.get(
+                              prev_v.get("verdict"), "")
+            stamp = (f'<span class="stamp stamp-{prev_v.get("verdict", "none")}" '
+                     f'data-stamp="{r["n"]}"'
+                     f'{" hidden" if not stamp_text else ""}>'
+                     f'{esc(stamp_text)}</span>')
             cards.append(
                 f'<div class="card"><label>{radio}<span class=num>{r["n"]}</span>'
                 f'<span class=card-body><b>{esc(r["name"])}</b>'
@@ -1618,7 +2161,7 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
                 + (f'<em>{s_["rec"].upper()}</em>' if is_rec else "")
                 + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
                 + thumb
-                + f'</label>{enlarge(shown_ref(r.get("html")) or shown_ref(r["image"]))}</div>')
+                + f'</label>{stamp}{enlarge(shown_ref(r.get("html")) or shown_ref(r["image"]), axis, r["n"])}</div>')
         none_checked = not preselect and "none" in pick_set
         if live and not s["stale"]:
             cards.append(
@@ -1668,8 +2211,39 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
                 f'<span data-mix-recipe>{esc(recipe)}</span></span>'
                 f'{part_selects}'
                 f'<button class="btn mix-confirm" name="action" '
-                f'value="continue">{esc(s_["confirm_mix"])}</button>'
+                f'value="continue" x-on:click="confirmGate">'
+                f'{esc(s_["confirm_mix"])}</button>'
                 f'</div>')
+        loser = ""
+        if live and not s["stale"]:
+            vrows = ""
+            for r in rows:
+                prev_v = next((v for v in s.get("verdicts") or []
+                               if v.get("axis_id") == axis
+                               and str(v.get("option_id")) == str(r["n"])),
+                              {})
+                cur = prev_v.get("verdict") or "none"
+                if cur == "picked":
+                    cur = "none"
+                chips = "".join(
+                    f'<label class=vchip><input type="radio" '
+                    f'name="verdict-{axis}-{r["n"]}" value="{v}"'
+                    f'{" checked" if cur == v else ""}> '
+                    f'{esc(s_["verdict_" + v])}</label>'
+                    for v in ("keep", "kill", "pin", "none"))
+                vrows += (
+                    f'<div class=verdict-row data-verdict-row="{r["n"]}">'
+                    f'<b>{r["n"]} · {esc(r["name"])}</b>'
+                    f'<span class=vchips role="radiogroup" '
+                    f'aria-label="{esc(r["name"])}">{chips}</span>'
+                    f'<input class=vnote name="vnote-{axis}-{r["n"]}" '
+                    f'maxlength="280" value="{esc(prev_v.get("note") or "")}" '
+                    f'placeholder="{esc(s_["vnote_ph"])}" '
+                    f'aria-label="{esc(r["name"])} — {esc(s_["vnote_ph"])}">'
+                    f'</div>')
+            loser = (f'<div class=loser-tray data-loser-tray>'
+                     f'<p class="axis amber">{esc(s_["loser_tray"].upper())}</p>'
+                     f'{vrows}</div>')
         heading = (
             f'<button type="button" class="axis axis-toggle" '
             f'aria-expanded="true" data-axis-toggle="{axis}"'
@@ -1684,7 +2258,7 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
             f'data-mix-empty="{esc(s_["mix_empty"])}" '
             f'data-max-reached="{esc(s_["max_reached"])}" '
             f'aria-label="{esc(label)}">'
-            + heading + settled_line + "".join(cards) + tray
+            + heading + settled_line + "".join(cards) + loser + tray
             + note + "</section>")
     if default is None and s["axes"] and s["options"][s["axes"][0]["axis"]]:
         m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
@@ -1694,8 +2268,100 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
                    s["options"][m0["axis"]])
     return sections, default
 
+EXPORT_JS = """// F1 interactive export (explicit --interactive only): static
+// code, no user/agent text is ever inlined into this script;
+// picks frozen, no submit, no network. Alpine CSP build inlined
+// after this registration; default F3 export stays 0KB script.
+document.addEventListener("alpine:init", function () {
+ Alpine.data("exportUi", function () { return {
+  wipe: 58,
+  setAll: function (open) {
+    document.querySelectorAll("details.export-axis").forEach(
+      function (d) { d.open = open; });
+  },
+  expandAll: function () { this.setAll(true); },
+  collapseAll: function () { this.setAll(false); },
+  wipeInput: function (e) {
+    this.wipe = parseFloat(e.target.value);
+    var fig = document.querySelector("[data-pv-fig-b]");
+    if (fig) fig.style.clipPath =
+      "inset(0 0 0 " + this.wipe + "%)";
+  }
+ };});
+});
+"""
+
+def _export_details(project, s, s_, lang, latest):
+    """F3 export body: native <details> per axis (0KB script),
+    verdicts/notes/hashes frozen from the journal, all text
+    escaped; pair stays stacked in the preview pane."""
+    esc = html.escape
+    verdicts = {(v.get("axis_id"), str(v.get("option_id"))): v
+                for v in s.get("verdicts") or []}
+    blocks, journal = [], []
+    for idx, meta in enumerate(s["axes"]):
+        axis, rows = meta["axis"], s["options"][meta["axis"]]
+        if not rows:
+            continue
+        label = meta["ar"] if lang == "ar" else meta["en"]
+        pick_set = parse_pick_set(s["picks"].get(axis)) or []
+        picked = [r["name"] for r in rows
+                  if str(r["n"]) in pick_set]
+        summary_pick = " + ".join(picked) or (
+            s_["none"] if "none" in pick_set else s_["still_open"])
+        first_hash = next((preview_hash(project, r) for r in rows
+                           if str(r["n"]) in pick_set), None)
+        hash_txt = (f"{first_hash[:4]}…{first_hash[-4:]}"
+                    if first_hash else "—")
+        items = ""
+        for r in rows:
+            v = verdicts.get((axis, str(r["n"]))) or {}
+            stamp = {"picked": s_["stamp_picked"],
+                     "keep": s_["stamp_keep"],
+                     "kill": s_["stamp_kill"],
+                     "pin": s_["stamp_pin"]}.get(v.get("verdict"), "")
+            h = preview_hash(project, r)
+            items += (
+                f'<li><b>{r["n"]} · {esc(r["name"])}</b> '
+                + (f'<span class="stamp stamp-{v.get("verdict")}">'
+                   f'{esc(stamp)}</span> ' if stamp else "")
+                + (f'<span class=export-note>“{esc(v.get("note") or "")}”</span> '
+                   if v.get("note") else "")
+                + f'<span class=export-hash>'
+                  f'{esc(h[:4] + "…" + h[-4:] if h else "—")}</span></li>')
+            if v.get("verdict") in ("keep", "kill", "pin"):
+                journal.append(
+                    f'<span class="stamp stamp-{v["verdict"]}">'
+                    f'{r["n"]} {esc(stamp)}'
+                    + (f' — {esc(v["note"])}' if v.get("note") else "")
+                    + '</span>')
+        axis_note = (latest.get("axis_notes") or {}).get(axis, "")
+        blocks.append(
+            f'<details class=export-axis{" open" if picked else ""}>'
+            f'<summary><b>{idx + 1} · {esc(label)} — '
+            f'{esc(summary_pick)}</b><span>'
+            f'{esc(s_["preview_note_hash"].format(hash=hash_txt))}'
+            f'</span></summary><ul class=export-options>{items}</ul>'
+            + (f'<p class=export-note>“{esc(axis_note)}”</p>'
+               if axis_note else "")
+            + '</details>')
+    journal_html = ""
+    if journal or latest.get("notes"):
+        journal_html = (
+            f'<div class=export-journal><b>{esc(s_["journal"])}:</b> '
+            + " ".join(journal)
+            + (f' <span class=export-note>“{esc(latest["notes"])}”</span>'
+               if latest.get("notes") else "")
+            + '</div>')
+    return (f'<p class=axis>{esc(s_["export_kicker"].upper())} · '
+            f'{esc(Path(s["project"]).name.upper())}</p>'
+            f'<h2 class=export-h>{esc(s_["options"])}</h2>'
+            + "".join(blocks)
+            + f'<p class=export-hint>{esc(s_["export_hint"])}</p>'
+            + journal_html)
+
 def render(project, lang="en", token="", live=True, msg="", echo=None,
-           preselect=None):
+           preselect=None, interactive=False):
     """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
     Atelier paper editorial cards + coal actual-preview pane.
     Preview shows the selected option's real image/content."""
@@ -1711,13 +2377,15 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
         # never a broken-image icon; hash binding still covers the
         # ref (manifests_sha hashes the missing marker).
         return rel if rel and (project / rel).is_file() else None
-    def enlarge(rel):
+    def enlarge(rel, axis="", value=""):
         if not (live and rel): return ""
         return (f'<a class=enlarge target="_blank" rel="noopener" '
+                f'data-lb-axis="{esc(axis)}" data-lb-value="{esc(str(value))}" '
+                f'x-on:click="openLightbox" '
                 f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
     sections, default = _axis_sections(
         s, s_, lang, live, latest, rec, preselect,
-        img_src, shown_ref, enlarge)
+        img_src, shown_ref, enlarge, project)
     pr = s["progress"]
     pct = int(100 * pr["settled"] / pr["total"]) if pr["total"] else 0
     w = s["agent_waiting"]
@@ -1767,14 +2435,40 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
             f'{s_["apply_update"]}</button> '
             f'<button id="live-reload" type="button" '
             f'x-on:click="reloadNow">{s_["reload_now"]}</button></p>')
-    main = (f'<main id="kit-main"><h1>{s_["dealt"]}<br>'
-            f'<i>{s_["chosen"]}</i></h1>'
-            f'<p class=lede>{s_["select"]}</p>{banner}{agent_status}'
+    if live:
+        main_body = ("".join(sections) or "<p>—</p>") + notes_field \
+            + confirm_bar
+        h1 = f'{s_["dealt"]}<br><i>{s_["chosen"]}</i>'
+        lede = s_["select"]
+    else:
+        main_body = _export_details(project, s, s_, lang, latest)
+        if interactive:
+            main_body = (
+                f'<div class=export-tools>'
+                f'<button type="button" class=rail-btn dark '
+                f'x-on:click="expandAll">+</button>'
+                f'<button type="button" class=rail-btn dark '
+                f'x-on:click="collapseAll">−</button>'
+                f'<label>{esc(s_["wipe"])} <input type="range" '
+                f'min="0" max="100" value="58" x-on:input="wipeInput" '
+                f'aria-label="{esc(s_["wipe"])}"></label>'
+                f'<span>{esc(s_["interactive_hint"])}</span></div>'
+                + main_body)
+        h1 = f'{s_["export_title"]}<br><i>{s_["export_title_i"]}</i>'
+        lede = s_["readonly"]
+    main = (f'<main id="kit-main"><h1>{h1}</h1>'
+            f'<p class=lede>{lede}</p>{banner}{agent_status}'
             f'{f"<p class=msg role=status>{esc(msg)}</p>" if msg else ""}{echo_html}'
-            + live_banner
-            + ("".join(sections) or "<p>—</p>") + notes_field
-            + confirm_bar + "</main>")
-    sidebar = (f'<aside class=side><h2 class=brand>{s_["title"]}</h2>'
+            + live_banner + main_body + "</main>")
+    hamburger = ""
+    if live and not s["stale"] and sections:
+        hamburger = (f'<button type="button" class=hamburger '
+                     f'x-on:click="toggleRail" '
+                     f'x-bind:aria-expanded="railExpanded" '
+                     f'aria-controls="kit-rail" '
+                     f'aria-label="{esc(s_["menu"])}">☰</button>')
+    sidebar = (f'<aside class=side><div class=side-top>{hamburger}'
+               f'<h2 class=brand>{s_["title"]}</h2></div>'
                f'<p>{s_["project"].upper()}<br>{esc(Path(s["project"]).name)}</p>'
                f'<p>{s_["status"].upper()}<br>{esc(str(s["status"] or s_["waiting"]))}</p>'
                f'<p><span x-text="settledLabel">'
@@ -1802,7 +2496,18 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
             f'data-str-absent="{esc(s_["agent_absent"])}" '
             f'data-str-draft="{esc(s_["draft_restored"])}" '
             f'data-str-updated="{esc(s_["updated"])}" '
-            f'data-str-updated-lost="{esc(s_["updated_lost"])}"')
+            f'data-str-updated-lost="{esc(s_["updated_lost"])}" '
+            f'data-str-confirm-n="{esc(s_["confirm_n"])}" '
+            f'data-str-axis-open-n="{esc(s_["axis_open_n"])}" '
+            f'data-str-all-ready="{esc(s_["all_ready"])}" '
+            f'data-str-still-open="{esc(s_["still_open"])}" '
+            f'data-str-back-to="{esc(s_["back_to"])}" '
+            f'data-str-back="{esc(s_["back"])}" '
+            f'data-str-done-blocked="{esc(s_["done_blocked"])}" '
+            f'data-str-stamp-keep="{esc(s_["stamp_keep"])}" '
+            f'data-str-stamp-kill="{esc(s_["stamp_kill"])}" '
+            f'data-str-stamp-pin="{esc(s_["stamp_pin"])}" '
+            f'data-str-stamp-picked="{esc(s_["stamp_picked"])}"')
         overlays = _overlays(s_) if not s["stale"] and sections else ""
         if not s["stale"] and sections:
             body = (f'<div class=shell{shell_attrs}>{sidebar}'
@@ -1813,44 +2518,57 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                     f'<input type="hidden" name="lang" value="{lang}">'
                     f'<input type="hidden" name="submit_id" '
                     f'value="{uuid.uuid4().hex}">'
-                    f'{main}{preview}</form>{overlays}</div>')
+                    f'{main}{preview}{overlays}</form></div>')
         else:
             body = (f'<div class=shell{shell_attrs}>{sidebar}'
                     f'<div class=work>{main}{preview}</div>'
                     f'{overlays}</div>')
     else:
-        body = (f'<div class=shell>{sidebar}'
+        body = (f'<div class="shell export"'
+                + (' x-data="exportUi"' if interactive else "")
+                + f'>{sidebar}'
                 f'<div class=work>{main}{preview}</div></div>')
     # app.js first (registers the Alpine component on alpine:init),
     # then the vendored Alpine CSP build; both same-origin, defer
     # preserves order. Export stays script-free read-only.
-    script = (f'<script src="/app.js?token={token}" defer></script>'
-              f'<script src="/alpine.js?token={token}" defer></script>'
-              if live else "")
+    if live:
+        script = (f'<script src="/app.js?token={token}" defer></script>'
+                  f'<script src="/alpine.js?token={token}" defer></script>')
+    elif interactive:
+        # F1: inline the vendored Alpine CSP build + static
+        # EXPORT_JS. Neither contains user text; the build has no
+        # </script> sequence (fixture-proven), notes stay escaped
+        # in the HTML body where they belong.
+        alpine = (KIT / "tools" / "assets" /
+                  "alpine-csp-3.17.6.min.js").read_text()
+        assert "</script" not in alpine and "</script" not in EXPORT_JS
+        script = f"<script>{EXPORT_JS}</script><script>{alpine}</script>"
+    else:
+        script = ""  # F3 default: 0KB script
     return f"""<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{s_['title']} — {esc(Path(s['project']).name)}</title><style>
 *{{box-sizing:border-box}} [hidden]{{display:none!important}}
 .card .thumb{{grid-column:1/-1;width:100%;max-height:240px;object-fit:contain;
-background:#111418;border:1px solid #e5ddcb;display:block}} body{{margin:0;background:#f6f1e7;color:#111418;
+background:#14161a;border:1px solid #e5ddcb;display:block}} body{{margin:0;background:#f3efe6;color:#14161a;
 font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5}}
 .shell{{display:grid;grid-template-columns:230px 1fr;min-height:100vh}}
 .work{{display:grid;grid-template-columns:minmax(0,1fr) 520px;min-height:100vh}}
-.side{{background:#111418;color:#f6f1e7;padding:26px}}
+.side{{background:#14161a;color:#f3efe6;padding:26px}}
 .side .brand{{font-size:22px;margin:0 0 26px}} .side p{{color:#a7a49b;
 font:12px ui-monospace,monospace;line-height:1.7;overflow-wrap:anywhere}}
 .side a{{color:#e8a33d}} .bar{{height:8px;background:#333;margin:8px 0 18px}}
-.bar i{{display:block;height:100%;background:#e63b2e;transition:width .4s ease}}
+.bar i{{display:block;height:100%;background:#d63a2f;transition:width .4s ease}}
 .dot{{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.4em}}
 .dot.ok{{background:#2ea043}} .dot.amber{{background:#e8a33d}}
 main{{padding:34px;min-width:0}} h1{{font-family:Georgia,'Times New Roman',serif;
 font-weight:400;font-size:clamp(32px,4vw,46px);margin:8px 0;line-height:1.12}}
-h1 i{{color:#e63b2e}} .lede{{color:#333}} .axis{{font:700 11px ui-monospace,monospace;
+h1 i{{color:#d63a2f}} .lede{{color:#333}} .axis{{font:700 11px ui-monospace,monospace;
 color:#b3261e;letter-spacing:.12em;text-transform:uppercase}} .axis.amber{{color:#e8a33d}}
-.card{{background:#fffdf7;border-top:5px solid #111418;padding:18px 20px;margin:14px 0;
+.card{{background:#fffdf7;border-top:5px solid #14161a;padding:18px 20px;margin:14px 0;
 box-shadow:0 10px 24px rgba(0,0,0,.07);transition:border-color .18s ease,transform .18s ease}}
-.card:hover{{transform:translateY(-1px)}} .card:has(:checked){{border-top-color:#e63b2e;
-outline:2px solid #e63b2e}} .card:has(:focus-visible),section:focus-visible{{
+.card:hover{{transform:translateY(-1px)}} .card:has(:checked){{border-top-color:#d63a2f;
+outline:2px solid #d63a2f}} .card:has(:focus-visible),section:focus-visible{{
 outline:3px solid #0969da;outline-offset:2px}}
 .card label{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;
 align-items:center;cursor:pointer}} .card input{{position:absolute;opacity:0}}
@@ -1861,22 +2579,22 @@ align-items:center;cursor:pointer}} .card input{{position:absolute;opacity:0}}
 border-top:1px solid #d8d0bf}} .none-label{{color:#555}} .none-card label{{grid-template-columns:1fr}}
 .enlarge{{font-size:.85em}} .axis-note,.notes{{display:block;margin:12px 0;font-size:.9em}}
 textarea{{width:100%;font:inherit;padding:8px;border:1px solid #b9b09a;background:#fffdf7}}
-.preview{{background:#111418;color:#f6f1e7;padding:26px;min-width:0}}
+.preview{{background:#14161a;color:#f3efe6;padding:26px;min-width:0}}
 .preview h2{{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:6px 0 16px}}
 .preview img{{width:100%;border:1px solid #444;display:block}}
 .pv-pair{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 .pv-fig{{margin:0;min-width:0}} .pv-fig figcaption{{color:#a7a49b;font-size:13px;margin:8px 0;overflow-wrap:anywhere}}
 .pv-fig iframe{{width:100%;height:260px;border:1px solid #444;background:#fff;display:block}}
-.prefer{{background:transparent;color:#f6f1e7;border:1px solid #e8a33d;padding:8px 14px;
-font-weight:700;cursor:pointer}} .prefer:hover{{background:#e8a33d;color:#111418}}
+.prefer{{background:transparent;color:#f3efe6;border:1px solid #e8a33d;padding:8px 14px;
+font-weight:700;cursor:pointer}} .prefer:hover{{background:#e8a33d;color:#14161a}}
 .prefer:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
 .actions{{display:flex;flex-wrap:wrap;gap:10px}} .btn.alt{{background:transparent;
-border:1px solid #f6f1e7;color:#f6f1e7}} .btn.alt:hover{{background:#333}}
+border:1px solid #f3efe6;color:#f3efe6}} .btn.alt:hover{{background:#333}}
 .pv-sub{{color:#a7a49b;overflow-wrap:anywhere}} .pv-none{{border:1px dashed #555;padding:18px;color:#a7a49b}}
 .meta{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;font-size:13px}}
 .meta div{{border-top:1px solid #444;padding-top:8px;overflow-wrap:anywhere}}
 .meta b{{color:#e8a33d;font:700 10px ui-monospace,monospace;display:block;letter-spacing:.1em}}
-.btn{{background:#e63b2e;color:#fff;padding:14px 26px;font-weight:700;border:0;
+.btn{{background:#d63a2f;color:#fff;padding:14px 26px;font-weight:700;border:0;
 font-size:16px;cursor:pointer;transition:transform .15s ease,background .15s ease}}
 .btn:hover{{background:#c92f23}} .btn:active{{transform:scale(.98)}}
 .btn:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
@@ -1893,11 +2611,11 @@ main section{{animation:rise .35s ease both}}
 .side{{padding:18px 22px}} main{{padding:22px}} .preview{{order:2}}}}
 .rail{{margin:16px 0;display:grid;gap:2px}}
 .rail-search{{width:100%;padding:9px 10px;margin-bottom:8px;background:#1c2027;
-color:#f6f1e7;border:1px solid #444;font:inherit}}
+color:#f3efe6;border:1px solid #444;font:inherit}}
 .rail-search:focus-visible{{outline:3px solid #e8a33d;outline-offset:1px}}
 .side .rail-link{{display:block;color:#d8d4c8;text-decoration:none;padding:8px 10px;
 font-size:14px;border-inline-start:3px solid transparent}}
-.side .rail-link:hover{{background:#1c2027}} .side .rail-link.on{{background:#e63b2e;
+.side .rail-link:hover{{background:#1c2027}} .side .rail-link.on{{background:#d63a2f;
 color:#fff;border-inline-start-color:#e8a33d}}
 .rail-link:focus-visible{{outline:3px solid #e8a33d;outline-offset:1px}}
 .axis-toggle{{background:none;border:0;padding:6px 0;cursor:pointer;text-align:start}}
@@ -1908,21 +2626,21 @@ section.collapsed .mix-tray{{display:none}}
 .settled-line span{{color:#777;font-weight:400;font-size:13px}}
 section.collapsed .settled-line{{display:block}}
 .confirm-bar{{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;
-align-items:center;flex-wrap:wrap;background:#111418;color:#f6f1e7;
+align-items:center;flex-wrap:wrap;background:#14161a;color:#f3efe6;
 padding:12px 16px;margin-top:18px;box-shadow:0 -8px 24px rgba(0,0,0,.18)}}
 .confirm-bar span{{margin-inline-end:auto;font:13px ui-monospace,monospace}}
-.btn.alt.dark{{border-color:#f6f1e7}}
+.btn.alt.dark{{border-color:#f3efe6}}
 .stage-tabs{{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}}
 .stage-tab{{background:transparent;color:#d8d4c8;border:1px solid #555;
 border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}}
-.stage-tab.on{{background:#e63b2e;border-color:#e63b2e;color:#fff;font-weight:700}}
+.stage-tab.on{{background:#d63a2f;border-color:#d63a2f;color:#fff;font-weight:700}}
 .stage-tab:focus-visible,.film-item:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
 .filmstrip{{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));
 gap:8px;margin:10px 0}}
-.film-item{{background:#1c2027;color:#f6f1e7;border:1px solid #444;padding:8px;
+.film-item{{background:#1c2027;color:#f3efe6;border:1px solid #444;padding:8px;
 cursor:pointer;text-align:start;font:inherit;font-size:12px;overflow-wrap:anywhere}}
 .film-item img{{width:100%;height:56px;object-fit:cover;display:block;margin-bottom:6px}}
-.film-item.on{{outline:2px solid #e63b2e;border-color:#e63b2e}}
+.film-item.on{{outline:2px solid #d63a2f;border-color:#d63a2f}}
 .preview{{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
 .pv-fig iframe{{height:340px}}
 @media (max-width:820px){{.preview{{position:static;max-height:none}}}}
@@ -1930,9 +2648,9 @@ cursor:pointer;text-align:start;font:inherit;font-size:12px;overflow-wrap:anywhe
 .stage-live{{display:none}} .shell.js-on .stage-live{{display:block}}
 .shell.js-on .stage-static{{display:none}}
 .rail-tools{{display:grid;gap:6px;margin:0 0 10px}}
-.rail-btn{{background:#1c2027;color:#f6f1e7;border:1px solid #444;
+.rail-btn{{background:#1c2027;color:#f3efe6;border:1px solid #444;
 padding:8px 10px;cursor:pointer;font:inherit;font-size:13px;text-align:start}}
-.rail-btn:hover{{background:#262c36}} .rail-btn.dark{{background:#111418}}
+.rail-btn:hover{{background:#262c36}} .rail-btn.dark{{background:#14161a}}
 .rail-btn:focus-visible,.palette-item:focus-visible{{
 outline:3px solid #e8a33d;outline-offset:1px}}
 .rail-check{{color:#d8d4c8;font-size:13px;display:flex;gap:8px;
@@ -1941,7 +2659,7 @@ align-items:center;padding:4px 2px;cursor:pointer}}
 .unsaved{{color:#e8a33d}} .unsaved-side{{color:#e8a33d!important}}
 .overlay{{position:fixed;inset:0;z-index:50;background:rgba(17,20,24,.62);
 display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px}}
-.palette{{background:#fffdf7;color:#111418;width:min(560px,100%);
+.palette{{background:#fffdf7;color:#14161a;width:min(560px,100%);
 padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}}
 .palette h2{{margin:0 0 10px;font-size:20px}}
 .palette input{{width:100%;font:inherit;padding:11px 12px;
@@ -1950,26 +2668,171 @@ border:1px solid #b9b09a;background:#fff}}
 .palette-list{{display:grid;gap:2px;margin-top:10px;max-height:46vh;overflow:auto}}
 .palette-item{{background:transparent;border:0;padding:10px 12px;
 text-align:start;font:inherit;cursor:pointer}}
-.palette-item.on{{background:#111418;color:#f6f1e7}}
+.palette-item.on{{background:#14161a;color:#f3efe6}}
 .palette .keys{{color:#555}} .shortcuts{{line-height:1.9;padding-inline-start:20px}}
 .toast{{position:fixed;bottom:22px;inset-inline-start:50%;
-transform:translateX(-50%);z-index:60;background:#111418;color:#f6f1e7;
+transform:translateX(-50%);z-index:60;background:#14161a;color:#f3efe6;
 padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.3);max-width:92vw}}
 [dir=rtl] .toast{{transform:translateX(50%)}}
 .shell.compact main{{padding:20px}} .shell.compact .card{{padding:10px 14px;margin:8px 0}}
 .shell.compact .card .num{{font-size:24px}} .shell.compact h1{{font-size:30px}}
-.shell.pv-light .pv-fig img,.shell.pv-light .pv-fig iframe{{background:#f6f1e7}}
+.shell.pv-light .pv-fig img,.shell.pv-light .pv-fig iframe{{background:#f3efe6}}
 textarea{{resize:vertical;overflow:hidden}}
 .mix-tray{{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;
-gap:10px;align-items:center;background:#111418;color:#f6f1e7;
+gap:10px;align-items:center;background:#14161a;color:#f3efe6;
 padding:12px 16px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.22)}}
 .mix-tray b{{color:#e8a33d;font:700 11px ui-monospace,monospace;
 letter-spacing:.1em;text-transform:uppercase}}
 .mix-recipe{{font:13px ui-monospace,monospace}}
 .mix-part{{display:flex;gap:6px;align-items:center;font-size:13px}}
-.mix-part select{{font:inherit;padding:6px;background:#fffdf7;color:#111418;
+.mix-part select{{font:inherit;padding:6px;background:#fffdf7;color:#14161a;
 border:1px solid #555;max-width:220px}}
 .mix-confirm{{padding:9px 16px;font-size:14px;margin-inline-start:auto}}
+/* A1 confirm bottom sheet */
+.sheet-overlay{{align-items:flex-end;padding:0;background:rgba(20,22,26,.62)}}
+.sheet{{background:#fffdf7;color:#14161a;width:100%;max-height:88vh;overflow:auto;
+padding:18px 34px 26px;box-shadow:0 -24px 60px rgba(0,0,0,.35)}}
+.sheet-grab{{display:block;width:64px;height:6px;border-radius:3px;
+background:#cfc7b4;margin:0 auto 14px}}
+.sheet-title{{font-family:Georgia,serif;font-weight:400;
+font-size:clamp(26px,3.4vw,38px);margin:4px 0 10px}}
+.sheet-row{{display:grid;grid-template-columns:190px minmax(0,1fr) 110px auto;
+gap:16px;align-items:baseline;padding:14px 6px;border-top:1px solid #e3dcc9}}
+.sheet-axis{{font:700 11px ui-monospace,monospace;color:#b3261e;
+letter-spacing:.12em;text-transform:uppercase}}
+.sheet-pick b{{font-size:17px}} .sheet-note{{display:block;color:#555;
+font-size:14px;overflow-wrap:anywhere}}
+.sheet-hash{{font:13px ui-monospace,monospace;color:#666}}
+.sheet-reopen{{background:none;border:0;color:#d63a2f;text-decoration:underline;
+cursor:pointer;font:inherit;padding:4px}}
+.sheet-reopen:focus-visible{{outline:3px solid #0969da;outline-offset:2px}}
+.sheet-blocked{{background:#fff4e0;border:1px solid #b26a00;padding:10px 12px}}
+.sheet-actions{{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+margin-top:18px}} .sheet-back{{background:transparent;color:#14161a;
+border:1px solid #14161a}} .sheet-back:hover{{background:#eee7d6}}
+.btn[disabled]{{opacity:.45;cursor:not-allowed}}
+.sheet-hint{{color:#666;font-size:14px}}
+/* B1/B2 lightbox */
+.lb-overlay{{padding:0;background:#14161a;align-items:stretch}}
+.lightbox{{color:#f3efe6;width:100%;max-height:100vh;overflow:auto;
+padding:22px 34px 28px;display:flex;flex-direction:column;gap:12px}}
+.lb-head{{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;
+justify-content:space-between}}
+.lb-title{{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:4px 0}}
+.lb-tools,.lb-actions,.lb-foot{{display:flex;flex-wrap:wrap;gap:10px;
+align-items:center}} .lb-actions{{justify-content:flex-end}}
+.lb-btn{{background:transparent;color:#f3efe6;border:1px solid #666;
+border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-size:14px}}
+.lb-btn[aria-pressed="true"]{{background:#d63a2f;border-color:#d63a2f;
+color:#fff;font-weight:700}}
+.lb-btn:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
+.lb-stage{{position:relative;flex:1;min-height:52vh;border:1px solid #444;
+overflow:hidden;touch-action:none;cursor:ew-resize;background:#0d0f12}}
+.lb-layer{{position:absolute;inset:0}} .lb-layer-b{{z-index:2}}
+.lb-img,.lb-frame{{width:100%;height:100%;object-fit:contain;display:block;
+border:0;background:#0d0f12}} .lb-frame{{background:#fff}} .lb-tag{{position:absolute;top:12px;
+inset-inline-start:12px;border:2px solid #d63a2f;color:#d63a2f;
+font:700 12px ui-monospace,monospace;padding:2px 8px;transform:rotate(-3deg);
+background:rgba(20,22,26,.55);z-index:3}}
+.lb-handle{{position:absolute;top:0;bottom:0;width:3px;background:#d63a2f;
+z-index:4;transform:translateX(-50%)}} [dir=rtl] .lb-handle{{transform:translateX(50%)}}
+.lb-handle span{{position:absolute;top:50%;inset-inline-start:50%;
+transform:translate(-50%,-50%);background:#d63a2f;color:#fff;width:44px;
+height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px}}
+.lb-wipe-row{{display:flex;gap:16px;align-items:center;flex-wrap:wrap}}
+.lb-wipe-row input[type=range]{{flex:1;min-width:180px;accent-color:#d63a2f}}
+.lb-side{{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:52vh}}
+.lb-pane{{position:relative;overflow:auto;border:1px solid #444;background:#0d0f12}}
+.lb-zoom{{position:relative;min-height:100%}}
+.lb-zoom .lb-img,.lb-zoom .lb-frame{{height:auto;min-height:52vh}}
+.lb-blink{{z-index:2}} .lb-open{{margin-top:10px}}
+.shell.lb-actual .lb-img{{width:auto;max-width:none}}
+/* C2 loser tray + stamps */
+.loser-tray{{position:sticky;bottom:64px;z-index:4;background:#14161a;
+color:#f3efe6;padding:14px 18px;margin:14px 0;
+box-shadow:0 12px 28px rgba(0,0,0,.25)}}
+.loser-tray .axis{{margin:0 0 10px}}
+.verdict-row{{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);
+gap:12px;align-items:center;padding:8px 0;border-top:1px solid #2c3038}}
+.verdict-row b{{overflow-wrap:anywhere}}
+.vchips{{display:flex;flex-wrap:wrap;gap:6px}}
+.vchip{{border:1px solid #555;border-radius:999px;padding:5px 12px;
+cursor:pointer;font-size:13px}} .vchip input{{accent-color:#d63a2f}}
+.vchip:has(:checked){{background:#d63a2f;border-color:#d63a2f;color:#fff;
+font-weight:700}} .vchip:has(:focus-visible){{outline:3px solid #e8a33d}}
+.vnote{{font:inherit;padding:9px 11px;background:#1c2027;color:#f3efe6;
+border:1px solid #444;width:100%;grid-column:2}}
+.stamp{{display:inline-block;font:700 11px ui-monospace,monospace;
+letter-spacing:.08em;border:2px solid currentColor;padding:3px 9px;
+transform:rotate(-2deg);margin:8px 0}}
+.stamp-picked,.stamp-keep{{color:#2e7d32}} .stamp-kill{{color:#d63a2f}}
+.stamp-pin{{color:#9a6a00}} .card .stamp{{margin-inline-start:58px}}
+section.collapsed .loser-tray{{display:none}}
+/* D1/D2 mobile: rail drawer + preview bottom sheet */
+.hamburger{{display:none;background:none;border:0;color:#f3efe6;
+font-size:24px;cursor:pointer;padding:6px 10px}}
+.hamburger:focus-visible{{outline:3px solid #e8a33d;outline-offset:2px}}
+.side-top{{display:flex;align-items:center;gap:8px}}
+.rail-close{{display:none}} .rail-backdrop{{display:none}}
+.pv-sheet-toggle{{display:none}}
+@media (max-width:820px){{
+ .side{{padding:12px 16px}} .side .brand{{margin:0}}
+ .side p,.side .lang,.side .side-meta,.side .presence{{display:none}}
+ .side .bar{{margin:8px 0 2px}} .hamburger{{display:block}}
+ .rail{{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:45;
+ width:min(320px,86vw);background:#14161a;margin:0;padding:18px;
+ overflow:auto;align-content:start;transform:translateX(-105%);transition:transform .25s ease;
+ box-shadow:24px 0 60px rgba(0,0,0,.4)}}
+ [dir=rtl] .rail{{transform:translateX(105%);box-shadow:-24px 0 60px rgba(0,0,0,.4)}}
+ .shell.rail-open .rail{{transform:none}}
+ .rail-close{{display:block;margin-bottom:10px}}
+ .rail-backdrop{{display:block;position:fixed;inset:0;z-index:44;
+ background:rgba(20,22,26,.55)}}
+ .work{{display:flex;flex-direction:column;min-width:0}}
+ main,.preview{{min-width:0;max-width:100vw}} body{{overflow-x:hidden}}
+ main{{padding:18px 16px 96px}}
+ .preview{{position:sticky;bottom:64px;z-index:6;order:2;
+ max-height:52vh;overflow:auto;border-top:3px solid #d63a2f;
+ padding:10px 16px 16px;box-shadow:0 -16px 40px rgba(0,0,0,.3)}}
+ .preview.pv-full{{max-height:92vh}}
+ .pv-sheet-toggle{{display:flex;flex-direction:column;align-items:center;
+ gap:4px;width:100%;background:none;border:0;color:#f3efe6;cursor:pointer;
+ font:700 11px ui-monospace,monospace;letter-spacing:.12em;
+ text-transform:uppercase;padding:4px}}
+ .pv-grab{{width:56px;height:5px;border-radius:3px;background:#8a8578}}
+ .filmstrip{{display:flex;overflow-x:auto;padding-bottom:6px}}
+ .film-item{{flex:0 0 104px}}
+ .confirm-bar{{position:fixed;bottom:0;inset-inline:0;z-index:7;margin:0}}
+ .loser-tray{{position:static}} .verdict-row{{grid-template-columns:1fr}}
+ .vnote{{grid-column:1}}
+ .confirm-bar{{flex-wrap:nowrap;padding:10px 12px}}
+ .confirm-bar .btn.alt{{display:none}}
+ .confirm-bar .btn{{padding:11px 16px;font-size:15px}}
+ .confirm-bar span{{font-size:12px;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap}}
+ .sheet{{padding:14px 18px 22px}}
+ .sheet-row{{grid-template-columns:1fr auto}}
+ .sheet-hash{{display:none}}
+ .lb-side{{grid-template-columns:1fr}} .lightbox{{padding:16px}}
+}}
+/* F3 export: native details, stacked pair, print */
+.shell.export .pv-pair{{grid-template-columns:1fr}}
+.export-axis{{background:#fffdf7;border:1px solid #e3dcc9;margin:12px 0;
+padding:14px 18px}} .export-axis summary{{cursor:pointer}}
+.export-axis summary b{{font-size:18px}}
+.export-axis summary span{{display:block;color:#666;font-size:14px;margin-top:4px}}
+.export-options{{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:8px}}
+.export-hash{{font:12px ui-monospace,monospace;color:#777}}
+.export-note{{color:#555;overflow-wrap:anywhere}}
+.export-journal{{background:#fffdf7;border:1px solid #e3dcc9;padding:14px 18px;
+margin:14px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}}
+.export-hint{{color:#666}} .export-h{{font-family:Georgia,serif;font-weight:400}}
+.export-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}}
+@media print{{
+ .side,.confirm-bar,.rail,.export-tools,.lb-open{{display:none!important}}
+ .shell,.work{{display:block}} .preview{{position:static;max-height:none}}
+ details.export-axis{{break-inside:avoid}} body{{background:#fff}}
+}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
 </style></head><body data-options-sha="{s['options_sha'] or ''}" data-stale="{'1' if s['stale'] else '0'}">{body}{script}
 </body></html>"""
@@ -1977,7 +2840,7 @@ border:1px solid #555;max-width:220px}}
 
 def apply_pick(project, picks, notes, expect_sha, _stale=None,
                axis_notes=None, submit_id=None, action="finish",
-               mixes=None):
+               mixes=None, verdicts=None):
     """Returns (code, msg, event|None). Idempotent on submit_id:
     a retried/double submit returns the recorded event, no re-apply.
     Picks write back to the manifest declaring each axis
@@ -2013,6 +2876,23 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
         picks = norm
         if not picks:
             return 400, "invalid pick", None
+        # C2 verdicts: {axis: {option_id: {verdict, note}}},
+        # validated here, written to the journal on confirm only.
+        # Picked options are forced verdict=picked; a verdict for
+        # an unshown option or a note over 280 chars refuses all.
+        verdict_rows = []
+        for a, per in (verdicts or {}).items():
+            m = meta.get(a)
+            if not m:
+                return 400, "invalid verdict", None
+            if a not in picks:
+                continue  # unconfirmed axis: verdicts stay draft
+            for oid, rec in (per or {}).items():
+                rec = rec or {}
+                if (str(oid) not in valid[a] or str(oid) == "none"
+                        or rec.get("verdict", "none") not in VERDICTS
+                        or len(str(rec.get("note") or "")) > 280):
+                    return 400, "invalid verdict", None
         mixes = {a: {k: str(v) for k, v in (mv or {}).items() if v}
                  for a, mv in (mixes or {}).items()}
         mixes = {a: mv for a, mv in mixes.items() if mv}
@@ -2062,8 +2942,28 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
         merged = {a["axis"]: field(texts[a["manifest"]], a["pick"])
                   for a in axes}
         pr = progress(options, merged)
+        batch_id = submit_id or uuid.uuid4().hex
+        ts = now_iso()
+        for a in axes:
+            if a["axis"] not in picks:
+                continue
+            chosen = {str(x) for x in pick_sets.get(a["axis"], [])}
+            per = (verdicts or {}).get(a["axis"]) or {}
+            for r in a["rows"]:
+                rec = per.get(str(r["n"])) or per.get(r["n"]) or {}
+                verdict = "picked" if str(r["n"]) in chosen else \
+                    rec.get("verdict", "none")
+                if verdict == "picked" and str(r["n"]) not in chosen:
+                    verdict = "none"
+                verdict_rows.append(dict(
+                    axis_id=a["axis"], option_id=r["n"],
+                    verdict=verdict,
+                    note=str(rec.get("note") or "")[:280],
+                    preview_hash=preview_hash(project, r),
+                    batch_id=batch_id, ts=ts))
         ev = dict(seq=(events(project)[-1]["seq"] + 1) if events(project) else 1,
-                  id=submit_id or uuid.uuid4().hex, type="pick", at=now_iso(),
+                  id=batch_id, type="pick", at=ts,
+                  verdicts=verdict_rows,
                   picks=picks, pick_sets=pick_sets,
                   mixes={a: {k: int(v) for k, v in mv.items()}
                          for a, mv in mixes.items()},
@@ -2228,12 +3128,23 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
                         for part in a.get("parts") or []}
                      for a in axes_meta}
             axis_notes = {a: f.get(f"notes-{a}", "") for a in declared}
+            verdicts = {}
+            for a in axes_meta:
+                per = {}
+                for r in a["rows"]:
+                    v = f.get(f"verdict-{a['axis']}-{r['n']}")
+                    note = f.get(f"vnote-{a['axis']}-{r['n']}", "")
+                    if v or note:
+                        per[str(r["n"])] = dict(
+                            verdict=v or "none", note=note)
+                if per:
+                    verdicts[a["axis"]] = per
             code, _msg, ev = apply_pick(project, picks, f.get("notes", ""),
                                         f.get("options_sha", ""),
                                         axis_notes=axis_notes,
                                         submit_id=f.get("submit_id") or None,
                                         action=f.get("action") or "finish",
-                                        mixes=mixes)
+                                        mixes=mixes, verdicts=verdicts)
             if code != 200:
                 s_ = STR[lang]
                 msg = {409: s_["stale_options"], 403: s_["stale"],
@@ -2573,6 +3484,151 @@ def _fixtures_multi(check, req, td):
           {"hero": 1, "colors": 3})
 
 
+def _fixtures_generic(check, td):
+    """Generic-axis CHOICE.md fixtures."""
+    # generic-axis CHOICE.md: non-design pick, no OPTIONS.md
+    g = Path(td) / "generic"; g.mkdir()
+    (g / "CHOICE.md").write_text(
+        "status: awaiting-pick\ndecision: runtime + database\n"
+        "recommendation: Option 1 (recommendation only)\n\n"
+        "## Axis: runtime — Runtime / بيئة التشغيل\n"
+        "| # | name | rationale |\n|---|---|---|\n"
+        "| 1 | Rust | one binary, low memory |\n"
+        "| 2 | Python | fastest to ship |\n\n"
+        "## Axis: database — Database / قاعدة البيانات\n"
+        "| # | name | rationale |\n|---|---|---|\n"
+        "| 1 | SQLite | embedded, zero ops |\n"
+        "| 2 | Postgres | concurrent writers |\n")
+    gst = state(g)
+    check("generic axes parsed EN/AR, no design axis forced",
+          [a["axis"] for a in gst["axes"]] == ["runtime", "database"]
+          and gst["axes"][0]["ar"] == "بيئة التشغيل"
+          and "Runtime" in render(g, "en", token="t")
+          and "بيئة التشغيل" in render(g, "ar", token="t"))
+    code, _, gev = apply_pick(g, {"runtime": "2", "database": "none"},
+                              "", manifests_sha(g), _stale=False)
+    check("generic pick writes CHOICE.md + journal event",
+          code == 200 and gev["complete"]
+          and gev["picks"] == {"runtime": "2", "database": "none"}
+          and "runtime-pick: 2" in (g / "CHOICE.md").read_text()
+          and events(g)[0]["manifests"] == ["CHOICE.md"])
+    code, _, _ = apply_pick(g, {"design": "1"}, "",
+                            manifests_sha(g), _stale=False)
+    check("undeclared axis pick refused 400", code == 400)
+    return gev
+
+def _fixtures_design(check, req, td):
+    """Design picks A1/B1+B2/C2/D2+D1/F3 (+F1 flag), KIT-124."""
+    d = Path(td) / "designpicks"; (d / "design").mkdir(parents=True)
+    (d / "design" / "a.png").write_bytes(b"\x89PNG-a")
+    (d / "design" / "b.png").write_bytes(b"\x89PNG-b")
+    (d / "OPTIONS.md").write_text(
+        "status: awaiting-pick\n"
+        "recommendation: Option 1 (recommendation only)\n\n"
+        "## Color options\n| # | name | image |\n|---|---|---|\n"
+        "| 1 | Coal / red | design/a.png |\n"
+        "| 2 | Paper / ink | design/b.png |\n"
+        "| 3 | Split stage | design/a.png |\n\n"
+        "## Design options\n| # | name | image |\n|---|---|---|\n"
+        "| 1 | Serif editorial | design/a.png |\n"
+        "| 2 | Grotesque | design/b.png |\n")
+    page = render(d, "en", token="t")
+    ar = render(d, "ar", token="t")
+    check("A1 sheet markup + gate + blocked Done + Esc records nothing",
+          'id="confirm-sheet"' in page and "sheet-overlay" in page
+          and 'x-on:click="confirmGate"' in page
+          and 'x-bind:disabled="sheetConfirmDisabled"' in page
+          and "Review before it ships" in page
+          and "nothing recorded yet" in page
+          and "sheetReopen" in APP_JS and "closeSheet" in APP_JS
+          and "راجع قبل أن يُشحن" in ar)
+    check("B lightbox wipe default + side toggle + blink + trap/return",
+          'id="lightbox"' in page and 'data-lb-mode="wipe"' in page
+          and 'data-lb-mode="side"' in page and "wipePointer" in APP_JS
+          and "syncPan" in APP_JS and "hold Space" in page
+          and "trapTab" in APP_JS and "closeLightbox" in APP_JS
+          and 'x-on:click="openLightbox"' in page
+          and "عارض المعاينة" in ar)
+    check("C2 loser tray chips+note280+stamps EN/AR",
+          "data-loser-tray" in page and 'name="verdict-colors-2"' in page
+          and 'name="vnote-colors-2"' in page and 'maxlength="280"' in page
+          and "data-stamp=" in page and "LOSER TRAY" in page
+          and "صينية الخاسرين" in ar and "refreshVerdicts" in APP_JS)
+    check("D mobile drawer+sheet CSS/aria EN/AR",
+          'aria-controls="kit-rail"' in page and "hamburger" in page
+          and "inset-inline-start:0" in page
+          and "[dir=rtl] .rail" in page and "pv-sheet-toggle" in page
+          and "@media (max-width:820px)" in page
+          and 'aria-label="القائمة"' in ar)
+    # verdict journal: confirm-only schema, forced picked, hashes
+    code, _, ev = apply_pick(
+        d, {"colors": "1"}, "note </script> x", manifests_sha(d),
+        _stale=False, submit_id="batch-1",
+        verdicts={"colors": {
+            "1": dict(verdict="kill", note="picked anyway"),
+            "2": dict(verdict="kill", note="too quiet"),
+            "3": dict(verdict="pin", note="retry serif")},
+            "design": {"1": dict(verdict="keep", note="draft only")}})
+    rows = {r["option_id"]: r for r in ev["verdicts"]}
+    check("C2 journal schema picked-forced kill/pin hash batch ts",
+          code == 200 and len(ev["verdicts"]) == 3
+          and rows[1]["verdict"] == "picked"
+          and rows[2]["verdict"] == "kill"
+          and rows[2]["note"] == "too quiet"
+          and rows[3]["verdict"] == "pin"
+          and rows[2]["preview_hash"] == preview_hash(
+              d, {"image": "design/b.png"})
+          and all(r["batch_id"] == "batch-1" and r["ts"] == ev["at"]
+                  and r["axis_id"] == "colors"
+                  for r in ev["verdicts"]))
+    code, _, _ = apply_pick(
+        d, {"design": "1"}, "", manifests_sha(d), _stale=False,
+        verdicts={"design": {"2": dict(verdict="kill",
+                                       note="x" * 281)}})
+    check("C2 note over 280 refused 400", code == 400)
+    code, _, _ = apply_pick(
+        d, {"design": "1"}, "", manifests_sha(d), _stale=False,
+        verdicts={"design": {"9": dict(verdict="kill", note="")}})
+    check("C2 verdict for unshown option refused 400", code == 400)
+    # stamps + tray prefill from journal on re-render
+    page2 = render(d, "en", token="t")
+    check("C2 stamps/prefill from latest journal",
+          "KILLED" in page2 and "PINNED FOR NEXT BATCH" in page2
+          and 'value="too quiet"' in page2)
+    # HTTP POST verdict fields compose with multi-pick form fields
+    srv = serve(d, idle=60)
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    code, _, _ = req(f"{base}/pick?token={srv.token}", dict(
+        design="1", options_sha=manifests_sha(d), lang="en",
+        submit_id="batch-2", **{"verdict-design-2": "keep",
+                                "vnote-design-2": "alternate </script>"}))
+    srv.shutdown(); th.join(5)
+    ev2 = events(d)[-1]
+    check("C2 HTTP POST verdicts recorded on confirm",
+          code == 303 and ev2["verdicts"][1]["verdict"] == "keep"
+          and ev2["verdicts"][1]["note"] == "alternate </script>")
+    # F3 export: details, 0KB script, stacked, verdicts, escaped
+    export = render(d, "en", live=False)
+    check("F3 export details+print+0KB+verdicts+escaped note",
+          "<details" in export and "<script" not in export
+          and "@media print" in export and "KILLED" in export
+          and "too quiet" in export and "0 KB script" in export
+          and "&lt;/script&gt;" in export
+          and "Chosen by a human" in export)
+    export_ar = render(d, "ar", live=False)
+    check("F3 export AR RTL details",
+          'dir="rtl"' in export_ar and "<details" in export_ar
+          and "اختارها إنسان" in export_ar)
+    # F1 only via explicit interactive flag: inline Alpine, static
+    inter = render(d, "en", live=False, interactive=True)
+    check("F1 interactive inline Alpine, escaped, no network code",
+          'x-data="exportUi"' in inter
+          and 'Alpine.data("exportUi"' in inter
+          and "&lt;/script&gt;" in inter and "fetch(" not in EXPORT_JS
+          and len(inter) > len(export) + 50000)
+
 def fixtures():
     import urllib.request, urllib.error
     checks = []
@@ -2737,38 +3793,11 @@ def fixtures():
         (p / "design" / "c1.png").write_bytes(b"\x89PNG")
         check("restored preview restores binding",
               manifests_sha(p) == bound)
-        # generic-axis CHOICE.md: non-design pick, no OPTIONS.md
-        g = Path(td) / "generic"; g.mkdir()
-        (g / "CHOICE.md").write_text(
-            "status: awaiting-pick\ndecision: runtime + database\n"
-            "recommendation: Option 1 (recommendation only)\n\n"
-            "## Axis: runtime — Runtime / بيئة التشغيل\n"
-            "| # | name | rationale |\n|---|---|---|\n"
-            "| 1 | Rust | one binary, low memory |\n"
-            "| 2 | Python | fastest to ship |\n\n"
-            "## Axis: database — Database / قاعدة البيانات\n"
-            "| # | name | rationale |\n|---|---|---|\n"
-            "| 1 | SQLite | embedded, zero ops |\n"
-            "| 2 | Postgres | concurrent writers |\n")
-        gst = state(g)
-        check("generic axes parsed EN/AR, no design axis forced",
-              [a["axis"] for a in gst["axes"]] == ["runtime", "database"]
-              and gst["axes"][0]["ar"] == "بيئة التشغيل"
-              and "Runtime" in render(g, "en", token="t")
-              and "بيئة التشغيل" in render(g, "ar", token="t"))
-        code, _, gev = apply_pick(g, {"runtime": "2", "database": "none"},
-                                  "", manifests_sha(g), _stale=False)
-        check("generic pick writes CHOICE.md + journal event",
-              code == 200 and gev["complete"]
-              and gev["picks"] == {"runtime": "2", "database": "none"}
-              and "runtime-pick: 2" in (g / "CHOICE.md").read_text()
-              and events(g)[0]["manifests"] == ["CHOICE.md"])
-        code, _, _ = apply_pick(g, {"design": "1"}, "",
-                                manifests_sha(g), _stale=False)
-        check("undeclared axis pick refused 400", code == 400)
+        gev = _fixtures_generic(check, td)
         _fixtures_pair(check, req, td, gev)
         _fixtures_alpine(check, td)
         _fixtures_multi(check, req, td)
+        _fixtures_design(check, req, td)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0
@@ -2787,6 +3816,10 @@ def main(argv=None):
     ap.add_argument("--set-status")
     ap.add_argument("--message-en", default=""); ap.add_argument("--message-ar", default="")
     ap.add_argument("--export"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--interactive", action="store_true",
+                    help="with --export: F1 inline-Alpine snapshot "
+                         "(default F3 native details, 0KB script)")
+    ap.add_argument("--lang", choices=("en", "ar"), default="en")
     ap.add_argument("--fixtures", action="store_true")
     a = ap.parse_args(argv)
     if a.fixtures: return fixtures()
@@ -2805,8 +3838,12 @@ def main(argv=None):
     if a.status: print(json.dumps(status_report(project), indent=2, ensure_ascii=False)); return 0
     if a.json: print(json.dumps(state(project), indent=2, ensure_ascii=False)); return 0
     if a.export:
-        Path(a.export).write_text(render(project, live=False))
-        print(f"exported read-only snapshot: {a.export}"); return 0
+        Path(a.export).write_text(render(
+            project, a.lang, live=False, interactive=a.interactive))
+        kind = "interactive (F1 inline Alpine)" if a.interactive \
+            else "native details, 0KB script (F3)"
+        print(f"exported read-only snapshot [{kind}]: {a.export}")
+        return 0
     srv = serve(project, a.port, a.idle, exit_on_pick=a.exit_on_pick)
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
