@@ -189,7 +189,7 @@ STR = {
    dealt="Dealt by agents.", chosen="Chosen by a human.",
    select="Select an option — preview shows exactly what you are picking.",
    actual="Actual preview", as_ship="as it will ship", previewing="previewing",
-   layout="Layout", changes="Changes", states="States", risk="Risk",
+   layout="Layout", recommendation="Recommendation", states="States", risk="Risk",
    confirm_pick="Confirm pick", deal_again="None of these — deal again",
    axis_of="Axis", no_preview="No image for this option — its exact name and details are shown.",
    pair="Side by side", prefer_a="Prefer A", prefer_b="Prefer B",
@@ -217,7 +217,7 @@ STR = {
    dealt="يعرضها الوكلاء.", chosen="يختارها الإنسان.",
    select="اختر خيارًا — المعاينة تُظهر بالضبط ما تختاره.",
    actual="المعاينة الفعلية", as_ship="كما سيُشحن", previewing="قيد المعاينة",
-   layout="التخطيط", changes="التغييرات", states="الحالات", risk="المخاطرة",
+   layout="التخطيط", recommendation="التوصية", states="الحالات", risk="المخاطرة",
    confirm_pick="تأكيد الاختيار", deal_again="لا شيء من هذه — اعرض من جديد",
    axis_of="المحور", no_preview="لا صورة لهذا الخيار — يظهر اسمه وتفاصيله بالضبط.",
    pair="جنبًا إلى جنب", prefer_a="أفضّل أ", prefer_b="أفضّل ب",
@@ -647,7 +647,7 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
 
     meta = (f'<div class=meta>'
             f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
-            f'<div><b>{s_["changes"].upper()}</b>{esc(rec or "—")}</div>'
+            f'<div><b>{s_["recommendation"].upper()}</b>{esc(rec or "—")}</div>'
             f'<div><b>{s_["states"].upper()}</b>{s_["settled"]} {pr["settled"]}/{pr["total"]}</div>'
             f'<div><b>{s_["risk"].upper()}</b>{s_["findings"]}: '
             f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
@@ -1258,6 +1258,11 @@ def _fixtures_pair(check, req, td, gev):
           and "Done — build this" in pair_page
           and "أفضّل أ" in render(h, "ar", token="t")
           and "انتهى — ابنِ هذا" in render(h, "ar", token="t"))
+    check("recommendation labelled Recommendation, not Changes (issue #60)",
+          "<b>RECOMMENDATION</b>Option 1" in pair_page
+          and "<b>CHANGES</b>" not in pair_page
+          and "<b>التوصية</b>" in render(h, "ar")
+          and "<b>التغييرات</b>" not in render(h, "ar"))
     code, hdrs, _ = req(f"{base3}/pick?token={srv3.token}", dict(
         design="2", action="pivot", options_sha=manifests_sha(h),
         lang="en", submit_id="pair-1"))
