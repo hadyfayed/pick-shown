@@ -44,7 +44,16 @@ filmstrip on the preview pane, arrow keys flip the pair) +
 sticky confirm bar naming the next open axis. Driven by the
 vendored Alpine.js CSP build (tools/assets/, MIT, pinned,
 offline, no unsafe-eval); the server-rendered form still works
-with JS off — Alpine enhances, never gates the pick.
+with JS off — Alpine enhances, never gates the pick. ONE Alpine
+component owns all page state (pair preview/Prefer, presence,
+dirty/stale, x-for tabs/filmstrip): draft autosave to
+localStorage keyed by options_sha (cache, never truth), live
+update swaps rail/main/preview in place preserving
+picks/notes/scroll (no morph plugin), Cmd-K palette + axis
+filters, ? shortcuts overlay, roving-tabindex tabs/filmstrip,
+x-transition motion (reduced-motion honoured), live sidebar
+progress, autogrow notes with rail dot + unsaved indicator,
+toast + density/backdrop toggles.
 Pair preview: selected option vs next in its axis (wrap), real
 image or sandboxed live HTML iframe (sandbox=allow-scripts,
 no allow-same-origin) when the row cell is an .html file;
@@ -196,7 +205,18 @@ STR = {
    next_batch="Next batch", pivot="Pivot direction",
    done_build="Done — build this", jump="Jump to axis",
    next_open="Next open", reopen="click heading to reopen",
-   stage_keys="←/→ flip pair · / jump search"),
+   stage_keys="←/→ flip pair · / jump search",
+   palette="Jump to axis or option", palette_hint="↑↓ move · Enter go · Esc close",
+   help="Keyboard shortcuts", close="Close",
+   hide_rejected="Hide rejected", only_unsettled="Only unsettled",
+   unsaved="Unsaved changes", draft_restored="Draft restored — not yet confirmed",
+   updated="Options updated — your picks and notes were kept",
+   updated_lost="Options updated — an option you picked is gone, please re-pick that axis",
+   apply_update="Apply update", density="Compact density",
+   backdrop="Light preview backdrop",
+   sc_palette="Cmd/Ctrl-K — jump palette", sc_jump="/ — jump search",
+   sc_flip="←/→ — flip the A/B pair", sc_pick="1–9 / N — pick in focused axis",
+   sc_help="? — this overlay", sc_close="Esc — close overlay"),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -224,239 +244,787 @@ STR = {
    next_batch="الدفعة التالية", pivot="تغيير الاتجاه",
    done_build="انتهى — ابنِ هذا", jump="الانتقال إلى محور",
    next_open="التالي المفتوح", reopen="انقر العنوان لإعادة الفتح",
-   stage_keys="←/→ لتبديل الزوج · / للبحث والانتقال")}
-APP_JS = """// Kit UI navigation (options 2+3 mix): Alpine CSP component.
-// Registered before /alpine.js loads; CSP build = no eval, the
-// page CSP (script-src 'self') is unchanged. State only enhances
-// navigation — picks remain the server-rendered form POST.
-document.addEventListener("alpine:init",function(){
- Alpine.data("kitUi",function(){return{
-  query:"", active:"", nextLabel:"",
-  sections:function(){return Array.prototype.slice.call(
-    document.querySelectorAll("section[data-axis]"));},
-  settledAxes:function(){var out=[];
-    this.sections().forEach(function(sec){
-      if(sec.querySelector('input[type="radio"]:checked'))
-        out.push(sec.dataset.axis);});
-    return out;},
-  refreshBar:function(){
-    var bar=document.getElementById("confirm-bar"); if(!bar)return;
-    var secs=this.sections(), done=this.settledAxes();
-    var next=secs.filter(function(s){
-      return done.indexOf(s.dataset.axis)<0;})[0];
-    this.nextLabel=done.length+"/"+secs.length+" "+bar.dataset.settledWord
-      +(next?" · "+bar.dataset.nextWord+": "+next.getAttribute("aria-label")
-             :" · "+bar.dataset.allWord);
-    document.querySelectorAll("[data-rail-axis]").forEach(function(a){
-      var mark=a.querySelector("[data-rail-mark]");
-      if(mark)mark.textContent=
-        done.indexOf(a.dataset.railAxis)>=0?"✓":"○";});
-  },
-  film:function(axis){
-    var strip=document.getElementById("filmstrip"); if(!strip)return;
-    var sec=document.querySelector('section[data-axis="'+axis+'"]');
-    if(!sec)return;
-    strip.innerHTML="";
-    sec.querySelectorAll(".card").forEach(function(card){
-      var r=card.querySelector('input[type="radio"]'); if(!r)return;
-      var b=document.createElement("button");
-      b.type="button"; b.className="film-item";
-      b.dataset.filmAxis=axis; b.dataset.filmValue=r.value;
-      b.setAttribute("x-on:click","filmPick");
-      var thumb=card.querySelector(".thumb");
-      if(thumb){var im=document.createElement("img");
-        im.src=thumb.src; im.alt=""; b.appendChild(im);}
-      var cap=document.createElement("span");
-      var name=card.querySelector("b,.none-label");
-      cap.textContent=(r.value==="none"?"—":r.value)+" "+
-        (name?name.textContent:"");
-      b.appendChild(cap);
-      if(r.checked)b.classList.add("on");
-      strip.appendChild(b);
+   stage_keys="←/→ لتبديل الزوج · / للبحث والانتقال",
+   palette="الانتقال إلى محور أو خيار", palette_hint="↑↓ للتنقل · Enter للذهاب · Esc للإغلاق",
+   help="اختصارات لوحة المفاتيح", close="إغلاق",
+   hide_rejected="إخفاء المرفوض", only_unsettled="غير المحسوم فقط",
+   unsaved="تغييرات غير محفوظة", draft_restored="استُعيدت المسودة — لم تُؤكَّد بعد",
+   updated="حُدّثت الخيارات — حُفظ اختيارك وملاحظاتك",
+   updated_lost="حُدّثت الخيارات — خيار اخترته اختفى، أعد اختيار ذلك المحور",
+   apply_update="تطبيق التحديث", density="كثافة مدمجة",
+   backdrop="خلفية معاينة فاتحة",
+   sc_palette="Cmd/Ctrl-K — لوحة الانتقال", sc_jump="/ — بحث الانتقال",
+   sc_flip="←/→ — تبديل زوج أ/ب", sc_pick="1–9 / N — الاختيار في المحور المركّز",
+   sc_help="? — هذه اللوحة", sc_close="Esc — إغلاق اللوحة")}
+APP_JS = """// Kit UI: ONE Alpine CSP component owns all page state (nav 2+3,
+// pair preview + Prefer, presence, dirty/stale, draft autosave,
+// live update, Cmd-K palette, filters, keyboard/a11y, notes,
+// toast/density/backdrop). Registered before /alpine.js loads;
+// CSP build = no eval, page CSP (script-src 'self') unchanged.
+// Alpine enhances only: picks remain the server-rendered form
+// POST bound to options_sha; localStorage holds a draft cache
+// keyed by that sha, never truth. No morph plugin: live update
+// swaps three server-rendered regions (rail/main/preview) and
+// re-inits Alpine on them, preserving picks/notes/scroll.
+document.addEventListener("alpine:init", function () {
+ Alpine.data("kitUi", function () { return {
+  query: "", active: "", nextLabel: "", axes: [], picks: {},
+  tabItems: [], filmItems: [],
+  pvKicker: "", pvTitle: "", pvSub: "", pvConfirm: "",
+  pvACap: "", pvAImage: null, pvAHtml: null, pvATitle: "",
+  pvAShowFig: true, pvAShowImg: false, pvAShowFrame: false,
+  pvAShowNone: true,
+  pvBCap: "", pvBImage: null, pvBHtml: null, pvBTitle: "",
+  pvBShowFig: false, pvBShowImg: false, pvBShowFrame: false,
+  pvBShowNone: true,
+  preferAxis: "", preferAValue: "", preferBValue: "",
+  showPreferA: false, showPreferB: false,
+  presenceText: "", presenceClass: "dot amber",
+  dirty: false, changedBanner: false, pendingSha: "",
+  toastText: "", toastOpen: false,
+  paletteOpen: false, paletteQuery: "", paletteItems: [],
+  paletteIndex: 0, helpOpen: false,
+  hideRejected: false, onlyUnsettled: false,
+  densityCompact: false, densityPressed: "false",
+  backdropLight: false, backdropPressed: "false",
+  settledCount: 0, totalCount: 0, progressStyle: "width:0%",
+  progressAria: 0, settledLabel: "",
+  sha: "", token: "", renderedStale: false, updating: false,
+  lastFocus: null, toastTimer: null, draftTimer: null, str: {},
+
+  sections: function () {
+    return Array.prototype.slice.call(
+      document.querySelectorAll("section[data-axis]")); },
+  axisObj: function (axis) {
+    return this.axes.filter(function (a) {
+      return a.axis === axis; })[0] || null; },
+  reduced: function () {
+    return window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches; },
+
+  scan: function () {
+    var self = this;
+    this.axes = this.sections().map(function (sec) {
+      var options = Array.prototype.slice.call(
+        sec.querySelectorAll('input[type="radio"]')).map(function (r) {
+        var card = r.closest(".card");
+        var name = card && card.querySelector("b,.none-label");
+        var thumb = card && card.querySelector(".thumb");
+        return { value: r.value, name: name ? name.textContent : r.value,
+          thumb: thumb ? thumb.src : null, kicker: r.dataset.kicker || "",
+          title: r.dataset.title || "", sub: r.dataset.sub || "",
+          image: r.dataset.image || "", html: r.dataset.html || "",
+          confirm: r.dataset.confirm || "" };
+      });
+      var checked = sec.querySelector('input[type="radio"]:checked');
+      var note = sec.querySelector("textarea");
+      return { axis: sec.dataset.axis,
+        label: sec.getAttribute("aria-label") || sec.dataset.axis,
+        options: options, pick: checked ? checked.value : "",
+        note: note ? note.value : "" };
     });
-    document.querySelectorAll("[data-stage-axis]").forEach(function(tab){
-      tab.classList.toggle("on",tab.dataset.stageAxis===axis);});
+    this.picks = {};
+    this.axes.forEach(function (a) { self.picks[a.axis] = a.pick; });
   },
-  select:function(axis,value,focus){
-    var r=document.querySelector('input[type="radio"][name="'+axis+
-      '"][value="'+value+'"]');
-    if(!r)return;
-    r.checked=true;
-    r.dispatchEvent(new Event("change",{bubbles:true}));
-    if(focus)r.focus();
+
+  buildTabs: function () {
+    var self = this;
+    this.tabItems = this.axes.map(function (a) {
+      var on = a.axis === self.active;
+      return { axis: a.axis,
+        label: a.label + (a.pick ? " ✓" : ""),
+        cls: "stage-tab" + (on ? " on" : ""),
+        sel: on ? "true" : "false", tab: on ? 0 : -1 };
+    });
   },
-  jumpTo:function(axis){
-    var sec=document.querySelector('section[data-axis="'+axis+'"]');
-    if(!sec)return;
+  buildFilm: function () {
+    var a = this.axisObj(this.active);
+    if (!a) { this.filmItems = []; return; }
+    var roving = a.pick || (a.options[0] && a.options[0].value);
+    this.filmItems = a.options.map(function (o) {
+      var on = a.pick === o.value;
+      return { axis: a.axis, value: o.value,
+        label: (o.value === "none" ? "—" : o.value) + " " + o.name,
+        thumb: o.thumb, showThumb: !!o.thumb,
+        cls: "film-item" + (on ? " on" : ""),
+        sel: on ? "true" : "false",
+        tab: o.value === roving ? 0 : -1 };
+    });
+  },
+
+  setFigure: function (side, opt) {
+    var p = side === "a" ? "pvA" : "pvB";
+    this[p + "Cap"] = side.toUpperCase() + " — " + (opt ? opt.title : "");
+    this[p + "Title"] = opt ? opt.title : "";
+    this[p + "Image"] = opt && opt.image && !opt.html ? opt.image : null;
+    this[p + "Html"] = opt && opt.html ? opt.html : null;
+    this[p + "ShowImg"] = !!(opt && opt.image && !opt.html);
+    this[p + "ShowFrame"] = !!(opt && opt.html);
+    this[p + "ShowNone"] = !(opt && (opt.image || opt.html));
+    this[p + "ShowFig"] = !!opt;
+    // Alpine CSP forbids expressions on <iframe>: paint it from
+    // state here (sandbox attrs stay server-rendered).
+    var fig = document.querySelector(
+      "[data-pv-fig-" + side + "] iframe");
+    if (fig) {
+      if (opt && opt.html) {
+        if (fig.getAttribute("src") !== opt.html) fig.src = opt.html;
+        fig.title = opt.title; fig.hidden = false;
+      } else { fig.removeAttribute("src"); fig.hidden = true; }
+    }
+  },
+  previewFor: function (axis, value) {
+    var a = this.axisObj(axis);
+    if (!a) return;
+    var opt = a.options.filter(function (o) {
+      return o.value === value; })[0] || a.options[0];
+    if (!opt) return;
+    this.pvKicker = opt.kicker; this.pvTitle = opt.title;
+    this.pvSub = opt.sub; this.pvConfirm = opt.confirm;
+    var numbered = a.options.filter(function (o) {
+      return o.value !== "none"; });
+    var i = numbered.indexOf(opt);
+    var nxt = i >= 0 && numbered.length > 1
+      ? numbered[(i + 1) % numbered.length] : null;
+    this.setFigure("a", opt);
+    this.setFigure("b", nxt);
+    this.preferAxis = axis;
+    this.preferAValue = opt.value;
+    this.preferBValue = nxt ? nxt.value : "";
+    this.showPreferA = i >= 0;
+    this.showPreferB = !!nxt;
+    document.querySelectorAll(".card .pv-tag").forEach(function (e) {
+      e.hidden = true; });
+    var r = document.querySelector('input[type="radio"][name="' + axis +
+      '"][value="' + opt.value + '"]');
+    var tag = r && r.closest(".card") &&
+      r.closest(".card").querySelector(".pv-tag");
+    if (tag) tag.hidden = false;
+  },
+  preferA: function () {
+    this.select(this.preferAxis, this.preferAValue, true); },
+  preferB: function () {
+    this.select(this.preferAxis, this.preferBValue, true); },
+
+  select: function (axis, value, focus) {
+    var r = document.querySelector('input[type="radio"][name="' + axis +
+      '"][value="' + value + '"]');
+    if (!r) return;
+    if (!r.checked) {
+      r.checked = true;
+      r.dispatchEvent(new Event("change", { bubbles: true }));
+    } else {
+      this.active = axis; this.previewFor(axis, value);
+      this.buildTabs(); this.buildFilm();
+    }
+    if (focus) r.focus();
+  },
+  onChange: function (e) {
+    if (e.target.type !== "radio") return;
+    this.active = e.target.name;
+    this.picks[e.target.name] = e.target.value;
+    var a = this.axisObj(e.target.name);
+    if (a) a.pick = e.target.value;
+    this.dirty = true;
+    this.previewFor(e.target.name, e.target.value);
+    this.buildTabs(); this.buildFilm();
+    this.refreshProgress(); this.refreshRail(); this.applyFilters();
+    this.saveDraftSoon();
+  },
+  onInput: function (e) {
+    if (e.target.tagName !== "TEXTAREA") return;
+    this.dirty = true;
+    this.autogrow(e.target);
+    var sec = e.target.closest("section[data-axis]");
+    if (sec) {
+      var a = this.axisObj(sec.dataset.axis);
+      if (a) a.note = e.target.value;
+    }
+    this.refreshRail();
+    this.saveDraftSoon();
+  },
+  autogrow: function (el) {
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 180) + "px";
+  },
+  autogrowAll: function () {
+    var self = this;
+    document.querySelectorAll("textarea").forEach(function (t) {
+      self.autogrow(t); });
+  },
+
+  refreshProgress: function () {
+    var self = this;
+    this.settledCount = this.axes.filter(function (a) {
+      return !!a.pick; }).length;
+    this.totalCount = this.axes.length;
+    var pct = this.totalCount
+      ? Math.round(100 * this.settledCount / this.totalCount) : 0;
+    this.progressStyle = "width:" + pct + "%";
+    this.progressAria = pct;
+    this.settledLabel = (this.str.settled || "") + " " +
+      this.settledCount + "/" + this.totalCount;
+    var next = this.axes.filter(function (a) { return !a.pick; })[0];
+    this.nextLabel = this.settledCount + "/" + this.totalCount + " " +
+      (this.str.settled || "") + (next
+        ? " · " + (this.str.next || "") + ": " + next.label
+        : " · " + (this.str.all || ""));
+  },
+  refreshRail: function () {
+    var self = this;
+    document.querySelectorAll("[data-rail-axis]").forEach(function (link) {
+      var a = self.axisObj(link.dataset.railAxis);
+      if (!a) return;
+      var mark = link.querySelector("[data-rail-mark]");
+      if (mark) mark.textContent = a.pick ? "✓" : "○";
+      var dot = link.querySelector("[data-note-dot]");
+      if (dot) dot.hidden = !a.note;
+    });
+  },
+
+  jumpTo: function (axis) {
+    var sec = document.querySelector(
+      'section[data-axis="' + axis + '"]');
+    if (!sec) return;
     sec.classList.remove("collapsed");
-    this.active=axis; this.film(axis);
-    sec.scrollIntoView({behavior:"smooth",block:"start"});
-    sec.focus({preventScroll:true});
+    this.setExpanded(sec, true);
+    this.active = axis;
+    this.buildTabs(); this.buildFilm();
+    var a = this.axisObj(axis);
+    if (a) this.previewFor(axis,
+      a.pick || (a.options[0] && a.options[0].value));
+    sec.scrollIntoView({ behavior: this.reduced() ? "auto" : "smooth",
+      block: "start" });
+    sec.focus({ preventScroll: true });
   },
-  jump:function(e){e.preventDefault();
-    this.jumpTo(e.currentTarget.dataset.railAxis||
-                e.currentTarget.dataset.stageAxis);},
-  toggle:function(e){
-    var sec=e.currentTarget.closest("section[data-axis]");
-    if(sec){sec.classList.toggle("collapsed");
-      this.active=sec.dataset.axis; this.film(sec.dataset.axis);}},
-  filter:function(){
-    var q=this.query.trim().toLowerCase();
-    document.querySelectorAll("[data-rail-axis]").forEach(function(a){
-      a.hidden=!!q&&a.textContent.toLowerCase().indexOf(q)<0;});
-  },
-  filmPick:function(e){
-    var b=e.currentTarget;
-    this.select(b.dataset.filmAxis,b.dataset.filmValue,false);
-    this.film(b.dataset.filmAxis);},
-  nextOpen:function(){
-    var done=this.settledAxes();
-    var next=this.sections().filter(function(s){
-      return done.indexOf(s.dataset.axis)<0;})[0];
-    if(next)this.jumpTo(next.dataset.axis);},
-  keys:function(e){
-    var t=e.target;
-    if(t.tagName==="TEXTAREA"||t.tagName==="SELECT")return;
-    if(e.key==="/"&&!(t.tagName==="INPUT"&&t.type!=="radio")){
-      var s=document.getElementById("rail-search");
-      if(s){e.preventDefault();s.focus();s.select();} return;}
-    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-    if(t.tagName==="INPUT"&&t.type!=="radio")return;
-    var prefer=document.querySelector("[data-prefer-a]");
-    var axis=this.active||(prefer&&prefer.dataset.axis);
-    if(!axis)return;
-    var radios=Array.prototype.slice.call(document.querySelectorAll(
-      'input[type="radio"][name="'+axis+'"]'))
-      .filter(function(r){return r.value!=="none";});
-    if(radios.length<2)return;
-    var i=radios.findIndex(function(r){return r.checked;});
-    var dir=(e.key==="ArrowRight"?1:-1)*
-      (document.documentElement.dir==="rtl"?-1:1);
-    var nxt=radios[(i+dir+radios.length)%radios.length];
+  jump: function (e) {
     e.preventDefault();
-    this.select(axis,nxt.value,true); this.film(axis);
+    this.jumpTo(e.currentTarget.dataset.railAxis ||
+      e.currentTarget.dataset.stageAxis);
   },
-  init:function(){
-    var self=this;
+  setExpanded: function (sec, open) {
+    var btn = sec.querySelector("[data-axis-toggle]");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  },
+  toggle: function (e) {
+    var sec = e.currentTarget.closest("section[data-axis]");
+    if (!sec) return;
+    sec.classList.toggle("collapsed");
+    this.setExpanded(sec, !sec.classList.contains("collapsed"));
+    this.active = sec.dataset.axis;
+    this.buildTabs(); this.buildFilm();
+  },
+  nextOpen: function () {
+    var next = this.axes.filter(function (a) { return !a.pick; })[0];
+    if (next) this.jumpTo(next.axis);
+  },
+  filmPick: function (e) {
+    this.active = e.currentTarget.dataset.filmAxis;
+    this.select(e.currentTarget.dataset.filmAxis,
+      e.currentTarget.dataset.filmValue, false);
+    this.buildFilm();
+  },
+
+  filter: function () { this.applyFilters(); },
+  filterChange: function (e) {
+    if (e.target.id === "filter-rejected")
+      this.hideRejected = e.target.checked;
+    if (e.target.id === "filter-unsettled")
+      this.onlyUnsettled = e.target.checked;
+    this.applyFilters();
+  },
+  applyFilters: function () {
+    var q = this.query.trim().toLowerCase();
+    var self = this;
+    this.sections().forEach(function (sec) {
+      var a = self.axisObj(sec.dataset.axis);
+      var axisHit = !q || (a && a.label.toLowerCase().indexOf(q) >= 0);
+      sec.hidden = !!(self.onlyUnsettled && a && a.pick);
+      sec.querySelectorAll(".card").forEach(function (card) {
+        var r = card.querySelector('input[type="radio"]');
+        var hide = false;
+        if (self.hideRejected && a && a.pick && r &&
+            r.value !== a.pick) hide = true;
+        if (q && !axisHit &&
+            card.textContent.toLowerCase().indexOf(q) < 0) hide = true;
+        card.hidden = hide;
+      });
+    });
+    document.querySelectorAll("[data-rail-axis]").forEach(function (link) {
+      var a = self.axisObj(link.dataset.railAxis);
+      link.hidden = !!((q && link.textContent.toLowerCase()
+          .indexOf(q) < 0) ||
+        (self.onlyUnsettled && a && a.pick));
+    });
+  },
+
+  toast: function (msg) {
+    if (!msg) return;
+    var self = this;
+    this.toastText = msg; this.toastOpen = true;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(function () {
+      self.toastOpen = false; }, 4000);
+  },
+  toggleDensity: function () {
+    this.densityCompact = !this.densityCompact;
+    this.densityPressed = this.densityCompact ? "true" : "false";
+    document.querySelector(".shell").classList.toggle(
+      "compact", this.densityCompact);
+    try { localStorage.setItem("kitui-density",
+      this.densityCompact ? "compact" : "comfortable"); } catch (e) {}
+  },
+  toggleBackdrop: function () {
+    this.backdropLight = !this.backdropLight;
+    this.backdropPressed = this.backdropLight ? "true" : "false";
+    document.querySelector(".shell").classList.toggle(
+      "pv-light", this.backdropLight);
+    try { localStorage.setItem("kitui-backdrop",
+      this.backdropLight ? "light" : "dark"); } catch (e) {}
+  },
+
+  draftKey: function () { return "kitui-draft:" + this.sha; },
+  collectDraft: function () {
+    var notes = document.querySelector('textarea[name="notes"]');
+    var axisNotes = {};
+    this.axes.forEach(function (a) { axisNotes[a.axis] = a.note; });
+    return { picks: this.picks, notes: notes ? notes.value : "",
+      axisNotes: axisNotes, at: Date.now() };
+  },
+  saveDraftSoon: function () {
+    var self = this;
+    clearTimeout(this.draftTimer);
+    this.draftTimer = setTimeout(function () { self.saveDraft(); }, 300);
+  },
+  saveDraft: function () {
+    if (!this.sha || this.renderedStale) return;
+    try { localStorage.setItem(this.draftKey(),
+      JSON.stringify(this.collectDraft())); } catch (e) {}
+  },
+  pruneDrafts: function () {
+    try {
+      var now = Date.now(), keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("kitui-draft:") === 0) keys.push(k);
+      }
+      var self = this;
+      keys.map(function (k) {
+        var at = 0;
+        try { at = JSON.parse(localStorage.getItem(k)).at || 0; }
+        catch (e) {}
+        return { k: k, at: at };
+      }).sort(function (x, y) { return y.at - x.at; })
+        .forEach(function (row, idx) {
+          if (row.k !== self.draftKey() &&
+              (idx >= 5 || now - row.at > 7 * 24 * 3600 * 1000))
+            localStorage.removeItem(row.k);
+        });
+    } catch (e) {}
+  },
+  restoreDraft: function () {
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem(this.draftKey())); }
+    catch (e) {}
+    if (!draft) return false;
+    var changed = false, self = this;
+    Object.keys(draft.picks || {}).forEach(function (axis) {
+      var value = draft.picks[axis];
+      if (!value || self.picks[axis] === value) return;
+      var r = document.querySelector('input[type="radio"][name="' +
+        axis + '"][value="' + value + '"]');
+      if (r) { r.checked = true; self.picks[axis] = value;
+        var a = self.axisObj(axis); if (a) a.pick = value;
+        changed = true; }
+    });
+    Object.keys(draft.axisNotes || {}).forEach(function (axis) {
+      var t = document.querySelector(
+        'textarea[name="notes-' + axis + '"]');
+      if (t && draft.axisNotes[axis] &&
+          t.value !== draft.axisNotes[axis]) {
+        t.value = draft.axisNotes[axis];
+        var a = self.axisObj(axis);
+        if (a) a.note = t.value;
+        changed = true;
+      }
+    });
+    var notes = document.querySelector('textarea[name="notes"]');
+    if (notes && draft.notes && notes.value !== draft.notes) {
+      notes.value = draft.notes; changed = true;
+    }
+    if (changed) { this.dirty = true; this.toast(this.str.draft); }
+    return changed;
+  },
+
+  openPalette: function () {
+    this.lastFocus = document.activeElement;
+    this.paletteOpen = true; this.paletteQuery = "";
+    this.buildPalette();
+    var self = this;
+    this.$nextTick(function () {
+      var input = document.getElementById("palette-input");
+      if (input) { input.focus(); input.select(); }
+    });
+  },
+  closePalette: function () {
+    this.paletteOpen = false;
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  },
+  buildPalette: function () {
+    var q = this.paletteQuery.trim().toLowerCase(), items = [];
+    this.axes.forEach(function (a) {
+      if (!q || a.label.toLowerCase().indexOf(q) >= 0 ||
+          a.axis.indexOf(q) >= 0)
+        items.push({ kind: "axis", axis: a.axis, value: "",
+          label: "→ " + a.label + (a.pick ? " ✓" : "") });
+      a.options.forEach(function (o) {
+        if (o.value === "none") return;
+        var text = (a.label + " " + o.value + " " + o.name).toLowerCase();
+        if (!q || text.indexOf(q) >= 0)
+          items.push({ kind: "option", axis: a.axis, value: o.value,
+            label: a.label + " · " + o.value + " " + o.name });
+      });
+    });
+    this.paletteItems = items.slice(0, 30);
+    this.paletteIndex = 0;
+    this.markPalette();
+  },
+  markPalette: function () {
+    var self = this;
+    this.paletteItems.forEach(function (item, i) {
+      item.cls = "palette-item" + (i === self.paletteIndex ? " on" : "");
+      item.sel = i === self.paletteIndex ? "true" : "false";
+    });
+    // Reassign so x-for re-renders the highlight.
+    this.paletteItems = this.paletteItems.slice();
+  },
+  paletteFilter: function () { this.buildPalette(); },
+  choosePalette: function (axis, value, kind) {
+    this.closePalette();
+    this.jumpTo(axis);
+    if (kind === "option") this.select(axis, value, true);
+  },
+  palettePick: function (e) {
+    var d = e.currentTarget.dataset;
+    this.choosePalette(d.axis, d.value, d.kind);
+  },
+  paletteKeys: function (e) {
+    if (e.key === "Escape") { e.preventDefault(); this.closePalette(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      var n = this.paletteItems.length;
+      if (!n) return;
+      this.paletteIndex = (this.paletteIndex +
+        (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+      this.markPalette();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      var item = this.paletteItems[this.paletteIndex];
+      if (item) this.choosePalette(item.axis, item.value, item.kind);
+    }
+  },
+  openHelp: function () {
+    this.lastFocus = document.activeElement;
+    this.helpOpen = true;
+    this.$nextTick(function () {
+      var btn = document.getElementById("help-close");
+      if (btn) btn.focus();
+    });
+  },
+  closeHelp: function () {
+    this.helpOpen = false;
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  },
+
+  rovingKeys: function (e, selector) {
+    var items = Array.prototype.slice.call(
+      e.currentTarget.querySelectorAll(selector));
+    var i = items.indexOf(document.activeElement);
+    if (i < 0 || !items.length) return false;
+    var rtl = document.documentElement.dir === "rtl";
+    var dir = 0;
+    if (e.key === "ArrowRight") dir = rtl ? -1 : 1;
+    else if (e.key === "ArrowLeft") dir = rtl ? 1 : -1;
+    else if (e.key === "Home") dir = -items.length;
+    else if (e.key === "End") dir = items.length;
+    else return false;
+    e.preventDefault();
+    var next = e.key === "Home" ? items[0]
+      : e.key === "End" ? items[items.length - 1]
+      : items[(i + dir + items.length) % items.length];
+    next.focus();
+    return true;
+  },
+  tabKeys: function (e) {
+    if (this.rovingKeys(e, "[data-stage-axis]") &&
+        document.activeElement.dataset.stageAxis)
+      this.jumpTo(document.activeElement.dataset.stageAxis);
+  },
+  filmKeys: function (e) { this.rovingKeys(e, ".film-item"); },
+
+  keys: function (e) {
+    var t = e.target;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (this.paletteOpen) this.closePalette();
+      else if (!this.renderedStale) this.openPalette();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (this.helpOpen) { this.closeHelp(); return; }
+      if (this.paletteOpen) { this.closePalette(); return; }
+    }
+    if (this.paletteOpen || this.helpOpen) return;
+    var typing = t.tagName === "TEXTAREA" || t.tagName === "SELECT" ||
+      (t.tagName === "INPUT" && t.type !== "radio" &&
+       t.type !== "checkbox");
+    if (typing) return;
+    if (e.key === "/") {
+      var s = document.getElementById("rail-search");
+      if (s) { e.preventDefault(); s.focus(); s.select(); }
+      return;
+    }
+    if (e.key === "?") { e.preventDefault(); this.openHelp(); return; }
+    if (t.closest && t.closest(".filmstrip,.stage-tabs")) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      var axis = this.active || this.preferAxis;
+      var a = this.axisObj(axis);
+      if (!a) return;
+      var numbered = a.options.filter(function (o) {
+        return o.value !== "none"; });
+      if (numbered.length < 2) return;
+      var i = numbered.findIndex(function (o) {
+        return o.value === a.pick; });
+      var dir = (e.key === "ArrowRight" ? 1 : -1) *
+        (document.documentElement.dir === "rtl" ? -1 : 1);
+      var nxt = numbered[(i + dir + numbered.length) % numbered.length];
+      e.preventDefault();
+      this.select(axis, nxt.value, true);
+      return;
+    }
+    var sec = t.closest ? t.closest("section[data-axis]") : null;
+    if (!sec) return;
+    var v = /^[1-9]$/.test(e.key) ? e.key
+      : (e.key.toLowerCase() === "n" ? "none" : null);
+    if (v) this.select(sec.dataset.axis, v, true);
+  },
+
+  reloadNow: function () { location.reload(); },
+  applyPending: function () {
+    this.changedBanner = false;
+    if (this.pendingSha) this.liveUpdate(this.pendingSha);
+  },
+  poll: function () {
+    var self = this;
+    fetch("/state?token=" + encodeURIComponent(this.token))
+      .then(function (r) { return r.json(); })
+      .then(function (s) {
+        self.presenceText = s.agent_waiting
+          ? self.str.waiting : self.str.absent;
+        self.presenceClass = "dot " + (s.agent_waiting ? "ok" : "amber");
+        // A page rendered stale has no form at all: once the
+        // session is re-stamped it reloads itself (issue #55).
+        if (self.renderedStale && s.stale === false) {
+          location.reload(); return; }
+        if (!self.renderedStale && s.stale === true && !self.dirty) {
+          location.reload(); return; }
+        if (s.options_sha && self.sha && s.options_sha !== self.sha &&
+            !self.updating) {
+          var t = document.activeElement;
+          var typing = t && (t.tagName === "TEXTAREA" ||
+            (t.tagName === "INPUT" && t.type !== "radio" &&
+             t.type !== "checkbox"));
+          if (typing || self.paletteOpen || self.helpOpen) {
+            self.pendingSha = s.options_sha;
+            self.changedBanner = true;
+          } else {
+            self.liveUpdate(s.options_sha);
+          }
+        }
+      }).catch(function () {});
+  },
+  liveUpdate: function (newSha) {
+    if (this.updating) return;
+    this.updating = true;
+    var self = this;
+    var keepPicks = Object.assign({}, this.picks);
+    var keepNotes = this.collectDraft();
+    var keepScroll = window.scrollY;
+    var keepActive = this.active;
+    var collapsed = this.sections().filter(function (sec) {
+      return sec.classList.contains("collapsed");
+    }).map(function (sec) { return sec.dataset.axis; });
+    var lang = document.documentElement.lang || "en";
+    fetch("/?token=" + encodeURIComponent(this.token) +
+          "&lang=" + encodeURIComponent(lang))
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var doc = new DOMParser().parseFromString(text, "text/html");
+        var freshSha = doc.querySelector(
+          'input[name="options_sha"]');
+        if (!doc.querySelector("#kit-main") || !freshSha)
+          throw new Error("unexpected page");
+        ["#kit-rail", "#kit-main", "#preview"].forEach(function (sel) {
+          var oldEl = document.querySelector(sel);
+          var newEl = doc.querySelector(sel);
+          if (!oldEl || !newEl) return;
+          if (window.Alpine && Alpine.destroyTree)
+            Alpine.destroyTree(oldEl);
+          var imported = document.importNode(newEl, true);
+          oldEl.replaceWith(imported);
+          if (window.Alpine && Alpine.initTree)
+            Alpine.initTree(imported);
+        });
+        var shaInput = document.querySelector(
+          'input[name="options_sha"]');
+        if (shaInput) shaInput.value = freshSha.value;
+        var submit = document.querySelector(
+          'input[name="submit_id"]');
+        var freshSubmit = doc.querySelector(
+          'input[name="submit_id"]');
+        if (submit && freshSubmit) submit.value = freshSubmit.value;
+        self.sha = freshSha.value;
+        document.body.dataset.optionsSha = freshSha.value;
+        self.scan();
+        var serverPicks = Object.assign({}, self.picks);
+        var lost = [];
+        Object.keys(keepPicks).forEach(function (axis) {
+          var value = keepPicks[axis];
+          if (!value) return;
+          var r = document.querySelector(
+            'input[type="radio"][name="' + axis +
+            '"][value="' + value + '"]');
+          if (r) { r.checked = true; self.picks[axis] = value;
+            var a = self.axisObj(axis); if (a) a.pick = value; }
+          else lost.push(axis);
+        });
+        var notesEl = document.querySelector('textarea[name="notes"]');
+        if (notesEl && keepNotes.notes) notesEl.value = keepNotes.notes;
+        Object.keys(keepNotes.axisNotes).forEach(function (axis) {
+          var t = document.querySelector(
+            'textarea[name="notes-' + axis + '"]');
+          if (t && keepNotes.axisNotes[axis]) {
+            t.value = keepNotes.axisNotes[axis];
+            var a = self.axisObj(axis);
+            if (a) a.note = t.value;
+          }
+        });
+        self.dirty = Object.keys(keepPicks).some(function (axis) {
+          return keepPicks[axis] &&
+            keepPicks[axis] !== serverPicks[axis];
+        }) || !!keepNotes.notes ||
+          Object.keys(keepNotes.axisNotes).some(function (axis) {
+            return !!keepNotes.axisNotes[axis]; });
+        self.sections().forEach(function (sec) {
+          var a = self.axisObj(sec.dataset.axis);
+          var collapse = collapsed.indexOf(sec.dataset.axis) >= 0 ||
+            (a && a.pick && sec.dataset.axis !== keepActive &&
+             sec.dataset.settled === "1");
+          sec.classList.toggle("collapsed", !!collapse);
+          self.setExpanded(sec, !collapse);
+        });
+        self.active = self.axisObj(keepActive) ? keepActive
+          : (self.axes[0] && self.axes[0].axis) || "";
+        self.buildTabs(); self.buildFilm();
+        var act = self.axisObj(self.active);
+        if (act) self.previewFor(self.active,
+          act.pick || (act.options[0] && act.options[0].value));
+        self.refreshProgress(); self.refreshRail();
+        self.applyFilters(); self.autogrowAll(); self.spy();
+        window.scrollTo(0, keepScroll);
+        self.changedBanner = false; self.pendingSha = "";
+        self.toast(lost.length ? self.str.updatedLost
+          : self.str.updated);
+        if (self.dirty) self.saveDraftSoon();
+      })
+      .catch(function () {
+        // Targeted update failed: fall back to the reload banner,
+        // never a silent stale page.
+        self.pendingSha = newSha;
+        self.changedBanner = true;
+      })
+      .then(function () { self.updating = false; });
+  },
+
+  spy: function () {
+    if (!("IntersectionObserver" in window)) return;
+    if (this._spy) this._spy.disconnect();
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var axis = en.target.dataset.axis;
+        document.querySelectorAll("[data-rail-axis]").forEach(
+          function (link) {
+            var on = link.dataset.railAxis === axis;
+            link.classList.toggle("on", on);
+            if (on) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    this._spy = spy;
+    this.sections().forEach(function (sec) { spy.observe(sec); });
+  },
+
+  init: function () {
+    var q = new URLSearchParams(location.search);
+    this.token = q.get("token") || "";
+    this.sha = document.body.dataset.optionsSha || "";
+    this.renderedStale = document.body.dataset.stale === "1";
+    var d = this.$el.dataset;
+    this.str = { settled: d.strSettled || "", next: d.strNext || "",
+      all: d.strAll || "", waiting: d.strWaiting || "",
+      absent: d.strAbsent || "", draft: d.strDraft || "",
+      updated: d.strUpdated || "", updatedLost: d.strUpdatedLost || "" };
+    this.presenceText = this.str.absent;
+    this.$el.classList.add("js-on");
+    try {
+      if (localStorage.getItem("kitui-density") === "compact") {
+        this.densityCompact = true; this.densityPressed = "true";
+        this.$el.classList.add("compact");
+      }
+      if (localStorage.getItem("kitui-backdrop") === "light") {
+        this.backdropLight = true; this.backdropPressed = "true";
+        this.$el.classList.add("pv-light");
+      }
+      if (q.get("picked")) {
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("kitui-draft:") === 0)
+            localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {}
+    this.pruneDrafts();
+    this.scan();
     // Settled axes collapse on load (server render stays expanded
     // so no-JS still shows every card); rail/heading reopens.
-    this.sections().forEach(function(sec){
-      if(sec.dataset.settled==="1")sec.classList.add("collapsed");});
-    var first=this.sections()[0];
-    if(first){this.active=first.dataset.axis;
-      this.film(first.dataset.axis);}
-    this.refreshBar();
-    document.addEventListener("change",function(e){
-      if(e.target.type==="radio"){self.active=e.target.name;
-        self.film(e.target.name); self.refreshBar();}});
-    if("IntersectionObserver" in window){
-      var spy=new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          if(!en.isIntersecting)return;
-          var axis=en.target.dataset.axis;
-          document.querySelectorAll("[data-rail-axis]").forEach(
-            function(a){a.classList.toggle("on",
-              a.dataset.railAxis===axis);});
-        });},{rootMargin:"-20% 0px -70% 0px"});
-      this.sections().forEach(function(sec){spy.observe(sec);});
-    }
+    var self = this;
+    this.sections().forEach(function (sec) {
+      if (sec.dataset.settled === "1") {
+        sec.classList.add("collapsed");
+        self.setExpanded(sec, false);
+      }
+    });
+    var firstOpen = this.axes.filter(function (a) {
+      return !a.pick; })[0];
+    this.active = (firstOpen || this.axes[0] || {}).axis || "";
+    this.restoreDraft();
+    this.buildTabs(); this.buildFilm();
+    var act = this.axisObj(this.active);
+    if (act) this.previewFor(this.active,
+      act.pick || (act.options[0] && act.options[0].value));
+    this.refreshProgress(); this.refreshRail();
+    this.applyFilters(); this.autogrowAll(); this.spy();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden" && self.dirty)
+        self.saveDraft();
+    });
+    setInterval(function () { self.poll(); }, 2000);
+    this.poll();
   }
  };});
 });
-// Kit UI live loop: poll /state, reload on change (banner if dirty),
-// presence dot, keyboard picks. Token read from the page URL only.
-(function(){
- var q=new URLSearchParams(location.search), token=q.get("token")||"";
- var sha=document.body.dataset.optionsSha||"", dirty=false;
- var renderedStale=document.body.dataset.stale==="1";
- var banner=document.getElementById("live-banner");
- var dot=document.getElementById("presence-dot"), ptxt=document.getElementById("presence-text");
- document.addEventListener("change",function(){dirty=true;});
- document.addEventListener("input",function(e){if(e.target.tagName==="TEXTAREA")dirty=true;});
- document.querySelectorAll("[data-reload]").forEach(function(b){
-   b.addEventListener("click",function(){location.reload();});});
- document.addEventListener("keydown",function(e){
-   var t=e.target; if(t.tagName==="TEXTAREA"||t.tagName==="INPUT"&&t.type==="text")return;
-   var sec=t.closest?t.closest("section[data-axis]"):null; if(!sec)return;
-   var v=/^[1-9]$/.test(e.key)?e.key:(e.key.toLowerCase()==="n"?"none":null); if(!v)return;
-   var r=sec.querySelector('input[type="radio"][value="'+v+'"]');
-   if(r){r.checked=true;dirty=true;r.focus();}
- });
- function poll(){
-   fetch("/state?token="+encodeURIComponent(token)).then(function(r){return r.json();})
-   .then(function(s){
-     if(dot&&ptxt){dot.className="dot "+(s.agent_waiting?"ok":"amber");
-       ptxt.textContent=s.agent_waiting?ptxt.dataset.waiting:ptxt.dataset.absent;}
-     // A page rendered stale has no form/Confirm at all: once the
-     // session is re-stamped it must reload itself, not sit read-only
-     // forever looking like a picker with no submission (issue #55).
-     if(renderedStale&&s.stale===false){location.reload();return;}
-     if(!renderedStale&&s.stale===true&&!dirty){location.reload();return;}
-     if(s.options_sha&&sha&&s.options_sha!==sha){
-       if(dirty){if(banner)banner.hidden=false;}else{location.reload();}
-     }
-   }).catch(function(){});
- }
- function figure(fig,d,letter){
-   if(!fig)return;
-   fig.querySelector("[data-pv-cap]").textContent=letter+" — "+(d.title||"");
-   var img=fig.querySelector("[data-pv-img]"), fr=fig.querySelector("[data-pv-frame]"),
-       none=fig.querySelector("[data-pv-none]");
-   if(d.html){fr.src=d.html;fr.title=d.title||"";fr.hidden=false;
-     img.hidden=true;img.removeAttribute("src");none.hidden=true;}
-   else if(d.image){img.src=d.image;img.alt=d.title||"";img.hidden=false;
-     fr.hidden=true;fr.removeAttribute("src");none.hidden=true;}
-   else{img.hidden=true;img.removeAttribute("src");fr.hidden=true;
-     fr.removeAttribute("src");none.hidden=false;}
- }
- function preview(r){
-   var pv=document.getElementById("preview"); if(!pv||!r)return;
-   var d=r.dataset;
-   pv.querySelector("[data-pv-kicker]").textContent=d.kicker||"";
-   pv.querySelector("[data-pv-title]").textContent=d.title||"";
-   pv.querySelector("[data-pv-sub]").textContent=d.sub||"";
-   var pair=pv.querySelector("[data-pv-pair]");
-   var radios=Array.prototype.slice.call(
-     document.querySelectorAll('input[type="radio"][name="'+r.name+'"]'))
-     .filter(function(x){return x.value!=="none";});
-   var i=radios.indexOf(r);
-   if(pair&&i>=0&&radios.length>1){
-     var nxt=radios[(i+1)%radios.length];
-     pair.hidden=false;
-     pair.querySelector("[data-pv-fig-b]").hidden=false;
-     figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
-     figure(pair.querySelector("[data-pv-fig-b]"),nxt.dataset,"B");
-     var pa=pair.querySelector("[data-prefer-a]"), pb=pair.querySelector("[data-prefer-b]");
-     if(pa){pa.hidden=false;pa.dataset.axis=r.name;pa.dataset.value=r.value;}
-     if(pb){pb.hidden=false;pb.dataset.axis=r.name;pb.dataset.value=nxt.value;}
-   }else if(pair){
-     pair.hidden=false;
-     figure(pair.querySelector("[data-pv-fig-a]"),d,"A");
-     var figB=pair.querySelector("[data-pv-fig-b]"); if(figB)figB.hidden=true;
-     var pa2=pair.querySelector("[data-prefer-a]"),
-         pb2=pair.querySelector("[data-prefer-b]");
-     if(pa2){pa2.hidden=i<0;pa2.dataset.axis=r.name;pa2.dataset.value=r.value;}
-     if(pb2)pb2.hidden=true;
-   }
-   var btn=pv.querySelector("[data-pv-confirm]");
-   if(btn)btn.textContent=d.confirm||btn.textContent;
-   pv.classList.remove("pv-in"); void pv.offsetWidth; pv.classList.add("pv-in");
-   document.querySelectorAll(".card .pv-tag").forEach(function(e){e.hidden=true;});
-   var tag=r.closest(".card")&&r.closest(".card").querySelector(".pv-tag");
-   if(tag)tag.hidden=false;
- }
- document.addEventListener("click",function(e){
-   var b=e.target.closest?e.target.closest("[data-prefer-a],[data-prefer-b]"):null;
-   if(!b||!b.dataset.axis)return;
-   var r=document.querySelector('input[type="radio"][name="'+b.dataset.axis+
-     '"][value="'+b.dataset.value+'"]');
-   if(r){r.checked=true;dirty=true;preview(r);r.focus();}
- });
- document.addEventListener("change",function(e){
-   if(e.target.type==="radio")preview(e.target);});
- document.querySelectorAll('input[type="radio"]:checked').forEach(preview);
- setInterval(poll,2000); poll();
-})();
 """
 _LOCK = threading.Lock()
 
@@ -578,32 +1146,55 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
     # preview pane: pair actual preview (selected vs next, wrap);
     # each figure is the real image or a sandboxed live HTML iframe
     # (allow-scripts only, never allow-same-origin) for .html rows.
+    bound = live and not s["stale"]
     def figure(row, letter, which):
         title = f'{row["name"]}, {s_["as_ship"]}' if row else "—"
+        cap = "pvACap" if which == "a" else "pvBCap"
         if row and shown_ref(row.get("html")):
             media = (f'<iframe data-pv-frame sandbox="allow-scripts" '
                      f'src="{esc(img_src(row["html"]))}" '
-                     f'title="{esc(title)}"></iframe>'
-                     '<img data-pv-img hidden alt="">')
+                     f'title="{esc(title)}"'
+                     + '></iframe>'
+                     '<img data-pv-img hidden alt=""'
+                     + (f' x-bind:src="pv{letter}Image"'
+                        f' x-show="pv{letter}ShowImg"' if bound else "")
+                     + '>')
             none_hidden = " hidden"
         elif row and shown_ref(row["image"]):
             media = (f'<img data-pv-img src="{esc(img_src(row["image"]))}" '
-                     f'alt="{esc(row["name"])}">'
-                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+                     f'alt="{esc(row["name"])}"'
+                     + (f' x-bind:src="pv{letter}Image"'
+                        f' x-bind:alt="pv{letter}Title"'
+                        f' x-show="pv{letter}ShowImg"' if bound else "")
+                     + '>'
+                     '<iframe data-pv-frame sandbox="allow-scripts" '
+                     'hidden></iframe>')
             none_hidden = " hidden"
         else:
-            media = ('<img data-pv-img hidden alt="">'
-                     '<iframe data-pv-frame sandbox="allow-scripts" hidden></iframe>')
+            media = ('<img data-pv-img hidden alt=""'
+                     + (f' x-bind:src="pv{letter}Image"'
+                        f' x-show="pv{letter}ShowImg"' if bound else "")
+                     + '>'
+                     '<iframe data-pv-frame sandbox="allow-scripts" '
+                     'hidden></iframe>')
             none_hidden = ""
         prefer = ""
-        if live and not s["stale"] and row:
+        if bound and row:
             prefer = (f'<button type="button" class=prefer data-prefer-{which} '
-                      f'data-axis="{esc(_ax)}" data-value="{row["n"]}">'
+                      f'data-axis="{esc(_ax)}" data-value="{row["n"]}" '
+                      f'x-on:click="prefer{letter}" '
+                      f'x-show="showPrefer{letter}">'
                       f'{s_["prefer_a"] if which == "a" else s_["prefer_b"]}</button>')
         return (f'<figure class=pv-fig data-pv-fig-{which}'
-                f'{" hidden" if row is None else ""}>{media}'
-                f'<p class=pv-none data-pv-none{none_hidden}>{s_["no_preview"]}</p>'
-                f'<figcaption data-pv-cap>{letter} — {esc(title)}</figcaption>'
+                f'{" hidden" if row is None else ""}'
+                + (f' x-show="pv{letter}ShowFig"' if bound else "")
+                + f'>{media}'
+                f'<p class=pv-none data-pv-none{none_hidden}'
+                + (f' x-show="pv{letter}ShowNone"' if bound else "")
+                + f'>{s_["no_preview"]}</p>'
+                f'<figcaption data-pv-cap'
+                + (f' x-text="{cap}"' if bound else "")
+                + f'>{letter} — {esc(title)}</figcaption>'
                 f'{prefer}</figure>')
     if default:
         _ax, _lab, dr, dsub, drows = default
@@ -622,10 +1213,12 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
     # axis (Alpine rebuilds the strip per axis live; export keeps
     # the static strip so the actual options stay visible).
     tabs = "".join(
-        f'<button type="button" class="stage-tab'
+        f'<button type="button" role="tab" class="stage-tab'
         f'{" on" if default and m["axis"] == default[0] else ""}" '
+        f'aria-selected="{"true" if default and m["axis"] == default[0] else "false"}" '
+        f'tabindex="{"0" if default and m["axis"] == default[0] else "-1"}" '
         f'data-stage-axis="{esc(m["axis"])}"'
-        + (' x-on:click="jump"' if live and not s["stale"] else "")
+        + (' x-on:click="jump"' if bound else "")
         + f'>{esc(m["ar"] if lang == "ar" else m["en"])}'
         f'{" ✓" if s["picks"].get(m["axis"]) else ""}</button>'
         for m in s["axes"] if s["options"].get(m["axis"]))
@@ -639,16 +1232,49 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
                 f'{" on" if dr and r["n"] == dr["n"] else ""}" '
                 f'data-film-axis="{esc(default[0])}" '
                 f'data-film-value="{r["n"]}"'
-                + (' x-on:click="filmPick"' if live and not s["stale"] else "")
+                + (' x-on:click="filmPick"' if bound else "")
                 + f'>{th}<span>{r["n"]} {esc(r["name"])}</span></button>')
-    stage = (f'<nav class=stage-tabs aria-label="{esc(s_["jump"])}">{tabs}</nav>'
-             f'<div class=filmstrip id="filmstrip">{film_items}</div>'
-             f'<span class=keys>{s_["stage_keys"]}</span>') if tabs else ""
+    stage = ""
+    if tabs:
+        stage = (f'<div class=stage-static>'
+                 f'<nav class=stage-tabs role="tablist" '
+                 f'aria-label="{esc(s_["jump"])}">{tabs}</nav>'
+                 f'<div class=filmstrip id="filmstrip" role="listbox" '
+                 f'aria-label="{esc(s_["options"])}">{film_items}</div></div>')
+        if bound:
+            stage += (
+                f'<div class=stage-live x-cloak>'
+                f'<nav class=stage-tabs role="tablist" '
+                f'aria-label="{esc(s_["jump"])}" x-on:keydown="tabKeys">'
+                f'<template x-for="item in tabItems" x-bind:key="item.axis">'
+                f'<button type="button" role="tab" x-bind:class="item.cls" '
+                f'x-bind:aria-selected="item.sel" '
+                f'x-bind:tabindex="item.tab" '
+                f'x-bind:data-stage-axis="item.axis" x-on:click="jump" '
+                f'x-text="item.label"></button></template></nav>'
+                f'<div class=filmstrip role="listbox" '
+                f'aria-label="{esc(s_["options"])}" '
+                f'x-on:keydown="filmKeys">'
+                f'<template x-for="item in filmItems" '
+                f'x-bind:key="item.value">'
+                f'<button type="button" role="option" '
+                f'x-bind:class="item.cls" x-bind:aria-selected="item.sel" '
+                f'x-bind:tabindex="item.tab" '
+                f'x-bind:data-film-axis="item.axis" '
+                f'x-bind:data-film-value="item.value" '
+                f'x-on:click="filmPick">'
+                f'<img alt="" x-show="item.showThumb" '
+                f'x-bind:src="item.thumb">'
+                f'<span x-text="item.label"></span></button></template>'
+                f'</div></div>')
+        stage += f'<span class=keys>{s_["stage_keys"]}</span>' 
 
     meta = (f'<div class=meta>'
             f'<div><b>{s_["layout"].upper()}</b>{esc(dsub or "—")}</div>'
             f'<div><b>{s_["recommendation"].upper()}</b>{esc(rec or "—")}</div>'
-            f'<div><b>{s_["states"].upper()}</b>{s_["settled"]} {pr["settled"]}/{pr["total"]}</div>'
+            f'<div><b>{s_["states"].upper()}</b><span'
+            + (' x-text="settledLabel"' if bound else "")
+            + f'>{s_["settled"]} {pr["settled"]}/{pr["total"]}</span></div>' 
             f'<div><b>{s_["risk"].upper()}</b>{s_["findings"]}: '
             f'{s["findings"].get("open", 0)} {s_["open_"]}</div></div>')
     confirm_btn = ""
@@ -658,14 +1284,20 @@ def _preview_pane(project, s, s_, lang, live, token, default, rec,
             f'<button class="btn alt" name="action" value="continue">{s_["next_batch"]}</button>'
             f'<button class="btn alt" name="action" value="pivot">{s_["pivot"]}</button>'
             f'<button class=btn name="action" value="finish">{s_["done_build"]} · '
-            f'<span data-pv-confirm>{esc(pv_confirm)}</span></button></div>'
+            f'<span data-pv-confirm x-text="pvConfirm">'
+            f'{esc(pv_confirm)}</span></button></div>'
             f'<span class=keys>{s_["keys"]}</span>')
     elif not live:
         confirm_btn = f'<p class=readonly>{s_["readonly"]}</p>'
+    bk = ' x-text="pvKicker"' if bound else ""
+    bt = ' x-text="pvTitle"' if bound else ""
+    bs = ' x-text="pvSub"' if bound else ""
     preview = (f'<aside class=preview id=preview aria-live="polite">'
-               f'<p class="axis amber" data-pv-kicker>{esc(pv_kicker.upper())}</p>'
-               f'<h2 data-pv-title>{esc(pv_title)}</h2>{stage}{pair}'
-               f'<p class=pv-sub data-pv-sub>{esc(dsub)}</p>{meta}{confirm_btn}</aside>')
+               f'<p class="axis amber" data-pv-kicker{bk}>'
+               f'{esc(pv_kicker.upper())}</p>'
+               f'<h2 data-pv-title{bt}>{esc(pv_title)}</h2>{stage}{pair}'
+               f'<p class=pv-sub data-pv-sub{bs}>{esc(dsub)}</p>'
+               f'{meta}{confirm_btn}</aside>')
     return preview
 
 def _nav_chrome(s, s_, lang, live, sections, pr):
@@ -687,6 +1319,8 @@ def _nav_chrome(s, s_, lang, live, sections, pr):
             f'data-next-word="{esc(s_["next_open"])}" '
             f'data-all-word="{esc(s_["all_settled"])}">'
             f'<span x-text="nextLabel">{nxt_label}</span>'
+            f'<span class=unsaved x-show="dirty" x-cloak>'
+            f'● {esc(s_["unsaved"])}</span>' 
             f'<button type="button" class="btn alt dark" '
             f'x-on:click="nextOpen">{s_["next_open"]} ↓</button>'
             f'<button class=btn name="action" value="finish">'
@@ -699,39 +1333,90 @@ def _nav_chrome(s, s_, lang, live, sections, pr):
             + (' x-on:click="jump"' if live and not s["stale"] else "")
             + f'><span data-rail-mark>'
             f'{"✓" if s["picks"].get(m["axis"]) else "○"}</span> '
-            f'{i + 1}. {esc(m["ar"] if lang == "ar" else m["en"])}</a>'
+            f'{i + 1}. {esc(m["ar"] if lang == "ar" else m["en"])}'
+            f'<span class=note-dot data-note-dot hidden '
+            f'title="{esc(s_["axis_notes"])}">●</span></a>'
             for i, m in enumerate(s["axes"]) if s["options"].get(m["axis"]))
         search = ""
         if live and not s["stale"]:
             search = (f'<input id="rail-search" class=rail-search '
                       f'type="search" x-model="query" x-on:input="filter" '
                       f'placeholder="{esc(s_["jump"])}…  /" '
-                      f'aria-label="{esc(s_["jump"])}">')
-        rail = (f'<nav class=rail aria-label="{esc(s_["jump"])}">'
-                f'{search}{links}</nav>')
+                      f'aria-label="{esc(s_["jump"])}">'
+                      f'<div class=rail-tools>'
+                      f'<button type="button" class=rail-btn '
+                      f'x-on:click="openPalette">⌘K '
+                      f'{esc(s_["palette"])}</button>'
+                      f'<button type="button" class=rail-btn '
+                      f'x-on:click="openHelp" '
+                      f'aria-label="{esc(s_["help"])}">? '
+                      f'{esc(s_["help"])}</button>'
+                      f'<label class=rail-check>'
+                      f'<input type="checkbox" id="filter-rejected" '
+                      f'x-model="hideRejected" '
+                      f'x-on:change="filterChange"> '
+                      f'{esc(s_["hide_rejected"])}</label>'
+                      f'<label class=rail-check>'
+                      f'<input type="checkbox" id="filter-unsettled" '
+                      f'x-model="onlyUnsettled" '
+                      f'x-on:change="filterChange"> '
+                      f'{esc(s_["only_unsettled"])}</label>'
+                      f'<button type="button" class=rail-btn '
+                      f'x-on:click="toggleDensity" '
+                      f'x-bind:aria-pressed="densityPressed">'
+                      f'{esc(s_["density"])}</button>'
+                      f'<button type="button" class=rail-btn '
+                      f'x-on:click="toggleBackdrop" '
+                      f'x-bind:aria-pressed="backdropPressed">'
+                      f'{esc(s_["backdrop"])}</button></div>')
+        rail = (f'<nav class=rail id="kit-rail" '
+                f'aria-label="{esc(s_["jump"])}">{search}{links}</nav>')
     return rail, confirm_bar
 
-def render(project, lang="en", token="", live=True, msg="", echo=None,
-           preselect=None):
-    """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
-    Atelier paper editorial cards + coal actual-preview pane.
-    Preview shows the selected option's real image/content."""
-    s, s_ = state(project), STR.get(lang, STR["en"])
-    rtl = ' dir="rtl"' if lang == "ar" else ""
+def _overlays(s_):
+    """Cmd-K palette + ? shortcuts + toast (live only, Alpine
+    x-show/x-transition; absent from export/no-JS markup)."""
     esc = html.escape
-    latest = s["latest_event"] or {}
-    rec = str(s["recommendation"] or "")
-    def img_src(rel):
-        return f"/asset?token={token}&path={quote(rel)}" if live else esc(quote(rel))
-    def shown_ref(rel):
-        # A referenced-but-missing preview must read as no preview,
-        # never a broken-image icon; hash binding still covers the
-        # ref (manifests_sha hashes the missing marker).
-        return rel if rel and (project / rel).is_file() else None
-    def enlarge(rel):
-        if not (live and rel): return ""
-        return (f'<a class=enlarge target="_blank" rel="noopener" '
-                f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
+    shortcuts = "".join(f"<li>{esc(s_[k])}</li>" for k in
+                        ("sc_palette", "sc_jump", "sc_flip", "sc_pick",
+                         "sc_help", "sc_close"))
+    return (
+        f'<div class=overlay x-show="paletteOpen" x-cloak x-transition '
+        f'role="dialog" aria-modal="true" '
+        f'aria-label="{esc(s_["palette"])}">'
+        f'<div class=palette>'
+        f'<input id="palette-input" type="search" '
+        f'x-model="paletteQuery" x-on:input="paletteFilter" '
+        f'x-on:keydown="paletteKeys" '
+        f'placeholder="{esc(s_["palette"])}…" '
+        f'aria-label="{esc(s_["palette"])}">'
+        f'<div class=palette-list role="listbox" '
+        f'aria-label="{esc(s_["palette"])}">'
+        f'<template x-for="item in paletteItems" '
+        f'x-bind:key="item.axis + item.value">'
+        f'<button type="button" role="option" '
+        f'x-bind:class="item.cls" x-bind:aria-selected="item.sel" '
+        f'x-bind:data-axis="item.axis" x-bind:data-value="item.value" '
+        f'x-bind:data-kind="item.kind" x-on:click="palettePick" '
+        f'x-text="item.label"></button></template></div>'
+        f'<p class=keys>{esc(s_["palette_hint"])}</p></div></div>'
+        f'<div class=overlay x-show="helpOpen" x-cloak x-transition '
+        f'role="dialog" aria-modal="true" '
+        f'aria-label="{esc(s_["help"])}">'
+        f'<div class=palette><h2>{esc(s_["help"])}</h2>'
+        f'<ul class=shortcuts>{shortcuts}</ul>'
+        f'<button type="button" id="help-close" class=rail-btn dark '
+        f'x-on:click="closeHelp">{esc(s_["close"])}</button>'
+        f'</div></div>'
+        f'<div class=toast role="status" aria-live="polite" '
+        f'x-show="toastOpen" x-cloak x-transition '
+        f'x-text="toastText"></div>')
+
+def _axis_sections(s, s_, lang, live, latest, rec, preselect,
+                   img_src, shown_ref, enlarge):
+    """Axis sections + default preview row. Split from render()
+    for the complexity floor."""
+    esc = html.escape
     # default preview: first settled pick, else recommended, else first
     default = None
     sections = []
@@ -800,7 +1485,7 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                 f'<span>({s_["reopen"]})</span></p>')
         heading = (
             f'<button type="button" class="axis axis-toggle" '
-            f'data-axis-toggle="{axis}"'
+            f'aria-expanded="true" data-axis-toggle="{axis}"'
             + (' x-on:click="toggle"' if live and not s["stale"] else "")
             + f'>{s_["axis_of"]} {idx + 1}/{len(s["axes"])} — '
             f'{esc(label.upper())}'
@@ -816,15 +1501,43 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
                    " · ".join(c for c in r0["cells"]
                               if not _ref(c, IMG_EXTS + ("html?",))),
                    s["options"][m0["axis"]])
+    return sections, default
+
+def render(project, lang="en", token="", live=True, msg="", echo=None,
+           preselect=None):
+    """Mix A (hady pick 2026-12-24): Instrument coal sidebar +
+    Atelier paper editorial cards + coal actual-preview pane.
+    Preview shows the selected option's real image/content."""
+    s, s_ = state(project), STR.get(lang, STR["en"])
+    rtl = ' dir="rtl"' if lang == "ar" else ""
+    esc = html.escape
+    latest = s["latest_event"] or {}
+    rec = str(s["recommendation"] or "")
+    def img_src(rel):
+        return f"/asset?token={token}&path={quote(rel)}" if live else esc(quote(rel))
+    def shown_ref(rel):
+        # A referenced-but-missing preview must read as no preview,
+        # never a broken-image icon; hash binding still covers the
+        # ref (manifests_sha hashes the missing marker).
+        return rel if rel and (project / rel).is_file() else None
+    def enlarge(rel):
+        if not (live and rel): return ""
+        return (f'<a class=enlarge target="_blank" rel="noopener" '
+                f'href="/asset?token={token}&path={quote(rel)}">{s_["enlarge"]} ↗</a>')
+    sections, default = _axis_sections(
+        s, s_, lang, live, latest, rec, preselect,
+        img_src, shown_ref, enlarge)
     pr = s["progress"]
     pct = int(100 * pr["settled"] / pr["total"]) if pr["total"] else 0
     w = s["agent_waiting"]
     presence = ""
     if live:
-        presence = (f'<p class=presence><span id="presence-dot" class="dot {"ok" if w else "amber"}"></span>'
-                    f'<span id="presence-text" data-waiting="{esc(s_["agent_waiting"])}" '
-                    f'data-absent="{esc(s_["agent_absent"])}">'
-                    f'{s_["agent_waiting"] if w else s_["agent_absent"]}</span></p>')
+        presence = (f'<p class=presence><span id="presence-dot" '
+                    f'class="dot {"ok" if w else "amber"}" '
+                    f'x-bind:class="presenceClass"></span>'
+                    f'<span id="presence-text" x-text="presenceText">'
+                    f'{s_["agent_waiting"] if w else s_["agent_absent"]}'
+                    f'</span></p>')
     other = "ar" if lang == "en" else "en"
     lang_link = (f'<a href="/?token={token}&lang={other}">'
                  f'{"عربي" if other == "ar" else "EN"}</a>') if live else ""
@@ -854,33 +1567,69 @@ def render(project, lang="en", token="", live=True, msg="", echo=None,
         notes_field = (f'<label class=notes>{s_["notes"]}'
                        f'<textarea name="notes" rows="2">{esc(latest.get("notes", ""))}</textarea></label>')
     rail, confirm_bar = _nav_chrome(s, s_, lang, live, sections, pr)
-    main = (f'<main><h1>{s_["dealt"]}<br><i>{s_["chosen"]}</i></h1>'
+    live_banner = ""
+    if live and not s["stale"]:
+        live_banner = (
+            f'<p id="live-banner" x-show="changedBanner" x-cloak '
+            f'x-transition role="alert">{s_["changed"]} '
+            f'<button type="button" x-on:click="applyPending">'
+            f'{s_["apply_update"]}</button> '
+            f'<button id="live-reload" type="button" '
+            f'x-on:click="reloadNow">{s_["reload_now"]}</button></p>')
+    main = (f'<main id="kit-main"><h1>{s_["dealt"]}<br>'
+            f'<i>{s_["chosen"]}</i></h1>'
             f'<p class=lede>{s_["select"]}</p>{banner}{agent_status}'
             f'{f"<p class=msg role=status>{esc(msg)}</p>" if msg else ""}{echo_html}'
-            f'<p id="live-banner" hidden>{s_["changed"]} '
-            f'<button id="live-reload" type="button" data-reload>{s_["reload_now"]}</button></p>'
+            + live_banner
             + ("".join(sections) or "<p>—</p>") + notes_field
             + confirm_bar + "</main>")
     sidebar = (f'<aside class=side><h2 class=brand>{s_["title"]}</h2>'
                f'<p>{s_["project"].upper()}<br>{esc(Path(s["project"]).name)}</p>'
                f'<p>{s_["status"].upper()}<br>{esc(str(s["status"] or s_["waiting"]))}</p>'
-               f'<p>{s_["settled"].upper()} {pr["settled"]}/{pr["total"]}</p>'
+               f'<p><span x-text="settledLabel">'
+               f'{s_["settled"]} {pr["settled"]}/{pr["total"]}</span></p>'
                f'<div class=bar role=progressbar aria-valuenow="{pct}" '
-               f'aria-valuemin="0" aria-valuemax="100"><i style="width:{pct}%"></i></div>'
-               f'{presence}{rail}<p class=lang>EN · عربي {lang_link}</p>'
+               f'aria-valuemin="0" aria-valuemax="100"'
+               + (' x-bind:aria-valuenow="progressAria"' if live else "")
+               + f'><i style="width:{pct}%"'
+               + (' x-bind:style="progressStyle"' if live else "")
+               + f'></i></div>'
+               + (f'<p class=unsaved-side x-show="dirty" x-cloak>'
+                  f'● {esc(s_["unsaved"])}</p>' if live else "")
+               + f'{presence}{rail}<p class=lang>EN · عربي {lang_link}</p>'
                f'<p class=side-meta>v{esc(s["version"])} · {esc(str(s["fingerprint"]))}<br>'
                f'{s_["findings"]}: {s["findings"].get("open", 0)} {s_["open_"]}, '
                f'{s["findings"].get("waiting-human", 0)} {s_["waiting"]}</p></aside>')
-    if live and not s["stale"] and sections:
-        body = (f'<div class=shell x-data="kitUi" '
-                f'x-on:keydown.window="keys">{sidebar}'
-                f'<form class=work method="post" action="/pick?token={token}">'
-                f'<input type="hidden" name="options_sha" value="{s["options_sha"]}">'
-                f'<input type="hidden" name="lang" value="{lang}">'
-                f'<input type="hidden" name="submit_id" value="{uuid.uuid4().hex}">'
-                f'{main}{preview}</form></div>')
+    if live:
+        shell_attrs = (
+            f' x-data="kitUi" x-on:keydown.window="keys" '
+            f'x-on:change="onChange" x-on:input="onInput" '
+            f'data-str-settled="{esc(s_["settled"])}" '
+            f'data-str-next="{esc(s_["next_open"])}" '
+            f'data-str-all="{esc(s_["all_settled"])}" '
+            f'data-str-waiting="{esc(s_["agent_waiting"])}" '
+            f'data-str-absent="{esc(s_["agent_absent"])}" '
+            f'data-str-draft="{esc(s_["draft_restored"])}" '
+            f'data-str-updated="{esc(s_["updated"])}" '
+            f'data-str-updated-lost="{esc(s_["updated_lost"])}"')
+        overlays = _overlays(s_) if not s["stale"] and sections else ""
+        if not s["stale"] and sections:
+            body = (f'<div class=shell{shell_attrs}>{sidebar}'
+                    f'<form class=work method="post" '
+                    f'action="/pick?token={token}">'
+                    f'<input type="hidden" name="options_sha" '
+                    f'value="{s["options_sha"]}">'
+                    f'<input type="hidden" name="lang" value="{lang}">'
+                    f'<input type="hidden" name="submit_id" '
+                    f'value="{uuid.uuid4().hex}">'
+                    f'{main}{preview}</form>{overlays}</div>')
+        else:
+            body = (f'<div class=shell{shell_attrs}>{sidebar}'
+                    f'<div class=work>{main}{preview}</div>'
+                    f'{overlays}</div>')
     else:
-        body = f'<div class=shell>{sidebar}<div class=work>{main}{preview}</div></div>'
+        body = (f'<div class=shell>{sidebar}'
+                f'<div class=work>{main}{preview}</div></div>')
     # app.js first (registers the Alpine component on alpine:init),
     # then the vendored Alpine CSP build; both same-origin, defer
     # preserves order. Export stays script-free read-only.
@@ -985,6 +1734,40 @@ cursor:pointer;text-align:start;font:inherit;font-size:12px;overflow-wrap:anywhe
 .preview{{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
 .pv-fig iframe{{height:340px}}
 @media (max-width:820px){{.preview{{position:static;max-height:none}}}}
+[x-cloak]{{display:none!important}}
+.stage-live{{display:none}} .shell.js-on .stage-live{{display:block}}
+.shell.js-on .stage-static{{display:none}}
+.rail-tools{{display:grid;gap:6px;margin:0 0 10px}}
+.rail-btn{{background:#1c2027;color:#f6f1e7;border:1px solid #444;
+padding:8px 10px;cursor:pointer;font:inherit;font-size:13px;text-align:start}}
+.rail-btn:hover{{background:#262c36}} .rail-btn.dark{{background:#111418}}
+.rail-btn:focus-visible,.palette-item:focus-visible{{
+outline:3px solid #e8a33d;outline-offset:1px}}
+.rail-check{{color:#d8d4c8;font-size:13px;display:flex;gap:8px;
+align-items:center;padding:4px 2px;cursor:pointer}}
+.note-dot{{color:#e8a33d;margin-inline-start:6px;font-size:10px}}
+.unsaved{{color:#e8a33d}} .unsaved-side{{color:#e8a33d!important}}
+.overlay{{position:fixed;inset:0;z-index:50;background:rgba(17,20,24,.62);
+display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px}}
+.palette{{background:#fffdf7;color:#111418;width:min(560px,100%);
+padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}}
+.palette h2{{margin:0 0 10px;font-size:20px}}
+.palette input{{width:100%;font:inherit;padding:11px 12px;
+border:1px solid #b9b09a;background:#fff}}
+.palette input:focus-visible{{outline:3px solid #0969da;outline-offset:1px}}
+.palette-list{{display:grid;gap:2px;margin-top:10px;max-height:46vh;overflow:auto}}
+.palette-item{{background:transparent;border:0;padding:10px 12px;
+text-align:start;font:inherit;cursor:pointer}}
+.palette-item.on{{background:#111418;color:#f6f1e7}}
+.palette .keys{{color:#555}} .shortcuts{{line-height:1.9;padding-inline-start:20px}}
+.toast{{position:fixed;bottom:22px;inset-inline-start:50%;
+transform:translateX(-50%);z-index:60;background:#111418;color:#f6f1e7;
+padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.3);max-width:92vw}}
+[dir=rtl] .toast{{transform:translateX(50%)}}
+.shell.compact main{{padding:20px}} .shell.compact .card{{padding:10px 14px;margin:8px 0}}
+.shell.compact .card .num{{font-size:24px}} .shell.compact h1{{font-size:30px}}
+.shell.pv-light .pv-fig img,.shell.pv-light .pv-fig iframe{{background:#f6f1e7}}
+textarea{{resize:vertical;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
 </style></head><body data-options-sha="{s['options_sha'] or ''}" data-stale="{'1' if s['stale'] else '0'}">{body}{script}
 </body></html>"""
@@ -1353,6 +2136,100 @@ def _fixtures_pair(check, req, td, gev):
           and "الانتقال إلى محور" in render(h, "ar", token="t")
           and "التالي المفتوح" in render(h, "ar", token="t"))
 
+def _fixtures_alpine(check, td):
+    """Alpine foundation (KIT-114): unified state, draft, live
+    update, palette/filters, a11y, motion, progress, notes,
+    toast/density/backdrop. Static + JS-source assertions here;
+    behaviour proven in headless Chromium (see FINDINGS)."""
+    h = Path(td) / "alpine"; h.mkdir()
+    (h / "OPTIONS.md").write_text(
+        "status: awaiting-pick\nrecommendation: Option 1 (recommendation only)\n\n"
+        "## Color options\n| # | name | hex |\n|---|---|---|\n"
+        "| 1 | Olive | #556B2F |\n| 2 | Teal | #008080 |\n\n"
+        "## Design options\n| # | name |\n|---|---|\n"
+        "| 1 | Split |\n| 2 | Stacked |\n")
+    page = render(h, "en", token="t")
+    ar = render(h, "ar", token="t")
+    check("one Alpine component, no vanilla IIFE, no innerHTML rebuild",
+          page.count('x-data="kitUi"') == 1
+          and "strip.innerHTML" not in APP_JS
+          and "(function(){" not in APP_JS
+          and 'Alpine.data("kitUi"' in APP_JS)
+    check("x-for tabs + filmstrip, static no-JS stage kept",
+          'x-for="item in tabItems"' in page
+          and 'x-for="item in filmItems"' in page
+          and "stage-static" in page and "stage-live" in page
+          and 'data-film-value="2"' in page)
+    check("preview pair + Prefer bound to Alpine state",
+          'x-text="pvTitle"' in page and 'x-bind:src="pvAImage"' in page
+          and "forbids expressions on <iframe>" in APP_JS
+          and 'x-on:click="preferA"' in page
+          and 'x-on:click="preferB"' in page
+          and "previewFor" in APP_JS)
+    check("presence + dirty/stale in Alpine state",
+          'x-bind:class="presenceClass"' in page
+          and 'x-text="presenceText"' in page
+          and 'x-show="dirty"' in page
+          and 'x-show="changedBanner"' in page)
+    check("draft autosave localStorage keyed by options_sha + restore",
+          '"kitui-draft:" + this.sha' in APP_JS
+          and "restoreDraft" in APP_JS and "pruneDrafts" in APP_JS
+          and "Draft restored" in page)
+    check("live update swaps regions preserving picks/notes/scroll",
+          "DOMParser" in APP_JS and "Alpine.initTree" in APP_JS
+          and "keepScroll" in APP_JS and "keepPicks" in APP_JS
+          and 'id="kit-main"' in page and 'id="kit-rail"' in page
+          and "morph" not in APP_JS.lower().replace(
+              "no morph plugin", ""))
+    check("Cmd-K palette axes+options EN/AR",
+          'id="palette-input"' in page
+          and 'x-for="item in paletteItems"' in page
+          and "openPalette" in APP_JS and '"k"' in APP_JS
+          and "Jump to axis or option" in page
+          and "الانتقال إلى محور أو خيار" in ar)
+    check("within-axis filters hide-rejected/only-unsettled/search",
+          'id="filter-rejected"' in page
+          and 'id="filter-unsettled"' in page
+          and "applyFilters" in APP_JS
+          and "Hide rejected" in page and "إخفاء المرفوض" in ar
+          and "غير المحسوم فقط" in ar)
+    check("a11y: ? overlay, roving tabs/filmstrip, focus return",
+          'role="tablist"' in page and 'role="tab"' in page
+          and 'x-bind:aria-selected="item.sel"' in page
+          and 'x-bind:tabindex="item.tab"' in page
+          and 'role="listbox"' in page and "rovingKeys" in APP_JS
+          and "lastFocus" in APP_JS and "Keyboard shortcuts" in page
+          and "اختصارات لوحة المفاتيح" in ar
+          and 'aria-expanded="true"' in page)
+    check("x-transition motion + reduced-motion honoured",
+          page.count("x-transition") >= 3
+          and "prefers-reduced-motion" in page
+          and "prefers-reduced-motion: reduce" in APP_JS)
+    check("live sidebar progress bound",
+          'x-text="settledLabel"' in page
+          and 'x-bind:style="progressStyle"' in page
+          and 'x-bind:aria-valuenow="progressAria"' in page)
+    check("notes autogrow + rail dot + unsaved indicator",
+          "autogrow" in APP_JS and "data-note-dot" in page
+          and "Unsaved changes" in page
+          and "تغييرات غير محفوظة" in ar)
+    check("toast + density/backdrop toggles persisted",
+          'class=toast' in page and "toggleDensity" in APP_JS
+          and "toggleBackdrop" in APP_JS
+          and "kitui-density" in APP_JS
+          and 'x-bind:aria-pressed="densityPressed"' in page
+          and "Compact density" in page and "كثافة مدمجة" in ar)
+    export = render(h, "en", live=False)
+    check("export script-free, no Alpine markup, options visible",
+          "<script" not in export and "x-data" not in export
+          and "x-for" not in export and "Olive" in export
+          and "stage-static" in export)
+    check("form POST + hash binding + CSP unchanged",
+          'method="post" action="/pick?token=t"' in page
+          and 'name="options_sha"' in page
+          and "unsafe-eval" not in page
+          and "http://" not in APP_JS and "https://" not in APP_JS)
+
 def fixtures():
     import urllib.request, urllib.error
     checks = []
@@ -1407,7 +2284,8 @@ def fixtures():
         check("traversal 404", code == 404)
         code, _, js = req(f"{base}/app.js?token={srv.token}")
         check("/app.js poll, token not in JS", code == 200 and "/state" in js
-              and srv.token not in js and "setInterval(poll,2000)" in js)
+              and srv.token not in js and "setInterval" in js
+              and "self.poll()" in js)
         code, _, alp = req(f"{base}/alpine.js?token={srv.token}")
         check("/alpine.js vendored CSP build served same-origin",
               code == 200 and len(alp) > 50000 and srv.token not in alp)
@@ -1487,7 +2365,7 @@ def fixtures():
               and "data-reload" in stale_page
               and "reloads itself" in stale_page
               and 'data-stale="0"' in render(p, "en", token="t")
-              and "renderedStale&&s.stale===false" in APP_JS)
+              and "renderedStale && s.stale === false" in APP_JS)
         # legacy ui-picks (pre-journal) resume + ack suppresses replay
         q = Path(td) / "legacy"; q.mkdir()
         (q / "OPTIONS.md").write_text("status: awaiting-pick\n")
@@ -1546,6 +2424,7 @@ def fixtures():
                                 manifests_sha(g), _stale=False)
         check("undeclared axis pick refused 400", code == 400)
         _fixtures_pair(check, req, td, gev)
+        _fixtures_alpine(check, td)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0

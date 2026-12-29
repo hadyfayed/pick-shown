@@ -1,6 +1,33 @@
 # Changelog
 
 ## Unreleased
+- Kit UI Alpine foundation (hady 2026-12-29: add ALL Alpine
+  improvements, slice A non-design, KIT-114): the split Alpine-nav +
+  vanilla-IIFE page is now ONE Alpine CSP component owning all
+  state — pair preview/Prefer, presence, dirty/stale, `x-for`
+  axis tabs + filmstrip (no innerHTML rebuild; static stage kept
+  for no-JS/export). Draft autosave of picks+notes to
+  localStorage keyed by `options_sha`, restored on reload with a
+  toast (cache, never truth; pruned, cleared after a recorded
+  pick). Options changing on disk now update in place — rail/
+  main/preview swapped from a fresh server render, picks, notes,
+  scroll, filters and collapsed axes preserved, no morph plugin
+  vendored (deferred with an Apply banner while typing; reload
+  banner remains the fallback). Cmd/Ctrl-K jump palette over
+  axes+options, within-axis filters (hide rejected, only
+  unsettled, search now filters cards too), `?` shortcuts
+  overlay, roving-tabindex `role=tab`/`aria-selected` tabs and
+  filmstrip with arrow/Home/End keys and focus return,
+  `x-transition` motion under `prefers-reduced-motion`, live
+  sidebar progress (count, bar, `aria-valuenow`), autogrow
+  notes with a rail note dot and unsaved indicator, and
+  toast + compact-density / light-preview-backdrop toggles
+  (persisted). Server form POST, hash binding, Origin checks
+  and CSP `script-src 'self'` unchanged; Alpine still enhances,
+  never gates. EN/AR strings throughout. Fixtures 77/77 (was
+  62/62); headless-Chromium CDP proof 18/18 EN/AR/mobile
+  (palette, filters, live update preserving picks/notes/scroll,
+  draft restore); Mac host UNVERIFIED.
 - Pages site Alpine improvements (hady: add ALL Alpine improvements;
   slice B, non-design): the same vendored Alpine.js CSP build 3.17.6
   as Kit UI (single source `tools/assets/`, copied into
