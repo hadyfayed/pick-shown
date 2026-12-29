@@ -54,6 +54,14 @@ filters, ? shortcuts overlay, roving-tabindex tabs/filmstrip,
 x-transition motion (reduced-motion honoured), live sidebar
 progress, autogrow notes with rail dot + unsaved indicator,
 toast + density/backdrop toggles.
+Multi-pick / mix (hady pick 2026-12-29, option 1 tray): an axis
+may declare <!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->
+under its heading (default single, unchanged). Multi/mix axes
+render checkboxes + a sticky mix tray (recipe + take-from part
+selects); none stays exclusive. Manifest records design-pick: 2+3
+and design-mix: hero=2 colors=3; journal adds pick_sets/mixes
+additively (picks stays "2+3" for old consumers). Server enforces
+distinct/1..max/valid rows/none-alone/mix sources in the set.
 Pair preview: selected option vs next in its axis (wrap), real
 image or sandboxed live HTML iframe (sandbox=allow-scripts,
 no allow-same-origin) when the row cell is an .html file;
@@ -112,30 +120,81 @@ def _rows(body):
                              cells=cells[2:], image=img, html=page))
     return rows
 
+def _axis_config(body, rows):
+    """Opt-in multi/mix declaration under an axis heading:
+    <!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->.
+    Default single; invalid values degrade to single, never guess
+    a wider pick than declared."""
+    cfg = dict(mode="single", max=1, parts=[])
+    m = re.search(r"<!--\s*kit-ui:\s*([^>]*?)-->", body)
+    if not m:
+        return cfg
+    kv = dict(re.findall(r"(mode|max|parts)=([^\s]+)", m.group(1)))
+    if kv.get("mode") in ("multi", "mix"):
+        cfg["mode"] = kv["mode"]
+        try:
+            cfg["max"] = max(1, min(int(kv.get("max", 3)), len(rows)))
+        except ValueError:
+            cfg["max"] = min(3, len(rows))
+        cfg["parts"] = [x for x in kv.get("parts", "").split(",")
+                        if re.fullmatch(r"[a-z][a-z0-9-]*", x)]
+        if cfg["parts"] and cfg["mode"] == "multi":
+            cfg["mode"] = "mix"
+    return cfg
+
 def manifest_axes(text, manifest):
     """Axes declared in one manifest: fixed six (OPTIONS.md
     headings) + generic ## Axis: slug sections (either file).
-    Returns [{axis, pick, en, ar, manifest, rows}]."""
-    clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    Returns [{axis, pick, en, ar, manifest, rows, mode, max,
+    parts}]."""
     out, seen = [], set()
     for axis, heading, pk, en, ar in AXES:
         m = re.search(rf"(?ims)^##\s+{re.escape(heading)}\s*$"
-                      rf"(.*?)(?=^##\s|\Z)", clean)
-        rows = _rows(m.group(1)) if m else []
+                      rf"(.*?)(?=^##\s|\Z)", text)
+        body = m.group(1) if m else ""
+        rows = _rows(re.sub(r"<!--.*?-->", "", body, flags=re.S))
         if rows:
             out.append(dict(axis=axis, pick=pk, en=en, ar=ar,
-                            manifest=manifest, rows=rows))
+                            manifest=manifest, rows=rows,
+                            **_axis_config(body, rows)))
             seen.add(axis)
-    for slug, en, ar, body in GENERIC_AXIS.findall(clean):
+    for slug, en, ar, body in GENERIC_AXIS.findall(text):
         if slug in seen:
             continue
-        rows = _rows(body)
+        rows = _rows(re.sub(r"<!--.*?-->", "", body, flags=re.S))
         if rows:
             out.append(dict(axis=slug, pick=f"{slug}-pick",
                             en=en.strip(),
                             ar=(ar or en).strip(),
-                            manifest=manifest, rows=rows))
+                            manifest=manifest, rows=rows,
+                            **_axis_config(body, rows)))
             seen.add(slug)
+    return out
+
+def parse_pick_set(value):
+    """'2' -> ['2'], '2+3' -> ['2','3'], 'none' -> ['none'],
+    list passthrough; None when malformed/duplicated/none-mixed."""
+    if value is None:
+        return []
+    vals = value if isinstance(value, (list, tuple)) else \
+        str(value).split("+")
+    vals = [str(v).strip() for v in vals if str(v).strip()]
+    if not vals:
+        return []
+    if len(set(vals)) != len(vals):
+        return None
+    if "none" in vals and len(vals) > 1:
+        return None
+    if any(v != "none" and not v.isdigit() for v in vals):
+        return None
+    return vals
+
+def parse_mix(value):
+    """'hero=2 colors=3' -> {hero: '2', colors: '3'} ({} if bad)."""
+    out = {}
+    for part, src in re.findall(r"([a-z][a-z0-9-]*)=(\d+)",
+                                value or ""):
+        out[part] = src
     return out
 
 def project_axes(project):
@@ -216,7 +275,11 @@ STR = {
    backdrop="Light preview backdrop",
    sc_palette="Cmd/Ctrl-K — jump palette", sc_jump="/ — jump search",
    sc_flip="←/→ — flip the A/B pair", sc_pick="1–9 / N — pick in focused axis",
-   sc_help="? — this overlay", sc_close="Esc — close overlay"),
+   sc_help="? — this overlay", sc_close="Esc — close overlay",
+   multi_hint="Pick up to {max} — mix them", mix_tray="Mix tray",
+   recipe="Recipe", take_from="Take {part} from",
+   confirm_mix="Confirm mix", max_reached="Max {max} for this axis",
+   mix_empty="Tick options to build the mix"),
  "ar": dict(title="واجهة العدة", status="الحالة", findings="الملاحظات",
    options="الخيارات — اختيارك", proof="الأدلة", confirm="تأكيد الاختيار",
    none="لا شيء من هذه", notes="ملاحظات (اختياري)", rec="توصية فقط",
@@ -255,7 +318,11 @@ STR = {
    backdrop="خلفية معاينة فاتحة",
    sc_palette="Cmd/Ctrl-K — لوحة الانتقال", sc_jump="/ — بحث الانتقال",
    sc_flip="←/→ — تبديل زوج أ/ب", sc_pick="1–9 / N — الاختيار في المحور المركّز",
-   sc_help="? — هذه اللوحة", sc_close="Esc — إغلاق اللوحة")}
+   sc_help="? — هذه اللوحة", sc_close="Esc — إغلاق اللوحة",
+   multi_hint="اختر حتى {max} — وامزج بينها", mix_tray="صينية المزج",
+   recipe="الوصفة", take_from="خذ {part} من",
+   confirm_mix="تأكيد المزج", max_reached="الحد الأقصى {max} لهذا المحور",
+   mix_empty="علّم على الخيارات لبناء المزج")}
 APP_JS = """// Kit UI: ONE Alpine CSP component owns all page state (nav 2+3,
 // pair preview + Prefer, presence, dirty/stale, draft autosave,
 // live update, Cmd-K palette, filters, keyboard/a11y, notes,
@@ -306,7 +373,8 @@ document.addEventListener("alpine:init", function () {
     var self = this;
     this.axes = this.sections().map(function (sec) {
       var options = Array.prototype.slice.call(
-        sec.querySelectorAll('input[type="radio"]')).map(function (r) {
+        sec.querySelectorAll(
+          'input[type="radio"],input[type="checkbox"]')).map(function (r) {
         var card = r.closest(".card");
         var name = card && card.querySelector("b,.none-label");
         var thumb = card && card.querySelector(".thumb");
@@ -316,11 +384,15 @@ document.addEventListener("alpine:init", function () {
           image: r.dataset.image || "", html: r.dataset.html || "",
           confirm: r.dataset.confirm || "" };
       });
-      var checked = sec.querySelector('input[type="radio"]:checked');
+      var checkedVals = Array.prototype.slice.call(
+        sec.querySelectorAll('input:checked')).map(function (r) {
+        return r.value; });
       var note = sec.querySelector("textarea");
       return { axis: sec.dataset.axis,
         label: sec.getAttribute("aria-label") || sec.dataset.axis,
-        options: options, pick: checked ? checked.value : "",
+        options: options, pick: checkedVals.join("+"),
+        mode: sec.dataset.mode || "single",
+        max: parseInt(sec.dataset.max || "1", 10),
         note: note ? note.value : "" };
     });
     this.picks = {};
@@ -340,9 +412,10 @@ document.addEventListener("alpine:init", function () {
   buildFilm: function () {
     var a = this.axisObj(this.active);
     if (!a) { this.filmItems = []; return; }
-    var roving = a.pick || (a.options[0] && a.options[0].value);
+    var picked = a.pick ? a.pick.split("+") : [];
+    var roving = picked[0] || (a.options[0] && a.options[0].value);
     this.filmItems = a.options.map(function (o) {
-      var on = a.pick === o.value;
+      var on = picked.indexOf(o.value) >= 0;
       return { axis: a.axis, value: o.value,
         label: (o.value === "none" ? "—" : o.value) + " " + o.name,
         thumb: o.thumb, showThumb: !!o.thumb,
@@ -395,7 +468,7 @@ document.addEventListener("alpine:init", function () {
     this.showPreferB = !!nxt;
     document.querySelectorAll(".card .pv-tag").forEach(function (e) {
       e.hidden = true; });
-    var r = document.querySelector('input[type="radio"][name="' + axis +
+    var r = document.querySelector('input[name="' + axis +
       '"][value="' + opt.value + '"]');
     var tag = r && r.closest(".card") &&
       r.closest(".card").querySelector(".pv-tag");
@@ -406,11 +479,14 @@ document.addEventListener("alpine:init", function () {
   preferB: function () {
     this.select(this.preferAxis, this.preferBValue, true); },
 
-  select: function (axis, value, focus) {
-    var r = document.querySelector('input[type="radio"][name="' + axis +
+  select: function (axis, value, focus, toggle) {
+    var r = document.querySelector('input[name="' + axis +
       '"][value="' + value + '"]');
     if (!r) return;
-    if (!r.checked) {
+    if (toggle && r.type === "checkbox") {
+      r.checked = !r.checked;
+      r.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (!r.checked) {
       r.checked = true;
       r.dispatchEvent(new Event("change", { bubbles: true }));
     } else {
@@ -419,15 +495,62 @@ document.addEventListener("alpine:init", function () {
     }
     if (focus) r.focus();
   },
+  refreshTray: function (axis) {
+    var sec = document.querySelector(
+      'section[data-axis="' + axis + '"]');
+    if (!sec) return;
+    var a = this.axisObj(axis);
+    var picked = a && a.pick ? a.pick.split("+") : [];
+    var recipe = sec.querySelector("[data-mix-recipe]");
+    if (recipe) recipe.textContent = picked.length
+      ? picked.join(" + ") : (sec.dataset.mixEmpty || "");
+    sec.querySelectorAll("select[data-mix-part]").forEach(
+      function (sel) {
+        Array.prototype.forEach.call(sel.options, function (o) {
+          o.disabled = !!o.value &&
+            picked.indexOf(o.value) < 0;
+        });
+        if (sel.value && picked.indexOf(sel.value) < 0)
+          sel.value = "";
+      });
+  },
+  refreshTrays: function () {
+    var self = this;
+    this.axes.forEach(function (a) { self.refreshTray(a.axis); });
+  },
   onChange: function (e) {
-    if (e.target.type !== "radio") return;
-    this.active = e.target.name;
-    this.picks[e.target.name] = e.target.value;
-    var a = this.axisObj(e.target.name);
-    if (a) a.pick = e.target.value;
+    if (e.target.tagName === "SELECT" &&
+        e.target.dataset.mixPart) {
+      this.dirty = true; this.saveDraftSoon(); return;
+    }
+    if (e.target.type !== "radio" &&
+        e.target.type !== "checkbox") return;
+    var axis = e.target.name, a = this.axisObj(axis);
+    if (e.target.type === "checkbox" && e.target.checked) {
+      var sec = e.target.closest("section[data-axis]");
+      var boxes = Array.prototype.slice.call(
+        sec.querySelectorAll('input[type="checkbox"]:checked'));
+      if (e.target.value === "none") {
+        boxes.forEach(function (b) {
+          if (b !== e.target) b.checked = false; });
+      } else {
+        boxes.forEach(function (b) {
+          if (b.value === "none") b.checked = false; });
+        var numbered = boxes.filter(function (b) {
+          return b.value !== "none"; });
+        if (a && numbered.length > a.max) {
+          e.target.checked = false;
+          this.toast((sec.dataset.maxReached || "")
+            .replace("{max}", a.max));
+        }
+      }
+    }
+    this.scan();
+    a = this.axisObj(axis);
+    this.active = axis;
     this.dirty = true;
-    this.previewFor(e.target.name, e.target.value);
-    this.buildTabs(); this.buildFilm();
+    this.previewFor(axis, e.target.value);
+    this.buildTabs(); this.buildFilm(); this.refreshTray(axis);
     this.refreshProgress(); this.refreshRail(); this.applyFilters();
     this.saveDraftSoon();
   },
@@ -492,7 +615,7 @@ document.addEventListener("alpine:init", function () {
     this.buildTabs(); this.buildFilm();
     var a = this.axisObj(axis);
     if (a) this.previewFor(axis,
-      a.pick || (a.options[0] && a.options[0].value));
+      (a.pick || "").split("+")[0] || (a.options[0] && a.options[0].value));
     sec.scrollIntoView({ behavior: this.reduced() ? "auto" : "smooth",
       block: "start" });
     sec.focus({ preventScroll: true });
@@ -541,10 +664,11 @@ document.addEventListener("alpine:init", function () {
       var axisHit = !q || (a && a.label.toLowerCase().indexOf(q) >= 0);
       sec.hidden = !!(self.onlyUnsettled && a && a.pick);
       sec.querySelectorAll(".card").forEach(function (card) {
-        var r = card.querySelector('input[type="radio"]');
+        var r = card.querySelector(
+          'input[type="radio"],input[type="checkbox"]');
         var hide = false;
         if (self.hideRejected && a && a.pick && r &&
-            r.value !== a.pick) hide = true;
+            a.pick.split("+").indexOf(r.value) < 0) hide = true;
         if (q && !axisHit &&
             card.textContent.toLowerCase().indexOf(q) < 0) hide = true;
         card.hidden = hide;
@@ -588,7 +712,12 @@ document.addEventListener("alpine:init", function () {
     var notes = document.querySelector('textarea[name="notes"]');
     var axisNotes = {};
     this.axes.forEach(function (a) { axisNotes[a.axis] = a.note; });
-    return { picks: this.picks, notes: notes ? notes.value : "",
+    var mixes = {};
+    document.querySelectorAll("select[data-mix-part]").forEach(
+      function (sel) {
+        if (sel.value) mixes[sel.name] = sel.value; });
+    return { picks: this.picks, mixes: mixes,
+      notes: notes ? notes.value : "",
       axisNotes: axisNotes, at: Date.now() };
   },
   saveDraftSoon: function () {
@@ -631,11 +760,21 @@ document.addEventListener("alpine:init", function () {
     Object.keys(draft.picks || {}).forEach(function (axis) {
       var value = draft.picks[axis];
       if (!value || self.picks[axis] === value) return;
-      var r = document.querySelector('input[type="radio"][name="' +
-        axis + '"][value="' + value + '"]');
-      if (r) { r.checked = true; self.picks[axis] = value;
+      var any = false;
+      value.split("+").forEach(function (v) {
+        var r = document.querySelector('input[name="' +
+          axis + '"][value="' + v + '"]');
+        if (r) { r.checked = true; any = true; }
+      });
+      if (any) { self.picks[axis] = value;
         var a = self.axisObj(axis); if (a) a.pick = value;
         changed = true; }
+    });
+    Object.keys(draft.mixes || {}).forEach(function (name) {
+      var sel = document.querySelector(
+        'select[name="' + name + '"]');
+      if (sel && sel.value !== draft.mixes[name]) {
+        sel.value = draft.mixes[name]; changed = true; }
     });
     Object.keys(draft.axisNotes || {}).forEach(function (axis) {
       var t = document.querySelector(
@@ -794,7 +933,7 @@ document.addEventListener("alpine:init", function () {
         return o.value !== "none"; });
       if (numbered.length < 2) return;
       var i = numbered.findIndex(function (o) {
-        return o.value === a.pick; });
+        return o.value === (a.pick || "").split("+")[0]; });
       var dir = (e.key === "ArrowRight" ? 1 : -1) *
         (document.documentElement.dir === "rtl" ? -1 : 1);
       var nxt = numbered[(i + dir + numbered.length) % numbered.length];
@@ -806,7 +945,7 @@ document.addEventListener("alpine:init", function () {
     if (!sec) return;
     var v = /^[1-9]$/.test(e.key) ? e.key
       : (e.key.toLowerCase() === "n" ? "none" : null);
-    if (v) this.select(sec.dataset.axis, v, true);
+    if (v) this.select(sec.dataset.axis, v, true, true);
   },
 
   reloadNow: function () { location.reload(); },
@@ -891,13 +1030,26 @@ document.addEventListener("alpine:init", function () {
         Object.keys(keepPicks).forEach(function (axis) {
           var value = keepPicks[axis];
           if (!value) return;
-          var r = document.querySelector(
-            'input[type="radio"][name="' + axis +
-            '"][value="' + value + '"]');
-          if (r) { r.checked = true; self.picks[axis] = value;
-            var a = self.axisObj(axis); if (a) a.pick = value; }
-          else lost.push(axis);
+          var kept = [];
+          value.split("+").forEach(function (v) {
+            var r = document.querySelector(
+              'input[name="' + axis + '"][value="' + v + '"]');
+            if (r) { r.checked = true; kept.push(v); }
+          });
+          if (kept.length) {
+            self.picks[axis] = kept.join("+");
+            var a = self.axisObj(axis);
+            if (a) a.pick = kept.join("+");
+            if (kept.length < value.split("+").length)
+              lost.push(axis);
+          } else lost.push(axis);
         });
+        Object.keys(keepNotes.mixes || {}).forEach(
+          function (name) {
+            var sel = document.querySelector(
+              'select[name="' + name + '"]');
+            if (sel) sel.value = keepNotes.mixes[name];
+          });
         var notesEl = document.querySelector('textarea[name="notes"]');
         if (notesEl && keepNotes.notes) notesEl.value = keepNotes.notes;
         Object.keys(keepNotes.axisNotes).forEach(function (axis) {
@@ -928,8 +1080,9 @@ document.addEventListener("alpine:init", function () {
         self.buildTabs(); self.buildFilm();
         var act = self.axisObj(self.active);
         if (act) self.previewFor(self.active,
-          act.pick || (act.options[0] && act.options[0].value));
+          (act.pick || "").split("+")[0] || (act.options[0] && act.options[0].value));
         self.refreshProgress(); self.refreshRail();
+        self.refreshTrays();
         self.applyFilters(); self.autogrowAll(); self.spy();
         window.scrollTo(0, keepScroll);
         self.changedBanner = false; self.pendingSha = "";
@@ -1013,8 +1166,8 @@ document.addEventListener("alpine:init", function () {
     this.buildTabs(); this.buildFilm();
     var act = this.axisObj(this.active);
     if (act) this.previewFor(this.active,
-      act.pick || (act.options[0] && act.options[0].value));
-    this.refreshProgress(); this.refreshRail();
+      (act.pick || "").split("+")[0] || (act.options[0] && act.options[0].value));
+    this.refreshProgress(); this.refreshRail(); this.refreshTrays();
     this.applyFilters(); this.autogrowAll(); this.spy();
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden" && self.dirty)
@@ -1103,6 +1256,8 @@ def state(project):
     options = {a["axis"]: a["rows"] for a in axes}
     picks = {a["axis"]: field(texts[a["manifest"]], a["pick"])
              for a in axes}
+    mixes = {a["axis"]: parse_mix(field(
+        texts[a["manifest"]], f"{a['axis']}-mix")) for a in axes}
     ev = events(project)
     proof = sorted(str(p.relative_to(project)) for p in project.rglob("*")
                    if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
@@ -1115,8 +1270,9 @@ def state(project):
                 options_sha=manifests_sha(project),
                 manifests=[n for n in MANIFESTS if texts[n]],
                 axes=[{k: a[k] for k in ("axis", "pick", "en", "ar",
-                                         "manifest")} for a in axes],
-                options=options, picks=picks, findings=findings_counts(project),
+                                         "manifest", "mode", "max",
+                                         "parts")} for a in axes],
+                options=options, picks=picks, mixes=mixes, findings=findings_counts(project),
                 proof=proof, progress=progress(options, picks),
                 agent_waiting=agent_waiting(project),
                 agent_status=read_json(project / "ui-status.json"),
@@ -1425,6 +1581,9 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
         rows = s["options"][axis]
         if not rows: continue
         label = ar if lang == "ar" else en
+        mode = meta.get("mode", "single")
+        multi = mode in ("multi", "mix")
+        pick_set = parse_pick_set(s["picks"].get(axis)) or []
         cards = []
         for r in rows:
             sub = " · ".join(c for c in r["cells"]
@@ -1433,12 +1592,13 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
             # preselect (axis, n): presentation only (pair preview
             # opens on A vs next); never a pick until human Confirm.
             checked = (preselect == (axis, r["n"])) if preselect else \
-                s["picks"].get(axis) == str(r["n"])
+                str(r["n"]) in pick_set
             if preselect and checked:
                 default = (axis, label, r, sub, rows)
             elif default is None and (checked or is_rec):
                 default = (axis, label, r, sub, rows)
-            radio = (f'<input type="radio" name="{axis}" value="{r["n"]}"'
+            radio = (f'<input type="{"checkbox" if multi else "radio"}" '
+                     f'name="{axis}" value="{r["n"]}"'
                      f'{" checked" if checked else ""} '
                      f'data-kicker="{esc(s_["actual"])} — {r["n"]}" '
                      f'data-title="{esc(r["name"])}, {esc(s_["as_ship"])}" '
@@ -1459,11 +1619,12 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
                 + f'<span class=pv-tag hidden>◉ {s_["previewing"]}</span>'
                 + thumb
                 + f'</label>{enlarge(shown_ref(r.get("html")) or shown_ref(r["image"]))}</div>')
-        none_checked = not preselect and s["picks"].get(axis) == "none"
+        none_checked = not preselect and "none" in pick_set
         if live and not s["stale"]:
             cards.append(
                 f'<div class="card none-card"><label>'
-                f'<input type="radio" name="{axis}" value="none"'
+                f'<input type="{"checkbox" if multi else "radio"}" '
+                f'name="{axis}" value="none"'
                 f'{" checked" if none_checked else ""} '
                 f'data-kicker="{esc(s_["actual"])} — {esc(s_["none"])}" '
                 f'data-title="{esc(s_["deal_again"])}" data-sub="" data-image="" data-html="" '
@@ -1475,14 +1636,40 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
             note = (f'<label class=axis-note>{s_["axis_notes"]}'
                     f'<textarea name="notes-{axis}" rows="1">{prev}</textarea></label>')
         pick_val = s["picks"].get(axis)
-        picked_name = next((r["name"] for r in rows
-                            if str(r["n"]) == pick_val), None)
+        picked_names = [r["name"] for r in rows
+                        if str(r["n"]) in pick_set]
         settled_line = ""
         if pick_val:
             settled_line = (
                 f'<p class=settled-line>✓ {esc(label)} — '
-                f'{esc(picked_name or s_["none"])} '
+                f'{esc(" + ".join(picked_names) or s_["none"])} '
                 f'<span>({s_["reopen"]})</span></p>')
+        tray = ""
+        if multi and live and not s["stale"]:
+            recipe = " + ".join(v for v in pick_set) or s_["mix_empty"]
+            part_selects = ""
+            cur_mix = (s.get("mixes") or {}).get(axis) or {}
+            for part in meta.get("parts") or []:
+                opts = f'<option value="">—</option>' + "".join(
+                    f'<option value="{r["n"]}"'
+                    f'{" selected" if cur_mix.get(part) == str(r["n"]) else ""}'
+                    f'>{r["n"]} {esc(r["name"])}</option>'
+                    for r in rows)
+                part_selects += (
+                    f'<label class=mix-part>'
+                    f'{esc(s_["take_from"].format(part=part))} '
+                    f'<select name="mix-{axis}-{part}" '
+                    f'data-mix-part="{esc(part)}">{opts}</select></label>')
+            tray = (
+                f'<div class=mix-tray data-mix-tray>'
+                f'<b>{esc(s_["mix_tray"])}</b> '
+                f'<span>{esc(s_["multi_hint"].format(max=meta.get("max", 3)))}</span> '
+                f'<span class=mix-recipe>{esc(s_["recipe"])}: '
+                f'<span data-mix-recipe>{esc(recipe)}</span></span>'
+                f'{part_selects}'
+                f'<button class="btn mix-confirm" name="action" '
+                f'value="continue">{esc(s_["confirm_mix"])}</button>'
+                f'</div>')
         heading = (
             f'<button type="button" class="axis axis-toggle" '
             f'aria-expanded="true" data-axis-toggle="{axis}"'
@@ -1493,8 +1680,12 @@ def _axis_sections(s, s_, lang, live, latest, rec, preselect,
         sections.append(
             f'<section data-axis="{axis}" id="axis-{axis}" tabindex="0" '
             f'data-settled="{"1" if pick_val else "0"}" '
+            f'data-mode="{mode}" data-max="{meta.get("max", 1)}" '
+            f'data-mix-empty="{esc(s_["mix_empty"])}" '
+            f'data-max-reached="{esc(s_["max_reached"])}" '
             f'aria-label="{esc(label)}">'
-            + heading + settled_line + "".join(cards) + note + "</section>")
+            + heading + settled_line + "".join(cards) + tray
+            + note + "</section>")
     if default is None and s["axes"] and s["options"][s["axes"][0]["axis"]]:
         m0 = s["axes"][0]; r0 = s["options"][m0["axis"]][0]
         default = (m0["axis"], m0["ar"] if lang == "ar" else m0["en"], r0,
@@ -1711,7 +1902,8 @@ color:#fff;border-inline-start-color:#e8a33d}}
 .rail-link:focus-visible{{outline:3px solid #e8a33d;outline-offset:1px}}
 .axis-toggle{{background:none;border:0;padding:6px 0;cursor:pointer;text-align:start}}
 .axis-toggle:focus-visible{{outline:3px solid #0969da;outline-offset:2px}}
-section.collapsed .card,section.collapsed .axis-note{{display:none}}
+section.collapsed .card,section.collapsed .axis-note,
+section.collapsed .mix-tray{{display:none}}
 .settled-line{{display:none;color:#2e7d32;font-weight:700}}
 .settled-line span{{color:#777;font-weight:400;font-size:13px}}
 section.collapsed .settled-line{{display:block}}
@@ -1768,13 +1960,24 @@ padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.3);max-width:92vw}}
 .shell.compact .card .num{{font-size:24px}} .shell.compact h1{{font-size:30px}}
 .shell.pv-light .pv-fig img,.shell.pv-light .pv-fig iframe{{background:#f6f1e7}}
 textarea{{resize:vertical;overflow:hidden}}
+.mix-tray{{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;
+gap:10px;align-items:center;background:#111418;color:#f6f1e7;
+padding:12px 16px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.22)}}
+.mix-tray b{{color:#e8a33d;font:700 11px ui-monospace,monospace;
+letter-spacing:.1em;text-transform:uppercase}}
+.mix-recipe{{font:13px ui-monospace,monospace}}
+.mix-part{{display:flex;gap:6px;align-items:center;font-size:13px}}
+.mix-part select{{font:inherit;padding:6px;background:#fffdf7;color:#111418;
+border:1px solid #555;max-width:220px}}
+.mix-confirm{{padding:9px 16px;font-size:14px;margin-inline-start:auto}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
 </style></head><body data-options-sha="{s['options_sha'] or ''}" data-stale="{'1' if s['stale'] else '0'}">{body}{script}
 </body></html>"""
 
 
 def apply_pick(project, picks, notes, expect_sha, _stale=None,
-               axis_notes=None, submit_id=None, action="finish"):
+               axis_notes=None, submit_id=None, action="finish",
+               mixes=None):
     """Returns (code, msg, event|None). Idempotent on submit_id:
     a retried/double submit returns the recorded event, no re-apply.
     Picks write back to the manifest declaring each axis
@@ -1793,9 +1996,34 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
             return 400, "invalid action", None
         valid = {a["axis"]: {str(r["n"]) for r in a["rows"]} | {"none"}
                  for a in axes}
-        picks = {a: v for a, v in picks.items() if v}
-        if not picks or any(v not in valid.get(a, set()) for a, v in picks.items()):
+        meta = {a["axis"]: a for a in axes}
+        norm, pick_sets = {}, {}
+        for a, v in (picks or {}).items():
+            vals = parse_pick_set(v)
+            if vals == []:
+                continue
+            m = meta.get(a)
+            if (vals is None or not m
+                    or any(x not in valid[a] for x in vals)
+                    or len(vals) > m.get("max", 1)):
+                return 400, "invalid pick", None
+            norm[a] = "+".join(vals)
+            pick_sets[a] = [int(x) if x.isdigit() else x
+                            for x in vals]
+        picks = norm
+        if not picks:
             return 400, "invalid pick", None
+        mixes = {a: {k: str(v) for k, v in (mv or {}).items() if v}
+                 for a, mv in (mixes or {}).items()}
+        mixes = {a: mv for a, mv in mixes.items() if mv}
+        for a, mv in mixes.items():
+            m = meta.get(a)
+            chosen = {str(x) for x in pick_sets.get(a, [])}
+            if (not m or m.get("mode") != "mix"
+                    or any(k not in (m.get("parts") or [])
+                           for k in mv)
+                    or any(v not in chosen for v in mv.values())):
+                return 400, "invalid mix", None
         by_manifest = {}
         for a in axes:
             if a["axis"] in picks:
@@ -1808,6 +2036,21 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
                               line, text, count=1) \
                     if field(text, a["pick"]) else \
                     text.rstrip() + f"\n{line}\n"
+                mix_field = f"{a['axis']}-mix"
+                mv = mixes.get(a["axis"])
+                if mv:
+                    mline = mix_field + ": " + " ".join(
+                        f"{k}={mv[k]}" for k in
+                        (a.get("parts") or list(mv)) if k in mv)
+                    text = re.sub(
+                        rf"(?im)^\s*{re.escape(mix_field)}:.*$",
+                        mline, text, count=1) \
+                        if field(text, mix_field) else \
+                        text.rstrip() + f"\n{mline}\n"
+                elif field(text, mix_field):
+                    text = re.sub(
+                        rf"(?im)^\s*{re.escape(mix_field)}:.*\n?",
+                        "", text, count=1)
             aline = f"kit-ui-action: {action}"
             text = re.sub(r"(?im)^\s*kit-ui-action:.*$", aline, text, count=1) \
                 if field(text, "kit-ui-action") else \
@@ -1821,7 +2064,10 @@ def apply_pick(project, picks, notes, expect_sha, _stale=None,
         pr = progress(options, merged)
         ev = dict(seq=(events(project)[-1]["seq"] + 1) if events(project) else 1,
                   id=submit_id or uuid.uuid4().hex, type="pick", at=now_iso(),
-                  picks=picks, notes=notes or "", action=action,
+                  picks=picks, pick_sets=pick_sets,
+                  mixes={a: {k: int(v) for k, v in mv.items()}
+                         for a, mv in mixes.items()},
+                  notes=notes or "", action=action,
                   axis_notes={a: n for a, n in (axis_notes or {}).items() if n},
                   settled=pr["settled"], total=pr["total"],
                   remaining=pr["remaining"], complete=pr["complete"],
@@ -1971,23 +2217,32 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
             last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
             if u.path != "/pick" or not self._ok(q): return self._send(403, "forbidden")
             body = self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 65536))
-            f = {k: v[0] for k, v in parse_qs(body.decode()).items()}
+            raw = parse_qs(body.decode())
+            f = {k: v[0] for k, v in raw.items()}
             lang = f.get("lang", "en") if f.get("lang") in STR else "en"
-            declared = [a["axis"] for a in project_axes(project)[0]]
-            picks = {a: f.get(a) for a in declared}
+            axes_meta = project_axes(project)[0]
+            declared = [a["axis"] for a in axes_meta]
+            picks = {a: raw.get(a, []) for a in declared}
+            mixes = {a["axis"]: {part: f.get(
+                        f"mix-{a['axis']}-{part}", "")
+                        for part in a.get("parts") or []}
+                     for a in axes_meta}
             axis_notes = {a: f.get(f"notes-{a}", "") for a in declared}
             code, _msg, ev = apply_pick(project, picks, f.get("notes", ""),
                                         f.get("options_sha", ""),
                                         axis_notes=axis_notes,
                                         submit_id=f.get("submit_id") or None,
-                                        action=f.get("action") or "finish")
+                                        action=f.get("action") or "finish",
+                                        mixes=mixes)
             if code != 200:
                 s_ = STR[lang]
                 msg = {409: s_["stale_options"], 403: s_["stale"],
                        400: s_["invalid"]}.get(code, _msg)
                 return self._send(code, render(
                     project, lang, token, msg=msg,
-                    echo=dict(picks=picks, notes=f.get("notes", ""),
+                    echo=dict(picks={a: "+".join(v) for a, v in
+                                     picks.items() if v},
+                              notes=f.get("notes", ""),
                               axis_notes=axis_notes)))
             loc = "/?" + urlencode(dict(token=token, lang=lang, picked=ev["seq"]))
             self._send(303, "", extra={"Location": loc})
@@ -2230,6 +2485,94 @@ def _fixtures_alpine(check, td):
           and "unsafe-eval" not in page
           and "http://" not in APP_JS and "https://" not in APP_JS)
 
+def _fixtures_multi(check, req, td):
+    """Multi-pick + mix tray (hady option 1, KIT-120)."""
+    m = Path(td) / "multi"; m.mkdir()
+    (m / "OPTIONS.md").write_text(
+        "status: awaiting-pick\n"
+        "recommendation: Option 2 (recommendation only)\n\n"
+        "## Design options\n"
+        "<!-- kit-ui: mode=mix max=2 parts=hero,colors,typography -->\n"
+        "| # | name |\n|---|---|\n"
+        "| 1 | Split |\n| 2 | Stacked |\n| 3 | Grid |\n\n"
+        "## Mark options\n| # | name |\n|---|---|\n"
+        "| 1 | Gate |\n| 2 | Ring |\n")
+    axes = {a["axis"]: a for a in project_axes(m)[0]}
+    check("multi schema parsed, single default unchanged",
+          axes["design"]["mode"] == "mix"
+          and axes["design"]["max"] == 2
+          and axes["design"]["parts"] == ["hero", "colors", "typography"]
+          and axes["mark"]["mode"] == "single")
+    page = render(m, "en", token="<redacted>")
+    ar = render(m, "ar", token="<redacted>")
+    check("mix tray checkboxes + recipe + take-from EN/AR",
+          page.count('type="checkbox" name="design"') == 4
+          and 'type="radio" name="mark"' in page
+          and "data-mix-tray" in page and "Mix tray" in page
+          and "Pick up to 2" in page
+          and 'name="mix-design-hero"' in page
+          and "Take hero from" in page and "Confirm mix" in page
+          and "صينية المزج" in ar and "تأكيد المزج" in ar
+          and "refreshTray" in APP_JS)
+    code, _, ev = apply_pick(
+        m, {"design": ["2", "3"]}, "", manifests_sha(m),
+        _stale=False, action="continue",
+        mixes={"design": {"hero": "2", "colors": "3",
+                          "typography": "2"}})
+    text = (m / "OPTIONS.md").read_text()
+    check("mix pick manifest + journal pick_sets/mixes",
+          code == 200 and ev["picks"] == {"design": "2+3"}
+          and ev["pick_sets"] == {"design": [2, 3]}
+          and ev["mixes"] == {"design": {"hero": 2, "colors": 3,
+                                         "typography": 2}}
+          and "design-pick: 2+3" in text
+          and "design-mix: hero=2 colors=3 typography=2" in text
+          and state(m)["mixes"]["design"]["colors"] == "3")
+    settled = render(m, "en", token="<redacted>")
+    check("settled mix line + checkboxes rechecked",
+          "Stacked + Grid" in settled
+          and settled.count('type="checkbox" name="design"') == 4
+          and settled.count("checked") >= 2)
+    for label, picks, mixes in (
+            ("over-max refused", {"design": ["1", "2", "3"]}, None),
+            ("none+number refused", {"design": ["none", "2"]}, None),
+            ("duplicate refused", {"design": ["2", "2"]}, None),
+            ("single axis multi refused", {"mark": ["1", "2"]}, None),
+            ("mix source outside set refused",
+             {"design": ["2"]}, {"design": {"hero": "3"}}),
+            ("undeclared part refused",
+             {"design": ["2"]}, {"design": {"footer": "2"}})):
+        code, _, _ = apply_pick(m, picks, "", manifests_sha(m),
+                                _stale=False, mixes=mixes)
+        check(label + " 400", code == 400)
+    # HTTP form: repeated checkbox fields + part selects
+    srv = serve(m, idle=60)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    body = urlencode([("design", "1"), ("design", "3"),
+                      ("mix-design-hero", "1"),
+                      ("mix-design-colors", "3"),
+                      ("action", "continue"),
+                      ("options_sha", manifests_sha(m)),
+                      ("lang", "en"), ("submit_id", "multi-1")])
+    import urllib.request
+    rq = urllib.request.Request(
+        f"{base}/pick?token=" + srv.token, data=body.encode(),
+        method="POST")
+    try:
+        with urllib.request.urlopen(rq, timeout=5) as resp:
+            code = resp.status
+    except Exception as e:
+        code = getattr(e, "code", 0)
+    srv.shutdown(); t.join(5)
+    check("HTTP checkbox POST records mix",
+          code in (200, 303)
+          and events(m)[-1]["picks"] == {"design": "1+3"}
+          and events(m)[-1]["mixes"]["design"] ==
+          {"hero": 1, "colors": 3})
+
+
 def fixtures():
     import urllib.request, urllib.error
     checks = []
@@ -2425,6 +2768,7 @@ def fixtures():
         check("undeclared axis pick refused 400", code == 400)
         _fixtures_pair(check, req, td, gev)
         _fixtures_alpine(check, td)
+        _fixtures_multi(check, req, td)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0

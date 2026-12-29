@@ -1,6 +1,25 @@
 # Changelog
 
 ## Unreleased
+- Kit UI multi-pick + mix tray (hady pick 2026-12-29, option 1
+  of 3 shown; KIT-120): an axis may declare
+  `<!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->`
+  under its heading (default single unchanged, generic CHOICE
+  axes too). Multi/mix axes render checkboxes (none exclusive)
+  + a sticky mix tray — live recipe, take-from part selects,
+  Confirm mix (`continue`: agent renders the actual mix and
+  re-presents before finish; no silent finish on an
+  unpreviewed mix). Manifest records `design-pick: 2+3` +
+  `design-mix: hero=2 colors=3`; journal adds `pick_sets` /
+  `mixes` additively (`picks` stays `"2+3"`, `--wait`/MCP carry
+  the recipe). Server enforces distinct/1..max/shown rows/
+  none-alone/mix sources inside the set (400, nothing saved);
+  `options_check` gates set members, declared mode/max, mix
+  parts/sources, journal set coverage with legacy `"2"` = {2}.
+  No-JS native form submits; Alpine tray/draft/live-update
+  preserve sets + part selects; EN/AR strings. Fixtures:
+  kit_ui 88/88 (was 77/77), options_check 57/57 (was 52/52);
+  Mac host + native Arabic UNVERIFIED.
 - Feed-watch winners (generic, no source names/code in repo):
   script-execution approval gate for fetched skills — every
   `skills-lock.json` entry declares `scriptsAllowed` (default
