@@ -1,4 +1,4 @@
-<!--meta {"title": "Options picked, not assumed — Pick Shown", "description": "Your agent already decided for you. Pick Shown deals real options, waits for your pick, then builds and proves it. MIT, EN/AR.", "lang": "en", "current": "index", "alternate": "ar/index.html"}-->
+<!--meta {"title": "Options picked, not assumed — Pick Shown", "description": "Your agent already decided for you. Pick Shown deals real options, waits for your pick, then builds and proves it. MIT, EN/AR.", "lang": "en", "current": "index", "alternate": "ar/index.html", "toc": true}-->
 <main id="main" data-layout="story">
 <div class="hero"><div class="wrap">
 <p class="eyebrow">Idea → product · human-in-the-loop</p>
@@ -6,34 +6,34 @@
 <p class="lede">Pick Shown is a portable kit for coding agents: {{core}} core routers + {{pulled}} pulled-in skills, a {{rules}}-rule detector, and a hard rule — at every design decision the agent deals you real options, shows them, and waits. You pick. Then it builds.</p>
 <div class="cta-row"><a class="btn btn-red" href="#install">Clone the kit</a><a class="btn btn-ghost" href="proof.html">See the proof</a><a class="btn btn-ghost" href="#picker">Try the picker ↓</a></div>
 
-<div class="pane" id="picker" aria-label="Live picker demo">
+<div class="pane" id="picker" aria-label="Live picker demo" x-data="psPicker">
 <div class="pane-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span>
 <span>kit-ui · localhost · options gate</span><span class="verdict">● detector: 0 floor</span></div>
 <div class="pane-body"><div class="pane-main">
 <h2>Which direction?</h2><p class="sub">Three real current pages, shown as rendered — not described, not pre-picked. Press 1, 2 or 3, or choose none.</p>
 <div class="opts">
-<button class="opt" data-pick="1" data-name="Catalog" aria-pressed="false"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current Pick Shown catalog page"><span class="cap"><b>Catalog</b><br>Every skill and tool, grouped.</span></button>
-<button class="opt" data-pick="2" data-name="Pulled-in" aria-pressed="false"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current pulled-in skills page: {{core}} core routers + {{pulled}} pulled-in skills first-class"><span class="cap"><b>Pulled-in</b><br>{{pulled}} third-party skills, first-class.</span></button>
-<button class="opt" data-pick="3" data-name="Proof" aria-pressed="false"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/picker-proof.webp" srcset="assets/picker-proof.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current proof page with legible artefacts"><span class="cap"><b>Proof</b><br>Legible artefacts, limits labelled.</span></button>
+<button class="opt" data-pick="1" data-name="Catalog" aria-pressed="false" x-on:click="pick" x-bind:aria-pressed="pressed"><span class="num">1</span><span class="stamp">PICKED</span><img src="assets/picker-catalog.webp" srcset="assets/picker-catalog.webp 800w, assets/picker-catalog-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current Pick Shown catalog page"><span class="cap"><b>Catalog</b><br>Every skill and tool, grouped.</span></button>
+<button class="opt" data-pick="2" data-name="Pulled-in" aria-pressed="false" x-on:click="pick" x-bind:aria-pressed="pressed"><span class="num">2</span><span class="stamp">PICKED</span><img src="assets/picker-pulled.webp" srcset="assets/picker-pulled.webp 800w, assets/picker-pulled-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current pulled-in skills page: {{core}} core routers + {{pulled}} pulled-in skills first-class"><span class="cap"><b>Pulled-in</b><br>{{pulled}} third-party skills, first-class.</span></button>
+<button class="opt" data-pick="3" data-name="Proof" aria-pressed="false" x-on:click="pick" x-bind:aria-pressed="pressed"><span class="num">3</span><span class="stamp">PICKED</span><img src="assets/picker-proof.webp" srcset="assets/picker-proof.webp 800w, assets/picker-proof-1600.webp 1280w" sizes="(max-width: 760px) 92vw, 520px" decoding="async" alt="Current proof page with legible artefacts"><span class="cap"><b>Proof</b><br>Legible artefacts, limits labelled.</span></button>
 </div>
-<div class="pick-row"><button class="none-btn" aria-pressed="false">None of these — deal again</button>
-<button class="confirm" id="confirm-pick" disabled>Confirm pick</button>
-<span class="pick-status" id="pick-status" role="status">Nothing selected yet. The agent waits.</span></div>
+<div class="pick-row"><button class="none-btn" data-pick="none" aria-pressed="false" x-on:click="pick" x-bind:aria-pressed="pressed">None of these — deal again</button>
+<button class="confirm" id="confirm-pick" disabled x-on:click="confirm" x-bind:disabled="confirmDisabled" x-text="confirmLabel">Confirm pick</button>
+<span class="pick-status" id="pick-status" role="status" x-text="status" x-bind:class="statusClass">Nothing selected yet. The agent waits.</span></div>
 </div>
-<aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log">gate: <span class="a">WAITING-HUMAN</span>
+<aside class="pane-side" aria-label="Gate log"><p class="log" id="gate-log"><span data-static>gate: <span class="a">WAITING-HUMAN</span>
 options shown: 3 real pages
 recommendation: labelled only
 commit: <span class="r">blocked</span> until you pick
 
 <span class="a">Floor</span> = blocks readiness
 <span class="a">Reflex</span> = AI-default, justify it
-<span class="a">Finish</span> = polish, never buys a pass</p></aside>
+<span class="a">Finish</span> = polish, never buys a pass</span><template x-for="line in logLines" x-bind:key="line.text"><span x-bind:class="line.cls" x-text="line.text"></span></template></p></aside>
 </div></div>
 </div></div>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>{{core}} core routers + {{pulled}} pulled-in skills <i>✦</i></span><span>{{rules}} detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span><span>{{core}} core routers + {{pulled}} pulled-in skills <i>✦</i></span><span>{{rules}} detector rules <i>✦</i></span><span>Options shown, not described <i>✦</i></span><span>MIT licensed <i>✦</i></span><span>EN + AR <i>✦</i></span><span>Multi-harness <i>✦</i></span><span>No invented stats <i>✦</i></span><span>Human picks <i>✦</i></span></div></div>
 
-<section id="grievance" style="padding-bottom:0"><div class="wrap">
+<!--toc--><section id="grievance" style="padding-bottom:0"><div class="wrap">
 <div class="sec-head reveal"><div><p class="kicker">The grievance</p><h2>Your agent already<br>decided for you.</h2></div>
 <p>Ask for a site and the model quietly picks the direction, the colours, the copy and the proof — then presents the result as if it were your taste. It is not malice. It is a default with no one assigned to stop it.</p></div>
 <div class="griev">
@@ -47,14 +47,14 @@ commit: <span class="r">blocked</span> until you pick
 <section><div class="wrap">
 <div class="sec-head reveal"><div><p class="kicker">Exhibit A · the slop test</p><h2>Drag. Left is the reflex.<br>Right is the work.</h2></div>
 <p>Every agent can produce the left side in one prompt. The kit's detector names why it fails — then the process replaces it with inventory, copy, and options you actually chose.</p></div>
-<div class="compare reveal" style="--split:50%">
+<div class="compare reveal" style="--split:50%" x-data="psCompare" x-bind:style="splitStyle">
 <div class="cmp-layer slop"><span class="pill">✨ AI-powered platform</span><h3>Elevate your workflow</h3><p>Seamlessly unlock next-level synergy with our cutting-edge, game-changing solution designed for modern teams.</p>
 <div class="cards"><div>🚀<br><b>Fast</b><br>Blazing performance</div><div>🔒<br><b>Secure</b><br>Enterprise-grade</div><div>📈<br><b>Scale</b><br>Grow without limits</div></div></div>
 <div class="cmp-layer cmp-after real"><p class="kicker">Pick Shown · detector 0 floor</p><h3>Options picked, not assumed.</h3>
 <div class="rows"><div><span>Core routers</span><b>{{core}}</b></div><div><span>Detector rules</span><b>{{rules}}</b></div><div><span>Licence</span><b>MIT</b></div><div><span>Invented testimonials</span><b>0</b></div></div></div>
 <span class="cmp-tag tag-b">BEFORE · SLOP</span><span class="cmp-tag tag-a">AFTER · SHOWN</span>
 <div class="cmp-handle" aria-hidden="true"></div>
-<input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Compare slop before and shown after">
+<input class="cmp-range" type="range" min="4" max="96" value="50" aria-label="Compare slop before and shown after" x-model="split">
 </div></div></section>
 
 <section class="dark" id="method"><div class="wrap">
@@ -125,9 +125,9 @@ commit: <span class="r">blocked</span> until you pick
 <figure class="reveal"><img src="assets/proof-brief.webp" srcset="assets/proof-brief.webp 800w, assets/proof-brief-1600.webp 720w" sizes="(max-width: 760px) 92vw, 520px" loading="lazy" decoding="async" alt="Brief upscale: one legible panel"><figcaption><span>Brief upscale</span><b>PROOF</b></figcaption></figure>
 </div>
 <div class="run-grid">
-<div class="run-cell reveal"><h3>Check this site the way CI does</h3><div class="cmd"><code>python3 tools/pages_crawl.py</code><button class="copy" data-copy="python3 tools/pages_crawl.py">Copy</button></div><p>Every internal link, image and anchor on these pages, resolved under the Pages subpath.</p></div>
-<div class="run-cell reveal"><h3>Run the detector on the kit itself</h3><div class="cmd"><code>python3 tools/detector.py . --summary</code><button class="copy" data-copy="python3 tools/detector.py . --summary">Copy</button></div><p>{{rules}} rules against its own repo. Floor findings block readiness — including ours.</p></div>
-<div class="run-cell reveal"><h3>Verify your install before intake</h3><div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" data-copy="python3 tools/agent_doctor.py">Copy</button></div><p>Workspace, MCP roots and session fingerprint must match the kit root, or it fails closed.</p></div>
+<div class="run-cell reveal"><h3>Check this site the way CI does</h3><div class="cmd"><code>python3 tools/pages_crawl.py</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="python3 tools/pages_crawl.py">Copy</button></div><p>Every internal link, image and anchor on these pages, resolved under the Pages subpath.</p></div>
+<div class="run-cell reveal"><h3>Run the detector on the kit itself</h3><div class="cmd"><code>python3 tools/detector.py . --summary</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="python3 tools/detector.py . --summary">Copy</button></div><p>{{rules}} rules against its own repo. Floor findings block readiness — including ours.</p></div>
+<div class="run-cell reveal"><h3>Verify your install before intake</h3><div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="python3 tools/agent_doctor.py">Copy</button></div><p>Workspace, MCP roots and session fingerprint must match the kit root, or it fails closed.</p></div>
 </div>
 </div></section>
 
@@ -140,10 +140,10 @@ commit: <span class="r">blocked</span> until you pick
 <li><div><b>Answer the intake</b><span>Product, platform, stack, language, budget. You pick the path; the kit follows it.</span></div></li>
 </ol></div>
 <div class="term reveal"><div class="term-bar"><span class="dot" style="background:#e63b2e"></span><span class="dot" style="background:#e8a33d"></span><span class="dot" style="background:#1f7a6d"></span><span>terminal — the only install route</span></div>
-<div class="cmd"><code>git clone https://github.com/hadyfayed/pick-shown.git</code><button class="copy" data-copy="git clone https://github.com/hadyfayed/pick-shown.git">Copy</button></div>
-<div class="cmd"><code>cd pick-shown &amp;&amp; ./install.sh</code><button class="copy" data-copy="cd pick-shown && ./install.sh">Copy</button></div>
-<div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" data-copy="python3 tools/agent_doctor.py">Copy</button></div>
-<div class="cmd"><code>python3 tools/quickstart.py</code><button class="copy" data-copy="python3 tools/quickstart.py">Copy</button></div>
+<div class="cmd"><code>git clone https://github.com/hadyfayed/pick-shown.git</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="git clone https://github.com/hadyfayed/pick-shown.git">Copy</button></div>
+<div class="cmd"><code>cd pick-shown &amp;&amp; ./install.sh</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="cd pick-shown && ./install.sh">Copy</button></div>
+<div class="cmd"><code>python3 tools/agent_doctor.py</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="python3 tools/agent_doctor.py">Copy</button></div>
+<div class="cmd"><code>python3 tools/quickstart.py</code><button class="copy" x-data="psCopy" x-on:click="copy" x-text="label" data-copy="python3 tools/quickstart.py">Copy</button></div>
 </div></div></div></section>
 
 <section style="padding-top:0"><div class="wrap">

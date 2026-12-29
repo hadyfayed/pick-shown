@@ -9,6 +9,10 @@
 - Why vendored: Kit UI runs offline on loopback; no CDN, and
   the pick path must not depend on an install-time fetch.
   Served same-origin at `/alpine.js` behind the per-run token.
+- Pages site: `tools/build_site.py` copies this file + licence
+  verbatim into `docs/assets/` at build time (interactive pages
+  only) and `--check` floors on hash drift — this stays the single
+  source, never a second hand copy.
 - Source: https://registry.npmjs.org/@alpinejs/csp/-/csp-3.17.6.tgz
   Tarball integrity verified against the registry record
   (sha512-QK16UCE0RKyjeq2adGJkXsnDJ86hMensjw93+BybnEgcUz4dMy+e0lhucWjCZpNoKqfiyUBqYHckwVMOCanNuQ==,
