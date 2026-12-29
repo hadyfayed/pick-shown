@@ -32,6 +32,8 @@ kit-ui-event: none — after pick: seq N id event-id from ui-events.jsonl
 chat-fallback: none — only if Kit UI unreachable: explicit reason here
 
 ## Axis: runtime — Runtime / بيئة التشغيل
+<!-- Multi-pick/mix (optional): kit-ui: mode=multi max=2
+     in an HTML comment under the axis heading. -->
 | # | name | rationale |
 |---|---|---|
 | 1 | <first option> | <why it could win, trade-off named> |
