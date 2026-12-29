@@ -114,6 +114,10 @@ Two different gates; never blur them, never present one as the other.
 | 2 | <kind> | <why> | design/imagery-2.png |
 
 ## Design options
+<!-- Multi-pick/mix (optional): declare under any axis heading
+     kit-ui: mode=mix max=3 parts=hero,navigation,colors,typography
+     (in an HTML comment) — checkboxes + mix tray; records
+     design-pick: 2+3 + design-mix: hero=2 colors=3. -->
 | # | name | image |
 |---|---|---|
 | 1 | <direction name> | design/exports/option-1.png |
