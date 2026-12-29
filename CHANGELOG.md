@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v0.18.0 — 2026-12-29
 - Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
   "go with recommendations", KIT-124; stacked on multi-pick
   KIT-120 (landed via PR #78)): A1 confirm bottom sheet
@@ -26,7 +28,7 @@
   coal #14161a/paper #f3efe6/red #d63a2f; EN/AR, RTL logical
   properties, reduced-motion; CSP/POST/hash/Origin/no-JS
   unchanged. Fixtures kit_ui 100/100 (was 88/88); Mac host +
-  native Arabic UNVERIFIED. No release cut.
+  native Arabic UNVERIFIED.
 - Kit UI multi-pick + mix tray (hady pick 2026-12-29, option 1
   of 3 shown; KIT-120): an axis may declare
   `<!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->`
