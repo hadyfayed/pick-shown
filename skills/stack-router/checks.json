@@ -30,13 +30,6 @@
    "file_glob": "**/*",
    "severity": "REFLEX",
    "kit_rule_ref": null
-  },
-  {
-   "id": "stack-router.named-lane-alpine-no-build-interactivity",
-   "what_to_look_for": "Named lane: Alpine (no-build interactivity)",
-   "file_glob": "**/*",
-   "severity": "REFLEX",
-   "kit_rule_ref": null
   }
  ]
 }

@@ -1,8 +1,6 @@
-//! Design to code v3.3: export the selected frame (or the first frame on the page) as a
+//! Design to code v3.2: export the selected frame (or the first frame on the page) as a
 //! single file: React TSX split by runtime (Vite SPA / Next App Router server
 //! component / React Router framework route), React + Tailwind CSS v4, Astro,
-//! Alpine.js CSP build (x-data component, x-for/x-text rows, no x-html,
-//! no inline expressions — Alpine.data registration in-file),
 //! HTML+CSS, Vue SFC, Svelte, SwiftUI, server templates (Jinja / Twig / Tera /
 //! Askama / Nunjucks / Blade / Liquid / Go templ), or Manifest JSON. Also
 //! registers a Developer Mode codegen language.
@@ -2724,7 +2722,6 @@ enum Web {
     Vue,
     Svelte,
     Astro,
-    Alpine,
     Jinja,
     Twig,
     Tera,
@@ -2758,7 +2755,6 @@ impl Web {
             Web::Vue => "Vue SFC",
             Web::Svelte => "Svelte",
             Web::Astro => "Astro",
-            Web::Alpine => "Alpine.js (CSP build)",
             Web::Jinja => "Jinja template",
             Web::Twig => "Twig template",
             Web::Tera => "Tera template",
@@ -2780,9 +2776,6 @@ impl Web {
     /// Escaped interpolation of a row field as element text.
     fn row_text(self, field: &str) -> String {
         match self {
-            // Alpine: text rides x-text="row.<field>" (attrs), which
-            // escapes — never x-html. Content stays empty.
-            Web::Alpine => String::new(),
             Web::Vue | Web::Jinja | Web::Twig | Web::Tera | Web::Askama
             | Web::Nunjucks => format!("{{{{ row.{field} }}}}"),
             // Liquid does NOT autoescape: the filter is the safety.
@@ -3126,8 +3119,6 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
             // Colour fields carry design-token values (var(--color-…))
             // from the export itself; interpolation stays escaped.
             match ctx.web {
-                Web::Alpine => out.push_str(&format!(
-                    " x-bind:style=\"row.{field}\"")),
                 Web::Vue => out.push_str(&format!(
                     " :style=\"{{ color: row.{field} }}\"")),
                 Web::Svelte => out.push_str(&format!(" style:color={{row.{field}}}")),
@@ -3143,13 +3134,6 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
                     " style=\"color: {{{{ row.{field} }}}}\"")),
                 _ => {}
             }
-        }
-    }
-    if ctx.web == Web::Alpine {
-        if let Some(field) = ctx.template.as_ref()
-            .and_then(|t| t.text_fields.get(&ir.id))
-        {
-            out.push_str(&format!(" x-text=\"row.{field}\""));
         }
     }
     if !ir.layer.is_empty() && !ir.synthetic {
@@ -3192,7 +3176,7 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
             Web::Astro | Web::ReactNext => {
                 out.push_str(" method=\"post\" data-form-todo=\"wire action/handler\"");
             }
-            _ if ctx.web.is_template() || ctx.web == Web::Alpine => {
+            _ if ctx.web.is_template() => {
                 out.push_str(" method=\"post\" action=\"\" data-form-todo=\"wire endpoint\"");
             }
             _ => {}
@@ -3278,11 +3262,6 @@ fn markup(ctx: &mut Ctx, ir: &Ir, depth: usize, out: &mut String, extra: &str) {
                 markup_node(ctx, ir, depth, out, " v-if=\"row.divider\"");
                 return;
             }
-            Web::Alpine => {
-                markup_node(ctx, ir, depth, out,
-                    " x-show=\"row.divider\" x-cloak");
-                return;
-            }
             Web::Blade => {
                 out.push_str(&format!("{indent}@if($row['divider'])\n"));
                 markup_node(ctx, ir, depth + 1, out, extra);
@@ -3330,15 +3309,6 @@ fn markup(ctx: &mut Ctx, ir: &Ir, depth: usize, out: &mut String, extra: &str) {
                 Web::Vue => {
                     markup_node(ctx, &dedupe.child, depth + 1, out,
                         &format!(" v-for=\"row in {array_name}\" :key=\"row.{key_field}\""));
-                }
-                Web::Alpine => {
-                    // CSP build: x-for expression is a plain property
-                    // path on the registered component; key binds the
-                    // row field. Row text via x-text (escaped).
-                    out.push_str(&format!(
-                        "{indent}  <template x-for=\"row in {array_name}\" x-bind:key=\"row.{key_field}\">\n"));
-                    markup_node(ctx, &dedupe.child, depth + 2, out, "");
-                    out.push_str(&format!("{indent}  </template>\n"));
                 }
                 Web::Svelte => {
                     out.push_str(&format!("{indent}  {{#each {array_name} as row (row.{key_field})}}\n"));
@@ -3454,7 +3424,7 @@ fn generated_note(frame: &Value, target: &str, ir: &Ir) -> String {
     let placeholders = count_where(ir, &|n| is_placeholder(n));
     let actions = count_where(ir, &|n| n.tag == "button");
     let forms = count_where(ir, &|n| n.tag == "form");
-    format!("Generated by design2code v3.3 (FigCraft plugin) from frame \"{}\" — {target}.\n\
+    format!("Generated by design2code v3.2 (FigCraft plugin) from frame \"{}\" — {target}.\n\
              Tokens: every colour is a defined token (bound variable first, then value-match,\n\
              then a palette token to rename); repeated spacing/type/radius are rem tokens.\n\
              Layout: flow inferred from auto-layout or geometry, logical properties for RTL,\n\
@@ -3747,40 +3717,6 @@ fn emit_web(web: Web, frame: &Value, ir: &Ir, tokens: &Tokens) -> String {
                  \x20 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\
                  \x20 <title>{}</title>\n  <style>\n    body {{ margin: 0; }}\n{}  </style>\n</head>\n<body>\n\
                  \x20 <main class=\"shell\">\n{body}  </main>\n</body>\n</html>\n",
-                esc_text(s(frame, "name")), css_block(false))
-        }
-        Web::Alpine => {
-            // Alpine CSP lane: component registered with Alpine.data
-            // (no inline expressions, no unsafe-eval), rows are data
-            // on the component, text via x-text (escaped, no x-html).
-            // Runtime is NOT inlined: vendor @alpinejs/csp pinned
-            // exact offline and load it after this registration.
-            let (lang, dir) = if rtl { ("ar", " dir=\"rtl\"") } else { ("en", "") };
-            let component = { let mut c = name.chars(); match c.next() { Some(first) => first.to_lowercase().collect::<String>() + c.as_str(), None => "frame".to_string() } };
-            let data_fields: String = ctx.arrays.iter()
-                .map(|a| {
-                    let rows: Vec<String> = a.rows.iter().map(|row| {
-                        let fields: Vec<String> = row.iter().map(|(n, v)| match v {
-                            FieldVal::Str(s) if n.ends_with("Color") => format!("{n}: \"color: {}\"", esc_js(s)),
-                            FieldVal::Str(s) => format!("{n}: \"{}\"", esc_js(s)),
-                            FieldVal::Bool(b) => format!("{n}: {b}"),
-                        }).collect();
-                        format!("      {{ {} }}", fields.join(", "))
-                    }).collect();
-                    format!("    {}: [\n{},\n    ],\n", a.name, rows.join(",\n"))
-                }).collect();
-            format!(
-                "<!doctype html>\n<!-- {note} -->\n<!-- Alpine CSP lane: vendor @alpinejs/csp pinned exact (3.17.6 proven) offline with its MIT licence; move the registration script below into an external .js file (inline script would break script-src 'self') and load it BEFORE the CSP runtime; page CSP script-src 'self' (standard build would force unsafe-eval). Enhance, never gate: content/forms work with JS off. -->\n<html lang=\"{lang}\"{dir}>\n<head>\n\
-                 \x20 <meta charset=\"utf-8\" />\n\
-                 \x20 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\
-                 \x20 <title>{}</title>\n  <style>\n    body {{ margin: 0; }}\n    [x-cloak] {{ display: none !important; }}\n{}  </style>\n</head>\n<body>\n\
-                 \x20 <main class=\"shell\" x-data=\"{component}\">\n{body}  </main>\n\
-                 \x20 <script>\n\
-                 \x20 document.addEventListener(\"alpine:init\", function () {{\n\
-                 \x20   Alpine.data(\"{component}\", function () {{\n\
-                 \x20     return {{\n{data_fields}\
-                 \x20     }};\n  }});\n}});\n  </script>\n\
-                 \x20 <!-- TODO(agent): extract registration above to external .js, then load vendored @alpinejs/csp pinned script after it. -->\n</body>\n</html>\n",
                 esc_text(s(frame, "name")), css_block(false))
         }
         Web::Vue => {
@@ -4186,7 +4122,6 @@ enum Target {
     Vue,
     Svelte,
     Astro,
-    Alpine,
     Jinja,
     Twig,
     Tera,
@@ -4208,7 +4143,6 @@ impl Target {
             "vue" | "vue sfc" => Target::Vue,
             "svelte" => Target::Svelte,
             "astro" => Target::Astro,
-            "alpine" | "alpine.js" | "alpine.js (csp build)" | "alpine csp" => Target::Alpine,
             "next" | "react next" | "react tsx (next app router)" | "next app router" => Target::ReactNext,
             "react-router" | "react router" | "react tsx (react router)" => Target::ReactRouter,
             "jinja" | "jinja2" | "jinja template" => Target::Jinja,
@@ -4235,7 +4169,6 @@ impl Target {
             Target::Vue => "vue",
             Target::Svelte => "svelte",
             Target::Astro => "astro",
-            Target::Alpine => "alpine",
             Target::Jinja => "jinja",
             Target::Twig => "twig",
             Target::Tera => "tera",
@@ -4252,7 +4185,7 @@ impl Target {
         match self {
             Target::React | Target::ReactNext | Target::ReactRouter
             | Target::Tailwind => "tsx",
-            Target::Html | Target::Askama | Target::Alpine => "html",
+            Target::Html | Target::Askama => "html",
             Target::Vue => "vue",
             Target::Svelte => "svelte",
             Target::Astro => "astro",
@@ -4270,7 +4203,7 @@ impl Target {
     }
     fn mime(self) -> &'static str {
         match self {
-            Target::Html | Target::Alpine => "text/html",
+            Target::Html => "text/html",
             Target::Manifest => "application/json",
             _ => "text/plain",
         }
@@ -4285,7 +4218,6 @@ impl Target {
             Target::Vue => emit_web(Web::Vue, frame, ir, tokens),
             Target::Svelte => emit_web(Web::Svelte, frame, ir, tokens),
             Target::Astro => emit_web(Web::Astro, frame, ir, tokens),
-            Target::Alpine => emit_web(Web::Alpine, frame, ir, tokens),
             Target::Jinja => emit_web(Web::Jinja, frame, ir, tokens),
             Target::Twig => emit_web(Web::Twig, frame, ir, tokens),
             Target::Tera => emit_web(Web::Tera, frame, ir, tokens),
@@ -4431,10 +4363,6 @@ mod tests {
         assert_eq!(Target::parse("Manifest JSON"), Target::Manifest);
         assert_eq!(Target::Manifest.extension(), "json");
         assert_eq!(Target::parse("Astro"), Target::Astro);
-        assert_eq!(Target::parse("Alpine.js (CSP build)"), Target::Alpine);
-        assert_eq!(Target::parse("alpine"), Target::Alpine);
-        assert_eq!(Target::Alpine.extension(), "html");
-        assert_eq!(Target::Alpine.slug(), "alpine");
         assert_eq!(Target::Astro.extension(), "astro");
         assert_eq!(Target::parse("React TSX (Next App Router)"), Target::ReactNext);
         assert_eq!(Target::parse("react-router"), Target::ReactRouter);
@@ -4558,25 +4486,6 @@ mod tests {
         assert!(askama.contains("pub struct GoldenPageTemplate"));
         let liquid = emit_golden(Target::Liquid);
         assert!(liquid.contains("{% schema %}") && liquid.contains("{% endschema %}"));
-        let alpine = emit_golden(Target::Alpine);
-        assert!(alpine.contains("x-data=\"goldenPage\""),
-            "Alpine must emit x-data component:\n{alpine}");
-        assert!(alpine.contains("Alpine.data(\"goldenPage\""),
-            "Alpine CSP registration missing:\n{alpine}");
-        assert!(alpine.contains("<template x-for=\"row in "),
-            "Alpine rows must loop with x-for:\n{alpine}");
-        assert!(alpine.contains("x-text=\"row.title\""),
-            "Alpine row text must ride x-text:\n{alpine}");
-        assert!(!alpine.contains("x-html"),
-            "Alpine must never emit x-html:\n{alpine}");
-        assert!(!alpine.contains("unsafe-eval") || alpine.contains("would force unsafe-eval"),
-            "Alpine must not require unsafe-eval:\n{alpine}");
-        assert!(!alpine.contains("<script>{{evil}}"),
-            "Alpine leaked hostile copy:\n{alpine}");
-        assert!(alpine.contains("&lt;script&gt;"),
-            "Alpine hostile copy not escaped:\n{alpine}");
-        assert!(alpine.contains("@alpinejs/csp"),
-            "Alpine must name the CSP build:\n{alpine}");
         let templ = emit_golden(Target::Templ);
         assert!(templ.contains("package components"));
         assert!(templ.contains("templ GoldenPage()"));

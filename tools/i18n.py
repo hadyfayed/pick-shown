@@ -140,11 +140,6 @@ def init(dest, locales):
         else:
             shutil.copy(src, dest / "_i18n" / f"{loc}.json")
     shutil.copy(starter / "page.html.tmpl", dest / "page.html.tmpl")
-    # Alpine lane starter: CSP components, EN/AR from same dictionaries.
-    shutil.copy(starter / "alpine-components.html.tmpl",
-                dest / "alpine-components.html.tmpl")
-    shutil.copy(starter / "alpine-components.js",
-                dest / "alpine-components.js")
     print(f"i18n starter -> {dest} ({','.join(locales)}); render: "
           f"python3 tools/i18n.py render {dest} {dest}/dist")
     return 0
@@ -168,12 +163,6 @@ def fixtures():
         check_case("ar rendered rtl + Arabic-Indic count",
                    'lang="ar" dir="rtl"' in ar and "٣٨" in ar)
         check_case("hreflang pair present", 'hreflang="ar"' in en and 'hreflang="en"' in ar)
-        alp_en = (d / "dist/alpine-components.html").read_text()
-        alp_ar = (d / "dist/ar/alpine-components.html").read_text()
-        check_case("alpine starter EN/AR single-source",
-                   'x-data="drawer"' in alp_en and 'dir="rtl"' in alp_ar
-                   and "{{t:" not in alp_en + alp_ar
-                   and (d / "alpine-components.js").exists())
         # drift fixture: drop an AR key + separate page tree
         arj = json.loads((d / "_i18n/ar.json").read_text())
         arj.pop("nav.home")

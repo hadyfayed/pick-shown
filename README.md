@@ -2,7 +2,7 @@
 
 # Pick Shown
 
-![Options picked, not assumed — 38 core routers, 104 pulled-in skills, 241 detector rules](docs/assets/social-preview.png)
+![Options picked, not assumed — 38 core routers, 104 pulled-in skills, 236 detector rules](docs/assets/social-preview.png)
 
 **Idea to product for AI agents. Design included, human decides.**
 
@@ -112,7 +112,7 @@ optimism.
 
 ```sh
 python3 tools/detector.py <project-or-site-or-SVG> [--summary] [--json] [--html FILE]
-python3 tools/detector.py --rules   # 241-rule catalogue: Floor / Reflex / Finish
+python3 tools/detector.py --rules   # 236-rule catalogue: Floor / Reflex / Finish
 ```
 
 One command over every gate: design-lint, anti-repetition, frontend,
