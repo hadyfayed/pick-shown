@@ -1,33 +1,23 @@
 # Changelog
 
 ## Unreleased
-- Kit UI Alpine foundation (hady 2026-12-29: add ALL Alpine
-  improvements, slice A non-design, KIT-114): the split Alpine-nav +
-  vanilla-IIFE page is now ONE Alpine CSP component owning all
-  state — pair preview/Prefer, presence, dirty/stale, `x-for`
-  axis tabs + filmstrip (no innerHTML rebuild; static stage kept
-  for no-JS/export). Draft autosave of picks+notes to
-  localStorage keyed by `options_sha`, restored on reload with a
-  toast (cache, never truth; pruned, cleared after a recorded
-  pick). Options changing on disk now update in place — rail/
-  main/preview swapped from a fresh server render, picks, notes,
-  scroll, filters and collapsed axes preserved, no morph plugin
-  vendored (deferred with an Apply banner while typing; reload
-  banner remains the fallback). Cmd/Ctrl-K jump palette over
-  axes+options, within-axis filters (hide rejected, only
-  unsettled, search now filters cards too), `?` shortcuts
-  overlay, roving-tabindex `role=tab`/`aria-selected` tabs and
-  filmstrip with arrow/Home/End keys and focus return,
-  `x-transition` motion under `prefers-reduced-motion`, live
-  sidebar progress (count, bar, `aria-valuenow`), autogrow
-  notes with a rail note dot and unsaved indicator, and
-  toast + compact-density / light-preview-backdrop toggles
-  (persisted). Server form POST, hash binding, Origin checks
-  and CSP `script-src 'self'` unchanged; Alpine still enhances,
-  never gates. EN/AR strings throughout. Fixtures 77/77 (was
-  62/62); headless-Chromium CDP proof 18/18 EN/AR/mobile
-  (palette, filters, live update preserving picks/notes/scroll,
-  draft restore); Mac host UNVERIFIED.
+- Feed-watch winners (generic, no source names/code in repo):
+  script-execution approval gate for fetched skills — every
+  `skills-lock.json` entry declares `scriptsAllowed` (default
+  false; deck is the one reviewed exception with `scriptsReason`,
+  never run by install), and `tools/skills_lock.py script-gate`
+  scans installed vendor trees in all mirrors for
+  script/executable/shebang/symlink files, failing closed on
+  unapproved code. Wired into fetch (dies the install),
+  `agent_doctor` (`fetched-scripts` floor) and the detector
+  (`script-gate` checker); present-vs-install separation is now
+  enforced, not just documented (selftest 5/5). Pixels-first
+  visual-QA triage — `tools/visual_qa.py triage`: within the diff
+  allowance PASS on pixel evidence with no model call (matching
+  EN/AR renders cost nothing); above allowance NEEDS-REVIEW with a
+  packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
+  fail-when-unsure checklist, packet.json) instead of bare FAIL
+  (selftest 16/16, was 13/13).
 - Pages site Alpine improvements (hady: add ALL Alpine improvements;
   slice B, non-design): the same vendored Alpine.js CSP build 3.17.6
   as Kit UI (single source `tools/assets/`, copied into

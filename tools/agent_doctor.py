@@ -353,6 +353,20 @@ def census_row(root, harness):
             f"({roots_summary})")
 
 
+def fetched_scripts_row(root):
+    """Script-execution approval gate row: fetched vendor trees
+    carry no unapproved code (present != install). Absent skip."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    try:
+        import skills_lock
+        violations, _ = skills_lock.script_gate_findings(root)
+    except Exception as e:  # checker broken = floor, not silence
+        violations = [f"script gate check failed: {e}"]
+    return ("fetched-scripts", not violations,
+            "no unapproved script files in fetched vendor trees"
+            if not violations else "; ".join(violations))
+
+
 def check(root, do_handshake=True, workspace=None,
           session_mcp_roots=None, session_fingerprint=None,
           harness=None):
@@ -503,6 +517,7 @@ def check(root, do_handshake=True, workspace=None,
             "./install.sh --profile=core here, then restart. "
             "Any-version output never passes.",
             floor=True)
+    row(*fetched_scripts_row(root), floor=True)
     for name, ok, detail in gate_rows(root):
         row(name, ok, detail, floor=True)
     # FigCraft Snapshot (opt-in --extras=snapshot): row only when

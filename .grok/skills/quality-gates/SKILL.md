@@ -13,7 +13,10 @@ Run, don't assert. Evidence in projects/<name>/checks/.
   viewport; baselines from pinned env only; contrast floors.
 - Visual acceptance (`tools/visual_qa.py`, local only): `compare`
   baseline vs candidate (boxed regions, ignore clocks/ads, diff
-  budget); text over photo/gradient heroes measured with
+  budget); `triage` pixels-first — within allowance PASS with no
+  model call, above allowance a NEEDS-REVIEW packet
+  (baseline/candidate/diff + regions + fail-when-unsure checklist)
+  instead of bare FAIL; text over photo/gradient heroes measured with
   `contrast IMAGE --fg #rrggbb` on the background region before a
   pick (p5 ratio, not the mean); journeys as JSON/YAML compiled to
   Playwright specs with semantic locators (`compile`); broken

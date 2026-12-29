@@ -85,8 +85,7 @@ source; `/app.js` reads it from the page URL), Host + Origin/Sec-Fetch-Site chec
 `default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'` (sandboxed HTML previews, opaque origin),
 path containment, 64KB POST cap, atomic writes + fsync journal,
 idle shutdown (state polling is the heartbeat), no external
-requests/fonts/telemetry, no localStorage truth (draft cache
-only, below).
+requests/fonts/telemetry, no localStorage truth.
 
 ## Study
 
@@ -216,28 +215,5 @@ vendored pinned in `tools/assets/`, served same-origin
 no `unsafe-eval`, CSP unchanged. No-JS fallback: rail links are
 anchors, sections render expanded, the form POST is untouched;
 Alpine enhances navigation, never gates the pick. Export stays
-script-free (static tabs/filmstrip).
-
-Alpine foundation (hady 2026-12-29, slice A): ONE Alpine CSP
-component owns all page state — pair preview/Prefer, presence,
-dirty/stale, `x-for` tabs/filmstrip (static stage remains the
-no-JS/export render). Draft picks+notes autosave to
-localStorage keyed by `options_sha` and restore on reload
-(cache, never truth; pruned to 5/7 days, cleared after a
-recorded pick). Options changing on disk update in place:
-rail/main/preview are swapped from a fresh server render and
-re-inited, preserving picks, notes, scroll, filters and
-collapsed axes — no morph plugin (deferred with an Apply
-banner while typing; reload banner is the fallback). Cmd/Ctrl-K
-jump palette over axes+options; filters hide-rejected /
-only-unsettled / search (cards too); `?` shortcuts overlay;
-roving-tabindex tabs (`role=tab`, `aria-selected`) and
-filmstrip, arrow/Home/End, focus return from overlays;
-`x-transition` motion honouring `prefers-reduced-motion`; live
-sidebar progress; autogrow notes, rail note dot, unsaved
-indicator; toast + compact-density / light-backdrop toggles
-persisted in localStorage. Alpine CSP forbids expressions on
-`<iframe>`, so the sandboxed preview frame is painted from
-component state. Fixtures 77/77; headless-Chromium proof
-18/18 EN/AR/mobile; Mac host UNVERIFIED.
+script-free (static tabs/filmstrip). Fixtures 61/61.
 

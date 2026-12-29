@@ -409,6 +409,7 @@ CHECKERS = {
     # so --only/--skip/--changed silently could not select them.
     "completeness", "partials", "seo", "components", "plugins",
     "entry", "overflow", "page-design", "i18n", "diagram", "browser",
+    "script-gate",
 }
 
 # Scan roots for root-relative exemptions, set in main().
@@ -491,7 +492,7 @@ FALLBACK_RULE = {"design-lint": "design.finish", "repetition": "repetition.watch
                    "nohuman": "arabic.qa", "entry-state": "entry-state.scan",
                    "skill-census": "census.missing", "adapter": "adapter.contract",
                    "agent-config": "agent-config.security", "router": "router.artefact",
-                   "exec-bit": "kit.exec-bit"}
+                   "exec-bit": "kit.exec-bit", "script-gate": "lock.pins"}
 
 def finding(checker, severity, message, path=None, rule_id=None):
     # Validate, never crash: a subchecker emitting an uncatalogued
@@ -1485,6 +1486,7 @@ def check_kit(ctx):
         ("catalog", [ctx.py, str(TOOLS / "skill_catalog_check.py"), "--fixtures"]),
         ("evals", [ctx.py, str(TOOLS / "evals_check.py"), "--fixtures"]),
         ("lock", [ctx.py, str(TOOLS / "skills_lock.py"), "verify"]),
+        ("script-gate", [ctx.py, str(TOOLS / "skills_lock.py"), "script-gate"]),
         ("coverage", [ctx.py, str(TOOLS / "coverage_check.py")]),
         ("agent-tooling", [ctx.py, str(TOOLS / "agent_tooling_check.py"), "--json"]),
         ("component-a11y", [ctx.py, str(TOOLS / "component_a11y_check.py"), "--json"]),
