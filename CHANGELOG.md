@@ -1,6 +1,30 @@
 # Changelog
 
 ## Unreleased
+- Pages site Alpine improvements (hady: add ALL Alpine improvements;
+  slice B, non-design): the same vendored Alpine.js CSP build 3.17.6
+  as Kit UI (single source `tools/assets/`, copied into
+  `docs/assets/` at build time with hash-drift floor + licence, no
+  CDN/`unsafe-eval`) now loads only on interactive pages (home EN/AR,
+  search, catalog EN/AR, skills, tools, pulled EN/AR, flows).
+  Command palette gains full keyboard navigation (arrows/Home/End/
+  Enter/Esc, `aria-activedescendant`, listbox semantics); live search
+  is `x-for` text-bound with match highlighting, derived facet counts,
+  `?q=`/`kind` URL sync, a build-derived index (was a stale typed
+  copy: 37 skills, `diagramming` missing — now 38, also added to
+  skills/catalog rows) and server-rendered no-JS results; filters are
+  Alpine state with derived counts + `?f=` sync over server rows;
+  picker demo is an `x-data` state machine (aria-pressed, gate log,
+  1/2/3 keys); copy buttons and the compare slider (`x-model`
+  `--split`) are components; long pages get a scrollspy TOC,
+  back-to-top and intersect reveal. Non-interactive pages ship no
+  Alpine and keep the same palette/reveal/copy behaviour via a
+  vanilla fallback in `site.js` (also serves `docs/site`). EN/AR
+  string parity incl. Arabic-Indic counts; AR home English alt text
+  fixed, remaining AR drift recorded as KIT-113. Proof: build_site
+  fixtures, SEO/overflow/components/RTL 0 floor, Pages crawl
+  43 visited/0 errors, headless-Chromium 33/33 interaction checks
+  EN/AR/mobile with 0 console errors.
 
 ## v0.17.2 — 2026-12-29
 - Kit UI recommendation label (issue #60, reported against v0.17.0):

@@ -60,7 +60,7 @@ def page(root, f, ar):
           f'<p class="lede">From {f["groups"]} pinned sources in <code>skills-lock.json</code>, fetched at install, never committed. '
           f'Our {f["core"]} core skills are mostly routers and wrappers: they choose from these, add overrides, and enforce gates. '
           f'<a href="skills.html">Core routers</a> · <a href="https://github.com/hadyfayed/pick-shown/blob/main/LICENSES.md">Licences</a></p></div></div>')
-    return hero + '<section><div class="wrap">' + "".join(rows) + "</div></section></main>\n"
+    return hero + '<!--toc--><section><div class="wrap">' + "".join(rows) + "</div></section></main>\n"
 
 STALE = [
  (r"Honest status: the one-line `get\.sh` front door is \*\*not live yet\*\* —\nthere is no v[\d.]+ tag/release\..*?none is published\.",
@@ -103,7 +103,7 @@ def refresh(root, f, check=False):
         meta={"title":"مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown",
               "description":("المهارات المجلوبة في Pick Shown من مصادر مثبّتة مع التراخيص والموجّهات — مسودة عربية بانتظار مراجعة ناطق أصلي." if ar else
                              "{{pulled}} pulled-in third-party skills from {{groups}} pinned sources — they do the work; core routers choose and gate them."),
-              "lang":"ar" if ar else "en","current":"pulled",
+              "lang":"ar" if ar else "en","current":"pulled","toc":True,
               "alternate":"pulled.html" if ar else "ar/pulled.html"}
         body=page(root,f,ar)
         body=body.replace(f"{len(f['pulled'])} pulled-in","{{pulled}} pulled-in").replace(f"{len(f['pulled'])} مهارة","{{pulled}} مهارة")

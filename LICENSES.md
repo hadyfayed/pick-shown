@@ -26,7 +26,7 @@ check). Pin-bump process:
 
 ## Vendored runtime (committed, pinned — the one exception)
 
-### Alpine.js CSP build 3.17.6 — MIT (Kit UI navigation)
+### Alpine.js CSP build 3.17.6 — MIT (Kit UI + Pages site)
 
 `tools/assets/alpine-csp-3.17.6.min.js` is the `@alpinejs/csp`
 3.17.6 `dist/cdn.min.js`, committed because Kit UI must work
@@ -39,7 +39,11 @@ against the registry sha512; file sha256 + provenance in
 `tools/assets/LICENSE-alpine.md` (MIT, Caleb Porzio and
 contributors). Pin bumps are human-diff-reviewed like every
 other pin; the fixture suite pins the sha256 so a silent swap
-floors. This exception is for a runtime library the kit itself
+floors. The Pages site reuses the same vendored file:
+`tools/build_site.py` copies it + the licence into `docs/assets/`
+at build time (interactive pages only, hash-drift floors), so
+there is still exactly one committed source. This exception is
+for a runtime library the kit itself
 executes, not for third-party skills (fetched, never committed).
 
 ## Fetched at install time — third-party skill rules (not in git)

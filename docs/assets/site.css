@@ -354,3 +354,23 @@ main[data-layout="terminal-belt"] .fbtn[aria-pressed="true"]{background:var(--am
 .diagram-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px}
 .diagram-fig{margin:0;min-width:0}.diagram-fig img{display:block;border:2px solid currentColor}
 .diagram-fig figcaption{font-size:.85rem;margin-top:6px;overflow-wrap:anywhere}
+
+/* Alpine slice B: scrollspy TOC, back-to-top, palette active row,
+   search match highlight, facet counts (existing tokens only) */
+.toc{position:sticky;top:0;z-index:40;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px max(16px,calc((100% - 1180px)/2));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc-label{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);white-space:nowrap;margin-inline-end:6px}
+[lang=ar] .toc-label{letter-spacing:0}
+.toc-link{white-space:nowrap;text-decoration:none;font-size:13.5px;font-weight:600;color:var(--mut);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;min-height:32px;display:inline-flex;align-items:center}
+.toc-link:hover{color:var(--ink);border-color:var(--ink)}
+.toc-link.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.back-top{position:fixed;inset-inline-end:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:20px;font-weight:900;display:none;place-items:center;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.back-top.on{display:grid}
+.back-top:hover{background:var(--ink);color:var(--paper)}
+.pal-box li.active a{background:#26272e}
+.pal-box li.pal-none{padding:12px 14px;color:var(--mut-d)}
+mark{background:#f7d774;color:inherit;border-radius:3px;padding:0 1px}
+.fcount{font-family:var(--mono);font-size:12px;opacity:.75}
+.fcount:empty{display:none}
+.log-line{display:block}
+[hidden]{display:none!important}
