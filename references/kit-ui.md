@@ -153,7 +153,7 @@ pair preview fits that files+CLI truth, own code in
   on this axis, pivot = re-deal in a new direction (notes say
   why), finish = build the pick and gate it.
 
-## Multi-pick / mix tray (hady pick 2026-12-29, option 1)
+## Multi-pick / mix tray (hady pick 2026-12-29, option 1; KIT-120)
 
 A user may like 2 or 3 options, or a mix (hero of 2, colors of
 3). Opt in per axis with a declaration under its heading —
