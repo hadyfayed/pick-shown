@@ -68,7 +68,7 @@ before build; blank/missing = Floor (`tools/routing_check.py`).
 | New screens/app/design system in FigCraft | `figcraft-design` |
 | Critique/audit/polish of existing design or UI | `design-review` (+Impeccable) |
 | Frontend code review | `frontend-code-review` |
-| CSS framework choice/theming, tokens | `css-frameworks` |
+| CSS/theming/tokens; Alpine lane | `css-frameworks` |
 | UI motion design/build/review/removal | `motion-design` (Emil rules; wrapper wins) |
 | Vector/raster (VC/PC) | `artcraft-production` (wrapper wins; `artcraft_decide.py <job>`) |
 | Banner/social/OG/favicon/asset sets | `brand-assets` |

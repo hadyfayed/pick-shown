@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<!-- deliberate break: alpine.toggle-aria -->
+<html lang="en" dir="ltr"><head><meta charset="utf-8"></head>
+<body><div x-data="drawer">
+<button type="button" x-on:click="toggle" aria-controls="d">Menu</button>
+<nav id="d" x-show="open" x-cloak><a href="#">Home</a></nav>
+</div></body></html>
