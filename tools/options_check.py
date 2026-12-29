@@ -167,7 +167,7 @@ def _pick_set(value):
     """Pick value as a set: '2' -> ['2'], '2+3' -> ['2','3'],
     'none' -> [], 'Option 2+3' -> ['2','3']. None = malformed
     (none+number, duplicates, non-numeric member). Multi/mix
-    picks (KIT-118) record every member; gates check them all."""
+    picks (KIT-120) record every member; gates check them all."""
     if value and re.search(r"\+\s*none\b|\bnone\s*\+",
                            value, re.I):
         return None
@@ -588,7 +588,7 @@ def _choice_gate(project, text, status, floor,
                 covered[axis] = ("none" if _is_none_pick(str(val))
                                  else "+".join(vals or [])
                                  or str(val))
-            # pick_sets (KIT-118) is authoritative when present;
+            # pick_sets (KIT-120) is authoritative when present;
             # legacy journals without it compare via picks above.
             for axis, vals in (e.get("pick_sets") or {}).items():
                 covered[axis] = "+".join(str(v) for v in vals)
@@ -1252,7 +1252,7 @@ def _fixture_cases_extra(td):
     (jpg / "design/option-1.jpg").write_bytes(sof)
     cases.append(("valid JPEG header+size passes",
                   findings(jpg) == []))
-    # Multi/mix picks (KIT-118): set + recipe, journal pick_sets.
+    # Multi/mix picks (KIT-120): set + recipe, journal pick_sets.
     def multi_manifest(declare=True, pick="1+2",
                        mix="hero=1 colors=2", maxv=2):
         text = GOOD.replace("status: awaiting-pick",

@@ -2486,7 +2486,7 @@ def _fixtures_alpine(check, td):
           and "http://" not in APP_JS and "https://" not in APP_JS)
 
 def _fixtures_multi(check, req, td):
-    """Multi-pick + mix tray (hady option 1, KIT-118)."""
+    """Multi-pick + mix tray (hady option 1, KIT-120)."""
     m = Path(td) / "multi"; m.mkdir()
     (m / "OPTIONS.md").write_text(
         "status: awaiting-pick\n"

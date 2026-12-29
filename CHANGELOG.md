@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Kit UI multi-pick + mix tray (hady pick 2026-12-29, option 1
-  of 3 shown; KIT-118): an axis may declare
+  of 3 shown; KIT-120): an axis may declare
   `<!-- kit-ui: mode=multi|mix max=3 parts=hero,colors -->`
   under its heading (default single unchanged, generic CHOICE
   axes too). Multi/mix axes render checkboxes (none exclusive)
