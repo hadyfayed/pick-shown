@@ -3,7 +3,7 @@
 ## Unreleased
 - Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
   "go with recommendations", KIT-124; stacked on the
-  multi-pick tray PR #72 / KIT-120): A1 confirm bottom sheet
+  multi-pick tray PR #75 / KIT-120, whose content lands with this PR): A1 confirm bottom sheet
   over the dimmed stage (picks+notes+preview hashes+Reopen
   per axis, open axis named, Done blocked, Esc/back records
   nothing; no-JS direct submit unchanged); B preview
@@ -46,6 +46,23 @@
   preserve sets + part selects; EN/AR strings. Fixtures:
   kit_ui 88/88 (was 77/77), options_check 57/57 (was 52/52);
   Mac host + native Arabic UNVERIFIED.
+- Feed-watch winners (generic, no source names/code in repo):
+  script-execution approval gate for fetched skills — every
+  `skills-lock.json` entry declares `scriptsAllowed` (default
+  false; deck is the one reviewed exception with `scriptsReason`,
+  never run by install), and `tools/skills_lock.py script-gate`
+  scans installed vendor trees in all mirrors for
+  script/executable/shebang/symlink files, failing closed on
+  unapproved code. Wired into fetch (dies the install),
+  `agent_doctor` (`fetched-scripts` floor) and the detector
+  (`script-gate` checker); present-vs-install separation is now
+  enforced, not just documented (selftest 5/5). Pixels-first
+  visual-QA triage — `tools/visual_qa.py triage`: within the diff
+  allowance PASS on pixel evidence with no model call (matching
+  EN/AR renders cost nothing); above allowance NEEDS-REVIEW with a
+  packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
+  fail-when-unsure checklist, packet.json) instead of bare FAIL
+  (selftest 16/16, was 13/13).
 - Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
   improvements; KIT-115): named lane in `css-frameworks` +
   `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,
