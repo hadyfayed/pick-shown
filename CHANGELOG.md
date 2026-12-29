@@ -2,8 +2,8 @@
 
 ## Unreleased
 - Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
-  "go with recommendations", KIT-124; stacked on the
-  multi-pick tray PR #75 / KIT-120, whose content lands with this PR): A1 confirm bottom sheet
+  "go with recommendations", KIT-124; stacked on multi-pick
+  KIT-120 (landed via PR #78)): A1 confirm bottom sheet
   over the dimmed stage (picks+notes+preview hashes+Reopen
   per axis, open axis named, Done blocked, Esc/back records
   nothing; no-JS direct submit unchanged); B preview
