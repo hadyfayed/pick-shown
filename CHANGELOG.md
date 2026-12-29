@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v0.17.2 — 2026-12-29
 - Kit UI recommendation label (issue #60, reported against v0.17.0):
   the preview meta grid rendered the recommendation under a
   "CHANGES" heading; it now reads RECOMMENDATION (AR التوصية).
