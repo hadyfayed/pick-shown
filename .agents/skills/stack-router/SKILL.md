@@ -49,6 +49,14 @@ auth/payments/data layer silently absent; verify claimed without
 output. Detail: references/stack-router.md. Gate:
 `tools/stack_check.py` in detector.
 
+## Named lane: Alpine (no-build interactivity)
+
+Server/static HTML + local interactivity: offer **Alpine lane**
+beside React/Vue. CSP build only (`@alpinejs/csp` pin,
+vendored+licence; standard=`unsafe-eval`, floored). STACK.md: pin,
+path+sha256, CSP `script-src 'self'`, EN/AR, no-JS fallback. Census
+first (user Alpine skill=use-existing); kit lane=css-frameworks+
+starter+`alpine.*`, no fetched skill.
 Library-first: references/engineering-principles.md.
 
 Workspace architecture: references/workspace-architecture.md

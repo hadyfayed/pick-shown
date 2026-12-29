@@ -46,7 +46,7 @@
       "skill": "css-frameworks",
       "decision": "pull-missing",
       "reason": "fixture harness has none",
-      "kit_hash": "543703e53caf82b7",
+      "kit_hash": "98c45a081ac3e126",
       "existing_hash": null,
       "existing_path": null
     },

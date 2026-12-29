@@ -18,6 +18,22 @@
   packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
   fail-when-unsure checklist, packet.json) instead of bare FAIL
   (selftest 16/16, was 13/13).
+- Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
+  improvements; KIT-115): named lane in `css-frameworks` +
+  `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,
+  vendored pinned runtime exception, EN/AR, census/routing);
+  interactive starter in `templates/i18n/`
+  (`alpine-components.html.tmpl` + `alpine-components.js`: nav
+  drawer, accordion FAQ, tabs, modal, toast, form validation —
+  Alpine CSP `Alpine.data` components, EN/AR single-source, aria
+  bound, no-JS fallback); detector `alpine.*` x5 in
+  `tools/stack_lint.py` (standard build/unsafe-eval, `x-html` user
+  data, unpinned CDN, missing `x-cloak`, toggle without
+  `aria-expanded`; deliberate-break + clean fixtures; rules
+  236 -> 241, counts derived EN/AR); design2code Alpine target in
+  source 3.3.0 (`x-data` component, `x-for`/`x-text` rows, no
+  `x-html`) — shipped wasm still 3.2.0 without it, wasm rebuild
+  build-required, not claimed shipped.
 - Kit UI Alpine foundation (hady 2026-12-29: add ALL Alpine
   improvements, slice A non-design, KIT-114): the split Alpine-nav +
   vanilla-IIFE page is now ONE Alpine CSP component owning all

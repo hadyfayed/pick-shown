@@ -198,6 +198,11 @@ RULES = [
     ("stack.hydration", "stack-lint", "REFLEX", "Astro hydration justified", "Static by default; client:* only for real interactivity."),
     ("stack.boundary", "stack-lint", "REFLEX", "Next server/client boundary", "Hooks need 'use client'; server components stay async/data-only."),
     ("stack.legacy-syntax", "stack-lint", "REFLEX", "No legacy syntax in modern project", "Svelte runes / Solid semantics; version-gate APIs in STACK.md."),
+    ("alpine.standard-build", "stack-lint", "FLOOR", "Alpine CSP build only, no unsafe-eval", "Standard Alpine build evaluates expressions and forces CSP unsafe-eval: use @alpinejs/csp pinned exact + vendored offline, Alpine.data components by name, script-src 'self' (css-frameworks Alpine lane)."),
+    ("alpine.x-html", "stack-lint", "FLOOR", "No x-html on user data", "x-html renders raw HTML (XSS): use x-text (escapes); sanitized rich text only with alpine-ok: sanitized <how>."),
+    ("alpine.unpinned-cdn", "stack-lint", "FLOOR", "Alpine pinned exact, vendored preferred", "CDN Alpine without exact x.y.z pin (@3/@latest/bare) drifts silently: pin exact + SRI or vendor pinned offline with licence."),
+    ("alpine.missing-cloak", "stack-lint", "REFLEX", "x-show/x-if carries x-cloak", "Add x-cloak + [x-cloak]{display:none} so pre-init content does not flash."),
+    ("alpine.toggle-aria", "stack-lint", "FLOOR", "Toggle binds aria-expanded", "Drawer/accordion/menu toggle: x-bind:aria-expanded + aria-controls; screen readers must hear state."),
     ("agent-config.security", "agent-config", "FLOOR", "Agent harness config carries no secrets/bypass/pipe-to-shell", "Remove hardcoded secrets (env/secret manager), permission bypass, curl|sh; pin npx/uvx MCP packages exact (tools/agent_config_scan.py; ECC/AgentShield class, references/ecc-adoption.md)."),
     ("options.presentation", "options", "FLOOR", "Options gate: colors/schemas/typography/imagery consulted + options shown", "OPTIONS.md manifest (templates/OPTIONS.md): color swatches (hex/contrast/rationale) + schema/layout + typography specimens (EN+AR/licence, no silent default) + imagery/art-direction (or N/A+reason) consulted first (human pick or labelled recommendation per axis), sheet + per-option images exist, shown inline, numbered, pick-by-number. Naming options in text is not presenting or consulting."),
     ("choice.presentation", "options", "FLOOR", "Choice presentation: Kit UI session record or recorded chat fallback", "Every human pick (OPTIONS.md *-pick, CHOICE.md generic axis) creates a Kit UI session record: kit-ui-session ui-events.jsonl + kit-ui-presented screenshot+link + kit-ui-event seq/id verified against the journal covering every recorded pick, OR chat-fallback: explicit reason Kit UI was unreachable. Kit UI is the primary pick surface, chat the recorded fallback. Generic non-design decisions use CHOICE.md ## Axis: slug sections, never forced design axes (templates/CHOICE.md; references/kit-ui.md; tools/options_check.py)."),
@@ -1433,7 +1438,13 @@ def check_project_gates(ctx):
     # stack-lint: framework/templating hazards (non-kit targets)
     if ctx.wanted("stack-lint"):
         sl_targets = [str(d) for d in ctx.dirs if not ctx.kit] or ([str(f) for f in ctx.files] if not ctx.kit else [])
-        if sl_targets:
+        if ctx.kit:
+            rc, out = run([ctx.py, str(TOOLS / "stack_lint.py"), "--fixtures"])
+            fnd = [] if rc == 0 else [finding("stack-lint", "FLOOR",
+                f"stack_lint fixtures failed: {out.strip()[-300:]}",
+                rule_id="alpine.standard-build")]
+            ctx.record("stack-lint", fnd, "fixtures (kit target)")
+        elif sl_targets:
             _, out = run([ctx.py, str(TOOLS / "stack_lint.py"), "--json"] + sl_targets)
             fnd = []
             try:
@@ -1442,7 +1453,7 @@ def check_project_gates(ctx):
                     fnd.append(finding("stack-lint", e["severity"], e["message"], e.get("file"), rule_id=rid))
             except (json.JSONDecodeError, KeyError, IndexError):
                 fnd.append(finding("stack-lint", "FLOOR", "stack_lint output unparseable"))
-            ctx.record("stack-lint", fnd, "raw-output/licence/hydration/boundary")
+            ctx.record("stack-lint", fnd, "raw-output/licence/hydration/boundary/alpine")
         else:
             ctx.skipped("stack-lint", "kit target" if ctx.kit else "no target")
 

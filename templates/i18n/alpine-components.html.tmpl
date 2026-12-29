@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Alpine lane starter (CSP build only). One template renders EN+AR
+     via tools/i18n.py; strings come from en.json/ar.json, never JS.
+     Ship: vendor @alpinejs/csp pinned exact offline (MIT licence
+     beside it), load alpine-components.js BEFORE alpine-csp, keep
+     CSP script-src 'self'. No inline expressions: components are
+     Alpine.data registrations referenced by name. Content/forms
+     work with JS off; Alpine enhances, never gates. -->
+<html lang="{{locale}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t:alpine.title}}</title>
+<style>
+[x-cloak]{display:none!important}
+body{margin:0;font-family:system-ui;line-height:1.5}
+main{max-inline-size:44rem;margin-inline:auto;padding-inline:1rem}
+.drawer{border:1px solid currentColor;padding:1rem;margin-block:.5rem}
+[role="tab"][aria-selected="true"]{font-weight:700;text-decoration:underline}
+.modal{border:2px solid currentColor;padding:1rem;max-inline-size:28rem}
+.toast{border:1px solid currentColor;padding:.5rem 1rem}
+.error{color:#b00020}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>{{t:alpine.title}}</h1>
+
+<!-- Nav drawer -->
+<div x-data="drawer">
+  <button type="button" x-on:click="toggle" x-bind:aria-expanded="open"
+          aria-controls="nav-drawer">{{t:alpine.menu}}</button>
+  <nav id="nav-drawer" class="drawer" x-show="open" x-cloak
+       x-on:keydown.escape="close" aria-label="{{t:alpine.menu}}">
+    <a href="#">{{t:nav.home}}</a> <a href="#">{{t:nav.about}}</a>
+    <p>{{t:alpine.drawer.note}}</p>
+    <button type="button" x-on:click="close">{{t:alpine.close}}</button>
+  </nav>
+</div>
+
+<!-- Accordion FAQ -->
+<div x-data="accordion">
+  <h2>
+    <button type="button" x-on:click="toggleFirst"
+            x-bind:aria-expanded="firstOpen" aria-controls="faq-1">{{t:alpine.faq.q1}}</button>
+  </h2>
+  <div id="faq-1" x-show="firstOpen" x-cloak><p>{{t:alpine.faq.a1}}</p></div>
+  <h2>
+    <button type="button" x-on:click="toggleSecond"
+            x-bind:aria-expanded="secondOpen" aria-controls="faq-2">{{t:alpine.faq.q2}}</button>
+  </h2>
+  <div id="faq-2" x-show="secondOpen" x-cloak><p>{{t:alpine.faq.a2}}</p></div>
+</div>
+
+<!-- Tabs -->
+<div x-data="tabs">
+  <div role="tablist" aria-label="{{t:alpine.title}}">
+    <button type="button" role="tab" id="tab-one" data-tab="one"
+            x-on:click="select" x-bind:aria-selected="oneSelected"
+            aria-controls="panel-one">{{t:alpine.tab.one}}</button>
+    <button type="button" role="tab" id="tab-two" data-tab="two"
+            x-on:click="select" x-bind:aria-selected="twoSelected"
+            aria-controls="panel-two">{{t:alpine.tab.two}}</button>
+    <button type="button" role="tab" id="tab-three" data-tab="three"
+            x-on:click="select" x-bind:aria-selected="threeSelected"
+            aria-controls="panel-three">{{t:alpine.tab.three}}</button>
+  </div>
+  <section role="tabpanel" id="panel-one" aria-labelledby="tab-one"
+           x-show="oneSelected" x-cloak><p>{{t:alpine.panel.one}}</p></section>
+  <section role="tabpanel" id="panel-two" aria-labelledby="tab-two"
+           x-show="twoSelected" x-cloak><p>{{t:alpine.panel.two}}</p></section>
+  <section role="tabpanel" id="panel-three" aria-labelledby="tab-three"
+           x-show="threeSelected" x-cloak><p>{{t:alpine.panel.three}}</p></section>
+</div>
+
+<!-- Modal -->
+<div x-data="modal">
+  <button type="button" x-on:click="show" x-bind:aria-expanded="open"
+          aria-haspopup="dialog" aria-controls="demo-modal">{{t:alpine.openModal}}</button>
+  <div id="demo-modal" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="demo-modal-title" x-show="open" x-cloak
+       x-on:keydown.escape="close">
+    <h2 id="demo-modal-title">{{t:alpine.modal.title}}</h2>
+    <p>{{t:alpine.modal.body}}</p>
+    <button type="button" x-ref="closeButton" x-on:click="close">{{t:alpine.close}}</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div x-data="toast" data-message="{{t:alpine.toast.message}}">
+  <button type="button" x-on:click="show">{{t:alpine.toast.show}}</button>
+  <p class="toast" role="status" aria-live="polite"
+     x-show="visible" x-cloak x-text="message"></p>
+</div>
+
+<!-- Form validation (native submit still works with JS off) -->
+<form x-data="emailForm" method="post" action=""
+      data-error="{{t:alpine.form.error}}" data-ok="{{t:alpine.form.ok}}"
+      x-on:submit="validate" novalidate>
+  <label for="alpine-email">{{t:alpine.form.email}}</label>
+  <input id="alpine-email" name="email" type="email" autocomplete="email"
+         x-model="email" x-bind:aria-invalid="invalid"
+         aria-describedby="alpine-email-msg">
+  <p id="alpine-email-msg" x-show="hasMessage" x-cloak x-text="message"
+     x-bind:class="messageClass" role="alert"></p>
+  <button type="submit">{{t:alpine.form.submit}}</button>
+</form>
+</main>
+<!-- Order matters: registrations first, then the vendored CSP build.
+     Replace both paths with your pinned, vendored copies. -->
+<script src="alpine-components.js"></script>
+<script src="vendor/alpine-csp-3.17.6.min.js"></script>
+</body>
+</html>
