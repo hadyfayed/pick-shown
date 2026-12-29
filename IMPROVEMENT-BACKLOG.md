@@ -6,6 +6,7 @@ Loop: references/continuous-improvement.md.
 
 | ID | Item | Source | Kind | Impact | Evidence | Cost | Score | Owner | Status | Next action | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| KIT-115 | Alpine lane for kit users (skills/starter/detector/design2code) | hady 2026-12-29 | gap | 5 | 5 | 2 | 12.5 | executor | done | action: done — lane+starter+alpine.* x5 (241 rules)+design2code source 3.3.0; wasm rebuild build-required | 2026-12-29 |
 | KIT-103 | Detector FP/crash on non-kit Next.js (issue #39) | GitHub issue #39 | defect | 5 | 5 | 1 | 25.0 | executor | done | action: done — all FP classes + crash fixed, fixtures, --profile audit | 2026-12-26 |
 | KIT-104 | Audit token cost checks.json/budgets/recipe (issue #40) | GitHub issue #40 | gap | 5 | 5 | 1 | 25.0 | executor | done | action: done — checks.json 38, max_read_kb, audit recipe | 2026-12-26 |
 | PR-001 | Both agents review each others PRs same-day with checklist | hady 2026-12-23 | pr-review | 4 | 4 | 1 | 16.0 | executor | done | action: done — no open PRs, PR decisions Sidra, CI 3 jobs green | 2026-12-24 |

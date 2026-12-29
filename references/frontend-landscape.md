@@ -36,8 +36,10 @@ Verdict: Tailwind v4 + shadcn default stands; landscape moved around it.
 - Next 16.5 / SvelteKit 3 / Nuxt 4 / Angular 22 / React Router 8 ship
   official agent tooling — registry fetch/wire, never reimplement.
 - React target splits Vite SPA / Next App Router / RR framework.
-- Solid 2 cheap JSX-adjacent target; HTMX/Alpine no-build variant
-  (pin HTMX 2 vs 4; read licence directly); Lit for portable DS;
+- Solid 2 cheap JSX-adjacent target; HTMX no-build variant
+  (pin HTMX 2 vs 4; read licence directly); **Alpine lane** (item 10
+  below): CSP build only, vendored pinned, sprinkle interactivity on
+  server/static HTML; Lit for portable DS;
   Qwik/Remix 3/Angular target on demand. RC majors need human opt-in
   (Vue 3.6, Nuxt 5, Qwik 2). Scaffold = official create-*, overlay
   tokens/RTL, merge AGENTS.md never clobber.
@@ -119,5 +121,21 @@ Verdict: Tailwind v4 + shadcn default stands; landscape moved around it.
    floor. Live library renders + browser spec run UNVERIFIED (no
    browser/stack scaffold here; spec follows existing a11y.spec
    pattern) — upgrade registry only after a real-library run.
+10. ✅ Alpine lane for kit users (hady 2026-12-29, all Alpine
+    improvements): named lane in css-frameworks + stack-router
+    (when Alpine beats React/Vue, CSP-build rule, vendoring/pinning,
+    EN/AR, census/routing); interactive starter in templates/i18n/
+    (nav drawer, accordion FAQ, tabs, modal, toast, form validation;
+    Alpine CSP `Alpine.data` components, EN/AR single-source, aria
+    bound); detector `alpine.*` x5 in tools/stack_lint.py
+    (standard-build/unsafe-eval, x-html user data, unpinned CDN,
+    missing x-cloak, toggle without aria-expanded; deliberate-break
+    + clean fixtures tools/fixtures/alpine/); design2code Alpine
+    target in source (x-data component, x-for/x-text rows, no
+    x-html, no inline expressions) — shipped wasm still 3.2.0
+    without it, wasm rebuild build-required (upstream SDK clone +
+    cargo), never claimed shipped until rebuilt. Runtime exception
+    documented: @alpinejs/csp 3.17.6 MIT vendored pinned offline
+    (Kit UI proof); third-party skills remain fetch-at-install.
 Watch: Bootstrap 6 beta, Tailwind official skill, StyleX 1.0,
 Qwik 2 stable, Nuxt 5 stable, Vue 3.6 stable.

@@ -30,6 +30,13 @@
    "file_glob": "**/*",
    "severity": "REFLEX",
    "kit_rule_ref": null
+  },
+  {
+   "id": "css-frameworks.alpine-lane",
+   "what_to_look_for": "Alpine lane",
+   "file_glob": "**/*",
+   "severity": "REFLEX",
+   "kit_rule_ref": null
   }
  ]
 }

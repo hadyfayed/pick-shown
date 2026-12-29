@@ -117,4 +117,22 @@ not default: stack-router pick, pinned, licence + telemetry off,
 Pro description-only until human pick, restart after MCP connect;
 hand-rolled toggle = lost tools, restart.
 
+## Alpine lane
+
+**Alpine.js CSP build** for server/static pages needing sprinkle
+interactivity (drawer/accordion/tabs/modal/toast/validation), no
+SPA/build. Beats React/Vue when HTML server-owned, state local;
+React/Vue win app-wide state/client routing. Stack-router pick wins.
+Refs: frontend-landscape item 10.
+
+CSP rule: only `@alpinejs/csp` pinned (3.17.6), vendored+MIT licence
+(runtime exception; *skills* fetch-at-install). Standard build=
+`unsafe-eval`, floored (`alpine.standard-build`). No inline
+expressions: `Alpine.data` external, by name (`x-data="drawer"`,
+`x-on:click="toggle"`, `x-bind:aria-expanded="open"`), CSP
+`script-src 'self'`. Also: `alpine.x-html`/`unpinned-cdn`/
+`missing-cloak`/`toggle-aria`.
+Starter: templates/i18n/alpine-components.{html.tmpl,js} (EN/AR
+single-source, logical CSS, no-JS fallback); design2code target too.
+
 Survey 2026-12-20 (references/frontend-landscape.md): Panda+Ark second DS stack; native CSS (@layer/@scope/light-dark) vanilla default, Pico legacy; shadcn base Base UI/Aria + rtl:true; PrimeUI licence gate.
