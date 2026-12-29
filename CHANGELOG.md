@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Feed-watch winners (generic, no source names/code in repo):
+  script-execution approval gate for fetched skills — every
+  `skills-lock.json` entry declares `scriptsAllowed` (default
+  false; deck is the one reviewed exception with `scriptsReason`,
+  never run by install), and `tools/skills_lock.py script-gate`
+  scans installed vendor trees in all mirrors for
+  script/executable/shebang/symlink files, failing closed on
+  unapproved code. Wired into fetch (dies the install),
+  `agent_doctor` (`fetched-scripts` floor) and the detector
+  (`script-gate` checker); present-vs-install separation is now
+  enforced, not just documented (selftest 5/5). Pixels-first
+  visual-QA triage — `tools/visual_qa.py triage`: within the diff
+  allowance PASS on pixel evidence with no model call (matching
+  EN/AR renders cost nothing); above allowance NEEDS-REVIEW with a
+  packet (baseline/candidate/diff.png, boxed regions, REVIEW.md
+  fail-when-unsure checklist, packet.json) instead of bare FAIL
+  (selftest 16/16, was 13/13).
 - Alpine lane for kit users (hady 2026-12-29: add ALL Alpine
   improvements; KIT-115): named lane in `css-frameworks` +
   `stack-router` (when Alpine beats React/Vue, CSP-build-only rule,
