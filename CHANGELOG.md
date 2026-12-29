@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Kit UI recommendation label (issue #60, reported against v0.17.0):
+  the preview meta grid rendered the recommendation under a
+  "CHANGES" heading; it now reads RECOMMENDATION (AR التوصية).
+  The issue's second half — confirm actions scrolling off-screen
+  on long option lists — was already fixed by the sticky confirm
+  bar and sticky preview pane in the nav 2+3 mix above; verified
+  in code and fixture. Fixtures 62/62 (was 61/61).
 - Kit UI navigation 2+3 mix (hady pick 2026-12-28: "Ui kit is
   hard to navigate... add alpine.js"; options 2 command rail +
   3 focus stage, both "very good ideas"): sidebar is now a
