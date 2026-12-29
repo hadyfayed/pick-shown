@@ -64,7 +64,7 @@ KIT_VERSION="0.18.0"
 # it in the repo copy would invalidate the archive that contains
 # this file). Empty pin = remote mode fails closed, by design.
 DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
-DEFAULT_ARCHIVE_SHA256="81f0a347fc3ff821408f1ffe9c996da2a8de2c8ff15428260f8b6b919a79d612"
+DEFAULT_ARCHIVE_SHA256="e211b92a9d5705e8a0461a964de8fc494d7b570a8b1b03f1461ba324157a0506"
 
 DRY_RUN=0
 NO_INSTALL=0
