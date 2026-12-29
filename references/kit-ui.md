@@ -45,6 +45,11 @@ Kit UI is the **primary** pick surface for every human pick;
 chat is the recorded fallback, never the silent default.
 Detector `choice.presentation` floors a recorded pick with
 neither Kit UI session/event evidence nor a recorded fallback.
+Legacy projects picked before the `kit-ui-*` manifest fields
+existed (issue #61): an existing `ui-events.jsonl` whose pick
+events cover every recorded pick is accepted as the session
+evidence, no hand-backfill; a manifest recording any `kit-ui-*`
+field must record all of them.
 
 1. Build options + proof sheet in `OPTIONS.md` (design gate) or
    `CHOICE.md` (generic decision). Create the session: serve

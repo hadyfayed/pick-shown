@@ -98,6 +98,11 @@ used instead. A pick with neither floors:
      e.g. harness has no background shell, user chat-only>
      (bare "yes"/"none"/placeholder is not a reason; the
      shown/shown-evidence inline gate still applies in full).
+  Legacy projects picked through Kit UI before the kit-ui-*
+  fields existed (issue #61): no kit-ui-* lines, but an existing
+  ui-events.jsonl whose pick events cover every recorded pick is
+  accepted as the session evidence — no hand-backfill. A manifest
+  recording any kit-ui-* field must record all of them.
 
 Generic decisions (non-design picks first-class): a project
 whose human pick is not a design/mark gate carries CHOICE.md
@@ -452,6 +457,52 @@ def _choice_gate(project, text, status, floor,
                "limit, chat-only user, ...), or present via Kit UI")
         return
     session = _field(text, "kit-ui-session") or ""
+    presented = _field(text, "kit-ui-presented") or ""
+    event_f = _field(text, "kit-ui-event") or ""
+    journal = project / "ui-events.jsonl"
+    events, journal_bad = [], False
+    if journal.exists():
+        for line in journal.read_text(errors="ignore").splitlines():
+            if not line.strip():
+                continue
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                journal_bad = True
+    covered = {}
+    for e in events:
+        if isinstance(e, dict):
+            for axis, val in (e.get("picks") or {}).items():
+                covered[axis] = str(val)
+    uncovered = [f"{a}-pick {v}" for a, v in picks.items()
+                 if covered.get(a) != str(v)]
+    # Legacy (pre-kit-ui-* fields, issue #61): a project picked
+    # through Kit UI before the manifest fields existed carries
+    # the journal but no kit-ui-* lines. A journal whose pick
+    # events cover every recorded pick IS the session evidence —
+    # accept it instead of flooring until hand-backfilled. A
+    # manifest that starts recording kit-ui-* fields must record
+    # all of them (strict path below); new picks record fields.
+    if not any((session, presented, event_f)):
+        if picks and journal.exists() and not journal_bad \
+                and not uncovered:
+            return
+        if journal.exists() and journal_bad:
+            cfloor("ui-events.jsonl has an unparseable line — "
+                   "session record is corrupt, re-serve/re-pick")
+        elif picks and journal.exists() and uncovered:
+            cfloor("recorded pick(s) " + ", ".join(uncovered)
+                   + " not covered by ui-events.jsonl pick events "
+                   f"(journal covers {covered or 'nothing'}) — "
+                   "pick through Kit UI, or record chat-fallback "
+                   "reason")
+        else:
+            cfloor("human pick recorded with no Kit UI session "
+                   "record and no chat-fallback reason — every "
+                   "pick creates a session record: kit-ui-session: "
+                   "ui-events.jsonl (references/kit-ui.md), or "
+                   "record chat-fallback: <explicit reason>")
+        return
     if "ui-events.jsonl" not in session or _placeholder(session):
         cfloor("human pick recorded with no Kit UI session record "
                "and no chat-fallback reason — every pick creates "
@@ -459,7 +510,6 @@ def _choice_gate(project, text, status, floor,
                "(references/kit-ui.md), or record chat-fallback: "
                "<explicit reason>")
         return
-    presented = _field(text, "kit-ui-presented") or ""
     shot = next((t.strip("`,") for t in presented.split()
                  if Path(t.strip("`,")).suffix.lower() in IMG),
                 None)
@@ -471,19 +521,12 @@ def _choice_gate(project, text, status, floor,
                "presented to the user (screenshot image path that "
                "exists + reachable URL, token omitted); got "
                f"{presented!r} — or record chat-fallback reason")
-    event_f = _field(text, "kit-ui-event") or ""
     m = re.search(r"seq\s*(\d+)\b.*\bid\s*[:=]?\s*([\w-]+)",
                   event_f, re.I)
-    journal = project / "ui-events.jsonl"
-    events = []
-    if journal.exists():
-        for line in journal.read_text(errors="ignore").splitlines():
-            try:
-                events.append(json.loads(line))
-            except json.JSONDecodeError:
-                cfloor("ui-events.jsonl has an unparseable line — "
-                       "session record is corrupt, re-serve/re-pick")
-                return
+    if journal_bad:
+        cfloor("ui-events.jsonl has an unparseable line — "
+               "session record is corrupt, re-serve/re-pick")
+        return
     if not m:
         cfloor("kit-ui-event must name the pick event: "
                "kit-ui-event: seq N id <event-id> from "
@@ -497,17 +540,53 @@ def _choice_gate(project, text, status, floor,
                "ui-events.jsonl — evidence must verify against "
                "the session journal, not be typed from memory")
         return
-    covered = {}
-    for e in events:
-        for axis, val in (e.get("picks") or {}).items():
-            covered[axis] = str(val)
-    uncovered = [f"{a}-pick {v}" for a, v in picks.items()
-                 if covered.get(a) != str(v)]
     if uncovered:
         cfloor("recorded pick(s) " + ", ".join(uncovered)
                + " not covered by ui-events.jsonl pick events "
                f"(journal covers {covered or 'nothing'}) — pick "
                "through Kit UI, or record chat-fallback reason")
+
+
+def gate_started(project):
+    """True when a project's options/choice gate has real
+    activity (shown claim, recorded pick, Kit UI fields/journal
+    picks, status picked). An untouched copied template/example
+    (placeholder values, shown: no, no picks) is not started:
+    doctor skips it instead of flooring bootstrap on it (issue
+    #59); gate.py/detector on the project itself still floor."""
+    project = Path(project)
+    if not (project / "OPTIONS.md").exists() and \
+            not (project / "CHOICE.md").exists():
+        return bool(gate_evidence(project))
+    journal = project / "ui-events.jsonl"
+    if journal.exists():
+        for line in journal.read_text(errors="ignore").splitlines():
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(e, dict) and e.get("picks"):
+                return True
+    for name in ("OPTIONS.md", "CHOICE.md"):
+        manifest = project / name
+        if not manifest.exists():
+            continue
+        text = _strip_comments_fences(
+            manifest.read_text(errors="ignore"))
+        if (_field(text, "status") or "").lower() == "picked":
+            return True
+        if (_field(text, "shown") or "").lower().startswith("yes"):
+            return True
+        for fname in CHOICE_FIELDS:
+            val = _field(text, fname)
+            if val and not _placeholder(val) and not \
+                    val.strip().lower().startswith("none"):
+                return True
+        for m in re.finditer(r"(?im)^\s*[\w-]+-pick\s*:\s*(.+)$",
+                             text):
+            if not _placeholder(m.group(1)):
+                return True
+    return False
 
 
 def _floor_fn(out):
@@ -1066,6 +1145,22 @@ def _fixture_cases_choice(td):
     cases.append(("pick without kit-ui evidence/fallback floors",
                   any(f["rule"] == "choice.presentation"
                       for f in findings(no_ev))))
+    legacy = _fixture(Path(td) / "ch-legacy", strip_ui)
+    cases.append(("legacy pre-fields project: journal covering "
+                  "picks passes without kit-ui-* backfill (#61)",
+                  findings(legacy) == []))
+    legacy_bad = _fixture(Path(td) / "ch-legacy-bad",
+                          strip_ui.replace("schemas-pick: 2",
+                                           "schemas-pick: 1"))
+    cases.append(("legacy journal not covering pick floors",
+                  any("not covered by ui-events.jsonl"
+                      in f["message"]
+                      for f in findings(legacy_bad))))
+    partial = _fixture(Path(td) / "ch-partial", strip_ui
+                       + "kit-ui-session: ui-events.jsonl\n")
+    cases.append(("partial kit-ui-* fields stay strict",
+                  any(f["rule"] == "choice.presentation"
+                      for f in findings(partial))))
     fb = _fixture(Path(td) / "ch-fb", strip_ui
                   + "chat-fallback: harness has no background shell "
                     "and user is chat-only on mobile\n")
@@ -1171,6 +1266,11 @@ def _fixture_cases_generic(td):
                   any(f["rule"] == "choice.presentation"
                       and f["file"] == "CHOICE.md"
                       for f in findings(no_ev))))
+    legacy = _choice_fixture(Path(td) / "gen-legacy", strip,
+                             {"runtime": "2"})
+    cases.append(("generic legacy journal covering pick passes "
+                  "without kit-ui-* backfill (#61)",
+                  findings(legacy) == []))
     fb = _choice_fixture(Path(td) / "gen-fb", strip
                          + "chat-fallback: user reachable in chat "
                            "only, no localhost access this session\n")
