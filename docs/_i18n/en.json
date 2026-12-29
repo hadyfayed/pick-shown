@@ -40,5 +40,19 @@
  "all": "All",
  "skills_only": "Skills only",
  "tools_only": "Tools only",
- "skills_and_tools": "Skills + tools"
+ "skills_and_tools": "Skills + tools",
+ "menu": "Menu",
+ "menu_close": "Close menu",
+ "install_kit": "Install the kit →",
+ "github": "GitHub ↗",
+ "desc_home": "Grievance → method → proof",
+ "desc_catalog": "Every skill and tool, one roster",
+ "desc_skills": "{{core}} core + {{pulled}} pulled-in",
+ "desc_pulled": "{{pulled}} fetched at install, licences kept",
+ "desc_tools": "Gates, checks and builders",
+ "desc_search": "Jump to any page or skill",
+ "desc_proof": "Fixtures, hashes, host runs",
+ "desc_gallery": "Dealt options, kept as evidence",
+ "desc_plugins": "FigCraft pack, published",
+ "desc_flows": "Entry flows, diagrammed"
 }
