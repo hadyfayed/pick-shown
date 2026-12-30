@@ -21,7 +21,7 @@ import json, os, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-INSTALL = ("python3 -m venv .venv && .venv/bin/pip install duckdb"
+INSTALL = ("python3 -m venv .venv && .venv/bin/pip install duckdb==2.0.1"
            "   # or: ./install.sh --with-data")
 KINDS = {"token": ("stage", "skill", "in_tok", "out_tok"),
          "findings": ("checker", "rule", "severity"),

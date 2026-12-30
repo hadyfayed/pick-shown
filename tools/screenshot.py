@@ -8,7 +8,7 @@ interpreter when needed. `--check` reports the route found (or the
 setup below) without taking a shot.
 
 One-command setup (host, once; then plain python3 just works):
-  python3 -m venv .venv && .venv/bin/pip install playwright && .venv/bin/playwright install chromium
+  python3 -m venv .venv && .venv/bin/pip install playwright==1.66.1 && .venv/bin/playwright install chromium
 
 Usage: screenshot.py SRC OUT [--width 1280] [--height 900] [--full]
        screenshot.py --check | --diff A B | --fixtures
@@ -19,7 +19,7 @@ import argparse, hashlib, importlib.util, os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SETUP = ("python3 -m venv .venv && .venv/bin/pip install playwright "
+SETUP = ("python3 -m venv .venv && .venv/bin/pip install playwright==1.66.1 "
          "&& .venv/bin/playwright install chromium")
 REEXEC_ENV = "KIT_SCREENSHOT_REEXEC"
 
