@@ -39,7 +39,7 @@ workspace folder (default $KIT_WORKSPACE, else cwd).
 Exit 0 = live session proven ready, 1 = floor (restart/install;
 no intake). CLI fallback alone never exits 0.
 """
-import json, os, re, select, subprocess, sys
+import hashlib, json, os, re, select, subprocess, sys
 from pathlib import Path
 
 CONFIGS = [".grok/config.toml", ".mcp.json", ".cursor/mcp.json",
@@ -367,6 +367,21 @@ def fetched_scripts_row(root):
             if not violations else "; ".join(violations))
 
 
+def plugin_safety_row(root):
+    """Upgrades before v0.19.1 left figcraft-plugins/ untouched, so a
+    current VERSION can sit beside an unsafe plugin (KIT-133)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import plugins
+    bad = plugins.unsafe(Path(root))
+    return ("plugin-safety", not bad,
+            "no known-unsafe plugin builds" if not bad else
+            "; ".join(f"{path} is {why}" for path, why in bad)
+            + " — download the current release zip, then: python3 "
+              "tools/kit_upgrade.py apply --archive ZIP --sha256 <hash "
+              "from the release page> --target . Export again anything "
+              "made from a design you do not trust")
+
+
 def check(root, do_handshake=True, workspace=None,
           session_mcp_roots=None, session_fingerprint=None,
           harness=None):
@@ -518,6 +533,7 @@ def check(root, do_handshake=True, workspace=None,
             "Any-version output never passes.",
             floor=True)
     row(*fetched_scripts_row(root), floor=True)
+    row(*plugin_safety_row(root), floor=True)
     for name, ok, detail in gate_rows(root):
         row(name, ok, detail, floor=True)
     # FigCraft Snapshot (opt-in --extras=snapshot): row only when
@@ -598,6 +614,19 @@ def fixtures():
         # .kit-mcp.json floors (coverage note/skip must not leak).
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import mcp_roots
+        import plugins as _pl
+        wasm = root / "figcraft-plugins/design2code/design2code.wasm"
+        cases.append(("no plugin folder: plugin safety passes",
+                      plugin_safety_row(root)[1]))
+        wasm.parent.mkdir(parents=True); wasm.write_bytes(b"safe")
+        cases.append(("unknown plugin build is not called unsafe",
+                      plugin_safety_row(root)[1]))
+        _pl.UNSAFE[hashlib.sha256(b"bad").hexdigest()] = "x 1"
+        wasm.write_bytes(b"bad")
+        bad = plugin_safety_row(root)
+        cases.append(("known unsafe plugin floors with the repair command",
+                      not bad[1] and "kit_upgrade.py apply" in bad[2]))
+        wasm.unlink()
         cases.append(("missing .kit-mcp.json floors (doctor mode)",
                       any("missing install stamp" in f
                           for f in mcp_roots.findings(root))))

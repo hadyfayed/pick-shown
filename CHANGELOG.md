@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Security: `kit_upgrade.py` now replaces the shipped plugins
+  (KIT-133). It never touched `figcraft-plugins/`, so upgrading to
+  v0.19.0 kept the unsafe design2code 3.2.0 while reporting success.
+  Your own files beside the shipped ones are kept. `agent_doctor` and
+  `plugins.py verify` fail on a known-unsafe plugin build. Fresh
+  installs and the plugin zip were not affected.
 
 ## v0.19.0 — 2026-12-30
 - Minor, not patch: the svg-lint accessible-name Floor (KIT-126) can
