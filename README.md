@@ -43,7 +43,7 @@ Python checkers, and talk MCP to FigCraft. No harness is primary.
 ## Install
 
 ```sh
-curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.18.0/get.sh | sh
+curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.19.0/get.sh | sh
 cd pick-shown
 python3 tools/quickstart.py
 ```

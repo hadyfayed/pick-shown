@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+
+## v0.19.0 — 2026-12-30
+- Minor, not patch: the svg-lint accessible-name Floor (KIT-126) can
+  fail SVGs that passed on v0.18.0.
+- Release assets again include the unversioned `pick-shown.zip` and
+  `pick-shown.tar.gz` that SHA256SUMS lists; publish.sh had left them
+  to a manual upload.
 - Security: design2code escapes design text in generated scripts,
   comments, attributes and CSS (KIT-131). Copy containing
   `</script>`, a frame name containing `-->` or a label containing a
