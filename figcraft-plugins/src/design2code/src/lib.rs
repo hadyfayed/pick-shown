@@ -139,8 +139,22 @@ fn esc_swift(text: &str) -> String {
     text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
 }
 
+/// Body of a double-quoted JS/TS/Go/JSON string. `<` and `>` are escaped
+/// because these strings also sit inside inline scripts, where the HTML
+/// parser ends the script at `</script` before any JS quoting applies.
 fn esc_js(text: &str) -> String {
-    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
+    text.replace('\\', "\\\\").replace('"', "\\\"")
+        .replace('\n', "\\n").replace('\r', "\\r")
+        .replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029")
+        .replace('<', "\\u003c").replace('>', "\\u003e")
+}
+
+/// Design text quoted inside a generated comment. Every target's comment
+/// closer needs one of these characters (`-->`, `#}`, `--}}`, `*/`, or a
+/// newline for `//`), so none survives.
+fn comment_text(text: &str) -> String {
+    text.replace(['<', '>', '{', '}', '\n', '\r', '\u{2028}', '\u{2029}'], " ")
+        .replace("*/", "* /")
 }
 
 // ---------------------------------------------------------------- tokens
@@ -3463,7 +3477,7 @@ fn generated_note(frame: &Value, target: &str, ir: &Ir) -> String {
              placeholder(s) [data-placeholder], wire {actions} button(s) [data-action where\n\
              named; no href invented], {forms} form(s) need a submit handler; verify\n\
              breakpoints, tab/switch wiring and hover states against the real product.",
-        s(frame, "name"))
+        comment_text(s(frame, "name")))
 }
 
 /// Plain-text context contract for template targets: which variables the
@@ -3487,7 +3501,7 @@ fn context_contract(web: Web, arrays: &[ArrayDef], name: &str, frame_name: &str)
             out.push_str(&format!("  {var}: list of {{ {} }}\n", fields.join(", ")));
             if let Some(row) = array.rows.first() {
                 let example: Vec<String> = row.iter().map(|(field, value)| match value {
-                    FieldVal::Str(s) => format!("{field}={s:?}"),
+                    FieldVal::Str(s) => format!("{field}={:?}", comment_text(s)),
                     FieldVal::Bool(b) => format!("{field}={b}"),
                 }).collect();
                 out.push_str(&format!("    e.g. first row: {}\n", example.join(", ")));
@@ -3931,7 +3945,7 @@ fn swift_node(ir: &Ir, depth: usize, parent_dir: Option<Dir>, out: &mut String) 
     let layer_comment = if ir.layer.is_empty() || ir.synthetic {
         String::new()
     } else {
-        format!(" // {}", ir.layer)
+        format!(" // {}", comment_text(&ir.layer))
     };
     let place = swift_place_mods(ir, parent_dir);
     let mut a11y = String::new();
@@ -4482,7 +4496,10 @@ mod tests {
     }
 
     fn emit_golden(target: Target) -> String {
-        let frame = golden_frame();
+        emit_frame(target, golden_frame())
+    }
+
+    fn emit_frame(target: Target, frame: Value) -> String {
         let tokens = Tokens::empty(true);
         let mut next_id = 0;
         let mut ir = lower(&frame, &tokens, true, &mut next_id);
@@ -4533,6 +4550,65 @@ mod tests {
                 assert!(!code.contains(raw),
                     "{target:?} emitted raw construct {raw:?}:\n{code}");
             }
+        }
+    }
+
+    /// Copy and names come from whoever drew the design. None of it may
+    /// open or close a script element or end the comment it sits in, so
+    /// hostile text must add no such token over harmless text.
+    #[test]
+    fn design_text_cannot_escape_scripts_or_comments() {
+        let framed = |text: &str| {
+            let card = |i: usize| json!({
+                "name": format!("feature-card-{i}"), "type": "FRAME",
+                "x": 40 + i * 320, "y": 200, "width": 280, "height": 140,
+                "children": [
+                    {"name": "title", "type": "TEXT", "characters": format!("{text} {i}"),
+                     "x": 56 + i * 320, "y": 216, "width": 200, "height": 24,
+                     "fontSize": 20, "fontWeight": 700},
+                    {"name": "body", "type": "TEXT", "characters": format!("Body {i} {text}"),
+                     "x": 56 + i * 320, "y": 248, "width": 240, "height": 48,
+                     "fontSize": 16, "fontWeight": 400},
+                ],
+            });
+            json!({
+                "name": format!("Page {text}"), "type": "FRAME",
+                "x": 0, "y": 0, "width": 1100, "height": 700,
+                "children": [
+                    {"name": format!("photo {text}"), "type": "RECTANGLE",
+                     "x": 40, "y": 40, "width": 300, "height": 120},
+                    {"name": "features", "type": "FRAME",
+                     "x": 40, "y": 200, "width": 1020, "height": 140,
+                     "children": [card(0), card(1), card(2)]},
+                ],
+            })
+        };
+        let hostile = "a</script><script>alert(1)</script> --> --!> */ #} --}} %} \r\u{2028}z";
+        for target in [Target::React, Target::ReactNext, Target::ReactRouter, Target::Html,
+                       Target::Tailwind, Target::Astro, Target::Alpine, Target::Vue, Target::Svelte,
+                       Target::Jinja, Target::Twig, Target::Tera, Target::Askama, Target::Nunjucks,
+                       Target::Blade, Target::Liquid, Target::Templ] {
+            let bad = emit_frame(target, framed(hostile)).to_lowercase();
+            let good = emit_frame(target, framed("plain")).to_lowercase();
+            let mut tokens = vec!["<script", "</script", "-->", "--!>"];
+            if matches!(target, Target::Jinja | Target::Twig | Target::Tera | Target::Askama
+                | Target::Nunjucks | Target::Blade | Target::Liquid) {
+                tokens.extend(["#}", "--}}", "%}"]);
+            }
+            for token in tokens {
+                assert_eq!(bad.matches(token).count(), good.matches(token).count(),
+                    "{target:?}: design text produced {token:?}:\n{bad}");
+            }
+        }
+    }
+
+    #[test]
+    fn js_strings_stay_on_one_line_and_out_of_markup() {
+        assert_eq!(esc_js("a\r\n\u{2028}\u{2029}</script>\"\\"),
+            "a\\r\\n\\u2028\\u2029\\u003c/script\\u003e\\\"\\\\");
+        let comment = comment_text("a --> b --!> c */ d #} e --}} f %} g\nh\ri");
+        for closer in ["-->", "--!>", "*/", "#}", "}}", "%}", "\n", "\r"] {
+            assert!(!comment.contains(closer), "{closer:?} survived: {comment}");
         }
     }
 
