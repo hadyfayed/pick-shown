@@ -4657,7 +4657,7 @@ mod tests {
                 let inside_tag = bad[..at].rfind('<') > bad[..at].rfind('>');
                 assert!(!inside_tag, "{target:?}: label broke out of its attribute:\n{bad}");
             }
-            assert!(!bad.contains("</style><script>") && !bad.contains("}</style>"),
+            assert!(["</style><script>", "Inter}", "#112233}"].iter().all(|x| !bad.contains(x)),
                 "{target:?}: font or colour broke out of the CSS:\n{bad}");
         }
     }
