@@ -32,8 +32,7 @@ fetched pinned, never committed.
 - **Library logos are trademark study-only** (~1,432 logos, NOT
   under MIT): study construction/category conventions; never copy,
   trace, imitate, or ship them. Shipped marks are own geometry.
-- Inspect upstream scripts before running any; install never
-  executes upstream code.
+- Upstream `scripts/` not installed; see `LOCAL-OVERRIDES.md`.
 - If `vendor/` is missing: say so, run the kit-original route below
   (brand-identity `logo-process.md` + `svg-icon-logo` +
   `tools/mark_sheet.py`), and label library/audit steps UNVERIFIED
@@ -44,8 +43,9 @@ fetched pinned, never committed.
 | Need | Route |
 |---|---|
 | Concept list, cliché audit, word map | Fetched skill if present, else `brand-identity/logo-process.md` |
-| Reference-library study, logo audit, test sheets | Fetched `vendor/kaankiziltug/logo-design/` (+ LOCAL-OVERRIDES) |
-| Drawing geometry, grid/primitives, render ladder | `svg-icon-logo` (always) + `tools/mark_sheet.py` sheet |
+| Reference-library study | Fetched `vendor/kaankiziltug/logo-design/` |
+| Logo audit, test sheets | `svg-icon-logo/bin/`, `tools/mark_sheet.py` |
+| Drawing geometry, grid/primitives, render ladder | `svg-icon-logo` (always) |
 | Identity mechanism, type, palette, concept gate | `brand-identity` first/alongside |
 | Family/system treatment decision | User pick: glyphs bare first, treatments T1… second |
 

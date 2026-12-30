@@ -109,11 +109,14 @@ for dest in "$ROOT/.agents/skills/logo-design/vendor/kaankiziltug/logo-design" "
     log "ok: $dest already installed at pinned commit."
     continue
   fi
-  plan "copy $SRC -> $dest as RULES.md (plus LICENSE, TRADEMARKS.md, LOCAL-OVERRIDES.md)"
+  plan "copy $SRC -> $dest as RULES.md without upstream scripts/ (plus LICENSE, TRADEMARKS.md, LOCAL-OVERRIDES.md)"
   if [ "$DRY_RUN" -eq 0 ]; then
     [ -d "$SRC" ] || die "upstream skill folder missing: $SRC"
     mkdir -p "$dest"
-    cp -R "$SRC/." "$dest/"
+    # Rules and reference library only: upstream scripts/ stay out of
+    # every folder an agent loads (AGENTS.md supply-chain fence).
+    (cd "$SRC" && find . -mindepth 1 -maxdepth 1 ! -name scripts \
+      -exec cp -R {} "$dest/" \;)
     hide_vendor_skill "$dest"
     cp "$VENDOR/LICENSE" "$dest/LICENSE"
     cp "$VENDOR/TRADEMARKS.md" "$dest/TRADEMARKS.md"
@@ -140,12 +143,24 @@ Vendored from kaankiziltug/logo-design-skill (MIT, pinned commit in
    measurement, and the segment family system (see `svg-icon-logo`
    skill) sit alongside upstream's library/audit/test-sheet process.
    Success is great SVGs from prompts, using whatever tools help.
-4. Inspect upstream scripts before running them; this kit's fetch
-   script never executes upstream code.
+4. **Upstream `scripts/` are not installed** (rules-only fence).
+   Where RULES.md calls one, use the kit's own tool: `svg-lint.py`
+   and `logo-audit.py` (`svg-icon-logo/bin/`) for the audit,
+   `tools/mark_sheet.py` for test sheets, `tools/render.py shot` for
+   PNGs. Library search = browse the reference folders directly.
 EOF
     log "ok: installed $dest"
   fi
 done
+
+# Same gate as fetch-third-party-skills.sh, which runs before this
+# script and so never saw this tree: doctor failed every fresh install.
+if [ "$DRY_RUN" -eq 1 ]; then
+  plan "skills_lock.py script-gate --only kaankiziltug-logo-design (unapproved script files die the install)"
+else
+  python3 "$ROOT/tools/skills_lock.py" script-gate --only kaankiziltug-logo-design \
+    || die "script gate failed — an earlier install copied upstream scripts/ here. Move the listed scripts/ folders aside, then re-run."
+fi
 
 log ""
 if [ "$FROZEN" -eq 1 ]; then
