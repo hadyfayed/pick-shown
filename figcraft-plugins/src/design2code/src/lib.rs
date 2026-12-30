@@ -4156,7 +4156,7 @@ fn emit_manifest(frame: &Value, ir: &Ir, tokens: &Tokens) -> String {
         Value::Object(map)
     }
     let manifest = json!({
-        "generator": "design2code 3.2.0",
+        "generator": concat!("design2code ", env!("CARGO_PKG_VERSION")),
         "frame": s(frame, "name"),
         "rtl": is_rtl(ir),
         "tokens": tokens.defs.iter().map(|(var, hex, origin)| json!({
@@ -4534,6 +4534,14 @@ mod tests {
                     "{target:?} emitted raw construct {raw:?}:\n{code}");
             }
         }
+    }
+
+    #[test]
+    fn manifest_reports_the_crate_version() {
+        let out: Value = serde_json::from_str(&emit_golden(Target::Manifest)).unwrap();
+        assert_eq!(out["generator"], format!("design2code {}", env!("CARGO_PKG_VERSION")));
+        let plugin: Value = serde_json::from_str(include_str!("../figcraft-plugin.json")).unwrap();
+        assert_eq!(plugin["version"], env!("CARGO_PKG_VERSION"));
     }
 
     #[test]

@@ -132,9 +132,8 @@ Verdict: Tailwind v4 + shadcn default stands; landscape moved around it.
     missing x-cloak, toggle without aria-expanded; deliberate-break
     + clean fixtures tools/fixtures/alpine/); design2code Alpine
     target in source (x-data component, x-for/x-text rows, no
-    x-html, no inline expressions) — shipped wasm still 3.2.0
-    without it, wasm rebuild build-required (upstream SDK clone +
-    cargo), never claimed shipped until rebuilt. Runtime exception
+    x-html, no inline expressions), shipped in the 3.3.0 wasm
+    (rebuilt 2026-12-30, headless figcraft-cli 0.21.0). Runtime exception
     documented: @alpinejs/csp 3.17.6 MIT vendored pinned offline
     (Kit UI proof); third-party skills remain fetch-at-install.
 Watch: Bootstrap 6 beta, Tailwind official skill, StyleX 1.0,

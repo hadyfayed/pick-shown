@@ -1,0 +1,7 @@
+/* A native <select> or <input> named in a comment is not a control. */
+.page {
+  color: var(--brand-ink);
+  background: var(--surface);
+  font-family: var(--font-inter);
+  padding: var(--space-6);
+}

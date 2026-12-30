@@ -16,7 +16,7 @@
   {
    "id": "dev.hady.design2code",
    "name": "Design to code",
-   "version": "3.2.0",
+   "version": "3.3.0",
    "host": "FigCraft",
    "manifest": "figcraft-plugins/design2code/figcraft-plugin.json",
    "binary": "figcraft-plugins/design2code/design2code.wasm",
