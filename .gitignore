@@ -11,7 +11,7 @@
 figcraft/
 
 # Optional ArtCraft apps (./install.sh --artcraft=... recreates; LICENSES.md)
-apps/
+/apps/
 
 # Model weights — large, licence-restricted, never committed
 *.safetensors

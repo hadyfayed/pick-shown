@@ -5,7 +5,7 @@ Local equivalent of a registry MCP loop (list -> usage -> real props):
   vocabulary.py list [--kind agentic]
   vocabulary.py search QUERY
   vocabulary.py show NAME
-  vocabulary.py check [--fixtures]
+  vocabulary.py check [--fixtures]   (--fixtures also works alone)
 Manifest: references/vocabulary.json (own patterns; external libraries
 are recorded per project in STACK.md, licence/telemetry gated).
 Exit 0 ok, 1 check floor / not found, 2 usage.
@@ -68,6 +68,8 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__.strip())
         return 0
+    if argv[0] == "--fixtures":
+        return fixtures()
     cmd, rest = argv[0], argv[1:]
     if cmd == "check":
         if "--fixtures" in rest:

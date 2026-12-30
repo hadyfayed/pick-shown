@@ -72,8 +72,10 @@ def _fragment_stack(prose):
 HEADLINE_PH = re.compile(
     r"<(h1|h2|title)\b[^>]*>(?:(?!</\1\s*>).){0,600}?"
     r"\[PLACEHOLDER", re.I | re.S)
+# One placeholder's inside: any char but "]", or a whole nested [group].
+_IN_PH = r"(?:\[[^\[\]\n<]{0,40}\]|[^\]\n<]){0,80}?"
 WRITING_PH = re.compile(
-    r"\[PLACEHOLDER[:\s][^\]\n<]{0,80}?(headline|subline|"
+    r"\[PLACEHOLDER[:\s]" + _IN_PH + r"(headline|subline|"
     r"feature copy|title|description|question|answer|posts|"
     r"service detail)", re.I)
 BRAND_PH = re.compile(r"\[BRAND\]|\[PROJECT\]|\{\{PROJECT\}\}|\[العلامة[^\]]*\]")
@@ -81,7 +83,7 @@ AR_HEADLINE_PH = re.compile(
     r"<(h1|h2|title)\b[^>]*>(?:(?!</\1\s*>).){0,600}?"
     r"\[[^\n]{0,120}?(مؤقت|PLACEHOLDER)", re.I | re.S)
 AR_WRITING_PH = re.compile(
-    r"\[[^\]\n<]{0,80}?(مؤقت|PLACEHOLDER)[^\]\n<]{0,80}?"
+    r"\[" + _IN_PH + r"(مؤقت|PLACEHOLDER)" + _IN_PH +
     r"(العنوان|النص|الوصف|السؤال|الإجابة|المقال|الخدمة|الفرعي|الرئيسي)")
 
 MD_META_PH = re.compile(
@@ -218,6 +220,11 @@ def fixtures():
             "<h1><span>[PLACEHOLDER: headline]</span></h1>", True)
         run("nested2.html",
             "<p>[PLACEHOLDER: hero [draft] headline here]</p>", True)
+        run("nested-ar.html",
+            "<p>[مؤقت: نص [مسودة] العنوان هنا]</p>", True)
+        run("fact-then-word.html",
+            "<p>[PLACEHOLDER: price [SAR]] shown under the title</p>",
+            False)
         run("filename-card.html",
             "<p>استنساخ وتثبيت ./install.sh \u2192 quickstart.py</p>", False)
         run("fragment-stack.html",

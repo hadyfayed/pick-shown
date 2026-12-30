@@ -3132,8 +3132,12 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
             return self._send(404, "not found")
         def do_POST(self):
             u = urlparse(self.path); q = parse_qs(u.query)
+            # Read the (bounded) body before refusing: closing with
+            # unread input resets the connection and loses the 403.
+            try: size = int(self.headers.get("Content-Length", 0))
+            except ValueError: size = 0
+            body = self.rfile.read(max(0, min(size, 65536)))
             if u.path != "/pick" or not self._ok(q): return self._send(403, "forbidden")
-            body = self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 65536))
             raw = parse_qs(body.decode())
             f = {k: v[0] for k, v in raw.items()}
             lang = f.get("lang", "en") if f.get("lang") in STR else "en"
@@ -3701,6 +3705,28 @@ def _fixtures_lease(check, req, td):
     check("lease: non-positive idle/lease refused", bad)
 
 
+def _raw_refused_post(port):
+    """Tokenless POST whose body arrives after its headers (as urllib
+    and browsers may send it): True only if the whole 403 arrives. A
+    server that refuses and closes before reading the body makes the
+    kernel answer that body with RST, destroying the response."""
+    import socket
+    body = b"x" * 2000
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as c:
+        try:
+            c.sendall(b"POST /pick HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                      b"Content-Length: %d\r\n\r\n" % len(body))
+            time.sleep(0.05)
+            c.sendall(body)
+            time.sleep(0.05)
+            reply = b""
+            while chunk := c.recv(4096):
+                reply += chunk
+        except (ConnectionResetError, BrokenPipeError):
+            return False
+    return b" 403 " in reply.split(b"\r\n", 1)[0] and reply.endswith(b"forbidden")
+
+
 def fixtures():
     import urllib.request, urllib.error
     checks = []
@@ -3742,6 +3768,8 @@ def fixtures():
               ":has(:checked)" in page and "Enlarge" in page
               and 'name="notes-colors"' in page and "1–9" in page)
         code, _, _ = req(f"{base}/"); check("no-token 403", code == 403)
+        check("refused POST still delivers its 403 (body read first)",
+              all(_raw_refused_post(srv.server_address[1]) for _ in range(5)))
         for label, hdrs in (("cross-site Origin 403", {"Origin": "https://evil.example"}),
                             ("opaque null Origin 403", {"Origin": "null"}),
                             ("cross-site Sec-Fetch 403", {"Sec-Fetch-Site": "cross-site"})):

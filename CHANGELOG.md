@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- Security: design2code escapes design text in generated scripts,
+  comments, attributes and CSS (KIT-131). Copy containing
+  `</script>`, a frame name containing `-->` or a label containing a
+  quote could inject markup or handlers into exported files, and
+  `@php(...)` in copy could run as code in Blade exports. Plugin
+  rebuilt as 3.3.0, now with the Alpine target. Anyone using the
+  3.2.0 plugin from v0.18.0 or earlier should re-import it.
+- Fresh install passes the fetched-scripts check and `--frozen`
+  again (KIT-132): upstream logo-design scripts are no longer copied.
+  Upgrades move the old copies to `vendor/logo-design-old-scripts/`.
+- Kit UI delivers its 403 instead of a connection reset (KIT-129);
+  copy_check catches placeholders with nested brackets, EN and AR;
+  rtl_check no longer slows down on long pages (KIT-130, detector
+  48 s to 4 s on the kit).
+- `tools/selftest_all.py` runs every tool's self-tests, in CI too
+  (KIT-128). New `plugins` workflow runs the Rust tests and build.
+- README shows the picker and a result; maintainer notes moved to
+  CONTRIBUTING. get.sh header no longer says it is not live.
 - Feed winners 2026-12-30 (generic steals, hady go-ahead):
   svg-lint accessible-name Floor (KIT-126) — non-decorative
   SVG needs a non-empty <title> or aria-label/labelledby,

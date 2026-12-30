@@ -1,0 +1,47 @@
+# FigCraft plugins: Rust unit tests + wasm build against the pinned SDK.
+# Before this no CI job compiled them, and design2code shipped a 3.2.0
+# wasm while its source was 3.3.0 (2026-12-30).
+name: plugins
+on:
+  push:
+    branches: [main]
+    paths: ["figcraft-plugins/**", "plugins.json", ".github/workflows/plugins.yml"]
+  pull_request:
+    paths: ["figcraft-plugins/**", "plugins.json", ".github/workflows/plugins.yml"]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+jobs:
+  plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TOOLCHAIN: "1.95"
+      FIGCRAFT_TAG: v0.21.0
+      FIGCRAFT_SHA: 8484515ecdaaeb1da86e4a452cad52b4d9bd5857
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned FigCraft plugin SDK
+        working-directory: figcraft-plugins
+        run: |
+          git clone --quiet --depth 1 --branch "$FIGCRAFT_TAG" https://github.com/storytold/figcraft.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = "$FIGCRAFT_SHA"
+      - name: Rust toolchain
+        run: rustup toolchain install "$TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+      - name: Unit tests
+        working-directory: figcraft-plugins/src
+        run: cargo "+$TOOLCHAIN" test --locked
+      - name: Build wasm
+        working-directory: figcraft-plugins/src
+        run: cargo "+$TOOLCHAIN" build --locked --release --target wasm32-unknown-unknown
+      - name: Shipped manifests match source
+        run: |
+          python3 tools/plugins.py verify
+          fail=0
+          for p in design-lint design2code redraw token-binder; do
+            cmp "figcraft-plugins/src/$p/figcraft-plugin.json" "figcraft-plugins/$p/figcraft-plugin.json" \
+              || { echo "$p: source manifest changed without a rebuilt plugin (run figcraft-plugins/build.sh)"; fail=1; }
+          done
+          exit $fail

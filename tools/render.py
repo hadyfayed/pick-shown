@@ -14,7 +14,7 @@ owns only the Arabic shaping proof: real Chromium shaping of an
 lang=ar dir=rtl HTML page (host Arabic font stack) — no
 Pillow/RAQM requirement, no generated Arabic text.
 """
-import argparse, html, importlib.util, sys, tempfile
+import argparse, html, importlib.util, re, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -119,6 +119,13 @@ def main(argv=None):
 
 
 # ------------------------------------------------------------ fixtures
+def _install_sh_pin(package):
+    """`package==X.Y.Z` as install.sh pins it (one source of truth)."""
+    text = (Path(__file__).resolve().parent.parent / "install.sh").read_text()
+    m = re.search(rf"\b{re.escape(package)}==[\d.]+", text)
+    return m.group(0) if m else f"{package}==<unpinned in install.sh>"
+
+
 def fixtures():
     import contextlib, io
     cases = []
@@ -128,8 +135,8 @@ def fixtures():
                   and "&lt;b&gt;" in page and "سلام" in page))
     cases.append(("exact install command",
                   INSTALL == "python3 -m venv .venv && .venv/bin/pip "
-                             "install playwright && .venv/bin/playwright "
-                             "install chromium"))
+                             f"install {_install_sh_pin('playwright')} && "
+                             ".venv/bin/playwright install chromium"))
     cases.append(("shared core is screenshot.py",
                   _shot.find_route is find_route
                   and Path(_shot.__file__).name == "screenshot.py"))

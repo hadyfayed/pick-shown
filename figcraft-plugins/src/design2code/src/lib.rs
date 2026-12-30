@@ -130,17 +130,74 @@ fn camel(name: &str) -> String {
 }
 
 /// Escape text for JSX / Vue / Svelte / HTML (braces matter for the first three).
+/// `@` as an entity wherever Blade would read a directive: not after a
+/// word character, except the raw blocks it matches anywhere. Ordinary
+/// email addresses keep their `@`.
+fn esc_at(text: &str) -> String {
+    let mut out = String::new();
+    let mut prev = ' ';
+    for (i, c) in text.char_indices() {
+        let next: String = text[i + c.len_utf8()..].chars().take(11).collect();
+        let raw = ["php", "endphp", "verbatim", "endverbatim"].iter().any(|d| next.starts_with(d));
+        if c == '@' && (raw || !(prev.is_ascii_alphanumeric() || prev == '_')) {
+            out.push_str("&#64;");
+        } else {
+            out.push(c);
+        }
+        prev = c;
+    }
+    out
+}
+
 fn esc_text(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-        .replace('{', "&#123;").replace('}', "&#125;")
+    esc_at(&text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+        .replace('{', "&#123;").replace('}', "&#125;"))
+}
+
+/// Double-quoted attribute value (JSX decodes `&quot;` too).
+fn esc_attr(text: &str) -> String {
+    esc_text(text).replace('"', "&quot;")
+}
+
+/// Colour from the design: a hex value or a numeric rgb()/hsl() form.
+/// These also land in class names, `//` comments and template literals,
+/// so anything else becomes `transparent` instead of being cleaned up.
+fn css_colour(text: &str) -> String {
+    let text = text.trim();
+    let hex = text.strip_prefix('#').is_some_and(|h|
+        matches!(h.len(), 3 | 4 | 6 | 8) && h.chars().all(|c| c.is_ascii_hexdigit()));
+    let numeric = ["rgb(", "rgba(", "hsl(", "hsla("].iter().any(|f|
+        text.strip_prefix(f).and_then(|r| r.strip_suffix(')')).is_some_and(|args|
+            args.chars().all(|c| c.is_ascii_digit() || " .,%/-".contains(c))
+                && !args.contains("//")));
+    if text.is_empty() || hex || numeric { text.to_string() } else { "transparent".into() }
+}
+
+/// Font family from the design: letters, digits, space, `-`, `_`, `,`.
+fn css_font(text: &str) -> String {
+    text.chars().filter(|c| c.is_alphanumeric() || " -_,".contains(*c)).collect()
 }
 
 fn esc_swift(text: &str) -> String {
     text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
 }
 
+/// Body of a double-quoted JS/TS/Go/JSON string. `<` and `>` are escaped
+/// because these strings also sit inside inline scripts, where the HTML
+/// parser ends the script at `</script` before any JS quoting applies.
 fn esc_js(text: &str) -> String {
-    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
+    text.replace('\\', "\\\\").replace('"', "\\\"")
+        .replace('\n', "\\n").replace('\r', "\\r")
+        .replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029")
+        .replace('<', "\\u003c").replace('>', "\\u003e")
+}
+
+/// Design text quoted inside a generated comment. Every target's comment
+/// closer needs one of these characters (`-->`, `#}`, `--}}`, `*/`, or a
+/// newline for `//`), so none survives.
+fn comment_text(text: &str) -> String {
+    text.replace(['<', '>', '{', '}', '\n', '\r', '\u{2028}', '\u{2029}'], " ")
+        .replace("*/", "* /").replace('@', "(at)")
 }
 
 // ---------------------------------------------------------------- tokens
@@ -289,6 +346,7 @@ impl Tokens {
     /// (so duplicate-value variables resolve to the one actually bound),
     /// then exact value-match, then the synthesised palette token.
     fn colour(&self, hex: &str, bound: Option<&str>) -> Colour {
+        let hex = &css_colour(hex);
         if !self.enabled {
             return Colour::Hex(hex.to_string());
         }
@@ -307,6 +365,7 @@ impl Tokens {
         if self.defs.iter().any(|(v, _, _)| *v == var) {
             return;
         }
+        let hex = css_colour(&hex);
         self.by_hex.entry(hex.to_uppercase()).or_insert_with(|| var.clone());
         self.defs.push((var, hex, origin));
     }
@@ -429,7 +488,8 @@ fn load_tokens(frame: &Value, enabled: bool) -> Tokens {
             let line = line.trim();
             if let Some((var, value)) = line.trim_end_matches(';').split_once(':') {
                 let (var, value) = (var.trim(), value.trim());
-                if var.starts_with("--") && value.starts_with('#') {
+                let plain = var.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_');
+                if var.starts_with("--") && plain && value.starts_with('#') {
                     exported.push(var.to_string());
                     t.add_def(var.to_string(), value.to_uppercase(), Origin::Variable);
                 }
@@ -757,7 +817,7 @@ fn lower(node: &Value, tokens: &Tokens, root: bool, next_id: &mut usize) -> Ir {
         stroke,
         border_top: None,
         clip: node["clip"].as_bool() == Some(true),
-        font_family: s(node, "fontFamily").to_string(),
+        font_family: css_font(s(node, "fontFamily")),
         font_size: f(node, "fontSize"),
         font_weight: f(node, "fontWeight"),
         line_height: s(node, "lineHeight").parse::<f64>().unwrap_or(0.0),
@@ -3162,24 +3222,24 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
         out.push_str(" aria-hidden=\"true\"");
     }
     if let Some(label) = &ir.aria_label {
-        out.push_str(&format!(" aria-label=\"{}\"", esc_text(label)));
+        out.push_str(&format!(" aria-label=\"{}\"", esc_attr(label)));
     }
     if ir.aria_current {
         out.push_str(" aria-current=\"page\"");
     }
     if let Some(asset) = &ir.asset {
-        out.push_str(&format!(" data-asset=\"{}\"", esc_text(asset)));
+        out.push_str(&format!(" data-asset=\"{}\"", esc_attr(asset)));
     }
     if ir.tag == "input" {
         if let Some(text) = &ir.text {
-            out.push_str(&format!(" placeholder=\"{}\"", esc_text(text.trim())));
+            out.push_str(&format!(" placeholder=\"{}\"", esc_attr(text.trim())));
         }
     }
     for (key, value) in &ir.extra_attrs {
         let key = if ctx.web.is_jsx() && key == "autocomplete" {
             "autoComplete"
         } else { key.as_str() };
-        out.push_str(&format!(" {key}=\"{}\"", esc_text(value)));
+        out.push_str(&format!(" {key}=\"{}\"", esc_attr(value)));
     }
     if ir.tag == "form" {
         match ctx.web {
@@ -3201,7 +3261,7 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
     if let Some((value, label)) = &ir.progress {
         out.push_str(&format!(
             " role=\"progressbar\" aria-valuenow=\"{value}\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"{}\"",
-            esc_text(label)));
+            esc_attr(label)));
     }
     out.push_str(extra);
     out
@@ -3463,7 +3523,7 @@ fn generated_note(frame: &Value, target: &str, ir: &Ir) -> String {
              placeholder(s) [data-placeholder], wire {actions} button(s) [data-action where\n\
              named; no href invented], {forms} form(s) need a submit handler; verify\n\
              breakpoints, tab/switch wiring and hover states against the real product.",
-        s(frame, "name"))
+        comment_text(s(frame, "name")))
 }
 
 /// Plain-text context contract for template targets: which variables the
@@ -3487,7 +3547,7 @@ fn context_contract(web: Web, arrays: &[ArrayDef], name: &str, frame_name: &str)
             out.push_str(&format!("  {var}: list of {{ {} }}\n", fields.join(", ")));
             if let Some(row) = array.rows.first() {
                 let example: Vec<String> = row.iter().map(|(field, value)| match value {
-                    FieldVal::Str(s) => format!("{field}={s:?}"),
+                    FieldVal::Str(s) => format!("{field}={:?}", comment_text(s)),
                     FieldVal::Bool(b) => format!("{field}={b}"),
                 }).collect();
                 out.push_str(&format!("    e.g. first row: {}\n", example.join(", ")));
@@ -3931,7 +3991,7 @@ fn swift_node(ir: &Ir, depth: usize, parent_dir: Option<Dir>, out: &mut String) 
     let layer_comment = if ir.layer.is_empty() || ir.synthetic {
         String::new()
     } else {
-        format!(" // {}", ir.layer)
+        format!(" // {}", comment_text(&ir.layer))
     };
     let place = swift_place_mods(ir, parent_dir);
     let mut a11y = String::new();
@@ -4156,7 +4216,7 @@ fn emit_manifest(frame: &Value, ir: &Ir, tokens: &Tokens) -> String {
         Value::Object(map)
     }
     let manifest = json!({
-        "generator": "design2code 3.2.0",
+        "generator": concat!("design2code ", env!("CARGO_PKG_VERSION")),
         "frame": s(frame, "name"),
         "rtl": is_rtl(ir),
         "tokens": tokens.defs.iter().map(|(var, hex, origin)| json!({
@@ -4482,7 +4542,10 @@ mod tests {
     }
 
     fn emit_golden(target: Target) -> String {
-        let frame = golden_frame();
+        emit_frame(target, golden_frame())
+    }
+
+    fn emit_frame(target: Target, frame: Value) -> String {
         let tokens = Tokens::empty(true);
         let mut next_id = 0;
         let mut ir = lower(&frame, &tokens, true, &mut next_id);
@@ -4534,6 +4597,168 @@ mod tests {
                     "{target:?} emitted raw construct {raw:?}:\n{code}");
             }
         }
+    }
+
+    /// Copy and names come from whoever drew the design. None of it may
+    /// open or close a script element or end the comment it sits in, so
+    /// hostile text must add no such token over harmless text.
+    #[test]
+    fn design_text_cannot_escape_scripts_or_comments() {
+        let framed = |text: &str| {
+            let card = |i: usize| json!({
+                "name": format!("feature-card-{i}"), "type": "FRAME",
+                "x": 40 + i * 320, "y": 200, "width": 280, "height": 140,
+                "children": [
+                    {"name": "title", "type": "TEXT", "characters": format!("{text} {i}"),
+                     "x": 56 + i * 320, "y": 216, "width": 200, "height": 24,
+                     "fontSize": 20, "fontWeight": 700},
+                    {"name": "body", "type": "TEXT", "characters": format!("Body {i} {text}"),
+                     "x": 56 + i * 320, "y": 248, "width": 240, "height": 48,
+                     "fontSize": 16, "fontWeight": 400},
+                ],
+            });
+            json!({
+                "name": format!("Page {text}"), "type": "FRAME",
+                "x": 0, "y": 0, "width": 1100, "height": 700,
+                "children": [
+                    {"name": format!("photo {text}"), "type": "RECTANGLE",
+                     "x": 40, "y": 40, "width": 300, "height": 120},
+                    {"name": "features", "type": "FRAME",
+                     "x": 40, "y": 200, "width": 1020, "height": 140,
+                     "children": [card(0), card(1), card(2)]},
+                ],
+            })
+        };
+        let hostile = "a</script><script>alert(1)</script> --> --!> */ #} --}} %} \r\u{2028}z";
+        for target in [Target::React, Target::ReactNext, Target::ReactRouter, Target::Html,
+                       Target::Tailwind, Target::Astro, Target::Alpine, Target::Vue, Target::Svelte,
+                       Target::Jinja, Target::Twig, Target::Tera, Target::Askama, Target::Nunjucks,
+                       Target::Blade, Target::Liquid, Target::Templ] {
+            let bad = emit_frame(target, framed(hostile)).to_lowercase();
+            let good = emit_frame(target, framed("plain")).to_lowercase();
+            let mut tokens = vec!["<script", "</script", "-->", "--!>"];
+            if matches!(target, Target::Jinja | Target::Twig | Target::Tera | Target::Askama
+                | Target::Nunjucks | Target::Blade | Target::Liquid) {
+                tokens.extend(["#}", "--}}", "%}"]);
+            }
+            for token in tokens {
+                assert_eq!(bad.matches(token).count(), good.matches(token).count(),
+                    "{target:?}: design text produced {token:?}:\n{bad}");
+            }
+        }
+    }
+
+    /// Same rule for attribute values and CSS: a quote in a label must
+    /// not start a new attribute, a font or colour must not end the CSS.
+    #[test]
+    fn design_text_cannot_escape_attributes_or_css() {
+        let framed = |text: &str, css: &str| json!({
+            "name": "Signup", "type": "FRAME",
+            "x": 0, "y": 0, "width": 1100, "height": 700,
+            "children": [
+                {"name": "hero h1", "type": "TEXT", "characters": "Join us",
+                 "fontFamily": format!("Inter{css}"),
+                 "fills": [{"type": "solid", "color": format!("#112233{css}")}],
+                 "x": 40, "y": 40, "width": 700, "height": 56,
+                 "fontSize": 48, "fontWeight": 700},
+                {"name": "signup form", "type": "FRAME",
+                 "x": 40, "y": 200, "width": 400, "height": 200,
+                 "children": [
+                    {"name": "email input", "type": "FRAME",
+                     "x": 40, "y": 200, "width": 400, "height": 48,
+                     "children": [
+                        {"name": "placeholder", "type": "TEXT", "characters": format!("you@mail {text}"),
+                         "x": 56, "y": 212, "width": 300, "height": 24,
+                         "fontSize": 16, "fontWeight": 400}]},
+                    {"name": format!("submit button {text}"), "type": "FRAME",
+                     "x": 40, "y": 260, "width": 200, "height": 48,
+                     "children": [
+                        {"name": "label", "type": "TEXT", "characters": format!("Go {text}"),
+                         "x": 56, "y": 272, "width": 100, "height": 24,
+                         "fontSize": 16, "fontWeight": 600}]}]},
+                {"name": format!("photo {text}"), "type": "RECTANGLE",
+                 "x": 40, "y": 450, "width": 300, "height": 120},
+            ],
+        });
+        for target in [Target::React, Target::ReactNext, Target::ReactRouter, Target::Html,
+                       Target::Tailwind, Target::Astro, Target::Alpine, Target::Vue, Target::Svelte,
+                       Target::Jinja, Target::Twig, Target::Tera, Target::Askama, Target::Nunjucks,
+                       Target::Blade, Target::Liquid, Target::Templ] {
+            let bad = emit_frame(target, framed("x\" onfocus=\"alert(1)", "}</style><script>;x:y"));
+            assert!(bad.contains("placeholder=\"you@mail"), "{target:?}: no input to test:\n{bad}");
+            for (at, _) in bad.match_indices("x\" onfocus") {
+                let inside_tag = bad[..at].rfind('<') > bad[..at].rfind('>');
+                assert!(!inside_tag, "{target:?}: label broke out of its attribute:\n{bad}");
+            }
+            assert!(["</style><script>", "Inter}", "#112233}"].iter().all(|x| !bad.contains(x)),
+                "{target:?}: font or colour broke out of the CSS:\n{bad}");
+        }
+    }
+
+    #[test]
+    fn colours_and_fonts_are_allowlisted() {
+        let page = |font: &str, colour: &str| json!({
+            "name": "Page", "type": "FRAME", "x": 0, "y": 0, "width": 800, "height": 400,
+            "children": [{"name": "hero h1", "type": "TEXT", "characters": "Hi",
+                "fontFamily": font, "fills": [{"type": "solid", "color": colour}],
+                "x": 40, "y": 40, "width": 600, "height": 56, "fontSize": 48, "fontWeight": 700}],
+        });
+        let evil = ["\"", "`", "${", "url(", "\u{2028}", "@import", "/**/"];
+        for target in [Target::Tailwind, Target::React, Target::Html, Target::Vue, Target::Blade] {
+            let plain = emit_frame(target, page("Inter", "#112233"));
+            for bad in evil {
+                for (font, colour) in [(format!("Inter{bad}EVIL"), "#112233".to_string()),
+                                       ("Inter".to_string(), format!("#112233{bad}EVIL"))] {
+                    let out = emit_frame(target, page(&font, &colour));
+                    assert!(!out.contains(&format!("{bad}EVIL")), "{target:?} kept {bad:?}:\n{out}");
+                    assert_eq!(out.matches('`').count(), plain.matches('`').count(), "{target:?} {bad:?}");
+                }
+            }
+        }
+        for ok in ["#fff", "#112233", "#11223344", "rgba(1, 2, 3, 0.5)", "hsl(120 50% 50% / 0.5)"] {
+            assert_eq!(css_colour(ok), ok);
+        }
+        assert_eq!(css_colour("#112233url(//x)"), "transparent");
+        assert_eq!(css_font("IBM Plex Sans, Noto_Naskh-Arabic"), "IBM Plex Sans, Noto_Naskh-Arabic");
+    }
+
+    /// Blade compiles `@name(...)` anywhere in the file, text included,
+    /// and `@php ... @endphp` even right after a letter.
+    #[test]
+    fn design_text_cannot_add_blade_directives() {
+        let evil = "@php(system('id')) x@php evil() x@endphp @@if @include('x')";
+        let out = emit_frame(Target::Blade, json!({
+            "name": format!("Page {evil}"), "type": "FRAME",
+            "x": 0, "y": 0, "width": 800, "height": 400,
+            "children": [
+                {"name": "hero h1", "type": "TEXT", "characters": evil,
+                 "x": 40, "y": 40, "width": 600, "height": 56, "fontSize": 48, "fontWeight": 700},
+                {"name": "email input", "type": "FRAME", "x": 40, "y": 200, "width": 400, "height": 48,
+                 "children": [{"name": "placeholder", "type": "TEXT", "characters": format!("you {evil}"),
+                    "x": 56, "y": 212, "width": 300, "height": 24, "fontSize": 16, "fontWeight": 400}]}],
+        }));
+        for directive in ["@php", "@endphp", "@if", "@include"] {
+            assert!(!out.contains(directive), "{directive} survived:\n{out}");
+        }
+        assert_eq!(esc_text("you@mail.com"), "you@mail.com");
+    }
+
+    #[test]
+    fn js_strings_stay_on_one_line_and_out_of_markup() {
+        assert_eq!(esc_js("a\r\n\u{2028}\u{2029}</script>\"\\"),
+            "a\\r\\n\\u2028\\u2029\\u003c/script\\u003e\\\"\\\\");
+        let comment = comment_text("a --> b --!> c */ d #} e --}} f %} g\nh\ri");
+        for closer in ["-->", "--!>", "*/", "#}", "}}", "%}", "\n", "\r"] {
+            assert!(!comment.contains(closer), "{closer:?} survived: {comment}");
+        }
+    }
+
+    #[test]
+    fn manifest_reports_the_crate_version() {
+        let out: Value = serde_json::from_str(&emit_golden(Target::Manifest)).unwrap();
+        assert_eq!(out["generator"], format!("design2code {}", env!("CARGO_PKG_VERSION")));
+        let plugin: Value = serde_json::from_str(include_str!("../figcraft-plugin.json")).unwrap();
+        assert_eq!(plugin["version"], env!("CARGO_PKG_VERSION"));
     }
 
     #[test]
