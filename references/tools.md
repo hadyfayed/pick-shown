@@ -376,7 +376,7 @@ select fetches + catalog accounting; canonical skills always ship.
 - `tools/seo_check.py SITE|--fixtures` — SEO gate (launch/seo-content-ops): title/description, canonical/hreflang, OG/Twitter, sitemap/robots, JSON-LD truthful, h1/alt/links. Detector seo.* x6.
 - `tools/components.py check|figcraft|--fixtures` — component registry (components/registry.json): design-system -> FigCraft component -> code partial single source.
 - `tools/selftest_all.py [--jobs N] [--timeout S] [--list|--fixtures]` — every tool's own self-tests in parallel (discovered from source, about 10 s); exit 1 on any failure, absent optional binaries printed as UNVERIFIED. CI validate runs it.
-- `tools/plugins.py list|verify|package OUT|--fixtures` — plugin registry (plugins.json): shipped vs build-required, deterministic release plugin pack.
+- `tools/plugins.py list|verify|package OUT|--fixtures` — plugin registry (plugins.json): shipped vs build-required, deterministic release plugin pack. `verify` also fails on a known-unsafe build (hashes in `UNSAFE`).
 
 - `tools/i18n.py init|check|render|--fixtures` — single-source i18n: one template + `_i18n/{en,ar}.json` dictionaries, parity/separate-page-drift gate, derived Arabic-Indic counts; skill i18n-qa, references/i18n.md, detector i18n.* (241 rules).
 - `tools/diagram.py check|render|emit|decide` — diagram spec EN/AR render SVG, emit Mermaid/D2/DOT/table, engine routing; skill diagramming, references/diagramming.md, detector diagram.* (241 rules).

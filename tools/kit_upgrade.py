@@ -34,7 +34,9 @@ check: current VERSION+fingerprint vs candidate, SHA-256 verify
 diff summary (added/changed/removed kit-managed files). Writes
 nothing. apply: verify SHA (required unless --allow-unverified),
 validate archive shape, back up every replaced/removed file to
-.kit-backup/<utc>-<from>-to-<to>/, replace kit-managed files only,
+.kit-backup/<utc>-<from>-to-<to>/, replace kit-managed files only
+(shipped plugins and components included; your own files beside them
+stay),
 delete managed files the new kit dropped (all writes/deletes
 contained in the kit root; any symlink in a managed path refuses
 the whole upgrade before anything moves; a journal
@@ -80,6 +82,20 @@ MANAGED_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md",
                  ".ignore", ".cursorignore", "COMMITS.txt",
                  "RELEASE.txt", "SHA256SUMS.txt", "kit-upgrade.py"}
 
+# Shipped, but people keep their own files beside them (own plugins,
+# an SDK clone): replaced from the release with a backup, never
+# deleted and never walked.
+REPLACED_TOP = {"figcraft-plugins", "plugins-vcpc", "components",
+                "gallery", "brand", "diagrams", "benchmarks",
+                ".claude-plugin"}
+REPLACED_FILES = {"plugins.json", "opencode.json", "giant.toml",
+                  "LICENSE", "NOTICE", "SECURITY.md", "README.ar.md"}
+# Shipped but left alone on purpose: the project site, repo CI, kit
+# tests, maintainer queue and the .env template do not run in an
+# installed kit, and a repo built on the kit may own these names.
+NOT_UPGRADED = {"docs", ".github", "tests", "IMPROVEMENT-BACKLOG.md",
+                ".env.example"}
+
 
 def safe_rel(rel):
     """A plain relative path: no absolute/drive/backslash/control
@@ -105,7 +121,12 @@ def managed(rel):
         return False
     if "__pycache__" in parts or ".kit-cache" in parts:
         return False
-    return parts[0] in MANAGED_TOP or rel in MANAGED_FILES
+    return parts[0] in MANAGED_TOP or rel in MANAGED_FILES \
+        or replaced_only(rel)
+
+
+def replaced_only(rel):
+    return Path(rel).parts[0] in REPLACED_TOP or rel in REPLACED_FILES
 
 
 def contained(root, rel):
@@ -239,7 +260,7 @@ def current_managed(root):
         keep = []
         for d in dirnames:
             rel = str(rel_dir / d) if str(rel_dir) != "." else d
-            if rel.split("/")[0] in PRESERVE_TOP or \
+            if rel.split("/")[0] in PRESERVE_TOP | REPLACED_TOP or \
                     "vendor" in Path(rel).parts or \
                     "__pycache__" in Path(rel).parts:
                 continue
@@ -252,7 +273,7 @@ def current_managed(root):
         dirnames[:] = keep
         for fn in filenames:
             rel = str(rel_dir / fn) if str(rel_dir) != "." else fn
-            if not managed(rel):
+            if not managed(rel) or replaced_only(rel):
                 continue
             p = Path(dirpath) / fn
             if p.is_symlink():
@@ -265,8 +286,10 @@ def current_managed(root):
 
 def diff(root, new):
     cur = current_managed(root)
-    added = sorted(r for r in new if managed(r) and r not in cur)
     removed = sorted(r for r in cur if r not in new)
+    cur.update({r: contained(root, r) for r in new if managed(r)
+                and replaced_only(r) and (Path(root) / r).is_file()})
+    added = sorted(r for r in new if managed(r) and r not in cur)
     changed = sorted(r for r in new if r in cur
                      and hashlib.sha256(new[r]).hexdigest()
                      != sha256_file(cur[r]))
@@ -671,7 +694,15 @@ def fixtures():
         (root / "skills/x/vendor/dep/RULES.md").write_text("fetched\n")
         (root / ".env").write_text("SECRET=1\n")
         (root / "NOTES.local.md").write_text("local\n")
-        new_files = {"VERSION": "0.2.0\n", "AGENTS.md": "new\n",
+        plug = root / "figcraft-plugins"
+        (plug / "d2c").mkdir(parents=True)
+        (plug / "d2c/d2c.wasm").write_text("unsafe\n")
+        (plug / "my-own").mkdir()
+        (plug / "my-own/own.wasm").write_text("mine\n")
+        (plug / "upstream").symlink_to(td)  # local SDK clone or link
+        (root / "plugins.json").write_text("old\n")
+        new_files = {"figcraft-plugins/d2c/d2c.wasm": "fixed\n",
+                     "plugins.json": "new\n", "VERSION": "0.2.0\n", "AGENTS.md": "new\n",
                      "tools/old_tool.py": "newer\n",
                      "tools/kit_upgrade.py": "self\n"}
         zpath = td / "new.zip"
@@ -702,6 +733,12 @@ def fixtures():
                    and (root / "tools/old_tool.py").read_text() == "newer\n"))
         ok.append(("dropped managed removed",
                    not (root / "tools/gone.py").exists()))
+        ok.append(("shipped plugins replaced (a security fix must land)",
+                   (plug / "d2c/d2c.wasm").read_text() == "fixed\n"
+                   and (root / "plugins.json").read_text() == "new\n"))
+        ok.append(("own files beside shipped plugins kept",
+                   (plug / "my-own/own.wasm").read_text() == "mine\n"
+                   and (plug / "upstream").is_symlink()))
         ok.append(("project preserved",
                    (root / "projects/safa/FINDINGS.md").read_text() == "mine\n"))
         ok.append(("vendor+env+local preserved",
@@ -714,6 +751,8 @@ def fixtures():
         ok.append(("rollback ok", rollback(root, None) == 0))
         ok.append(("rollback restores",
                    (root / "AGENTS.md").read_text() == "old\n"
+                   and (plug / "d2c/d2c.wasm").read_text() == "unsafe\n"
+                   and (plug / "my-own/own.wasm").exists()
                    and (root / "tools/gone.py").exists()
                    and not (root / "tools/kit_upgrade.py").exists()
                    and (root / "projects/safa/FINDINGS.md").exists()))
@@ -790,6 +829,16 @@ def fixtures():
                 "out-of-band" not in text.lower():
             drift_ok = False
     ok.append(("upgrade hash contract unified out-of-band", drift_ok))
+    # Nothing shipped may be skipped silently: figcraft-plugins/ was,
+    # so v0.18.0 -> v0.19.0 upgrades kept the unsafe plugin (KIT-133).
+    r3 = subprocess.run(["git", "-C", str(kit_root), "ls-files"],
+                        capture_output=True, text=True)
+    unknown = {f.split("/")[0] for f in r3.stdout.splitlines()
+               if not managed(f) and f.split("/")[0] not in PRESERVE_TOP
+               and f.split("/")[0] not in NOT_UPGRADED
+               and "vendor" not in Path(f).parts}
+    ok.append((f"every shipped path is upgraded or listed {sorted(unknown)}",
+               not unknown))
     _fixtures_security(ok)
     for name, passed in ok:
         print(f"{'ok  ' if passed else 'FAIL'} {name}")

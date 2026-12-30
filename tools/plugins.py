@@ -12,6 +12,15 @@ design2code, redraw, Tidy, Swatch; VectorCraft/PhotoCraft WASM).
 import hashlib, json, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
+# Shipped builds with a known security problem, by SHA-256.
+UNSAFE = {"46488c844f99011f4c47c4e1a841a1b43be2af30e6da78e26f4c25a122fc655c":
+          "design2code 3.2.0 (KIT-131: a hostile design can inject code into exports)"}
+
+def unsafe(root=ROOT):
+    """[(path, why)] for known-unsafe plugin builds in this kit."""
+    return [(str(p.relative_to(root)), UNSAFE[h])
+            for p in sorted((Path(root) / "figcraft-plugins").glob("*/*.wasm"))
+            for h in [hashlib.sha256(p.read_bytes()).hexdigest()] if h in UNSAFE]
 
 def load(root=ROOT): return json.loads((root / "plugins.json").read_text())["plugins"]
 
@@ -24,7 +33,7 @@ def verify(root=ROOT):
             built = json.loads((root / p["manifest"]).read_text()).get("version")
             if built != p["version"]: errs.append(f"{p['id']}: plugins.json says {p['version']}, shipped manifest says {built}")
         elif p["status"] != "build-required": errs.append(f"{p['id']}: unknown status {p['status']}")
-    return errs
+    return errs + [f"{path}: unsafe build, {why}" for path, why in unsafe(root)]
 
 def package(out, root=ROOT):
     out = Path(out); entries = []
