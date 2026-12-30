@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v0.19.1 — 2026-12-31
 - Security: `kit_upgrade.py` now replaces the shipped plugins
   (KIT-133). It never touched `figcraft-plugins/`, so upgrading to
   v0.19.0 kept the unsafe design2code 3.2.0 while reporting success.
