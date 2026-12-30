@@ -33,7 +33,8 @@ Reference (every run, factory):
 
 ## Check
 
-The tool's `--fixtures` pass, then one batched
+The tool's `--fixtures` pass, `python3 tools/selftest_all.py` shows
+0 failed (CI runs it; suites are discovered), then one batched
 `python3 tools/detector.py . --summary` from kit root shows the
 checker PASS with no new floor and the expected rule count.
 A checker that cannot fail on its own bad fixture is sent back.
