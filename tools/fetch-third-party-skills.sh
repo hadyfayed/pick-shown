@@ -828,7 +828,9 @@ else log "icm: opt-in, skipped (--extras=icm)."; fi
 if [ "$DRY_RUN" -eq 1 ]; then
   plan "skills_lock.py script-gate (unapproved script files in fetched trees die the install)"
 else
-  python3 "$ROOT/tools/skills_lock.py" script-gate \
+  # logo-design is gated by its own fetcher, which runs next and first
+  # clears the scripts/ that kits up to v0.18.0 installed.
+  python3 "$ROOT/tools/skills_lock.py" script-gate --exclude kaankiziltug-logo-design \
     || die "script gate failed — fetched tree carries unapproved code; do not run it (references/skill-budget.md)"
 fi
 

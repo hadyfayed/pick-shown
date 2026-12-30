@@ -1,13 +1,15 @@
 # Changelog
 
 ## Unreleased
-- Security: design2code escapes design text in generated scripts and
-  comments (KIT-131). Copy containing `</script>` or a frame name
-  containing `-->` could inject markup into exported files. Plugin
+- Security: design2code escapes design text in generated scripts,
+  comments, attributes and CSS (KIT-131). Copy containing
+  `</script>`, a frame name containing `-->` or a label containing a
+  quote could inject markup or handlers into exported files. Plugin
   rebuilt as 3.3.0, now with the Alpine target. Anyone using the
   3.2.0 plugin from v0.18.0 or earlier should re-import it.
 - Fresh install passes the fetched-scripts check and `--frozen`
   again (KIT-132): upstream logo-design scripts are no longer copied.
+  Upgrades move the old copies to `vendor/logo-design-old-scripts/`.
 - Kit UI delivers its 403 instead of a connection reset (KIT-129);
   copy_check catches placeholders with nested brackets, EN and AR;
   rtl_check no longer slows down on long pages (KIT-130, detector

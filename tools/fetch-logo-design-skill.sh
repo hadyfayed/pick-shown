@@ -102,6 +102,18 @@ hide_vendor_skill() {
 
 # --- Install skill folder into every mirror -----------------------------------
 for dest in "$ROOT/.agents/skills/logo-design/vendor/kaankiziltug/logo-design" "$ROOT/.claude/skills/logo-design/vendor/kaankiziltug/logo-design" "$ROOT/.grok/skills/logo-design/vendor/kaankiziltug/logo-design"; do
+  if [ -d "$dest/scripts" ]; then
+    # Kits up to v0.18.0 copied upstream scripts/ here. Move them out of
+    # the agent-loaded tree (never delete: may hold local edits), then
+    # reinstall so LOCAL-OVERRIDES.md names the kit tools instead.
+    old="$ROOT/vendor/logo-design-old-scripts/$(date +%Y%m%d%H%M%S)-$(basename "${dest%%/skills/*}")"
+    plan "move $dest/scripts -> $old, then reinstall"
+    if [ "$DRY_RUN" -eq 0 ]; then
+      mkdir -p "$(dirname "$old")"
+      mv "$dest/scripts" "$old"
+      rm -f "$dest/.pinned-commit"
+    fi
+  fi
   if { [ -f "$dest/RULES.md" ] || [ -f "$dest/SKILL.md" ]; } \
      && [ -f "$dest/.pinned-commit" ] \
      && grep -qx "$PINNED_COMMIT" "$dest/.pinned-commit"; then
@@ -159,7 +171,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   plan "skills_lock.py script-gate --only kaankiziltug-logo-design (unapproved script files die the install)"
 else
   python3 "$ROOT/tools/skills_lock.py" script-gate --only kaankiziltug-logo-design \
-    || die "script gate failed — an earlier install copied upstream scripts/ here. Move the listed scripts/ folders aside, then re-run."
+    || die "script gate failed — the installed logo-design tree carries unapproved code; do not run it (references/skill-budget.md)"
 fi
 
 log ""

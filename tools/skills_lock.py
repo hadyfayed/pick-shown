@@ -30,7 +30,7 @@ Commands:
   profile-includes PROFILE ID
                       exit 0 if entry ID is in PROFILE (profiles.json),
                       1 if not. Used by the fetch scripts.
-  script-gate [--only ID]
+  script-gate [--only ID] [--exclude ID]
                       scan installed vendor trees (all mirrors) for
                       script/executable files. Every entry declares
                       scriptsAllowed (default false); a script file in
@@ -177,7 +177,7 @@ def script_files(tree: Path):
     return out
 
 
-def script_gate_findings(root=ROOT, lock=None, only=None):
+def script_gate_findings(root=ROOT, lock=None, only=None, exclude=None):
     """(violations, notes): scripts in scriptsAllowed=false trees.
 
     Uninstalled entries are skipped (opt-in not taken / not fetched
@@ -186,7 +186,7 @@ def script_gate_findings(root=ROOT, lock=None, only=None):
     lock = lock if lock is not None else load_lock(Path(root) / "skills-lock.json")
     violations, notes = [], []
     for e in lock["entries"]:
-        if only and e["id"] != only:
+        if (only and e["id"] != only) or e["id"] == exclude:
             continue
         found, trees = [], 0
         for mirror in MIRRORS:
@@ -216,7 +216,7 @@ def script_gate_findings(root=ROOT, lock=None, only=None):
 
 def cmd_script_gate(args):
     lock = load_lock(args.lock)
-    violations, notes = script_gate_findings(Path(args.root), lock, args.only)
+    violations, notes = script_gate_findings(Path(args.root), lock, args.only, args.exclude)
     for n in notes:
         print(n)
     for v in violations:
@@ -257,6 +257,9 @@ def cmd_selftest(args):
         deck = root / ".claude/skills/y/vendor/decky/scripts"
         deck.mkdir(parents=True); (deck / "build.js").write_text("1\n")
         v, n = script_gate_findings(root, lock, only="decky")
+        (clean / "run.py").write_text("print(1)\n")
+        x, _ = script_gate_findings(root, lock, exclude="rules")
+        cases.append(("excluded entry is left to its own fetcher", not x))
         cases.append(("reviewed exception passes with note",
                       not v and any("exception" in x for x in n)))
     for name, ok in cases:
@@ -357,6 +360,7 @@ def main():
     p.add_argument("profile"); p.add_argument("entry")
     p.set_defaults(fn=cmd_profile_includes)
     g = sub.add_parser("script-gate"); g.add_argument("--only")
+    g.add_argument("--exclude", help="one entry id, gated by its own fetcher")
     g.set_defaults(fn=cmd_script_gate)
     st = sub.add_parser("selftest"); st.set_defaults(fn=cmd_selftest)
     args = ap.parse_args()
