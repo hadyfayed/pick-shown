@@ -1,32 +1,29 @@
 #!/bin/sh
 # get.sh — one-line front door for Pick Shown.
 #
-# STATUS: NOT LIVE until the v0.18.0 tag + GitHub release assets exist.
-# The download URL below is the real pinned release URL
-# (hadyfayed/pick-shown), but DEFAULT_ARCHIVE_SHA256 is intentionally
-# empty in the repo copy: the release archive contains this file, so
-# a hash embedded here cannot match an archive built from this same
-# tree (self-reference). tools/publish.sh builds the archive first,
-# then fills the SHA pin into the tagged copy of get.sh (and
-# tools/make_release.py fills the release-asset copy), so the tagged
-# one-liner verifies the exact uploaded archive. Until that release
-# step runs, remote mode fails closed; clone or a local archive work.
+# STATUS: live. DEFAULT_ARCHIVE_SHA256 below pins the archive of the
+# release named by KIT_VERSION. The archive is built first, then
+# tools/publish.sh writes its hash here and tags that commit, so use
+# this file from a release page or tag: the copy inside an archive
+# cannot hold that archive's own hash. If the pin and the archive ever
+# disagree (e.g. a version bumped but not yet released), remote mode
+# fails closed and extracts nothing.
 #
-# After the v0.18.0 release exists, the front-door command is:
+# Install:
 #
-#   curl -fsSL https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.18.0/get.sh | sh -s -- --profile=core
+#   curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.18.0/get.sh | sh -s -- --profile=core
 #
 # Safer inspect-first alternative (recommended):
 #
-#   curl -fsSLO https://raw.githubusercontent.com/hadyfayed/pick-shown/v0.18.0/get.sh
+#   curl -fsSLO https://github.com/hadyfayed/pick-shown/releases/download/v0.18.0/get.sh
 #   less get.sh            # read it before running anything
 #   sh get.sh --dry-run    # prints the full plan, writes nothing
 #   sh get.sh --profile=core
 #
-# Local archive (works today, before any release):
+# Local archive:
 #
-#   sh get.sh --archive ./pick-shown-0.11.0.zip \
-#             --sha256 <hash from pick-shown-0.11.0-SHA256SUMS.txt> \
+#   sh get.sh --archive ./pick-shown-<version>.zip \
+#             --sha256 <hash from pick-shown-<version>-SHA256SUMS.txt> \
 #             --dir ./pick-shown --dry-run
 #
 # Safety design:
@@ -59,10 +56,8 @@
 set -eu
 
 KIT_VERSION="0.18.0"
-# Real pinned release URL. SHA pin is filled by tools/publish.sh into
-# the tagged copy after the archive is built (see header: embedding
-# it in the repo copy would invalidate the archive that contains
-# this file). Empty pin = remote mode fails closed, by design.
+# Pinned release URL and archive hash (see header). An empty or stale
+# pin makes remote mode fail closed, by design.
 DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
 DEFAULT_ARCHIVE_SHA256="e211b92a9d5705e8a0461a964de8fc494d7b570a8b1b03f1461ba324157a0506"
 

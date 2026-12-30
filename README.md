@@ -17,6 +17,16 @@ and the human picks. It does not pick for you.
 [Proof](EVIDENCE.md) · [العربية](README.ar.md) ·
 [Agents: read AGENTS.md](AGENTS.md)
 
+![The picker: three landing-page directions for one brief, side by side, with a labelled recommendation and a Confirm button](docs/assets/readme-picker.webp)
+
+*The picker, running locally. Your agent prepares the options, you compare
+them and confirm one, and only then does it build.*
+
+![A bilingual invoicing landing page built with the kit](docs/assets/readme-result.webp)
+
+*A page built with the kit. Both images use Daftar, a fictional brief from
+[benchmarks/taste](benchmarks/taste/BRIEF.md).*
+
 ## Who it is for
 
 Anyone building a product with an AI agent who does not want the agent's
@@ -30,7 +40,19 @@ Works in Grok Build, Claude Code, Cursor, Codex, OpenCode, Gemini CLI,
 Muse, or any agent that can read `AGENTS.md`, load skill folders, run
 Python checkers, and talk MCP to FigCraft. No harness is primary.
 
-## Install (today: clone)
+## Install
+
+```sh
+curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.18.0/get.sh | sh
+cd pick-shown
+python3 tools/quickstart.py
+```
+
+To read the script first, download the same URL, open it, then run
+`sh get.sh --dry-run` to print the plan without writing anything. It
+refuses any archive that does not match its pinned SHA-256.
+
+Or clone:
 
 ```sh
 git clone https://github.com/hadyfayed/pick-shown.git
@@ -39,17 +61,10 @@ cd pick-shown
 python3 tools/quickstart.py
 ```
 
-Install first, then open this folder as your agent's workspace root and
-start a new session — skills and MCP register at session start.
+Then open the folder as your agent's workspace root and start a new
+session, because skills and MCP register at session start.
 `quickstart.py` runs the doctor, asks the intake questions, stamps your
 project, and writes the exact next prompt.
-
-The one-line installer is live: `curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.18.0/get.sh | sh` (pinned archive SHA verified by get.sh; `--dry-run` prints the plan). Clone also works. Release
-preparation: `sh tools/publish.sh --prepare` (notes:
-`docs/releases/v0.18.0.md`). Versioning is owned by Sidra:
-semver + bump rules, changelog discipline, deprecation window in
-`references/versioning.md`; `VERSION` is the single source of
-truth and drift floors in CI (`tools/version_check.py`).
 
 Prerequisites: macOS or Linux, `python3`, `git`, `curl` or `wget`.
 No sudo, nothing system-wide, install never deletes.
@@ -186,18 +201,6 @@ claim elsewhere, and Qwen-Image 2.1 is non-commercial/research —
 exploration only, nothing it generates ships commercially. Full
 inventory: [LICENSES.md](LICENSES.md).
 
-## Maintainer loop
+## Contributing
 
-Continuous improvement: Sense→Decide→Build→Prove→Learn→Release,
-backlog scored impact×evidence/cost, PR-review + CI-fixing duties
-— [references/continuous-improvement.md](references/continuous-improvement.md),
-queue in [IMPROVEMENT-BACKLOG.md](IMPROVEMENT-BACKLOG.md)
-(`python3 tools/improvement_loop.py rank`).
-
-## Repo fields (maintainer)
-
-- Description: `Idea to product for AI agents — design included, human picks from shown options. EN/AR, multi-harness, detector-gated.`
-- Homepage: `https://hadyfayed.github.io/pick-shown/`
-- Topics: `agent-skills ai-agents design-system figcraft arabic rtl bilingual svg claude-code cursor codex grok human-in-the-loop`
-- Social preview: upload `brand/derived/social-preview.png` (1280×640)
-  via Settings → Social preview. GitHub has no API for it.
+See [CONTRIBUTING.md](CONTRIBUTING.md), which also holds the maintainer notes.

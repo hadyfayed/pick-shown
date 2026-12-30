@@ -15,9 +15,9 @@ Building the same tree twice yields byte-identical archives, so
 the SHA-256 pinned into the tagged get.sh by tools/publish.sh is
 verifiable by rebuilding from the pre-pin commit. The get.sh copy
 written beside the archives is the release-asset copy: its
-DEFAULT_ARCHIVE_SHA256 is filled with the full zip's hash (the
-repo copy stays empty — the archive contains get.sh, so an
-in-repo pin could never match an archive built from that tree).
+DEFAULT_ARCHIVE_SHA256 is filled with the full zip's hash. The copy
+inside the archive cannot hold it (a file cannot contain the hash of
+its own archive); publish.sh pins the repo copy after the build.
 """
 import argparse, gzip, hashlib, io, os, re, subprocess, sys, tarfile, zipfile
 from pathlib import Path
@@ -199,7 +199,7 @@ def build(version, out_dir=None):
     shutil.copy(targets[0], out / "pick-shown.zip")
     shutil.copy(tpath, out / "pick-shown.tar.gz")
     # Release-asset get.sh: pin filled with the full zip's hash.
-    # The repo copy stays empty (archive contains get.sh; see header).
+    # publish.sh writes the same pin into the repo copy (see header).
     zip_sha = hashlib.sha256(targets[0].read_bytes()).hexdigest()
     getsh = out / "get.sh"
     src = (ROOT / "get.sh").read_text()

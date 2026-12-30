@@ -4,7 +4,7 @@
     "name": "Pick Shown"
   },
   "metadata": {
-    "description": "Pick Shown \u2014 idea to product, design included, human decides (EN/AR, Gulf formats, mechanical gates, evidence/cost ledgers). Publish-ready: tools/publish.sh performs the one-command release once a GitHub account is authenticated; no decisions remain.",
+    "description": "Pick Shown \u2014 idea to product, design included, human decides (EN/AR, Gulf formats, mechanical gates, evidence/cost ledgers).",
     "version": "0.18.0"
   },
   "plugins": [
