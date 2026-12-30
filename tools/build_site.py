@@ -60,7 +60,7 @@ def facts(root=ROOT):
     return dict(version=f["version"], core=f["core"],
                 pulled=len(f["pulled"]), rules=f["rules"], groups=f["groups"],
                 core_ar=ar(f["core"]), pulled_ar=ar(len(f["pulled"])),
-                rules_ar=ar(f["rules"]))
+                rules_ar=ar(f["rules"]), groups_ar=ar(f["groups"]))
 
 def load_i18n(root=ROOT):
     d={l:json.loads((root/f"docs/_i18n/{l}.json").read_text()) for l in ("en","ar")}

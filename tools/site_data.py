@@ -47,10 +47,11 @@ def page(root, f, ar):
                 f'<div class="meta">{html.escape(g)}<br>pin {p["pin"]}</div></article>')
         rows.append("</div></div>")
     if ar:
+        arn=lambda n: str(n).translate(str.maketrans("0123456789","٠١٢٣٤٥٦٧٨٩"))
         hero = (f'<main id="main" data-layout="library-shelves"><div class="page-hero"><div class="wrap">'
-          f'<p class="eyebrow">مهارات مجلوبة</p><h1>{len(f["pulled"])} مهارة مجلوبة. هي العمل الحقيقي.</h1>'
-          f'<p class="lede">من {f["groups"]} مصدراً مثبّتاً في skills-lock.json، تُجلب عند التثبيت ولا تُنسخ في git. '
-          f'مهاراتنا الأساسية {f["core"]} هي في الغالب موجّهات وأغلفة تختار من هذه وتفرض البوابات. '
+          f'<p class="eyebrow">مهارات مجلوبة</p><h1>{arn(len(f["pulled"]))} مهارة مجلوبة. هي العمل الحقيقي.</h1>'
+          f'<p class="lede">من {arn(f["groups"])} مصدراً مثبّتاً في skills-lock.json، تُجلب عند التثبيت ولا تُنسخ في git. '
+          f'مهاراتنا الأساسية {arn(f["core"])} هي في الغالب موجّهات وأغلفة تختار من هذه وتفرض البوابات. '
           f'<a href="{pre}skills.html">الموجّهات الأساسية</a></p></div></div>')
     else:
         hero = (f'<main id="main" data-layout="library-shelves"><div class="page-hero"><div class="wrap">'
@@ -98,6 +99,7 @@ def refresh(root, f, check=False):
         if t!=t0:
             changed.append(str(p.relative_to(root)))
             if not check: p.write_text(t)
+    arn=lambda n: str(n).translate(str.maketrans("0123456789","٠١٢٣٤٥٦٧٨٩"))
     for ar,rel in ((False,"docs/_src/pulled.page.html"),(True,"docs/_src/ar/pulled.page.html")):
         p=root/rel
         meta={"title":"مهارات مجلوبة — Pick Shown" if ar else "Pulled-in skills — Pick Shown",
@@ -106,9 +108,11 @@ def refresh(root, f, check=False):
               "lang":"ar" if ar else "en","current":"pulled","toc":True,
               "alternate":"pulled.html" if ar else "ar/pulled.html"}
         body=page(root,f,ar)
-        body=body.replace(f"{len(f['pulled'])} pulled-in","{{pulled}} pulled-in").replace(f"{len(f['pulled'])} مهارة","{{pulled}} مهارة")
+        body=body.replace(f"{len(f['pulled'])} pulled-in","{{pulled}} pulled-in").replace(f"{arn(len(f['pulled']))} مهارة","{{pulled_ar}} مهارة")
         body=body.replace(f"Our {f['core']} core","Our {{core}} core")
-        body=body.replace(f"مهاراتنا الأساسية {f['core']}","مهاراتنا الأساسية {{core_ar}}")
+        body=body.replace(f"مهاراتنا الأساسية {arn(f['core'])}","مهاراتنا الأساسية {{core_ar}}")
+        body=body.replace(f"From {f['groups']} pinned","From {{groups}} pinned")
+        body=body.replace(f"من {arn(f['groups'])} مصدراً","من {{groups_ar}} مصدراً")
         new="<!--meta "+json.dumps(meta,ensure_ascii=False)+"-->\n"+body
         if not p.exists() or p.read_text()!=new:
             changed.append(rel)
@@ -138,6 +142,11 @@ def parity(root,f):
             if ar(m.group(1))!=f["core"]: bad.append(f"{p.relative_to(root)}: core {m.group(1)}!={f['core']}")
         for m in re.finditer(r"([٠-٩]+) مهارة مجلوبة",t):
             if ar(m.group(1))!=len(f["pulled"]): bad.append(f"{p.relative_to(root)}: pulled {m.group(1)}!={len(f['pulled'])}")
+        for m in re.finditer(r"([٠-٩]+) مصدراً",t):
+            if ar(m.group(1))!=f["groups"]: bad.append(f"{p.relative_to(root)}: groups {m.group(1)}!={f['groups']}")
+        if p.parent.name=="ar":
+            for m in re.finditer(r"\b([0-9]+) (?:مهارة مجلوبة|مصدراً)",t):
+                bad.append(f"{p.relative_to(root)}: western numerals in AR count claim {m.group(0)}")
     return sorted(set(bad))
 
 def main():
@@ -152,6 +161,8 @@ def main():
             r=Path(d); (r/"docs/ar").mkdir(parents=True)
             (r/"docs/ar/index.html").write_text("٣٧ مهارة وكاشف من ١٩٤ قاعدة")
             assert parity(r,f), "Arabic-Indic drift must floor"
+            (r/"docs/ar/pulled.html").write_text("104 مهارة مجلوبة من 26 مصدراً")
+            assert parity(r,f), "western numerals in AR count claim must floor"
         assert not parity(ROOT,f), parity(ROOT,f)
         print(f"ok site_data fixtures core={f['core']} pulled={len(f['pulled'])} groups={f['groups']} rules={f['rules']} v{f['version']}"); return 0
     changed=refresh(ROOT,f,check="--check" in sys.argv)
