@@ -145,7 +145,7 @@ def parity(root,f):
         for m in re.finditer(r"([٠-٩]+) مصدراً",t):
             if ar(m.group(1))!=f["groups"]: bad.append(f"{p.relative_to(root)}: groups {m.group(1)}!={f['groups']}")
         if p.parent.name=="ar":
-            for m in re.finditer(r"\b(\d+) (?:مهارة مجلوبة|مصدراً)",t):
+            for m in re.finditer(r"\b([0-9]+) (?:مهارة مجلوبة|مصدراً)",t):
                 bad.append(f"{p.relative_to(root)}: western numerals in AR count claim {m.group(0)}")
     return sorted(set(bad))
 
