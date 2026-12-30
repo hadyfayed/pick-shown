@@ -12,15 +12,41 @@ design2code, redraw, Tidy, Swatch; VectorCraft/PhotoCraft WASM).
 import hashlib, json, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-# Shipped builds with a known security problem, by SHA-256.
-UNSAFE = {"46488c844f99011f4c47c4e1a841a1b43be2af30e6da78e26f4c25a122fc655c":
-          "design2code 3.2.0 (KIT-131: a hostile design can inject code into exports)"}
+# Builds with a known security problem (KIT-131), by SHA-256: the one
+# file every release up to v0.18.0 carried, then unreleased commits.
+UNSAFE = {
+    "46488c844f99011f4c47c4e1a841a1b43be2af30e6da78e26f4c25a122fc655c":
+        "design2code 3.2.0 (a hostile design can inject code into exports)",
+    "1f04c8e8d3b0e4605a098bbc88101a2fc47687db9a29384b2d506355b8ba8fa4":
+        "an unreleased design2code 3.3.0 build with the fix incomplete (17ca9c6)",
+    "db4d836a29004bc24b6d21ef46fc587d1688c79cffa1c4852f2ea93af056d68c":
+        "an unreleased design2code 3.3.0 build with the fix incomplete (203302f)",
+    "45981eb1a4471069f825a9ded5b21ead2ccbf10052f28b3c6b84242ace13dd16":
+        "an unreleased design2code 3.3.0 build with the fix incomplete (1b2e4f3)",
+}
+# Lowest safe version by plugin id: catches builds from old source.
+SAFE_FROM = {"dev.hady.design2code": (3, 3, 0)}
+
+def _too_old(manifest):
+    """Why this manifest is below its safe version, or None. A version
+    that cannot be read counts as unsafe."""
+    try: m = json.loads(manifest.read_text())
+    except (OSError, ValueError): return None
+    need = SAFE_FROM.get(m.get("id")) if isinstance(m, dict) else None
+    if not need: return None
+    try: have = tuple(int(x) for x in str(m.get("version")).split("."))
+    except ValueError: have = ()
+    return None if have >= need else (
+        f"{m['id']} {m.get('version')}, below the safe version {'.'.join(map(str, need))}")
 
 def unsafe(root=ROOT):
     """[(path, why)] for known-unsafe plugin builds in this kit."""
-    return [(str(p.relative_to(root)), UNSAFE[h])
-            for p in sorted((Path(root) / "figcraft-plugins").glob("*/*.wasm"))
-            for h in [hashlib.sha256(p.read_bytes()).hexdigest()] if h in UNSAFE]
+    out = []
+    for p in sorted((Path(root) / "figcraft-plugins").glob("*/*.wasm")):
+        why = UNSAFE.get(hashlib.sha256(p.read_bytes()).hexdigest()) \
+            or _too_old(p.parent / "figcraft-plugin.json")
+        if why: out.append((str(p.relative_to(root)), why))
+    return out
 
 def load(root=ROOT): return json.loads((root / "plugins.json").read_text())["plugins"]
 
@@ -74,6 +100,14 @@ def main():
             assert drift("1.0.0") == []
             assert drift("1.1.0"), "registry/manifest version drift must floor"
             assert "manifest missing" in drift("1.0.0", "d/none.json")[0]
+            d = r / "figcraft-plugins/d2c"; d.mkdir(parents=True)
+            (d / "own.wasm").write_bytes(b"built from old source")
+            def built(version, id="dev.hady.design2code"):
+                (d / "figcraft-plugin.json").write_text(json.dumps({"id": id, "version": version}))
+                return unsafe(r)
+            assert built("3.2.0") and built("3.2"), "old source builds are unsafe too"
+            assert built("garbage"), "an unreadable version is not proof of safety"
+            assert not built("3.3.0") and not built("3.10.0") and not built("1.0.0", "someone.else")
         shipped = [p for p in load() if p["status"] == "shipped"]
         print(f"ok plugins fixtures: {len(load())} registered, {len(shipped)} shipped, pack deterministic")
         return 0
