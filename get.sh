@@ -11,11 +11,11 @@
 #
 # Install:
 #
-#   curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.19.0/get.sh | sh -s -- --profile=core
+#   curl -fsSL https://github.com/hadyfayed/pick-shown/releases/download/v0.19.1/get.sh | sh -s -- --profile=core
 #
 # Safer inspect-first alternative (recommended):
 #
-#   curl -fsSLO https://github.com/hadyfayed/pick-shown/releases/download/v0.19.0/get.sh
+#   curl -fsSLO https://github.com/hadyfayed/pick-shown/releases/download/v0.19.1/get.sh
 #   less get.sh            # read it before running anything
 #   sh get.sh --dry-run    # prints the full plan, writes nothing
 #   sh get.sh --profile=core
@@ -55,7 +55,7 @@
 #     Off by default; never enables non-loopback http.
 set -eu
 
-KIT_VERSION="0.19.0"
+KIT_VERSION="0.19.1"
 # Pinned release URL and archive hash (see header). An empty or stale
 # pin makes remote mode fail closed, by design.
 DEFAULT_ARCHIVE_URL="https://github.com/hadyfayed/pick-shown/releases/download/v${KIT_VERSION}/pick-shown-${KIT_VERSION}.zip"
