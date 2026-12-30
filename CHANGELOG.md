@@ -4,7 +4,8 @@
 - Security: design2code escapes design text in generated scripts,
   comments, attributes and CSS (KIT-131). Copy containing
   `</script>`, a frame name containing `-->` or a label containing a
-  quote could inject markup or handlers into exported files. Plugin
+  quote could inject markup or handlers into exported files, and
+  `@php(...)` in copy could run as code in Blade exports. Plugin
   rebuilt as 3.3.0, now with the Alpine target. Anyone using the
   3.2.0 plugin from v0.18.0 or earlier should re-import it.
 - Fresh install passes the fetched-scripts check and `--frozen`
