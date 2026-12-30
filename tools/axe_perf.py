@@ -5,7 +5,7 @@ Axe: axe-core JS from the pinned harness install
 (tests/node_modules/axe-core/axe.min.js, via @axe-core/playwright pin in
 tests/package.json) injected into Playwright Chromium. Install once:
   cd tests && npm install        # exact pins + package-lock.json
-  python3 -m venv ~/.cache/pw-venv && ~/.cache/pw-venv/bin/pip install playwright
+  python3 -m venv ~/.cache/pw-venv && ~/.cache/pw-venv/bin/pip install playwright==1.66.1
   ~/.cache/pw-venv/bin/playwright install chromium
 Perf: local static server; LCP/CLS via PerformanceObserver, resource
 weight from PerformanceResourceTiming. Local numbers are a PROXY for

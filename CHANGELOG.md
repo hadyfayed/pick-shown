@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Pinned PyPI proof/data deps (trust-proof 2026-12-30, first weekly
+  run): install.sh --with-deps/--with-data floated Pillow/playwright/
+  fonttools/duckdb — the only unpinned code-execution fetches in the
+  install path (marketing-site implies --with-deps). Now exact pins
+  (Pillow==13.0.0, playwright==1.66.1, fonttools==4.69.1,
+  duckdb==2.0.1) in install.sh, quoted identically in the
+  screenshot/data_export/axe_perf setup hints, with a validate.yml
+  guard flooring unpinned pip installs. Transitive deps still float
+  (no hash lockfile); Mac host install UNVERIFIED (HOST-001).
 - AR pulled page numerals (KIT-113 slice, improvement loop
   2026-12-30): hero counts are Arabic-Indic (١٠٤ مهارة مجلوبة،
   ٢٦ مصدراً), matching the ٣٨ core count in the same lede,

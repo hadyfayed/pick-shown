@@ -41,6 +41,12 @@ jobs:
         run: |
           python3 -m compileall -q tools
           for t in tools/*.py; do python3 "$t" --help >/dev/null || exit 1; done
+      - name: Pinned pip installs only (trust-proof 2026-12-30)
+        run: |
+          bad=$(grep -rnE "pip"? install( -q)? [A-Za-z]" install.sh tools/screenshot.py tools/data_export.py tools/axe_perf.py | grep -v "==" || true)
+          if [ -n "$bad" ]; then echo "unpinned pip install:"; echo "$bad"; exit 1; fi
+          grep -q "playwright==1.66.1" tools/screenshot.py tools/axe_perf.py
+          grep -q "duckdb==2.0.1" tools/data_export.py
       - name: Pin-bump scan (report-only)
         run: python3 tools/pin_bump_scan.py
       - name: Phase B deterministic gates (tokens/harness/rtl/evals)

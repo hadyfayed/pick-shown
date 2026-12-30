@@ -53,6 +53,14 @@ LINUX_X86_64_SHA256="89efe1ee3cfdd1db99afe319428045041509a1dec1e64addcdd3e06662e
 LINUX_AARCH64_ASSET="figcraft-0.21.0-linux-aarch64.tar.gz"
 LINUX_AARCH64_SHA256="f289aa79c0720b2979a54aa8b8886fe1a7b86017c3d3ad086c16c6a6ca5fcd75"
 
+# Pinned PyPI proof/data deps (trust-proof 2026-12-30: these were the
+# only unpinned code-execution fetches in the install path). Exact
+# versions only; bump deliberately after review, never float. The
+# same pins are quoted in tools/screenshot.py, tools/data_export.py
+# and tools/axe_perf.py setup hints — validate.yml floors drift.
+PIP_DUCKDB="duckdb==2.0.1"
+PIP_PROOF_DEPS="Pillow==13.0.0 playwright==1.66.1 fonttools==4.69.1"
+
 DRY_RUN=0
 FROZEN=0
 WITH_DEPS=""  # tri-state: ""=unset (profile decides), 1, 0
@@ -538,17 +546,17 @@ log "    brew install --cask font-ibm-plex-sans font-ibm-plex-sans-arabic  # mac
 log "    or https://fonts.google.com/specimen/IBM+Plex+Sans (+Arabic) via OS font manager"
 log "  This script installs no fonts. See README Fonts / LICENSES.md (OFL)."
 if [ "$WITH_DATA" -eq 1 ]; then
-  plan "create .venv + pip install duckdb (data_export Parquet route)"
+  plan "create .venv + pip install $PIP_DUCKDB (data_export Parquet route)"
   if [ "$DRY_RUN" -eq 0 ]; then
-    python3 -m venv "$ROOT/.venv" && "$ROOT/.venv/bin/pip" install -q duckdb \
+    python3 -m venv "$ROOT/.venv" && "$ROOT/.venv/bin/pip" install -q "$PIP_DUCKDB" \
       && log "ok: duckdb in .venv (tools/data_export.py --fixtures)" \
       || { warn "duckdb install failed — data_export fails closed with this command"; FAILURES=$((FAILURES+1)); }
   fi
 fi
 if [ "$WITH_DEPS" -eq 1 ]; then
-  plan "create .venv + pip install Pillow playwright fonttools + playwright install chromium (proof deps)"
+  plan "create .venv + pip install $PIP_PROOF_DEPS + playwright install chromium (proof deps)"
   if [ "$DRY_RUN" -eq 0 ]; then
-    python3 -m venv "$ROOT/.venv" && "$ROOT/.venv/bin/pip" install -q Pillow playwright fonttools \
+    python3 -m venv "$ROOT/.venv" && "$ROOT/.venv/bin/pip" install -q $PIP_PROOF_DEPS \
       && "$ROOT/.venv/bin/playwright" install chromium \
       && log "ok: proof deps in .venv (tools/render.py check)" \
       || { warn "proof deps install failed — render.py fails closed with this command"; FAILURES=$((FAILURES+1)); }
@@ -558,10 +566,10 @@ elif [ "$PROFILE" = "marketing-site" ]; then
   log "  still writes a pure-stdlib PNG sheet, but render.py/Arabic proof"
   log "  need Pillow+Playwright+Chromium+fontTools and fail closed without."
   log "  Re-run without --no-deps (marketing-site implies --with-deps), or:"
-  log "  python3 -m venv .venv && .venv/bin/pip install Pillow playwright fonttools && .venv/bin/playwright install chromium"
+  log "  python3 -m venv .venv && .venv/bin/pip install $PIP_PROOF_DEPS && .venv/bin/playwright install chromium"
 elif [ "$PROFILE" = "marketing" ]; then
   log "Arabic/proof deps: re-run with --with-deps (.venv: Pillow+Playwright+Chromium+fontTools),"
-  log "  or: python3 -m venv .venv && .venv/bin/pip install Pillow playwright fonttools && .venv/bin/playwright install chromium"
+  log "  or: python3 -m venv .venv && .venv/bin/pip install $PIP_PROOF_DEPS && .venv/bin/playwright install chromium"
   log "  Then: python3 tools/render.py check. Neither route = UNVERIFIED, fail-closed."
 fi
 
