@@ -65,6 +65,7 @@ Exit 1 on any banned physical utility.
 import argparse
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -253,7 +254,9 @@ def _specificity(sel):
 def _css_rules(text):
     """(body_start, body_end, selector_text, body) per innermost rule."""
     rules = []
-    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
+    # Lookbehind: a selector run may only start where the previous one
+    # ended. Without it every offset rescans to the next brace (O(n^2)).
+    for m in re.finditer(r"(?<![^{}])([^{}]+)\{([^{}]*)\}", text):
         sel = m.group(1).split(";")[-1].split(">")[-1].strip()
         rules.append((m.start(2), m.end(2), sel, m.group(2)))
     return rules
@@ -612,7 +615,15 @@ def run_fixtures():
         bundle.write_text(".x{left:0;margin-right:4px}")
         skipped, _ = scan([Path(td)])
         explicit, _ = scan([bundle])
-    ok = not good and bool(bad) and not skipped and bool(explicit)
+    # Long prose with few braces: selector matching must stay linear
+    # (62 KB page took 11.6s when every offset rescanned the text).
+    prose = "word " * 12000 + ".a > .b{margin:0}" + " word" * 12000
+    start = time.perf_counter()
+    rules = _css_rules(prose)
+    took = time.perf_counter() - start
+    linear = took < 1.0 and [r[2:] for r in rules] == [(".b", "margin:0")]
+    print(f"fixture rtl/long-prose: {'PASS' if linear else 'FAIL'} ({took:.2f}s)")
+    ok = not good and bool(bad) and not skipped and bool(explicit) and linear
     print(f"fixture rtl/min-bundle: {'PASS (skipped in tree, scanned explicit)' if not skipped and explicit else 'FAIL'}")
     print(f"fixture rtl/good: {'PASS (clean)' if not good else 'FAIL ' + str(good)}")
     print(f"fixture rtl/bad: {'PASS (rejected ' + str(len(bad)) + ' hits)' if bad else 'FAIL (accepted)'}")
