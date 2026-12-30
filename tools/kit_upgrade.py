@@ -87,13 +87,13 @@ MANAGED_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md",
 # deleted and never walked.
 REPLACED_TOP = {"figcraft-plugins", "plugins-vcpc", "components",
                 "gallery", "brand", "diagrams", "benchmarks",
-                ".claude-plugin"}
+                "docs", ".claude-plugin"}
 REPLACED_FILES = {"plugins.json", "opencode.json", "giant.toml",
                   "LICENSE", "NOTICE", "SECURITY.md", "README.ar.md"}
-# Shipped but left alone on purpose: the project site, repo CI, kit
-# tests, maintainer queue and the .env template do not run in an
+# Shipped but left alone on purpose: repo CI, kit tests,
+# maintainer queue and the .env template do not run in an
 # installed kit, and a repo built on the kit may own these names.
-NOT_UPGRADED = {"docs", ".github", "tests", "IMPROVEMENT-BACKLOG.md",
+NOT_UPGRADED = {".github", "tests", "IMPROVEMENT-BACKLOG.md",
                 ".env.example"}
 
 
@@ -837,6 +837,13 @@ def fixtures():
                if not managed(f) and f.split("/")[0] not in PRESERVE_TOP
                and f.split("/")[0] not in NOT_UPGRADED
                and "vendor" not in Path(f).parts}
+    # An upgraded page may not link to a file the upgrade left out.
+    dead = sorted({f"{f} -> {m}" for f in r3.stdout.splitlines()
+                   if f.endswith(".md") and "/" not in f and managed(f)
+                   for m in re.findall(r"\]\(([^)#:\s]+)", (kit_root / f).read_text())
+                   if m.split("/")[0] in NOT_UPGRADED})
+    ok.append((f"upgraded pages link only to upgraded files {dead[:3]}",
+               not dead))
     ok.append((f"every shipped path is upgraded or listed {sorted(unknown)}",
                not unknown))
     _fixtures_security(ok)

@@ -9,6 +9,8 @@
   Your own files beside the shipped ones are kept. `agent_doctor` and
   `plugins.py verify` fail on a known-unsafe plugin build. Fresh
   installs and the plugin zip were not affected.
+  `docs/` is replaced too: the v0.19.0 README links pictures there, so
+  the install check failed after an upgrade.
 
 ## v0.19.0 — 2026-12-30
 - Minor, not patch: the svg-lint accessible-name Floor (KIT-126) can
