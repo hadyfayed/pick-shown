@@ -756,7 +756,7 @@ def fixtures():
         # Out-of-band hash: here the "download page" is this
         # fixture's own recorded digest of the candidate zip.
         cmd = cmd.replace("ZIP", str(z2)) \
-            .replace("<out-of-band-hash>", sha256_file(z2)) \
+            .replace("<hash>", sha256_file(z2)) \
             .replace("<live>", str(live))
         r = subprocess.run(cmd, shell=True, cwd=cand,
                            capture_output=True, text=True)
