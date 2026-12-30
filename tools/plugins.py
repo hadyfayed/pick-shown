@@ -3,7 +3,7 @@
 plugin Pick Shown users should get (FigCraft design-lint, token-binder,
 design2code, redraw, Tidy, Swatch; VectorCraft/PhotoCraft WASM).
   plugins.py list      registry with shipped/build-required status
-  plugins.py verify    shipped => binary+manifest exist; build-required
+  plugins.py verify    shipped => binary+manifest exist, versions agree; build-required
                        must NOT be claimed shipped anywhere in docs
   plugins.py package OUT.zip   deterministic plugin-pack zip (shipped
                        binaries+manifests+install guide) for releases
@@ -20,7 +20,9 @@ def verify(root=ROOT):
     for p in load(root):
         if p["status"] == "shipped":
             if not (root / p["binary"]).exists(): errs.append(f"{p['id']}: shipped but binary missing {p['binary']}")
-            if not (root / p["manifest"]).exists(): errs.append(f"{p['id']}: manifest missing")
+            if not (root / p["manifest"]).exists(): errs.append(f"{p['id']}: manifest missing"); continue
+            built = json.loads((root / p["manifest"]).read_text()).get("version")
+            if built != p["version"]: errs.append(f"{p['id']}: plugins.json says {p['version']}, shipped manifest says {built}")
         elif p["status"] != "build-required": errs.append(f"{p['id']}: unknown status {p['status']}")
     return errs
 
@@ -52,6 +54,17 @@ def main():
             assert h1 == h2  # deterministic
             names = zipfile.ZipFile(Path(t) / "a.zip").namelist()
             assert any(n.endswith(".wasm") for n in names) and "INSTALL-PLUGINS.txt" in names
+            r = Path(t) / "kit"; (r / "d").mkdir(parents=True)
+            (r / "d/x.wasm").write_bytes(b"w")
+            (r / "d/m.json").write_text('{"version": "1.0.0"}')
+            def drift(version, manifest="d/m.json"):
+                (r / "plugins.json").write_text(json.dumps({"plugins": [{
+                    "id": "x", "status": "shipped", "version": version,
+                    "binary": "d/x.wasm", "manifest": manifest}]}))
+                return verify(r)
+            assert drift("1.0.0") == []
+            assert drift("1.1.0"), "registry/manifest version drift must floor"
+            assert "manifest missing" in drift("1.0.0", "d/none.json")[0]
         shipped = [p for p in load() if p["status"] == "shipped"]
         print(f"ok plugins fixtures: {len(load())} registered, {len(shipped)} shipped, pack deterministic")
         return 0

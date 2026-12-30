@@ -41,6 +41,11 @@ jobs:
         run: |
           python3 -m compileall -q tools
           for t in tools/*.py; do python3 "$t" --help >/dev/null || exit 1; done
+      - name: Every tool's own self-tests (discovered, never listed)
+        run: |
+          python3 -m pip install -q "$(grep -m1 -oE 'Pillow==[0-9.]+' install.sh)"
+          python3 tools/selftest_all.py --fixtures
+          python3 tools/selftest_all.py
       - name: Pinned pip installs only (trust-proof 2026-12-30)
         run: |
           bad=$(grep -rnE 'pip"? install( -q)? [A-Za-z]' install.sh tools/screenshot.py tools/data_export.py tools/axe_perf.py | grep -v "==" || true)
