@@ -89,12 +89,12 @@ REPLACED_TOP = {"figcraft-plugins", "plugins-vcpc", "components",
                 "gallery", "brand", "diagrams", "benchmarks",
                 "docs", ".claude-plugin"}
 REPLACED_FILES = {"plugins.json", "opencode.json", "giant.toml",
-                  "LICENSE", "NOTICE", "SECURITY.md", "README.ar.md"}
-# Shipped but left alone on purpose: repo CI, kit tests,
-# maintainer queue and the .env template do not run in an
-# installed kit, and a repo built on the kit may own these names.
-NOT_UPGRADED = {".github", "tests", "IMPROVEMENT-BACKLOG.md",
-                ".env.example"}
+                  "LICENSE", "NOTICE", "SECURITY.md", "README.ar.md",
+                  "IMPROVEMENT-BACKLOG.md"}
+# Shipped but left alone on purpose: repo CI, kit tests and the .env
+# template do not run in an installed kit, and a repo built on the kit
+# may own these names.
+NOT_UPGRADED = {".github", "tests", ".env.example"}
 
 
 def safe_rel(rel):
