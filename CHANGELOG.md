@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- AR pulled page numerals (KIT-113 slice, improvement loop
+  2026-12-30): hero counts are Arabic-Indic (١٠٤ مهارة مجلوبة،
+  ٢٦ مصدراً), matching the ٣٨ core count in the same lede,
+  derived via {{pulled_ar}}/{{groups_ar}} placeholders (EN lede
+  source count also derived, {{groups}}); site_data parity now
+  floors western numerals in AR count claims, which slipped
+  past the Arabic-Indic-only parity patterns before. KIT-113
+  stays open for AR page coverage and ar/proof alt copy.
+  Native Arabic UNVERIFIED.
 
 ## v0.18.0 — 2026-12-29
 - Kit UI design picks A1/B1+B2/C2/D2+D1/F3 (hady 2026-12-29
