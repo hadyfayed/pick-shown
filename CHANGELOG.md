@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Feed winners 2026-12-30 (generic steals, hady go-ahead):
+  svg-lint accessible-name Floor (KIT-126) — non-decorative
+  SVG needs a non-empty <title> or aria-label/labelledby,
+  decorative aria-hidden exempt, optimizer title/desc
+  stripping taught off, --selftest 9/9; Kit UI session
+  lease (KIT-127) — token expires at idle 1800s of no
+  authenticated activity or absolute --lease 28800s even
+  with the tab open, unauthenticated probes cannot extend
+  it, revoked on shutdown, MCP lease = wait timeout + 120s.
 - Pinned PyPI proof/data deps (trust-proof 2026-12-30, first weekly
   run): install.sh --with-deps/--with-data floated Pillow/playwright/
   fonttools/duckdb — the only unpinned code-execution fetches in the

@@ -85,7 +85,10 @@ Security: bind 127.0.0.1 only, random port + token (never in JS
 source; `/app.js` reads it from the page URL), Host + Origin/Sec-Fetch-Site check (cross-site and opaque `null` origins refused 403 even with the token; headerless clients still need the token), CSP
 `default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'` (sandboxed HTML previews, opaque origin),
 path containment, 64KB POST cap, atomic writes + fsync journal,
-idle shutdown (state polling is the heartbeat), no external
+session lease (token expires at idle 1800s of no authenticated
+activity or absolute `--lease` 28800s even with the tab open;
+unauthenticated probes cannot extend it; revoked on shutdown;
+MCP lease = wait timeout + 120s), no external
 requests/fonts/telemetry, no localStorage truth (draft cache
 only, below).
 

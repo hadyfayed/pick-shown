@@ -5,7 +5,7 @@
  "checks": [
   {
    "id": "svg.hygiene",
-   "what_to_look_for": "SVG path/node hygiene",
+   "what_to_look_for": "SVG accessible name + path/node hygiene",
    "file_glob": "**/*",
    "severity": "FLOOR",
    "kit_rule_ref": "svg.hygiene"

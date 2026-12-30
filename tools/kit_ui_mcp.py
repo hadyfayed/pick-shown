@@ -158,7 +158,7 @@ class Server:
             raise ToolError("lang must be 'en' or 'ar'")
         timeout, since = _timeout(args), _since(args)
         srv = kit_ui.serve(project, idle=int(timeout) + 120, quiet=True,
-                           preselect=preselect)
+                           preselect=preselect, lease=int(timeout) + 120)
         url = srv.url + (f"&lang={lang}" if lang == "ar" else "")
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         info = dict(project=str(project), url=url, pair=pair_info,
@@ -176,7 +176,7 @@ class Server:
                                             since=since, cancel=cancel)
         finally:
             self.active.pop(str(project), None)
-            srv.shutdown(); srv.server_close()
+            srv.revoke()  # token dies with the wait window
         if code == 4:
             return None  # cancelled: MCP says send no response
         if code == 3:

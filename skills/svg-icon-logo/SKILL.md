@@ -60,8 +60,10 @@ user already approved may default, and the sheet must say so.
 5. **Render ladder.** 16/24/32/48/128/512px, mono + colour, light +
    dark, beside family. View the renders. Fix the most visible defect
    first; detail last.
-6. **Checker gate** (`bin/svg-lint.py`): path/node count, closed paths,
-   stroke-width set, viewBox/padding, colours vs palette, transforms.
+6. **Checker gate** (`bin/svg-lint.py`): accessible name (`<title>`
+   or aria-label; decorative = aria-hidden; optimizer title/desc
+   stripping off), path/node count, closed paths, stroke-width set,
+   viewBox/padding, colours vs palette, transforms.
    Checker-clean ≠ good; checker-dirty = not done.
 7. **Optical correction** after geometry: junctions look heavy (thin
    3–5%), pointed terminals overshoot slightly, asymmetric marks shift
@@ -128,9 +130,8 @@ sheet; kills only for technical failures (selection rule above).
 ## Checker
 
 `bin/svg-lint.py file.svg [--palette #DD503F,#0F1215] [--max-paths N]`
-stdlib only. Reports elements, paths, path commands/nodes, closed vs
-open, stroke widths, fills vs palette, transforms, viewBox, file size.
-Exit 1 on Floor (unclosed filled path, off-palette colour, path soup).
+stdlib only; `--selftest` for name cases. Exit 1 on Floor (unnamed
+non-decorative art, unclosed filled path, off-palette, path soup).
 
 ## More (progressive disclosure)
 

@@ -125,7 +125,7 @@ RULES = [
     ("frontend.absolute-density", "frontend-lint", "REFLEX", "No canvas-coordinate transcription density", "Absolute placements >=25% of elements = transcribed canvas, not layout (references/process-articles-adoption.md): rebuild macro-to-micro in flow/flex/grid, absolute only for true overlays."),
     ("frontend.states", "frontend-lint", "FINISH", "Interactive states present", "Add hover/focus/active/disabled states."),
     # svg / logo
-    ("svg.hygiene", "svg-lint", "FLOOR", "SVG path/node hygiene", "Simplify paths, drop node soup (VectorCraft simplify / VTracer sweep), keep palette exact."),
+    ("svg.hygiene", "svg-lint", "FLOOR", "SVG accessible name + path/node hygiene", "Name it (<title> or aria-label; decorative aria-hidden; optimizer title/desc stripping off), simplify paths, drop node soup (VectorCraft simplify / VTracer sweep), keep palette exact."),
     ("logo.live-text", "logo-audit", "FLOOR", "Logo master has no live text", "Outline letterforms as paths in the master; live text breaks without the font."),
     ("logo.colours", "logo-audit", "REFLEX", "Logo colour count disciplined", "Median real logo uses 2 colours; justify each extra colour or cut it."),
     ("logo.small-size", "logo-audit", "REFLEX", "Nothing vanishes at 16px", "Elements under 1/48 of canvas disappear at favicon size; enlarge or remove."),
