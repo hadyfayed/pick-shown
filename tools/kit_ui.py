@@ -16,11 +16,12 @@ replays acked picks. `--status` / `--set-status` expose/post the
 waiting-next banner (ui-status.json). Page live-reloads via
 same-origin /app.js polling GET /state (sha changed + untouched =
 reload, dirty = banner). No DB/build/CDN/fonts/telemetry, loopback
-only, per-run token (never in JS source), Host + Origin check, CSP,
+only, per-run token under a session lease (idle + absolute expiry,
+revoked on shutdown; never in JS source), Host + Origin check, CSP,
 containment. EN/AR authored, dir=rtl. references/kit-ui.md.
 
 Usage:
-  kit_ui.py PROJECT [--port 0] [--idle 1800] [--exit-on-pick]
+  kit_ui.py PROJECT [--port 0] [--idle 1800] [--lease 28800] [--exit-on-pick]
   kit_ui.py PROJECT --wait [--timeout N] [--since SEQ]
   kit_ui.py PROJECT --ack SEQ | --status
   kit_ui.py PROJECT --set-status STATE [--message-en S] [--message-ar S]
@@ -3031,9 +3032,19 @@ def status_report(project):
                 latest_event=s["latest_event"], stale=s["stale"])
 
 def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
-          preselect=None):
+          preselect=None, lease=28800):
+    # Session lease: the per-run token dies at min(idle deadline,
+    # absolute lease deadline) and is revoked on shutdown. Only
+    # authenticated requests count as activity — an unauthenticated
+    # probe (or a leaked URL being polled by someone else) cannot
+    # keep the session alive, and an open tab's /state heartbeat
+    # cannot extend it past the absolute lease.
+    if idle <= 0 or lease <= 0:
+        raise ValueError("idle and lease must be positive seconds")
     token = secrets.token_urlsafe(24)
-    last = [time.time()]
+    started = time.monotonic()
+    last = [started]
+    revoked = [False]
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _ok(self, q):
@@ -3051,7 +3062,13 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
                 return False
             if self.headers.get("Sec-Fetch-Site") == "cross-site":
                 return False
-            return secrets.compare_digest(q.get("token", [""])[0], token)
+            now = time.monotonic()
+            if revoked[0] or now - started >= lease or now - last[0] >= idle:
+                return False
+            if not secrets.compare_digest(q.get("token", [""])[0], token):
+                return False
+            last[0] = now  # authenticated activity only
+            return True
         def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None,
                   csp=None):
             b = body if isinstance(body, bytes) else body.encode()
@@ -3065,7 +3082,7 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
             for k, v in (extra or {}).items(): self.send_header(k, v)
             self.end_headers(); self.wfile.write(b)
         def do_GET(self):
-            last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
+            u = urlparse(self.path); q = parse_qs(u.query)
             if not self._ok(q): return self._send(403, "forbidden")
             lang = q.get("lang", ["en"])[0]
             if lang not in STR: lang = "en"
@@ -3114,7 +3131,7 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
                                               preselect=preselect))
             return self._send(404, "not found")
         def do_POST(self):
-            last[0] = time.time(); u = urlparse(self.path); q = parse_qs(u.query)
+            u = urlparse(self.path); q = parse_qs(u.query)
             if u.path != "/pick" or not self._ok(q): return self._send(403, "forbidden")
             body = self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 65536))
             raw = parse_qs(body.decode())
@@ -3158,15 +3175,25 @@ def serve(project, port=0, idle=1800, exit_on_pick=False, quiet=False,
             loc = "/?" + urlencode(dict(token=token, lang=lang, picked=ev["seq"]))
             self._send(303, "", extra={"Location": loc})
             if exit_on_pick:
-                threading.Thread(target=srv.shutdown, daemon=True).start()
+                threading.Thread(target=srv.revoke, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), H); srv.token = token
     srv.url = f"http://127.0.0.1:{srv.server_address[1]}/?token={token}"
+    srv.lease_expires_at = time.time() + lease
+    def revoke():
+        revoked[0] = True
+        srv.shutdown(); srv.server_close()
+    srv.revoke = revoke
     def watchdog():
-        while time.time() - last[0] < idle: time.sleep(5)
-        srv.shutdown()
+        while not revoked[0]:
+            remaining = min(idle - (time.monotonic() - last[0]),
+                            lease - (time.monotonic() - started))
+            if remaining <= 0: break
+            time.sleep(min(5, remaining))
+        if not revoked[0]: revoke()
     threading.Thread(target=watchdog, daemon=True).start()
     if not quiet:  # MCP wrapper: stdout is the protocol channel
-        print(f"kit-ui: {srv.url}", flush=True)
+        print(f"kit-ui: {srv.url} (session lease: idle {idle:g}s, "
+              f"max {lease:g}s, token revoked on shutdown)", flush=True)
         print("loopback only; Ctrl-C to stop. Agent: kit_ui.py PROJECT --wait "
               "(blocks, prints pick JSON, exit 0; timeout exit 3), then --ack SEQ.", flush=True)
     return srv
@@ -3629,6 +3656,51 @@ def _fixtures_design(check, req, td):
           and "&lt;/script&gt;" in inter and "fetch(" not in EXPORT_JS
           and len(inter) > len(export) + 50000)
 
+def _fixtures_lease(check, req, td):
+    """Session lease: absolute expiry + authenticated-only idle."""
+    proj = Path(td) / "lease"; proj.mkdir()
+    (proj / "OPTIONS.md").write_text(
+        "status: awaiting-pick\nshown: yes\n\n"
+        "## Design options\n| # | name |\n|---|---|\n| 1 | Split |\n")
+    # Absolute lease: heartbeat cannot extend past it.
+    srv = serve(proj, idle=60, lease=0.6, quiet=True)
+    t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    code, _, _ = req(base + "/state?token=" + srv.token)
+    check("lease: token works inside lease", code == 200)
+    time.sleep(0.35)
+    code, _, _ = req(base + "/state?token=" + srv.token)
+    check("lease: heartbeat inside lease ok", code == 200)
+    t.join(5)
+    check("lease: absolute expiry stops server despite heartbeat",
+          not t.is_alive())
+    # Idle: unauthenticated probes do not count as activity.
+    srv = serve(proj, idle=0.6, lease=60, quiet=True)
+    t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    for _ in range(3):
+        code, _, _ = req(base + "/state?token=wrong")
+        assert code == 403
+        time.sleep(0.25)
+    t.join(5)
+    check("lease: unauthenticated probes cannot extend idle",
+          not t.is_alive())
+    # Revocation: token refused immediately, server stops.
+    srv = serve(proj, idle=60, lease=60, quiet=True)
+    t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    code, _, _ = req(base + "/state?token=" + srv.token)
+    assert code == 200
+    threading.Thread(target=srv.revoke, daemon=True).start()
+    t.join(5)
+    check("lease: revoke stops server", not t.is_alive())
+    try:
+        serve(proj, idle=0, quiet=True); bad = False
+    except ValueError:
+        bad = True
+    check("lease: non-positive idle/lease refused", bad)
+
+
 def fixtures():
     import urllib.request, urllib.error
     checks = []
@@ -3798,6 +3870,7 @@ def fixtures():
         _fixtures_alpine(check, td)
         _fixtures_multi(check, req, td)
         _fixtures_design(check, req, td)
+        _fixtures_lease(check, req, td)
         print(f"kit_ui fixtures: {len(checks)}/{len(checks)} passed "
               f"({'; '.join(checks)}; loopback+token+Host+CSP in code)")
     return 0
@@ -3806,7 +3879,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("project", nargs="?")
     ap.add_argument("--port", type=int, default=0)
-    ap.add_argument("--idle", type=int, default=1800)
+    ap.add_argument("--idle", type=float, default=1800)
+    ap.add_argument("--lease", type=float, default=28800,
+                    help="absolute session-lease seconds; token expires "
+                         "and the server stops even if the tab stays open")
     ap.add_argument("--exit-on-pick", action="store_true")
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--timeout", type=float, default=0)
@@ -3844,7 +3920,10 @@ def main(argv=None):
             else "native details, 0KB script (F3)"
         print(f"exported read-only snapshot [{kind}]: {a.export}")
         return 0
-    srv = serve(project, a.port, a.idle, exit_on_pick=a.exit_on_pick)
+    if a.idle <= 0 or a.lease <= 0:
+        ap.error("--idle and --lease must be positive seconds")
+    srv = serve(project, a.port, a.idle, exit_on_pick=a.exit_on_pick,
+                lease=a.lease)
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     return 0
