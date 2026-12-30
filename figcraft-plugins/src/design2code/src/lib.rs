@@ -135,6 +135,17 @@ fn esc_text(text: &str) -> String {
         .replace('{', "&#123;").replace('}', "&#125;")
 }
 
+/// Double-quoted attribute value (JSX decodes `&quot;` too).
+fn esc_attr(text: &str) -> String {
+    esc_text(text).replace('"', "&quot;")
+}
+
+/// Font or colour from the design, used as a CSS value: drops what could
+/// end the declaration, the rule or the style element.
+fn css_value(text: &str) -> String {
+    text.replace(['<', '>', '{', '}', ';', '\\', '\n', '\r'], "").replace("/*", "")
+}
+
 fn esc_swift(text: &str) -> String {
     text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
 }
@@ -303,6 +314,7 @@ impl Tokens {
     /// (so duplicate-value variables resolve to the one actually bound),
     /// then exact value-match, then the synthesised palette token.
     fn colour(&self, hex: &str, bound: Option<&str>) -> Colour {
+        let hex = &css_value(hex);
         if !self.enabled {
             return Colour::Hex(hex.to_string());
         }
@@ -321,6 +333,7 @@ impl Tokens {
         if self.defs.iter().any(|(v, _, _)| *v == var) {
             return;
         }
+        let hex = css_value(&hex);
         self.by_hex.entry(hex.to_uppercase()).or_insert_with(|| var.clone());
         self.defs.push((var, hex, origin));
     }
@@ -771,7 +784,7 @@ fn lower(node: &Value, tokens: &Tokens, root: bool, next_id: &mut usize) -> Ir {
         stroke,
         border_top: None,
         clip: node["clip"].as_bool() == Some(true),
-        font_family: s(node, "fontFamily").to_string(),
+        font_family: css_value(s(node, "fontFamily")),
         font_size: f(node, "fontSize"),
         font_weight: f(node, "fontWeight"),
         line_height: s(node, "lineHeight").parse::<f64>().unwrap_or(0.0),
@@ -3176,24 +3189,24 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
         out.push_str(" aria-hidden=\"true\"");
     }
     if let Some(label) = &ir.aria_label {
-        out.push_str(&format!(" aria-label=\"{}\"", esc_text(label)));
+        out.push_str(&format!(" aria-label=\"{}\"", esc_attr(label)));
     }
     if ir.aria_current {
         out.push_str(" aria-current=\"page\"");
     }
     if let Some(asset) = &ir.asset {
-        out.push_str(&format!(" data-asset=\"{}\"", esc_text(asset)));
+        out.push_str(&format!(" data-asset=\"{}\"", esc_attr(asset)));
     }
     if ir.tag == "input" {
         if let Some(text) = &ir.text {
-            out.push_str(&format!(" placeholder=\"{}\"", esc_text(text.trim())));
+            out.push_str(&format!(" placeholder=\"{}\"", esc_attr(text.trim())));
         }
     }
     for (key, value) in &ir.extra_attrs {
         let key = if ctx.web.is_jsx() && key == "autocomplete" {
             "autoComplete"
         } else { key.as_str() };
-        out.push_str(&format!(" {key}=\"{}\"", esc_text(value)));
+        out.push_str(&format!(" {key}=\"{}\"", esc_attr(value)));
     }
     if ir.tag == "form" {
         match ctx.web {
@@ -3215,7 +3228,7 @@ fn attrs(ctx: &Ctx, ir: &Ir, extra: &str) -> String {
     if let Some((value, label)) = &ir.progress {
         out.push_str(&format!(
             " role=\"progressbar\" aria-valuenow=\"{value}\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"{}\"",
-            esc_text(label)));
+            esc_attr(label)));
     }
     out.push_str(extra);
     out
@@ -4599,6 +4612,53 @@ mod tests {
                 assert_eq!(bad.matches(token).count(), good.matches(token).count(),
                     "{target:?}: design text produced {token:?}:\n{bad}");
             }
+        }
+    }
+
+    /// Same rule for attribute values and CSS: a quote in a label must
+    /// not start a new attribute, a font or colour must not end the CSS.
+    #[test]
+    fn design_text_cannot_escape_attributes_or_css() {
+        let framed = |text: &str, css: &str| json!({
+            "name": "Signup", "type": "FRAME",
+            "x": 0, "y": 0, "width": 1100, "height": 700,
+            "children": [
+                {"name": "hero h1", "type": "TEXT", "characters": "Join us",
+                 "fontFamily": format!("Inter{css}"),
+                 "fills": [{"type": "solid", "color": format!("#112233{css}")}],
+                 "x": 40, "y": 40, "width": 700, "height": 56,
+                 "fontSize": 48, "fontWeight": 700},
+                {"name": "signup form", "type": "FRAME",
+                 "x": 40, "y": 200, "width": 400, "height": 200,
+                 "children": [
+                    {"name": "email input", "type": "FRAME",
+                     "x": 40, "y": 200, "width": 400, "height": 48,
+                     "children": [
+                        {"name": "placeholder", "type": "TEXT", "characters": format!("you@mail {text}"),
+                         "x": 56, "y": 212, "width": 300, "height": 24,
+                         "fontSize": 16, "fontWeight": 400}]},
+                    {"name": format!("submit button {text}"), "type": "FRAME",
+                     "x": 40, "y": 260, "width": 200, "height": 48,
+                     "children": [
+                        {"name": "label", "type": "TEXT", "characters": format!("Go {text}"),
+                         "x": 56, "y": 272, "width": 100, "height": 24,
+                         "fontSize": 16, "fontWeight": 600}]}]},
+                {"name": format!("photo {text}"), "type": "RECTANGLE",
+                 "x": 40, "y": 450, "width": 300, "height": 120},
+            ],
+        });
+        for target in [Target::React, Target::ReactNext, Target::ReactRouter, Target::Html,
+                       Target::Tailwind, Target::Astro, Target::Alpine, Target::Vue, Target::Svelte,
+                       Target::Jinja, Target::Twig, Target::Tera, Target::Askama, Target::Nunjucks,
+                       Target::Blade, Target::Liquid, Target::Templ] {
+            let bad = emit_frame(target, framed("x\" onfocus=\"alert(1)", "}</style><script>;x:y"));
+            assert!(bad.contains("placeholder=\"you@mail"), "{target:?}: no input to test:\n{bad}");
+            for (at, _) in bad.match_indices("x\" onfocus") {
+                let inside_tag = bad[..at].rfind('<') > bad[..at].rfind('>');
+                assert!(!inside_tag, "{target:?}: label broke out of its attribute:\n{bad}");
+            }
+            assert!(!bad.contains("</style><script>") && !bad.contains("}</style>"),
+                "{target:?}: font or colour broke out of the CSS:\n{bad}");
         }
     }
 
