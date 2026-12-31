@@ -7,6 +7,11 @@ alone names nothing). Decorative art opts out explicitly with
 aria-hidden="true" or role="presentation"/"none". Optimizers strip
 <title>/<desc> by default in some configs — disable title/desc
 removal there, or the shipped file loses its name after linting.
+
+Animated SVG is a Floor without a reduced-motion guard: SMIL
+(<animate*>/<set>) or CSS animation/@keyframes in the file must ship
+with a prefers-reduced-motion rule that stills it (a CSS media query
+cannot stop SMIL — prefer CSS animation the guard can disable).
 """
 import argparse, re, sys, tempfile, xml.etree.ElementTree as ET
 from collections import Counter
@@ -53,7 +58,18 @@ def lint(path, palette_arg='', max_paths=24, max_nodes=400):
     palette = {c.strip().upper() for c in palette_arg.split(',') if c.strip()}
     off = {c: n for c, n in colours.items() if palette and c not in palette}
     name, decorative = accessible_name(root)
+    smil = sum(counts.get(t, 0) for t in
+               ('animate', 'animateTransform', 'animateMotion', 'set'))
+    css_anim = bool(re.search(r'@keyframes|animation\s*:', text))
+    reduced_guard = 'prefers-reduced-motion' in text
     floors = []
+    if (smil or css_anim) and not reduced_guard:
+        kind = 'SMIL' if smil else 'CSS'
+        floors.append(f"animated SVG ({kind}) without a "
+                      "prefers-reduced-motion guard: still it under "
+                      "@media (prefers-reduced-motion: reduce) "
+                      "(CSS cannot stop SMIL — use CSS animation "
+                      "the guard can disable)")
     if unclosed_filled: floors.append(f"{unclosed_filled} filled path(s) not closed")
     if off: floors.append(f"off-palette colours: {off}")
     if len(paths) > max_paths: floors.append(f"path soup: {len(paths)} paths > {max_paths}")
@@ -86,6 +102,20 @@ def selftest():
         ("empty title floors", base.format(attrs='', inner='<title> </title>'), 1),
         ("role=img alone floors", base.format(attrs='role="img"', inner=''), 1),
         ("desc alone floors", base.format(attrs='', inner='<desc>Mark</desc>'), 1),
+        ("SMIL without reduced-motion guard floors", base.format(
+            attrs='', inner='<title>Mark</title>'
+            '<circle r="4"><animate attributeName="r" values="4;6" '
+            'dur="1s" repeatCount="indefinite"/></circle>'), 1),
+        ("CSS animation without guard floors", base.format(
+            attrs='', inner='<title>Mark</title><style>'
+            '.a{animation:pulse 1s infinite}</style>'), 1),
+        ("CSS animation with guard passes", base.format(
+            attrs='', inner='<title>Mark</title><style>'
+            '.a{animation:pulse 1s infinite}'
+            '@media (prefers-reduced-motion: reduce)'
+            '{.a{animation:none}}</style>'), 0),
+        ("static SVG needs no guard", base.format(
+            attrs='', inner='<title>Mark</title>'), 0),
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as td:
