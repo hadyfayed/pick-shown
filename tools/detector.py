@@ -125,7 +125,7 @@ RULES = [
     ("frontend.absolute-density", "frontend-lint", "REFLEX", "No canvas-coordinate transcription density", "Absolute placements >=25% of elements = transcribed canvas, not layout (references/process-articles-adoption.md): rebuild macro-to-micro in flow/flex/grid, absolute only for true overlays."),
     ("frontend.states", "frontend-lint", "FINISH", "Interactive states present", "Add hover/focus/active/disabled states."),
     # svg / logo
-    ("svg.hygiene", "svg-lint", "FLOOR", "SVG accessible name + path/node hygiene", "Name it (<title> or aria-label; decorative aria-hidden; optimizer title/desc stripping off), simplify paths, drop node soup (VectorCraft simplify / VTracer sweep), keep palette exact."),
+    ("svg.hygiene", "svg-lint", "FLOOR", "SVG accessible name + path/node hygiene", "Name it (<title> or aria-label; decorative aria-hidden; optimizer title/desc stripping off), animated SVG ships a prefers-reduced-motion guard, simplify paths, drop node soup (VectorCraft simplify / VTracer sweep), keep palette exact."),
     ("logo.live-text", "logo-audit", "FLOOR", "Logo master has no live text", "Outline letterforms as paths in the master; live text breaks without the font."),
     ("logo.colours", "logo-audit", "REFLEX", "Logo colour count disciplined", "Median real logo uses 2 colours; justify each extra colour or cut it."),
     ("logo.small-size", "logo-audit", "REFLEX", "Nothing vanishes at 16px", "Elements under 1/48 of canvas disappear at favicon size; enlarge or remove."),
@@ -342,7 +342,7 @@ RULES = [
     ("diagram.spec", "diagram", "FLOOR", "Diagram specs valid EN/AR, no orphans/overflow", "diagrams/*.json via tools/diagram.py check; labels <=64, label_ar authored, gap/error path shown."),
     ("diagram.a11y-twin", "diagram", "FLOOR", "Diagram SVG a11y + table twin", "Rendered SVG title/desc/role=img + emit table text twin; image-only diagram floors."),
     ("diagram.engine-pin", "diagram", "FLOOR", "Diagram engines pinned, licence-fenced", "D2 v0.12.1 MPL-2.0 / Mermaid CLI 12.2.0 MIT pinned fetch; PlantUML MIT-jar legacy only; Structurizr/Kroki rejected (references/diagramming.md)."),
-    ("i18n.parity", "i18n", "FLOOR", "Locale dictionaries identical keys/placeholders", "tools/i18n.py check: missing/extra keys, placeholder mismatch, template key absent from a dictionary floor. One template + _i18n/{en,ar}.json (references/i18n.md)."),
+    ("i18n.parity", "i18n", "FLOOR", "Locale dictionaries identical keys/placeholders", "tools/i18n.py check: missing/extra keys, placeholder mismatch, broken ICU syntax (unbalanced braces, plural/select without other), template key absent from a dictionary floor. One template + _i18n/{en,ar}.json (references/i18n.md)."),
     ("i18n.single-source", "i18n", "FLOOR", "No separate per-locale HTML pages", "Hand-maintained ar/ HTML tree beside templates = drift (AR ٣٧/١٩٤ vs EN 38/229); render locales from one template set, generated trees never hand-edited."),
     ("i18n.derived-counts", "i18n", "FLOOR", "Counts derived, Arabic-Indic in AR", "{{num:N}}/derived tokens only; typed per-locale counts floor via site_data parity incl. Arabic-Indic numerals."),
     ("redundancy.exact-duplicate", "redundancy", "FLOOR", "No unallowlisted exact-duplicate files >=2KB", "Single-source/generate/point at canonical; intentional copies (mirrors generated, EN/AR, licence, served-tree, snapshots) allowlisted with reason in tools/redundancy_check.py."),

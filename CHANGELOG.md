@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Feed winners 2026-12-31 (generic steals): `tools/i18n.py check`
+  floors broken ICU message syntax in every locale — unbalanced
+  braces, plural/select/selectordinal without the required `other`
+  branch, unknown plural category — which parity alone missed when
+  all locales were broken the same way; ICU argument names now count
+  as placeholders (KIT-134). svg-lint floors animated SVG (SMIL or
+  CSS animation) without a `prefers-reduced-motion` guard (KIT-135).
+  Both can fail files that passed on v0.19.1; no release cut.
 
 ## v0.19.1 — 2026-12-30
 - Security: `kit_upgrade.py` now replaces the shipped plugins

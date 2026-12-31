@@ -7,7 +7,8 @@ locale from dictionaries with identical keys.
 
   i18n.py init DEST [--locales en,ar]   stamp starter dictionaries+template
   i18n.py check DIR [DIR...]            parity gate (keys/placeholders/
-                                        template keys/separate-page drift)
+                                        ICU syntax/template keys/
+                                        separate-page drift)
   i18n.py render SRC OUT [--locales]    render {{t:key}} templates per locale
   i18n.py --fixtures                    self-test
 
@@ -23,6 +24,104 @@ RTL = {"ar", "he", "fa", "ur"}
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 KEY_RE = re.compile(r"\{\{t:([\w.-]+)\}\}")
 PH_RE = re.compile(r"\{(\w+)\}")
+PLURAL_CATS = {"zero", "one", "two", "few", "many", "other"}
+CHOICE_TYPES = {"plural", "select", "selectordinal"}
+
+
+def _icu_parse(s, i=0, nested=False):
+    """Parse one ICU message (or branch body). Returns (next_i, errors,
+    arg names in order). A malformed message that is equally malformed
+    in every locale passes parity, so syntax itself is floored here:
+    unbalanced braces, a plural/select/selectordinal without the
+    required `other` branch, or an unknown plural category."""
+    errs, args = [], []
+    while i < len(s):
+        c = s[i]
+        if c == "'":
+            if s[i + 1:i + 2] == "'":
+                i += 2  # escaped apostrophe
+            elif s[i + 1:i + 2] in "{}#|":
+                j = s.find("'", i + 2)  # quoted literal
+                i = len(s) if j < 0 else j + 1
+            else:
+                i += 1
+        elif c == "}":
+            if nested:
+                return i + 1, errs, args
+            errs.append("unbalanced '}'")
+            i += 1
+        elif c == "{":
+            i, e, a = _icu_arg(s, i)
+            errs += e; args += a
+        else:
+            i += 1
+    if nested:
+        errs.append("unbalanced '{' (missing '}')")
+    return i, errs, args
+
+
+def _icu_arg(s, i):
+    """Parse one {arg...} starting at s[i] == '{'."""
+    if s.startswith("{{", i):  # mustache-style placeholder, not ICU
+        m = re.match(r"\{\{\s*([A-Za-z_]\w*)\s*\}\}", s[i:])
+        if m:
+            return i + m.end(), [], [m.group(1)]
+    m = re.match(r"\{\s*([A-Za-z_]\w*|\d+)\s*", s[i:])
+    if not m:
+        return i + 1, ["'{' does not start a placeholder"], []
+    name, j = m.group(1), i + m.end()
+    if j < len(s) and s[j] == "}":
+        return j + 1, [], [name]
+    if j >= len(s) or s[j] != ",":
+        return j, [f"placeholder {{{name} is not closed"], [name]
+    m = re.match(r",\s*([A-Za-z]+)\s*", s[j:])
+    if not m:
+        return j, [f"{{{name}, ...}} has no format type"], [name]
+    typ, j = m.group(1), j + m.end()
+    if typ not in CHOICE_TYPES:
+        # number/date/time/...: skip to the matching close brace.
+        depth = 1
+        while j < len(s) and depth:
+            depth += (s[j] == "{") - (s[j] == "}")
+            j += 1
+        return j, ([] if not depth else
+                   [f"{{{name}, {typ}, ...}} is not closed"]), [name]
+    if j < len(s) and s[j] == ",":  # style: offset:N and/or branches
+        j += 1
+        m = re.match(r"\s*offset\s*:\s*\d+\s*", s[j:])
+        if m:
+            j += m.end()
+    errs, args, selectors = [], [name], []
+    while True:
+        m = re.match(r"\s*(=\d+|[A-Za-z_][\w-]*)\s*\{", s[j:])
+        if not m:
+            if j < len(s) and s[j] == "}":
+                j += 1
+                break
+            errs.append(f"{{{name}, {typ}, ...}} branch is malformed")
+            break
+        selectors.append(m.group(1))
+        j, e, a = _icu_parse(s, j + m.end(), nested=True)
+        errs += e; args += a
+        if j > len(s):
+            break
+    if "other" not in selectors:
+        errs.append(f"{{{name}, {typ}, ...}} has no required 'other' branch")
+    if typ in ("plural", "selectordinal"):
+        bad = [x for x in selectors
+               if not x.startswith("=") and x not in PLURAL_CATS]
+        if bad:
+            errs.append(f"{{{name}, {typ}, ...}} unknown category "
+                        f"{', '.join(bad)}")
+    return j, errs, args
+
+
+def icu_errors(value):
+    return _icu_parse(str(value))[1]
+
+
+def placeholders(value):
+    return _icu_parse(str(value))[2]
 
 
 def num(n, locale):
@@ -63,6 +162,10 @@ def check(d):
     if len(dicts) < 2:
         return [f"{d}: need >=2 locale dictionaries, found {sorted(dicts)}"]
     flat = {loc: flatten(v) for loc, v in dicts.items()}
+    for loc, m in flat.items():
+        for k in sorted(m):
+            for e in icu_errors(m[k]):
+                errs.append(f"{loc}: ICU syntax {k}: {e}")
     base_loc = "en" if "en" in flat else sorted(flat)[0]
     base = flat[base_loc]
     for loc, m in flat.items():
@@ -73,10 +176,11 @@ def check(d):
         for k in sorted(set(m) - set(base)):
             errs.append(f"{loc}: extra key {k} (not in {base_loc})")
         for k in sorted(set(base) & set(m)):
-            norm=lambda v:[x[:-3] if x.endswith("_ar") else x for x in PH_RE.findall(str(v))]
+            norm=lambda v:[x[:-3] if x.endswith("_ar") else x
+                           for x in placeholders(v)]
             if norm(base[k]) != norm(m[k]):
                 errs.append(f"{loc}: placeholder mismatch {k}: "
-                            f"{PH_RE.findall(str(base[k]))} vs {PH_RE.findall(str(m[k]))}")
+                            f"{placeholders(base[k])} vs {placeholders(m[k])}")
             if not str(m[k]).strip():
                 errs.append(f"{loc}: empty value {k}")
     # template keys must exist in every dictionary
@@ -190,6 +294,33 @@ def fixtures():
         (d / "_i18n/ar.json").write_text(json.dumps(arj, ensure_ascii=False))
         check_case("placeholder mismatch floors",
                    any("placeholder mismatch" in e for e in check(d)))
+        # ICU syntax: valid plural passes, broken syntax floors even
+        # when every locale is broken the same way (parity-blind)
+        shutil.rmtree(d / "ar", ignore_errors=True)
+        shutil.rmtree(d / "dist", ignore_errors=True)
+        init(d, ["en", "ar"])
+        enj = json.loads((d / "_i18n/en.json").read_text())
+        arj = json.loads((d / "_i18n/ar.json").read_text())
+        enj["hero.count"] = "{count, plural, one {# thing} other {# things}}"
+        arj["hero.count"] = ("{count, plural, zero {لا شيء} one {شيء} "
+                             "two {شيئان} few {# أشياء} many {# شيئًا} "
+                             "other {# شيء}}")
+        (d / "_i18n/en.json").write_text(json.dumps(enj, ensure_ascii=False))
+        (d / "_i18n/ar.json").write_text(json.dumps(arj, ensure_ascii=False))
+        check_case("valid ICU plural EN/AR passes", check(d) == [])
+        enj["hero.count"] = "{count, plural, one {# thing}}"
+        arj["hero.count"] = "{count, plural, one {شيء}}"
+        (d / "_i18n/en.json").write_text(json.dumps(enj, ensure_ascii=False))
+        (d / "_i18n/ar.json").write_text(json.dumps(arj, ensure_ascii=False))
+        check_case("ICU plural without other floors",
+                   any("no required 'other'" in e for e in check(d)))
+        check_case("unbalanced ICU floors",
+                   icu_errors("{count, plural, other {# things}") != [])
+        check_case("unknown plural category floors",
+                   any("unknown category" in e for e in
+                       icu_errors("{n, plural, couple {x} other {y}}")))
+        check_case("ICU arg name is a placeholder",
+                   placeholders("{count, plural, other {#}}") == ["count"])
     print(f"i18n fixtures {ok}/{tot}")
     return 0 if ok == tot else 1
 
