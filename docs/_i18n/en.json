@@ -42,6 +42,8 @@
  "tools_only": "Tools only",
  "skills_and_tools": "Skills + tools",
  "menu": "Menu",
+ "main_nav": "Main",
+ "breadcrumb": "Breadcrumb",
  "menu_close": "Close menu",
  "install_kit": "Install the kit →",
  "github": "GitHub ↗",

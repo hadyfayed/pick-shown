@@ -42,6 +42,8 @@
  "tools_only": "الأدوات فقط",
  "skills_and_tools": "المهارات + الأدوات",
  "menu": "القائمة",
+ "main_nav": "التنقل الرئيسي",
+ "breadcrumb": "مسار التنقل",
  "menu_close": "إغلاق القائمة",
  "install_kit": "ثبّت الحزمة ←",
  "github": "GitHub ↗",
