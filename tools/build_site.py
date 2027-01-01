@@ -277,6 +277,27 @@ def build(root=ROOT, check=False):
         t = p.read_text()
         if re.search(r'<header class="nav"|<footer>|<div class="util">', t):
             drift.append(f"{p.relative_to(root)}: duplicated chrome in source")
+    # Arabic accessible names: English alt/aria-label/title on an ar/
+    # page (or hardcoded in a partial, which renders in both locales)
+    # shipped silently while visible copy was Arabic (KIT-113).
+    # Empty alt (decorative) and {{t:key}} dictionary strings pass.
+    for p in src.rglob("*.page.html"):
+        if "ar" not in p.relative_to(src).parts[:-1]:
+            continue
+        for attr, val in re.findall(r'(alt|aria-label|title)="([^"]*)"',
+                                    p.read_text()):
+            if val.strip() and "{{t:" not in val \
+                    and not re.search(r"[\u0600-\u06FF]", val):
+                drift.append(f"{p.relative_to(root)}: English {attr} on "
+                             f"Arabic page: {val!r} — author Arabic or "
+                             "use {{{{t:key}}}}")
+    for p in (docs / "_partials").glob("*.html"):
+        for attr, val in re.findall(r'(alt|aria-label|title)="([^"]*)"',
+                                    p.read_text()):
+            if val.strip() and "{{t:" not in val:
+                drift.append(f"{p.relative_to(root)}: hardcoded {attr} "
+                             f"{val!r} renders in both locales — use "
+                             "{{{{t:key}}}}")
     return drift
 
 def fixtures():
@@ -342,9 +363,26 @@ def fixtures():
             assert f"{{{{t:desc_{slug}}}}}" in nav, f"desc_{slug} not in nav"
             for lang in ("en", "ar"):
                 assert dicts[lang][f"desc_{slug}"].strip(), (lang, slug)
+        # KIT-113: English accessible name on an Arabic page floors;
+        # Arabic alt + empty decorative alt pass
+        (tmp / "docs/_src/ar").mkdir()
+        ar_page = tmp / "docs/_src/ar/proof.page.html"
+        ar_page.write_text(
+            '<!--meta {"title":"P","description":"D","lang":"ar"}-->'
+            '<main><img src="x.webp" alt="Layout panel">'
+            '<img src="y.webp" alt=""></main>')
+        assert any("English alt on Arabic page" in d
+                   for d in build(tmp, check=True)), "ar English alt floors"
+        ar_page.write_text(
+            '<!--meta {"title":"P","description":"D","lang":"ar"}-->'
+            '<main><img src="x.webp" alt="لوحة التخطيط">'
+            '<img src="y.webp" alt=""></main>')
+        build(tmp)
+        assert not any("English" in d or "hardcoded" in d
+                       for d in build(tmp, check=True)), "ar Arabic alt passes"
         print("ok build_site fixtures: partials, escaping, current, drift, propagation, "
               "alpine copy/drift + interactive-only, toc, derived search index, "
-              "E1 takeover markers + EN/AR descriptors")
+              "E1 takeover markers + EN/AR descriptors, ar accessible-name floor")
         return 0
     finally: shutil.rmtree(tmp)
 

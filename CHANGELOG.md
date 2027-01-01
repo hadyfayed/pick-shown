@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Arabic Pages accessible names are Arabic now (KIT-113 slice):
+  ar/proof image alt text, breadcrumb/Home on ar/proof + ar/catalog,
+  and the main-nav aria-label (was hardcoded English in the shared
+  nav partial) come from the i18n dictionaries. `build_site.py
+  --check` floors English alt/aria-label/title on Arabic pages and
+  hardcoded accessible names in partials, so the class cannot
+  silently return. Native Arabic review still UNVERIFIED.
 - Feed winners 2026-12-31 (generic steals): `tools/i18n.py check`
   floors broken ICU message syntax in every locale — unbalanced
   braces, plural/select/selectordinal without the required `other`
