@@ -8,6 +8,7 @@ Loop: references/continuous-improvement.md.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | KIT-134 | ICU message syntax floor in i18n check (unbalanced, missing other, unknown category) | feed watch 2026-12-31 | gap | 4 | 4 | 1 | 16.0 | executor | done | action: done — parser + fixtures 13/13, kit docs dictionaries pass | 2026-12-31 |
 | KIT-135 | Animated SVG reduced-motion guard floor in svg-lint | feed watch 2026-12-31 | gap | 3 | 4 | 1 | 12.0 | executor | done | action: done — SMIL/CSS detection + selftest 13/13, mirrors regenerated | 2026-12-31 |
+| KIT-136 | PhotoCraft 0.25.0 pin bump: catalogue regen + plugin re-verify after hady diff review | FINDINGS.md | gap | 3 | 4 | 1 | 12.0 | hady | open | defer-human: review pin-bump PR; then regenerate pc-commands catalogue against 0.25.0 CLI, re-verify plugins-vcpc, close | 2027-01-02 |
 | KIT-115 | Alpine lane for kit users (skills/starter/detector/design2code) | hady 2026-12-29 | gap | 5 | 5 | 2 | 12.5 | executor | done | action: done — lane+starter+alpine.* x5 (241 rules)+design2code 3.3.0, wasm rebuilt and shipped 2026-12-30 | 2026-12-29 |
 | KIT-103 | Detector FP/crash on non-kit Next.js (issue #39) | GitHub issue #39 | defect | 5 | 5 | 1 | 25.0 | executor | done | action: done — all FP classes + crash fixed, fixtures, --profile audit | 2026-12-26 |
 | KIT-104 | Audit token cost checks.json/budgets/recipe (issue #40) | GitHub issue #40 | gap | 5 | 5 | 1 | 25.0 | executor | done | action: done — checks.json 38, max_read_kb, audit recipe | 2026-12-26 |

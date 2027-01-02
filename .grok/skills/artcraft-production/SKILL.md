@@ -13,7 +13,7 @@ allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 > numbered options, user picks; treatments are recommendations.
 
 Fetched rules: gokalpgecekusu/artcraft-skills (MIT, pinned,
-licence alongside), vs VectorCraft 0.27.0 / PhotoCraft 0.24.6 kit
+licence alongside), vs VectorCraft 0.27.0 / PhotoCraft 0.25.0 kit
 pins. **Optional=agent-decided:** all provided; fetch unasked
 per `tools/artcraft_decide.py <job>`; record it.
 

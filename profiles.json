@@ -224,7 +224,7 @@
       "role": "svg-icon-logo live-trace helper route"
     },
     "photocraft": {
-      "version": "0.24.6",
+      "version": "0.25.0",
       "role": "raster layered-edit route (PIL stays primary for exact work)"
     }
   },

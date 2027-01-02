@@ -30,7 +30,7 @@ import argparse, collections, hashlib, json, os, re, shutil, subprocess
 import sys, tempfile, time
 import xml.etree.ElementTree as ET
 
-PIN = {"vectorcraft": "0.27.0", "photocraft": "0.24.6"}
+PIN = {"vectorcraft": "0.27.0", "photocraft": "0.25.0"}
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")
 RGBF = re.compile(r"rgb\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)\s*\)")

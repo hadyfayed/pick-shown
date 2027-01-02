@@ -448,23 +448,23 @@
   {
    "id": "photocraft",
    "kind": "optional-app",
-   "source": "https://github.com/storytold/photocraft/releases/tag/v0.24.6",
-   "version": "0.24.6",
+   "source": "https://github.com/storytold/photocraft/releases/tag/v0.25.0",
+   "version": "0.25.0",
    "licence": "MIT OR Apache-2.0",
    "optIn": true,
    "installPath": "apps/photocraft",
    "assets": {
     "macos-universal-cli-zip": {
-     "file": "photocraft-cli-0.24.6-macos-universal.zip",
-     "sha256": "5550efeeae6c8998746de67816a5ad5d350a0ac9db20456f6da773810fbf530a"
+     "file": "photocraft-cli-0.25.0-macos-universal.zip",
+     "sha256": "31c7461aa5e13f9af83cf74a3ed27e56e3428022d7e29f8ea6493c740ad89972"
     },
     "linux-x86_64-appimage": {
-     "file": "photocraft-0.24.6-linux-x86_64.AppImage",
-     "sha256": "997155e6c0eeec84b90011f5d2e409414d730b9e62dc17b203ffb18edcb899fa"
+     "file": "photocraft-0.25.0-linux-x86_64.AppImage",
+     "sha256": "0df75b78da252b2f184d140d2aef1b9c392330105d2296c39889fabb0663d3db"
     },
     "linux-aarch64-appimage": {
-     "file": "photocraft-0.24.6-linux-aarch64.AppImage",
-     "sha256": "8a06033d0af3b3415565b05b4faa531b386301dc3454eb9b68e73825f921f840"
+     "file": "photocraft-0.25.0-linux-aarch64.AppImage",
+     "sha256": "084f72297f5b5dea5f55642f0640642eeca042f76a7e3341c200db9b86b5e6dc"
     }
    }
   },

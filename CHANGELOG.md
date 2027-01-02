@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- PhotoCraft pin bumped 0.24.6 -> 0.25.0 (KIT-136, upstream
+  2026-12-28): asset SHA-256 verified against the release
+  SHA256SUMS and GitHub digests, Linux x86_64 AppImage also
+  download-hashed. Command catalogue (references/pc-commands.md)
+  still describes 0.24.6 until regenerated against the new CLI;
+  GUI/host behaviour UNVERIFIED.
 - Arabic Pages accessible names are Arabic now (KIT-113 slice):
   ar/proof image alt text, breadcrumb/Home on ar/proof + ar/catalog,
   and the main-nav aria-label (was hardcoded English in the shared
