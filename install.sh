@@ -93,7 +93,7 @@ for arg in "$@"; do
       echo "  VectorCraft 0.27.0    vector live-trace/Pathfinder/SVG — OPTIONAL"
       echo "                        (agent-decided): --artcraft=vectorcraft"
       echo "                        -> ./apps/vectorcraft/"
-      echo "  PhotoCraft 0.24.6     layered raster/masks/PSD/batch — OPTIONAL"
+      echo "  PhotoCraft 0.25.0     layered raster/masks/PSD/batch — OPTIONAL"
       echo "                        (agent-decided): --artcraft=photocraft"
       echo "                        -> ./apps/photocraft/"
       echo "  Plugins: python3 tools/plugins.py list (FigCraft design-lint/token-binder/design2code/redraw/Tidy/Swatch shipped; VC/PC build-required, source+build in plugins-vcpc/)"

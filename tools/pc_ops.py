@@ -5,7 +5,7 @@ convert calls an agent would otherwise read. Exact pixel work is PIL
 (code stays primary for exact hexes; never hue replaceColor for brand
 colours). PSD layer census / PSD flatten use the PINNED CLI only (kit
 apps/ opt-in fetch, $PHOTOCRAFT_CLI, or PATH) after a --version pin
-check (0.24.6) — never downloads, never runs unpinned upstream.
+check (0.25.0) — never downloads, never runs unpinned upstream.
 Absent app/PIL = labelled fallback or fail-closed, never silent.
 
   pc_ops.py census FILE...          size/mode/top colours; PSD layers

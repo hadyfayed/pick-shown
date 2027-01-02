@@ -572,7 +572,7 @@ fi
 
 # --- ArtCraft community skills -> artcraft-production wrapper ------------
 # gokalpgecekusu/artcraft-skills (MIT), written against VC 0.26.0 /
-# PC 0.24.6 = kit pinned app versions. Rules-only; upstream
+# PC 0.24.6 (kit pins now VC 0.27.0 / PC 0.25.0). Rules-only; upstream
 # install.sh/install.ps1 never copied or run.
 entry gokalpgecekusu-artcraft
 fetch_repo gokalpgecekusu-artcraft-skills https://github.com/gokalpgecekusu/artcraft-skills.git \

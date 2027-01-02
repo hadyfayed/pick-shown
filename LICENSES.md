@@ -159,8 +159,9 @@ kit-original; only their `vendor/` subtrees are third-party.
   MCP/docs are source of truth) fetched rules-only into
   `artcraft-production/vendor/gokalpgecekusu/`: vectorcraft,
   photocraft, materialcraft, texturecraft, designcraft, deckcraft.
-  Written against VectorCraft 0.26.0 / PhotoCraft 0.24.6 (kit pin
-  for VectorCraft is now 0.27.0; upstream skill refresh pending review);
+  Written against VectorCraft 0.26.0 / PhotoCraft 0.24.6 (kit pins
+  are now VectorCraft 0.27.0 / PhotoCraft 0.25.0; upstream skill
+  refresh pending review);
   designcraft retargeted to DesignCraft 0.23.0 at this pin (plain
   `designcraft-cli mcp` refuses without both automation roots).
   Opt-in `--extras=animotion` fetches anicraft + effectcraft from
@@ -345,11 +346,11 @@ Reforged" is a separate fork, not fetched/labelled as Pico).
   redistribute FigCraft binaries.
 - Licence: MIT OR Apache-2.0 (dual-licensed; either licence may be used).
 
-### VectorCraft 0.27.0 + PhotoCraft 0.24.6 (optional) — MIT OR Apache-2.0
+### VectorCraft 0.27.0 + PhotoCraft 0.25.0 (optional) — MIT OR Apache-2.0
 
 - Source: official releases at
   <https://github.com/storytold/vectorcraft/releases/tag/v0.27.0> and
-  <https://github.com/storytold/photocraft/releases/tag/v0.24.6>.
+  <https://github.com/storytold/photocraft/releases/tag/v0.25.0>.
   Adopted by hady 2026-12-20 after headless bake-offs; **opt-in only**
   (`./install.sh --artcraft=vectorcraft,photocraft`), in no default
   profile. `tools/fetch-artcraft-apps.sh` downloads the platform asset,

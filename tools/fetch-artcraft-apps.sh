@@ -67,9 +67,9 @@ for app in $APPS; do IFS="$OLDIFS"
       esac;;
     photocraft)
       case "$OS/$ARCH" in
-        Darwin/*) fetch_app photocraft 0.24.6 photocraft photocraft-cli-0.24.6-macos-universal.zip 5550efeeae6c8998746de67816a5ad5d350a0ac9db20456f6da773810fbf530a photocraft-0.24.6-macos-universal.dmg 27374a348493300059273cac4b8f62ddc2d732b946b90bec42820eb6f80f2117;;
-        Linux/x86_64) fetch_app photocraft 0.24.6 photocraft photocraft-0.24.6-linux-x86_64.AppImage 997155e6c0eeec84b90011f5d2e409414d730b9e62dc17b203ffb18edcb899fa;;
-        Linux/aarch64|Linux/arm64) fetch_app photocraft 0.24.6 photocraft photocraft-0.24.6-linux-aarch64.AppImage 8a06033d0af3b3415565b05b4faa531b386301dc3454eb9b68e73825f921f840;;
+        Darwin/*) fetch_app photocraft 0.25.0 photocraft photocraft-cli-0.25.0-macos-universal.zip 31c7461aa5e13f9af83cf74a3ed27e56e3428022d7e29f8ea6493c740ad89972 photocraft-0.25.0-macos-universal.dmg d12736c12a3a2b8b6631437cef6f0317d7451f70b9eac14d2d82d95f8fe93c37;;
+        Linux/x86_64) fetch_app photocraft 0.25.0 photocraft photocraft-0.25.0-linux-x86_64.AppImage 0df75b78da252b2f184d140d2aef1b9c392330105d2296c39889fabb0663d3db;;
+        Linux/aarch64|Linux/arm64) fetch_app photocraft 0.25.0 photocraft photocraft-0.25.0-linux-aarch64.AppImage 084f72297f5b5dea5f55642f0640642eeca042f76a7e3341c200db9b86b5e6dc;;
         *) echo "error: no pinned PhotoCraft asset for $OS/$ARCH" >&2; exit 1;;
       esac;;
     "") ;;

@@ -30,7 +30,7 @@ Guide: references/artcraft-ops.md; skill: artcraft-production.
 import argparse, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-PIN = {"vectorcraft": "0.27.0", "photocraft": "0.24.6"}
+PIN = {"vectorcraft": "0.27.0", "photocraft": "0.25.0"}
 KIT = Path(__file__).resolve().parent.parent
 
 # job -> (default use, why, fallback tool, ops command, criteria note)
